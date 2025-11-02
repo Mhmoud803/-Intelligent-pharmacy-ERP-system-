@@ -39,8 +39,10 @@ This project aims to design and implement two pharmacy-specific ERP modules — 
 | ⏸ | **Midterm Week** | 8/11/2025 → 14/11/2025 | *Exams period – no development* | — | — |
 | **2** | **Core Development** | 15/11/2025 → 5/12/2025 | Start both modules (Inventory + Supply Chain) | Two working prototypes | Prepare data |
 | **3** | **Feature Expansion** |  6/12/2025 → 25/12/2025  | Add expiry alerts, reports, supplier workflows | Completed Alpha versions | Prepare data |
+| ⏸ | **Final Exams** | 29/12/2025 → 15/1/2026 | *Exams period – no development* | — | — |
+| ⏸ | **Vacation** | 16/1/2026 → 23/1/2026 | *Break – no development* | — | — |
 | **4** | **AI Features** | 24/1/2026 → 13/2/2026 | Implement demand forecasting and supplier ranking | Trained AI Models | Integrate models |
-| **5** | **Odoo Integration** | TBD | Connect Inventory ↔ POS and Supply Chain ↔ Accounting | Integrated ERP Prototype | Integrate AI outputs |
+| **5** | **Odoo Integration** | 14/2/2026 → 13/3/2026 | Connect Inventory ↔ POS and Supply Chain ↔ Accounting | Integrated ERP Prototype | Integrate AI outputs |
 | **6** | **Testing & Validation (I)** | TBD | Unit testing, bug fixes | Test Reports | Validate models |
 | **7** | **Testing & Validation (II)** | TBD | Integration testing with real/simulated data | Final Tested System | Evaluate AI accuracy |
 | **8** | **Documentation & Delivery** | TBD (till 30/5/2026) | Final docs, manuals, presentation | Submission-ready ERP System | — |
