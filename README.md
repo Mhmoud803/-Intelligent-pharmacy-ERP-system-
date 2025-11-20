@@ -18,7 +18,9 @@
 This project aims to design and implement two pharmacy-specific ERP modules — **Inventory Management** and **Supply Chain (AI Forecasting)** — integrated with **Odoo 19** to create a complete, intelligent pharmacy ERP system.
 
 ---
+## Book
 
+[Overleaf project](https://www.overleaf.com/7484386551snxtbmgpxyjr#feeba3)
 ## 🚀 Technologies Used
 | Category | Tools |
 |-----------|--------|
