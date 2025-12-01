@@ -24,6 +24,9 @@ public class PurchaseOrder {
     @Column(name = "supplier_id")
     private Integer supplierId;
 
+    @Column(name = "rfq_id")
+    private Long rfqId;
+
     @Column(name = "po_number")
     private Integer poNumber;
 

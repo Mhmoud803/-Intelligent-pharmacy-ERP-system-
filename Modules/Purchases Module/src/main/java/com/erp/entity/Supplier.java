@@ -21,22 +21,22 @@ public class Supplier {
     @Column(name = "supplier_id")
     private Long supplierId;
 
-    @Column(name = "supplier_name", nullable = false, length = 30)
+    @Column(name = "supplier_name", nullable = false, length = 255)
     private String supplierName;
 
-    @Column(name = "supplier_phone", length = 30)
+    @Column(name = "supplier_phone", length = 255)
     private String supplierPhone;
 
-    @Column(name = "supplier_email", length = 30)
+    @Column(name = "supplier_email", length = 255)
     private String supplierEmail;
 
-    @Column(name = "country", length = 30)
+    @Column(name = "country", length = 255)
     private String country;
 
     @Column(name = "rating")
     private BigDecimal rating;
 
-    @Column(name = "Currency", length = 30)
+    @Column(name = "Currency", length = 10)
     private String currency;
 
     @Enumerated(EnumType.STRING)

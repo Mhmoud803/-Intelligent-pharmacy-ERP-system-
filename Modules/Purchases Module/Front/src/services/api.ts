@@ -131,6 +131,7 @@ export interface RFQ {
 export interface CreateRFQRequest {
   userId: number;
   supplierId?: number;
+  items: RFQItemCreateRequest[];
 }
 
 export interface RFQItemCreateRequest {
@@ -148,6 +149,15 @@ export interface PO {
   poId: number;
   rfqId: number;
   createdDate: string;
+}
+
+export interface SupplierQuotationResponse {
+  quotationId: number;
+  rfqId: number;
+  supplierId: number;
+  supplierName: string;
+  delayTime: number;
+  totalAmount: number;
 }
 
 export const rfqAPI = {
@@ -190,6 +200,12 @@ export const rfqAPI = {
   convertToPO: async (rfqId: number): Promise<PO> => {
     const response = await apiClient.post<PO>(`/rfq/${rfqId}/convert-to-po`);
     return response.data;
+  },
+
+  // Get supplier quotations/responses for an RFQ
+  getResponses: async (rfqId: number): Promise<SupplierQuotationResponse[]> => {
+    const response = await apiClient.get<SupplierQuotationResponse[]>(`/rfq/${rfqId}/responses`);
+    return response.data;
   }
 };
 
@@ -211,6 +227,14 @@ export const purchaseOrderAPI = {
 
 // ==================== Warehouse Request APIs ====================
 
+export interface RequestItem {
+  productId: number;
+  productName: string;
+  quantity: number;
+  unitPrice: string;
+  totalPrice: string;
+}
+
 export interface WarehouseRequest {
   id: number;
   branch: string;
@@ -221,6 +245,12 @@ export interface WarehouseRequest {
   totalValue: string;
   priority: string;
   status: 'pending' | 'approved' | 'rejected' | 'processing';
+  productId?: number;
+  productName?: string;
+  quantity?: number;
+  supplierId?: number;
+  supplierName?: string;
+  items?: RequestItem[];
 }
 
 export interface RejectRequest {

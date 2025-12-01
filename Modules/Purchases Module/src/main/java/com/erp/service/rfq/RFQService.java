@@ -8,12 +8,15 @@ import com.erp.repository.RFQRepository;
 import com.erp.repository.RFQItemRepository;
 import com.erp.repository.SupplierRepository;
 import com.erp.repository.PurchaseOrderRepository;
+import com.erp.repository.SupplierQuotationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -24,6 +27,7 @@ public class RFQService {
     private final RFQItemRepository rfqItemRepository;
     private final SupplierRepository supplierRepository;
     private final PurchaseOrderRepository purchaseOrderRepository;
+    private final SupplierQuotationRepository supplierQuotationRepository;
 
     @Transactional
     public RFQDTO createRFQ(CreateRFQRequest request) {
@@ -40,6 +44,13 @@ public class RFQService {
         }
 
         RFQ saved = rfqRepository.save(rfq);
+
+        if (request.getItems() != null && !request.getItems().isEmpty()) {
+            addItemsToRfq(saved, request.getItems());
+            saved.setStatus(RFQStatus.PENDING_APPROVAL);
+            saved = rfqRepository.save(saved);
+        }
+
         return mapToDTO(saved);
     }
 
@@ -113,7 +124,17 @@ public class RFQService {
         }
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
+    public List<SupplierQuotationDTO> getSupplierQuotationsForRfq(Long rfqId) {
+        RFQ rfq = rfqRepository.findById(rfqId)
+                .orElseThrow(() -> new ResourceNotFoundException("RFQ not found with id: " + rfqId));
+
+        return supplierQuotationRepository.findByRfq_RfqId(rfq.getRfqId())
+                .stream()
+                .map(this::mapQuotationToDTO)
+                .collect(java.util.stream.Collectors.toList());
+    }
+
     public PODTO convertRFQToPO(Long rfqId) {
         RFQ rfq = rfqRepository.findById(rfqId)
                 .orElseThrow(() -> new ResourceNotFoundException("RFQ not found with id: " + rfqId));
@@ -129,11 +150,27 @@ public class RFQService {
             throw new BusinessException("RFQ has already been converted to PO");
         }
 
+        // Get supplier quotations to find the best supplier (lowest price)
+        List<SupplierQuotation> quotations = supplierQuotationRepository.findByRfq_RfqId(rfqId);
+        Supplier selectedSupplier = null;
+        
+        if (!quotations.isEmpty()) {
+            // Find supplier with lowest total amount (best price)
+            SupplierQuotation bestQuotation = quotations.stream()
+                    .min((q1, q2) -> q1.getTotalAmount().compareTo(q2.getTotalAmount()))
+                    .orElse(quotations.get(0));
+            selectedSupplier = bestQuotation.getSupplier();
+        } else if (rfq.getSupplier() != null) {
+            // Fallback to RFQ's supplier if no quotations
+            selectedSupplier = rfq.getSupplier();
+        }
+
         // Create PO
         PurchaseOrder po = new PurchaseOrder();
         po.setRequestedBy(rfq.getUserId().intValue());
-        if (rfq.getSupplier() != null) {
-            po.setSupplierId(rfq.getSupplier().getSupplierId().intValue());
+        po.setRfqId(rfqId);
+        if (selectedSupplier != null) {
+            po.setSupplierId(selectedSupplier.getSupplierId().intValue());
         }
         po.setOrderDate(LocalDate.now());
         po.setStatus(com.erp.enums.PurchaseOrderStatus.PENDING);
@@ -151,6 +188,25 @@ public class RFQService {
             dto.setSupplierId(savedPO.getSupplierId().longValue());
         }
         return dto;
+    }
+
+    private void addItemsToRfq(RFQ rfq, List<RFQItemCreateRequest> items) {
+        Set<Long> productIds = new HashSet<>();
+
+        for (RFQItemCreateRequest itemRequest : items) {
+            Long productId = itemRequest.getProductId();
+
+            if (!productIds.add(productId)) {
+                throw new BusinessException("Product with ID " + productId + " is duplicated in this RFQ request");
+            }
+
+            RFQItem item = new RFQItem();
+            item.setRfq(rfq);
+            item.setProductId(productId.intValue());
+            item.setQty(itemRequest.getQty());
+
+            rfqItemRepository.save(item);
+        }
     }
 
     private RFQDTO mapToDTO(RFQ rfq) {
@@ -171,6 +227,17 @@ public class RFQService {
                 .map(this::mapItemToDTO)
                 .collect(Collectors.toList()));
 
+        return dto;
+    }
+
+    private SupplierQuotationDTO mapQuotationToDTO(SupplierQuotation quotation) {
+        SupplierQuotationDTO dto = new SupplierQuotationDTO();
+        dto.setQuotationId(quotation.getQuotationId());
+        dto.setRfqId(quotation.getRfq().getRfqId());
+        dto.setSupplierId(quotation.getSupplier().getSupplierId());
+        dto.setSupplierName(quotation.getSupplier().getSupplierName());
+        dto.setDelayTime(quotation.getDelayTime());
+        dto.setTotalAmount(quotation.getTotalAmount());
         return dto;
     }
 

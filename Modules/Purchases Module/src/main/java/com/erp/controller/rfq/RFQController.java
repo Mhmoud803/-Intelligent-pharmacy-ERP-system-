@@ -41,6 +41,13 @@ public class RFQController {
         return ResponseEntity.ok(rfq);
     }
 
+    @GetMapping("/{id}/responses")
+    @PreAuthorize("hasRole('SUPPLIER_MANAGER')")
+    public ResponseEntity<java.util.List<SupplierQuotationDTO>> getRfqResponses(@PathVariable Long id) {
+        java.util.List<SupplierQuotationDTO> responses = rfqService.getSupplierQuotationsForRfq(id);
+        return ResponseEntity.ok(responses);
+    }
+
     @PostMapping("/{id}/items")
     @PreAuthorize("hasRole('SUPPLIER_MANAGER')")
     public ResponseEntity<RFQItemDTO> addItemToRFQ(

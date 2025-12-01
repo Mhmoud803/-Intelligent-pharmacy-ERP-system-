@@ -45,6 +45,7 @@ public class PurchaseOrderController {
         dto.setPoId(po.getPoId());
         dto.setOrderDate(po.getOrderDate());
         dto.setSupplierId(po.getSupplierId() != null ? po.getSupplierId().longValue() : null);
+        dto.setRfqId(po.getRfqId());
         return dto;
     }
 }
