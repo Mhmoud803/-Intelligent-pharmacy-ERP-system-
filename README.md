@@ -40,7 +40,7 @@ This project aims to design and implement two pharmacy-specific ERP modules — 
 | **1** | **System Analysis** | 20/10/2025 → 7/11/2025 | Architecture| Event table, UI mockups | Detect features |
 | ⏸ | **Midterm Week** | 8/11/2025 → 14/11/2025 | *Exams period – no development* | — | — |
 | **2** | **System Design** | 15/11/2025 → 28/11/2025 | , database schema, UI wireframes  | Database schema , Front Design | Prepare data |
-| **3** | **Implementaion(I)** |  29/11/2025 → 12/12/2025  | Start Core Modules| Completed Prototypes | start  main features |
+| **3** | **Implementaion(I)** |  29/11/2025 → 19/12/2025  | Start Core Modules| Completed Prototypes | start  main features |
 | ⏸ | **Final Exams** | 29/12/2025 → 15/1/2026 | *Exams period – no development* | — | — |
 | **4** | **Implementaion(II)** |  17/1/2026 → 6/2/2026  | Finished and Tested Two modules| Last Version of two modules | Integrate models ,completed AI features |
 | **5** | **Odoo Integration** | 7/2/2026 → 27/2/2026 | Connect Inventory ↔ POS and Supply Chain ↔ Accounting | Integrated ERP Prototype | Integrate AI outputs |
@@ -50,6 +50,20 @@ This project aims to design and implement two pharmacy-specific ERP modules — 
 | **9** | **Documentation & Delivery** | TBD (till 30/5/2026) | Final docs, manuals, presentation | Submission-ready ERP System | — |
 
 
+
+---
+## 📘 Graduation Book Writing Timeline
+
+| # | Chapter | Dates | Focus Area | Deliverables | Status |
+|---|----------|-----------------------------|--------------------------------------------|----------------------------------------------|-----------|
+| **1** | **Chapter 1 — Introduction** | **1/12/2025 → 5/12/2025** | Problem definition, motivation, project scope | Completed Chapter 1 draft | In progress |
+| **2** | **Chapter 2 — Literature Review** | **6/12/2025 → 19/12/2025** | ERP, inventory systems, supply chain workflows, AI forecasting research | Completed Chapter 2 draft | Planned |
+| ⏸ | **Pause (Final Exams)** | **27/12/2025 → 16/1/2026** | Writing paused during exams | — | Paused |
+| **3** | **Chapter 3 — System Analysis** | **16/1/2026 → 6/2/2026** | Requirements, use cases, personas, workflows | Completed Chapter 3 | Planned |
+| **4** | **Chapter 4 — System Design** | **16/1/2026 → 6/2/2026** | Architecture, ERD, diagrams, components | Completed Chapter 4 | Planned |
+| **5** | **Chapter 5 — Implementation** | **TBD** | Backend modules, APIs, business logic | Completed Chapter 5 | TBD |
+| **6** | **Chapter 6 — Testing & Results** | **TBD** | Test scenarios, validation, screenshots | Completed Chapter 6 | TBD |
+| **7** | **Chapter 7 — Conclusion** | **TBD** | Summary, limitations, future work | Completed final chapter | TBD |
 
 ---
 
