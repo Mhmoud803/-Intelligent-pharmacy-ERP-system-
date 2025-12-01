@@ -75,6 +75,19 @@ This project aims to design and implement two pharmacy-specific ERP modules — 
 - Final Presentation & Demo
 
 ---
+## 🏆 Man of the Month — Team Excellence Awards
+
+| Month | Winner | Reason for Recognition | Badge |
+|-------|---------|--------------------------|--------|
+| **October 2025** | **@yassinjag5** | Outstanding contribution in Inventory module architecture and analysis| 🥇✨ |
+| **November 2025** | **@shamshisham** | Excellent performance in AI feature search | 🏅✨ |
+| **December 2025** | TBD | To be announced based on sprint achievements | ⏳ |
+| **January 2026** | TBD | Post-exams performance evaluation | ⏳ |
+| **February 2026** | TBD | AI & Odoo integration excellence | ⏳ |
+| **March 2026** | TBD | System integration and stability phase | ⏳ |
+| **April 2026** | TBD | Documentation & testing progress | ⏳ |
+| **May 2026** | TBD | Final project delivery hero | 👑 |
+---
 
 ## 📅 Final Submission
 **Deadline:** 30 May 2026  
