@@ -1,7 +1,7 @@
 import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 
 // Base API URL - Updated to point to monolithic backend
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1';
+const BASE_URL = (import.meta as any).env?.VITE_API_BASE_URL || 'http://localhost:8080/api';
 
 // Create axios instance
 const apiClient: AxiosInstance = axios.create({
@@ -30,7 +30,7 @@ apiClient.interceptors.response.use(
     // Normalize error structure
     if (error.response) {
       const { status, data } = error.response;
-      
+
       // Handle specific status codes
       switch (status) {
         case 400:
@@ -70,7 +70,7 @@ apiClient.interceptors.response.use(
     } else {
       console.error('Request Error:', error.message);
     }
-    
+
     return Promise.reject(error);
   }
 );

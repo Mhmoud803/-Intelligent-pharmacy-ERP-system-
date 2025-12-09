@@ -17,13 +17,14 @@ import {
   useDeleteProduct,
   useProductCategories,
   useProductIngredients,
-  useCategories,
-  useIngredients,
   useAddProductCategory,
   useRemoveProductCategory,
   useAddProductIngredient,
+  useUpdateProductIngredient,
   useRemoveProductIngredient
-} from '@/lib/query';
+} from '../lib/query/products';
+import { useCategories } from '../lib/query/categories';
+import { useIngredients } from '../lib/query';
 
 interface ProductDetailProps {
   productId: string;
@@ -38,6 +39,7 @@ export function ProductDetail({ productId, onNavigate }: ProductDetailProps) {
   const [formData, setFormData] = useState<any>({});
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [showAddIngredientDialog, setShowAddIngredientDialog] = useState(false);
+  const [isEditingIngredient, setIsEditingIngredient] = useState(false);
   const [ingredientFormData, setIngredientFormData] = useState({ ingredientId: '', amount: 0 });
 
   // Fetch product data
@@ -53,6 +55,7 @@ export function ProductDetail({ productId, onNavigate }: ProductDetailProps) {
   const addCategoryMutation = useAddProductCategory();
   const removeCategoryMutation = useRemoveProductCategory();
   const addIngredientMutation = useAddProductIngredient();
+  const updateIngredientMutation = useUpdateProductIngredient();
   const removeIngredientMutation = useRemoveProductIngredient();
 
   // Prepare data for rendering
@@ -646,6 +649,7 @@ export function ProductDetail({ productId, onNavigate }: ProductDetailProps) {
                           <button
                             onClick={() => {
                               // Set up for editing - populate form and show dialog
+                              setIsEditingIngredient(true);
                               setIngredientFormData({
                                 ingredientId: ingredient.ingredientId,
                                 amount: ingredient.amount
@@ -684,7 +688,7 @@ export function ProductDetail({ productId, onNavigate }: ProductDetailProps) {
             {showAddIngredientDialog && (
               <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
                 <div className="bg-white rounded-2xl shadow-xl p-6 w-full max-w-2xl">
-                  <h3 className="text-xl font-semibold mb-6">إضافة مكوِّن</h3>
+                  <h3 className="text-xl font-semibold mb-6">{isEditingIngredient ? 'تعديل المكوِّن' : 'إضافة مكوِّن'}</h3>
 
                   <div className="space-y-4">
                     <div>
@@ -737,40 +741,67 @@ export function ProductDetail({ productId, onNavigate }: ProductDetailProps) {
                           alert('يرجى اختيار المكوِّن وإدخال كمية صحيحة');
                           return;
                         }
-                        addIngredientMutation.mutate(
-                          {
-                            productId,
-                            data: {
+                        
+                        if (isEditingIngredient) {
+                          // Update existing ingredient
+                          updateIngredientMutation.mutate(
+                            {
+                              productId,
                               ingredientId: ingredientFormData.ingredientId,
-                              amount: ingredientFormData.amount
-                            }
-                          },
-                          {
-                            onSuccess: () => {
-                              setShowAddIngredientDialog(false);
-                              setIngredientFormData({ ingredientId: '', amount: 0 });
+                              data: {
+                                ingredientId: ingredientFormData.ingredientId,
+                                amount: ingredientFormData.amount
+                              }
                             },
-                            onError: (error: any) => {
-                              alert('فشل إضافة المكوِّن: ' + (error?.message || 'خطأ غير معروف'));
+                            {
+                              onSuccess: () => {
+                                setShowAddIngredientDialog(false);
+                                setIsEditingIngredient(false);
+                                setIngredientFormData({ ingredientId: '', amount: 0 });
+                              },
+                              onError: (error: any) => {
+                                alert('فشل تحديث المكوِّن: ' + (error?.message || 'خطأ غير معروف'));
+                              }
                             }
-                          }
-                        );
+                          );
+                        } else {
+                          // Add new ingredient
+                          addIngredientMutation.mutate(
+                            {
+                              productId,
+                              data: {
+                                ingredientId: ingredientFormData.ingredientId,
+                                amount: ingredientFormData.amount
+                              }
+                            },
+                            {
+                              onSuccess: () => {
+                                setShowAddIngredientDialog(false);
+                                setIngredientFormData({ ingredientId: '', amount: 0 });
+                              },
+                              onError: (error: any) => {
+                                alert('فشل إضافة المكوِّن: ' + (error?.message || 'خطأ غير معروف'));
+                              }
+                            }
+                          );
+                        }
                       }}
-                      disabled={addIngredientMutation.isPending}
+                      disabled={addIngredientMutation.isPending || updateIngredientMutation.isPending}
                       className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                     >
-                      {addIngredientMutation.isPending ? (
+                      {(addIngredientMutation.isPending || updateIngredientMutation.isPending) ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" />
-                          جاري الإضافة...
+                          {isEditingIngredient ? 'جاري التحديث...' : 'جاري الإضافة...'}
                         </>
                       ) : (
-                        'إضافة'
+                        isEditingIngredient ? 'تحديث' : 'إضافة'
                       )}
                     </button>
                     <button
                       onClick={() => {
                         setShowAddIngredientDialog(false);
+                        setIsEditingIngredient(false);
                         setIngredientFormData({ ingredientId: '', amount: 0 });
                       }}
                       className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"

@@ -137,6 +137,22 @@ export const useAddProductIngredient = () => {
   });
 };
 
+export const useUpdateProductIngredient = () => {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: ({ productId, ingredientId, data }: { productId: string; ingredientId: string; data: UpsertProductIngredientRequest }) =>
+      productsApi.updateIngredient(productId, ingredientId, data),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.products.ingredients(variables.productId) });
+      toast.success('تم تحديث المكون بنجاح');
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || 'فشل تحديث المكون');
+    },
+  });
+};
+
 export const useRemoveProductIngredient = () => {
   const queryClient = useQueryClient();
   

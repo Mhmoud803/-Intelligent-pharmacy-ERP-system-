@@ -15,7 +15,8 @@ import {
   BarChart3,
   Loader2
 } from 'lucide-react';
-import { useProducts, useDeleteProduct, useCreateProduct, useCategories } from '@/lib/query';
+import { useProducts, useDeleteProduct, useCreateProduct } from '../lib/query/products';
+import { useCategories } from '../lib/query/categories';
 import { formatCurrency } from '@/lib/utils';
 
 interface ProductsListProps {

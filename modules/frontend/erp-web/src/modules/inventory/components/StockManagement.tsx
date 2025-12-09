@@ -16,7 +16,7 @@ import {
   TrendingUp,
   Archive
 } from 'lucide-react';
-import { useBatches, useDeleteBatch } from '@/lib/query';
+import { useBatches, useDeleteBatch } from '../lib/query/batches';
 import type { Batch } from '@/lib/api/types';
 
 type Tab = 'batches' | 'stock-levels';

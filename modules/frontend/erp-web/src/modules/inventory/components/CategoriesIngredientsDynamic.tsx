@@ -19,7 +19,7 @@ import {
   useCreateIngredient,
   useUpdateIngredient,
   useDeleteIngredient
-} from '@/lib/query';
+} from '../lib/query';
 
 type Tab = 'categories' | 'ingredients';
 

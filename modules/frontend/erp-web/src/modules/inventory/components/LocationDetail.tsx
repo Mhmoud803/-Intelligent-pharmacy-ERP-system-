@@ -13,7 +13,7 @@ import {
   AlertCircle,
   Loader2
 } from 'lucide-react';
-import { useLocation, useUpdateLocation, useDeleteLocation, useLocationShelves, useCreateShelf, useDeleteShelf } from '@/lib/query';
+import { useLocation, useUpdateLocation, useDeleteLocation, useLocationShelves, useCreateShelf, useDeleteShelf } from '../lib/query';
 
 interface LocationDetailProps {
   locationId: string;

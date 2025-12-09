@@ -22,7 +22,7 @@ import {
   useCreateSupplier,
   useUpdateSupplier,
   useDeleteSupplier
-} from '@/lib/query';
+} from '../lib/query';
 
 type Tab = 'units' | 'suppliers';
 
@@ -358,7 +358,8 @@ function CreateDialog({ type, editItem, onClose }: { type: Tab; editItem?: any; 
     contactPerson: '',
     phone: editItem?.phone || editItem?.supplierPhone || '',
     email: editItem?.email || editItem?.supplierEmail || '',
-    country: editItem?.country || ''
+    country: editItem?.country || '',
+    currency: editItem?.currency || 'USD'
   });
 
   const createUnitMutation = useCreateMeasurementUnit();
@@ -385,6 +386,7 @@ function CreateDialog({ type, editItem, onClose }: { type: Tab; editItem?: any; 
         supplierPhone: formData.phone,
         supplierEmail: formData.email,
         country: formData.country,
+        currency: formData.currency,
         activeStatus: 'active' as const
       };
       
@@ -401,7 +403,12 @@ function CreateDialog({ type, editItem, onClose }: { type: Tab; editItem?: any; 
     }
   };
 
-  const isValid = formData.name.trim().length > 0;
+  const isValid = type === 'units' 
+    ? formData.name.trim().length > 0
+    : formData.name.trim().length > 0 && 
+      formData.email.trim().length > 0 && 
+      formData.country.trim().length > 0 &&
+      formData.currency.trim().length > 0;
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
@@ -469,7 +476,9 @@ function CreateDialog({ type, editItem, onClose }: { type: Tab; editItem?: any; 
                 />
               </div>
               <div>
-                <label className="block text-sm text-gray-700 mb-2">البريد الإلكتروني</label>
+                <label className="block text-sm text-gray-700 mb-2">
+                  البريد الإلكتروني <span className="text-red-500">*</span>
+                </label>
                 <input
                   type="email"
                   value={formData.email}
@@ -479,14 +488,33 @@ function CreateDialog({ type, editItem, onClose }: { type: Tab; editItem?: any; 
                 />
               </div>
               <div>
-                <label className="block text-sm text-gray-700 mb-2">العنوان</label>
-                <textarea
-                  rows={3}
-                  value={formData.address}
-                  onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                  placeholder="العنوان الكامل"
+                <label className="block text-sm text-gray-700 mb-2">
+                  الدولة <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={formData.country}
+                  onChange={(e) => setFormData({ ...formData, country: e.target.value })}
+                  placeholder="مثال: مصر، السعودية"
                   className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
+              </div>
+              <div>
+                <label className="block text-sm text-gray-700 mb-2">
+                  العملة <span className="text-red-500">*</span>
+                </label>
+                <select
+                  value={formData.currency}
+                  onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
+                  className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="USD">USD - دولار أمريكي</option>
+                  <option value="EUR">EUR - يورو</option>
+                  <option value="GBP">GBP - جنيه إسترليني</option>
+                  <option value="SAR">SAR - ريال سعودي</option>
+                  <option value="EGP">EGP - جنيه مصري</option>
+                  <option value="AED">AED - درهم إماراتي</option>
+                </select>
               </div>
             </>
           )}

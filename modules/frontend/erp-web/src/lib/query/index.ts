@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import axios from 'axios';
 
-const API_BASE_URL = 'http://localhost:8080/api/v1';
+const API_BASE_URL = 'http://localhost:8080/api';
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
   headers: {
@@ -559,7 +559,7 @@ export const useDeleteBatch = () => {
       toast.success('Batch deleted successfully');
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data||'Failed to delete batch');
+      toast.error(error?.response?.data || 'Failed to delete batch');
     },
   });
 };
@@ -633,11 +633,71 @@ export const useDeleteStockLevel = () => {
   });
 };
 
-// Suppliers - Keep stubs for now as they're handled separately
-const emptyQueryResult = { data: [], isLoading: false, isError: false, error: null };
-const emptyMutationResult = { mutate: () => {}, mutateAsync: async () => {}, isLoading: false };
-export const useSuppliers = () => emptyQueryResult;
-export const useCreateSupplier = () => emptyMutationResult;
-export const useUpdateSupplier = () => emptyMutationResult;
-export const useDeleteSupplier = () => emptyMutationResult;
+// ==================== Suppliers ====================
+export const useSuppliers = (filters?: any) => {
+  return useQuery({
+    queryKey: ['suppliers', filters],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (filters) {
+        Object.keys(filters).forEach(key => {
+          if (filters[key] !== undefined && filters[key] !== null && filters[key] !== '') {
+            params.append(key, filters[key]);
+          }
+        });
+      }
+      const response = await apiClient.get(`/suppliers?${params.toString()}`);
+      return response.data;
+    },
+  });
+};
 
+export const useCreateSupplier = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: any) => {
+      const response = await apiClient.post('/suppliers', data);
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['suppliers'] });
+      toast.success('Supplier created successfully');
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || 'Failed to create supplier');
+    },
+  });
+};
+
+export const useUpdateSupplier = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: any }) => {
+      const response = await apiClient.patch(`/suppliers/${id}`, data);
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['suppliers'] });
+      toast.success('Supplier updated successfully');
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || 'Failed to update supplier');
+    },
+  });
+};
+
+export const useDeleteSupplier = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await apiClient.delete(`/suppliers/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['suppliers'] });
+      toast.success('Supplier deleted successfully');
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || 'Failed to delete supplier');
+    },
+  });
+};
