@@ -1,10 +1,10 @@
 package com.erp.purchases.service.rfq;
 
-import com.erp.dto.rfq.*;
+import com.erp.purchases.dto.rfq.*;
 import com.erp.purchases.entity.*;
 import com.erp.purchases.enums.PurchaseOrderStatus;
-import com.erp.exception.BusinessException;
-import com.erp.exception.ResourceNotFoundException;
+import com.erp.purchases.exception.BusinessException;
+import com.erp.purchases.exception.ResourceNotFoundException;
 import com.erp.purchases.repository.RFQRepository;
 import com.erp.purchases.repository.RFQItemRepository;
 import com.erp.purchases.repository.SupplierRepository;
@@ -62,7 +62,7 @@ public class RFQService {
 
         // Business Rule: Product cannot be duplicated inside same RFQ
         if (rfqItemRepository.existsByRfq_RfqIdAndProductId(rfqId, request.getProductId().intValue())) {
-            throw new BusinessException("Product with ID " + request.getProductId() + 
+            throw new BusinessException("Product with ID " + request.getProductId() +
                     " already exists in this RFQ");
         }
 
@@ -99,7 +99,7 @@ public class RFQService {
     public void deleteRFQItem(Long itemId) {
         RFQItem item = rfqItemRepository.findById(itemId)
                 .orElseThrow(() -> new ResourceNotFoundException("RFQ item not found with id: " + itemId));
-        
+
         RFQ rfq = item.getRfq();
         rfqItemRepository.delete(item);
 
@@ -176,4 +176,3 @@ public class RFQService {
         return dto;
     }
 }
-

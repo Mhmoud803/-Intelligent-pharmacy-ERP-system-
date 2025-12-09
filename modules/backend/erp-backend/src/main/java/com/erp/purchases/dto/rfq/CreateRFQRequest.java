@@ -1,4 +1,4 @@
-package com.erp.dto.rfq;
+package com.erp.purchases.dto.rfq;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -15,4 +15,3 @@ public class CreateRFQRequest {
 
     private Long supplierId;
 }
-

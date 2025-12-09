@@ -3,10 +3,10 @@ package com.erp.inventory.dto;
 public record MeasurementUnitDto(
         Integer id,
         String name,
-        Boolean baseUnit,
+        Boolean isBaseUnit,
         Integer conversionFactor,
         String description,
-        String symbol
+        String code
 ) {
 }
 

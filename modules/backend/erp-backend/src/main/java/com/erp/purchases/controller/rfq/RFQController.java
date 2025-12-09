@@ -1,6 +1,6 @@
 package com.erp.purchases.controller.rfq;
 
-import com.erp.dto.rfq.*;
+import com.erp.purchases.dto.rfq.*;
 import com.erp.purchases.service.rfq.RFQService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -73,4 +73,3 @@ public class RFQController {
         return ResponseEntity.status(HttpStatus.CREATED).body(po);
     }
 }
-

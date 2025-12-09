@@ -10,7 +10,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/stock-levels")
+@RequestMapping("/api/stock-levels")
+@org.springframework.web.bind.annotation.CrossOrigin(origins = "*")
 public class StockLevelController {
 
     private final StockLevelService stockLevelService;
@@ -39,7 +40,7 @@ public class StockLevelController {
 
     @PatchMapping("/{id}")
     public StockLevelDto updateStockLevel(@PathVariable Integer id,
-                                         @Valid @RequestBody UpsertStockLevelRequest request) {
+            @Valid @RequestBody UpsertStockLevelRequest request) {
         return stockLevelService.update(id, request);
     }
 

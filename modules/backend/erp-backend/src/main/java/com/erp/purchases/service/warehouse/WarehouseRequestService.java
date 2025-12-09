@@ -1,12 +1,12 @@
 package com.erp.purchases.service.warehouse;
 
-import com.erp.dto.warehouse.ApproveRequestDTO;
-import com.erp.dto.warehouse.WarehouseRequestDTO;
+import com.erp.purchases.dto.warehouse.ApproveRequestDTO;
+import com.erp.purchases.dto.warehouse.WarehouseRequestDTO;
 import com.erp.purchases.entity.RFQ;
 import com.erp.purchases.entity.RFQItem;
 import com.erp.purchases.entity.WarehouseRequest;
 import com.erp.purchases.enums.WarehouseRequestStatus;
-import com.erp.exception.ResourceNotFoundException;
+import com.erp.purchases.exception.ResourceNotFoundException;
 import com.erp.purchases.repository.RFQRepository;
 import com.erp.purchases.repository.RFQItemRepository;
 import com.erp.purchases.repository.WarehouseRequestRepository;
@@ -48,22 +48,22 @@ public class WarehouseRequestService {
     public WarehouseRequestDTO approveRequest(Long id) {
         WarehouseRequest request = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Warehouse request not found with id: " + id));
-        
+
         if (request.getStatus() != WarehouseRequestStatus.OPEN) {
             throw new IllegalStateException("Only open requests can be approved");
         }
-        
+
         // Create RFQ when approving warehouse request using native SQL
         rfqRepository.insertRFQ(1L, LocalDate.now(), "DRAFT");
         Long rfqId = rfqRepository.getLastInsertedId();
-        
+
         // Update warehouse request status to APPROVED using native query
         repository.updateStatusById(id, "APPROVED");
-        
+
         // Fetch updated entity
         request = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Warehouse request not found with id: " + id));
-        
+
         WarehouseRequestDTO dto = mapToDTO(request);
         // Add RFQ ID to the response so frontend knows it was created
         dto.setRfqId(rfqId);
@@ -74,14 +74,14 @@ public class WarehouseRequestService {
     public WarehouseRequestDTO rejectRequest(Long id, ApproveRequestDTO rejectRequest) {
         WarehouseRequest request = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Warehouse request not found with id: " + id));
-        
+
         if (request.getStatus() != WarehouseRequestStatus.OPEN) {
             throw new IllegalStateException("Only open requests can be rejected");
         }
-        
+
         // Use native query to handle PostgreSQL enum casting
         repository.updateStatusById(id, "REJECTED");
-        
+
         // Fetch updated entity
         request = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Warehouse request not found with id: " + id));
@@ -92,36 +92,36 @@ public class WarehouseRequestService {
     public WarehouseRequestDTO convertToRFQ(Long id) {
         WarehouseRequest request = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Warehouse request not found with id: " + id));
-        
+
         if (request.getStatus() != WarehouseRequestStatus.OPEN) {
             throw new IllegalStateException("Only open requests can be converted to RFQ");
         }
-        
+
         if (request.getProductId() == null || request.getRequestedQty() == null) {
             throw new IllegalStateException("Warehouse request must have product and quantity to convert to RFQ");
         }
-        
+
         // Create RFQ
         RFQ rfq = new RFQ();
         rfq.setUserId(1L); // Default user ID - should be from authenticated user
         rfq.setCreatedDate(LocalDate.now());
         rfq.setStatus(RFQStatus.DRAFT);
         RFQ savedRFQ = rfqRepository.save(rfq);
-        
+
         // Create RFQ item from warehouse request
         RFQItem rfqItem = new RFQItem();
         rfqItem.setRfq(savedRFQ);
         rfqItem.setProductId(request.getProductId());
         rfqItem.setQty(request.getRequestedQty());
         rfqItemRepository.save(rfqItem);
-        
+
         // Update warehouse request status to APPROVED (request has been processed)
         repository.updateStatusById(id, "APPROVED");
-        
+
         // Fetch updated entity
         request = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Warehouse request not found with id: " + id));
-        
+
         WarehouseRequestDTO dto = mapToDTO(request);
         dto.setRfqId(savedRFQ.getRfqId());
         return dto;
@@ -133,8 +133,8 @@ public class WarehouseRequestService {
         dto.setBranch("فرع " + (request.getLocationId() != null ? request.getLocationId() : "غير محدد"));
         dto.setLocation("الموقع " + (request.getLocationId() != null ? request.getLocationId() : "غير محدد"));
         dto.setRequestedBy("مستخدم " + (request.getLocationId() != null ? request.getLocationId() : "غير محدد"));
-        dto.setRequestDate(request.getRequestedDate() != null 
-                ? request.getRequestedDate().format(DATE_FORMATTER) 
+        dto.setRequestDate(request.getRequestedDate() != null
+                ? request.getRequestedDate().format(DATE_FORMATTER)
                 : LocalDate.now().format(DATE_FORMATTER));
         dto.setTotalItems(request.getRequestedQty() != null ? request.getRequestedQty() : 0);
         dto.setTotalValue("0.00");
@@ -154,4 +154,3 @@ public class WarehouseRequestService {
         return dto;
     }
 }
-

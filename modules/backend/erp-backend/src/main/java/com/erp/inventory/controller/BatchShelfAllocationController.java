@@ -10,7 +10,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/batches/{batchId}/shelves")
+@RequestMapping("/api/batches/{batchId}/shelves")
+@org.springframework.web.bind.annotation.CrossOrigin(origins = "*")
 public class BatchShelfAllocationController {
 
     private final BatchShelfAllocationService allocationService;
@@ -27,27 +28,27 @@ public class BatchShelfAllocationController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public BatchShelfAllocationDto createAllocation(@PathVariable Integer batchId,
-                                                     @Valid @RequestBody UpsertBatchShelfAllocationRequest request) {
+            @Valid @RequestBody UpsertBatchShelfAllocationRequest request) {
         return allocationService.create(batchId, request);
     }
 
     @GetMapping("/{allocationId}")
     public BatchShelfAllocationDto getAllocation(@PathVariable Integer batchId,
-                                                 @PathVariable Integer allocationId) {
+            @PathVariable Integer allocationId) {
         return allocationService.getAllocation(allocationId);
     }
 
     @PatchMapping("/{allocationId}")
     public BatchShelfAllocationDto updateAllocation(@PathVariable Integer batchId,
-                                                    @PathVariable Integer allocationId,
-                                                    @Valid @RequestBody UpsertBatchShelfAllocationRequest request) {
+            @PathVariable Integer allocationId,
+            @Valid @RequestBody UpsertBatchShelfAllocationRequest request) {
         return allocationService.update(batchId, allocationId, request);
     }
 
     @DeleteMapping("/{allocationId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteAllocation(@PathVariable Integer batchId,
-                                 @PathVariable Integer allocationId) {
+            @PathVariable Integer allocationId) {
         allocationService.delete(batchId, allocationId);
     }
 }

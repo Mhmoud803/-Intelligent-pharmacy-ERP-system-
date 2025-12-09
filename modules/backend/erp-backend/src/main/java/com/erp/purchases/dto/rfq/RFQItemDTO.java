@@ -1,4 +1,4 @@
-package com.erp.dto.rfq;
+package com.erp.purchases.dto.rfq;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -16,4 +16,3 @@ public class RFQItemDTO {
     private Integer qty;
     private BigDecimal unitPrice;
 }
-

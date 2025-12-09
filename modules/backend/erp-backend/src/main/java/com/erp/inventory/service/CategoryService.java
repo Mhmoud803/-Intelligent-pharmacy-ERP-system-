@@ -52,7 +52,7 @@ public class CategoryService {
                 .orElseThrow(() -> new NotFoundException("Category not found: " + id));
         category.setName(request.name());
         category.setDescription(request.description());
-        return toDto(category);
+        return toDto(categoryRepository.save(category));
     }
 
     public void delete(Integer id) {

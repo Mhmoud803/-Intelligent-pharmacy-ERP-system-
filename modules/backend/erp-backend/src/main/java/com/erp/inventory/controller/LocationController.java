@@ -12,7 +12,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/locations")
+@RequestMapping("/api/locations")
+@org.springframework.web.bind.annotation.CrossOrigin(origins = "*")
 public class LocationController {
 
     private final LocationService locationService;
@@ -41,7 +42,7 @@ public class LocationController {
 
     @PatchMapping("/{locationId}")
     public LocationDto updateLocation(@PathVariable Integer locationId,
-                                     @Valid @RequestBody UpsertLocationRequest request) {
+            @Valid @RequestBody UpsertLocationRequest request) {
         return locationService.update(locationId, request);
     }
 

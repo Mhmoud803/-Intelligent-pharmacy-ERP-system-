@@ -5,10 +5,10 @@ import jakarta.validation.constraints.Size;
 
 public record UpsertMeasurementUnitRequest(
         @NotBlank @Size(max = 30) String name,
-        Boolean baseUnit,
+        Boolean isBaseUnit,
         Integer conversionFactor,
         String description,
-        String symbol
+        String code
 ) {
 }
 

@@ -1,4 +1,4 @@
-package com.erp.dto.rfq;
+package com.erp.purchases.dto.rfq;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -20,4 +20,3 @@ public class RFQDTO {
     private String supplierName;
     private List<RFQItemDTO> items = new ArrayList<>();
 }
-

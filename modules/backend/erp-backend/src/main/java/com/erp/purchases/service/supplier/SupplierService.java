@@ -1,14 +1,14 @@
 package com.erp.purchases.service.supplier;
 
-import com.erp.dto.supplier.SupplierCreateRequest;
-import com.erp.dto.supplier.SupplierDTO;
-import com.erp.dto.supplier.SupplierUpdateRequest;
+import com.erp.purchases.dto.supplier.SupplierCreateRequest;
+import com.erp.purchases.dto.supplier.SupplierDTO;
+import com.erp.purchases.dto.supplier.SupplierUpdateRequest;
 import com.erp.shared.entity.Supplier;
 import com.erp.shared.enums.SupplierStatus;
 import com.erp.purchases.entity.RFQ;
 import com.erp.shared.enums.RFQStatus;
-import com.erp.exception.BusinessException;
-import com.erp.exception.ResourceNotFoundException;
+import com.erp.purchases.exception.BusinessException;
+import com.erp.purchases.exception.ResourceNotFoundException;
 import com.erp.purchases.repository.SupplierRepository;
 import com.erp.purchases.repository.RFQRepository;
 import org.springframework.stereotype.Service;
@@ -68,8 +68,8 @@ public class SupplierService {
                 .orElseThrow(() -> new ResourceNotFoundException("Supplier not found with id: " + id));
 
         // Business Rule: If email is being updated, check uniqueness
-        if (request.getSupplierEmail() != null && 
-            !request.getSupplierEmail().equals(supplier.getSupplierEmail())) {
+        if (request.getSupplierEmail() != null &&
+                !request.getSupplierEmail().equals(supplier.getSupplierEmail())) {
             if (supplierRepository.existsBySupplierEmail(request.getSupplierEmail())) {
                 throw new BusinessException("Supplier with email " + request.getSupplierEmail() + " already exists");
             }
@@ -116,9 +116,18 @@ public class SupplierService {
                 .collect(Collectors.toList());
     }
 
+    @Transactional
+    public void deleteSupplier(Long id) {
+        Supplier supplier = supplierRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Supplier not found with id: " + id));
+        
+        // Delete the supplier
+        supplierRepository.delete(supplier);
+    }
+
     private SupplierDTO mapToDTO(Supplier supplier) {
         SupplierDTO dto = new SupplierDTO();
-        dto.setSupplierId(supplier.getSupplierId());
+        dto.setId(supplier.getSupplierId());
         dto.setSupplierName(supplier.getSupplierName());
         dto.setSupplierPhone(supplier.getSupplierPhone());
         dto.setSupplierEmail(supplier.getSupplierEmail());
@@ -129,4 +138,3 @@ public class SupplierService {
         return dto;
     }
 }
-

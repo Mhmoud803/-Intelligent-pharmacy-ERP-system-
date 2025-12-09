@@ -44,7 +44,7 @@ public class MeasurementUnitService {
         MeasurementUnit mu = measurementUnitRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Measurement unit not found: " + id));
         apply(request, mu);
-        return toDto(mu);
+        return toDto(measurementUnitRepository.save(mu));
     }
 
     public void delete(Integer id) {
@@ -56,10 +56,10 @@ public class MeasurementUnitService {
 
     private void apply(UpsertMeasurementUnitRequest request, MeasurementUnit mu) {
         mu.setName(request.name());
-        mu.setBaseUnit(request.baseUnit());
+        mu.setBaseUnit(request.isBaseUnit());
         mu.setConversionFactor(request.conversionFactor());
         mu.setDescription(request.description());
-        mu.setSymbol(request.symbol());
+        mu.setSymbol(request.code());
     }
 
     private MeasurementUnitDto toDto(MeasurementUnit mu) {

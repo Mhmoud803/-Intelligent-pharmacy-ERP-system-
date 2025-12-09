@@ -1,4 +1,4 @@
-package com.erp.dto.warehouse;
+package com.erp.purchases.dto.warehouse;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -19,4 +19,3 @@ public class WarehouseRequestDTO {
     private String status;
     private Long rfqId; // ID of the created RFQ when request is approved
 }
-

@@ -13,7 +13,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/products")
+@RequestMapping("/api/products")
+@org.springframework.web.bind.annotation.CrossOrigin(origins = "*")
 public class ProductController {
 
     private final ProductService productService;
@@ -55,7 +56,7 @@ public class ProductController {
 
     @PatchMapping("/{productId}")
     public ProductDto updateProduct(@PathVariable Integer productId,
-                                    @Valid @RequestBody UpdateProductRequest request) {
+            @Valid @RequestBody UpdateProductRequest request) {
         return productService.updateProduct(productId, request);
     }
 
@@ -73,14 +74,14 @@ public class ProductController {
     @PostMapping("/{productId}/categories")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void addProductCategory(@PathVariable Integer productId,
-                                   @Valid @RequestBody AttachCategoryRequest request) {
+            @Valid @RequestBody AttachCategoryRequest request) {
         productService.addCategory(productId, request.categoryId());
     }
 
     @DeleteMapping("/{productId}/categories/{catId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void removeProductCategory(@PathVariable Integer productId,
-                                      @PathVariable Integer catId) {
+            @PathVariable Integer catId) {
         productService.removeCategory(productId, catId);
     }
 
@@ -92,24 +93,22 @@ public class ProductController {
     @PostMapping("/{productId}/ingredients")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void addOrUpdateProductIngredient(@PathVariable Integer productId,
-                                             @Valid @RequestBody UpsertProductIngredientRequest request) {
+            @Valid @RequestBody UpsertProductIngredientRequest request) {
         productService.addOrUpdateIngredient(productId, request.ingredientId(), request.amount());
     }
 
     @PatchMapping("/{productId}/ingredients/{ingredientId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void updateProductIngredient(@PathVariable Integer productId,
-                                        @PathVariable Integer ingredientId,
-                                        @Valid @RequestBody UpsertProductIngredientRequest request) {
+            @PathVariable Integer ingredientId,
+            @Valid @RequestBody UpsertProductIngredientRequest request) {
         productService.addOrUpdateIngredient(productId, ingredientId, request.amount());
     }
 
     @DeleteMapping("/{productId}/ingredients/{ingredientId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteProductIngredient(@PathVariable Integer productId,
-                                        @PathVariable Integer ingredientId) {
+            @PathVariable Integer ingredientId) {
         productService.removeIngredient(productId, ingredientId);
     }
 }
-
-

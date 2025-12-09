@@ -16,7 +16,8 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 
 @RestController
-@RequestMapping("/api/v1/batches")
+@RequestMapping("/api/batches")
+@org.springframework.web.bind.annotation.CrossOrigin(origins = "*")
 public class BatchController {
 
     private final BatchService batchService;
@@ -59,7 +60,7 @@ public class BatchController {
 
     @PatchMapping("/{batchId}")
     public BatchDto updateBatch(@PathVariable Integer batchId,
-                               @Valid @RequestBody UpsertBatchRequest request) {
+            @Valid @RequestBody UpsertBatchRequest request) {
         return batchService.update(batchId, request);
     }
 

@@ -59,7 +59,7 @@ public class IngredientService {
         if (request.active() != null) {
             ingredient.setActive(request.active());
         }
-        return toDto(ingredient);
+        return toDto(ingredientRepository.save(ingredient));
     }
 
     public void delete(Integer id) {

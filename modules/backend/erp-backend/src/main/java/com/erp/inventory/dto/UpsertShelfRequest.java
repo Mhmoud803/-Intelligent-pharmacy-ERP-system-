@@ -1,9 +1,7 @@
 package com.erp.inventory.dto;
 
-import jakarta.validation.constraints.NotNull;
-
 public record UpsertShelfRequest(
-        @NotNull Integer locationId,
+        Integer locationId,  // Optional: locationId comes from URL path in create endpoint
         Integer onHandQty,
         String dispatchMethod
 ) {

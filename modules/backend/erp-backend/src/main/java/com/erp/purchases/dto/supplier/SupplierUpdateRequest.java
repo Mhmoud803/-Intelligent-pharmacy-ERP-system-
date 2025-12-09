@@ -1,4 +1,4 @@
-package com.erp.dto.supplier;
+package com.erp.purchases.dto.supplier;
 
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
@@ -32,4 +32,3 @@ public class SupplierUpdateRequest {
     @Size(max = 10, message = "Currency must not exceed 10 characters")
     private String currency;
 }
-

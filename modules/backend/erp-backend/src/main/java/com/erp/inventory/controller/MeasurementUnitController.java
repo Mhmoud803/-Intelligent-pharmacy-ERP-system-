@@ -10,7 +10,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/measurement-units")
+@RequestMapping("/api/measurement-units")
+@org.springframework.web.bind.annotation.CrossOrigin(origins = "*")
 public class MeasurementUnitController {
 
     private final MeasurementUnitService measurementUnitService;

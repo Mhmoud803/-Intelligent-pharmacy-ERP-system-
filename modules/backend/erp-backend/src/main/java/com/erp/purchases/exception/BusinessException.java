@@ -1,8 +1,7 @@
-package com.erp.exception;
+package com.erp.purchases.exception;
 
 public class BusinessException extends RuntimeException {
     public BusinessException(String message) {
         super(message);
     }
 }
-

@@ -5,6 +5,8 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 
@@ -41,7 +43,8 @@ public class Supplier {
     @Column(name = "Currency", length = 30)
     private String currency;
 
-    @Convert(converter = com.erp.shared.config.SupplierStatusConverter.class)
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "active_status", columnDefinition = "supplier_active_status_t")
     private SupplierStatus activeStatus = SupplierStatus.ACTIVE;
 }

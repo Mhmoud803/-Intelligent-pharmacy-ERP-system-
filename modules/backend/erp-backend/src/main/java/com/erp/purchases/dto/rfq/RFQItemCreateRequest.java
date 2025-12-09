@@ -1,4 +1,4 @@
-package com.erp.dto.rfq;
+package com.erp.purchases.dto.rfq;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -22,4 +22,3 @@ public class RFQItemCreateRequest {
 
     private BigDecimal unitPrice;
 }
-

@@ -1,7 +1,7 @@
 package com.erp.purchases.controller.po;
 
-import com.erp.dto.rfq.PODTO;
-import com.erp.exception.ResourceNotFoundException;
+import com.erp.purchases.dto.rfq.PODTO;
+import com.erp.purchases.exception.ResourceNotFoundException;
 import com.erp.purchases.repository.PurchaseOrderRepository;
 import com.erp.purchases.entity.PurchaseOrder;
 import org.springframework.http.ResponseEntity;
@@ -48,4 +48,3 @@ public class PurchaseOrderController {
         return dto;
     }
 }
-

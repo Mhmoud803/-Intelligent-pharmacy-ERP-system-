@@ -10,7 +10,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1")
+@RequestMapping("/api")
+@org.springframework.web.bind.annotation.CrossOrigin(origins = "*")
 public class ShelfController {
 
     private final ShelfService shelfService;
@@ -27,7 +28,7 @@ public class ShelfController {
     @PostMapping("/locations/{locationId}/shelves")
     @ResponseStatus(HttpStatus.CREATED)
     public ShelfDto createShelf(@PathVariable Integer locationId,
-                                @Valid @RequestBody UpsertShelfRequest request) {
+            @Valid @RequestBody UpsertShelfRequest request) {
         return shelfService.create(locationId, request);
     }
 
@@ -38,7 +39,7 @@ public class ShelfController {
 
     @PatchMapping("/shelves/{shelfId}")
     public ShelfDto updateShelf(@PathVariable Integer shelfId,
-                               @Valid @RequestBody UpsertShelfRequest request) {
+            @Valid @RequestBody UpsertShelfRequest request) {
         return shelfService.update(shelfId, request);
     }
 

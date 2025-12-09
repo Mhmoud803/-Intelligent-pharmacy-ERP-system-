@@ -1,4 +1,4 @@
-package com.erp.dto.supplier;
+package com.erp.purchases.dto.supplier;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SupplierDTO {
-    private Long supplierId;
+    private Long id;
     private String supplierName;
     private String supplierPhone;
     private String supplierEmail;
@@ -19,4 +19,3 @@ public class SupplierDTO {
     private String currency;
     private String activeStatus;
 }
-

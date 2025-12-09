@@ -76,7 +76,8 @@ public class LocationService {
             location.setParentLocation(null);
         }
 
-        return toDto(location);
+        Location saved = locationRepository.save(location);
+        return toDto(saved);
     }
 
     public void delete(Integer locationId) {
