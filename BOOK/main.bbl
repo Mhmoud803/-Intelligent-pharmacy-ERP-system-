@@ -1,0 +1,188 @@
+\begin{thebibliography}{10}
+
+\bibitem{ibmEnterpriseResource}
+{E}nterprise {R}esource {P}lanning ({E}{R}{P}) {A}dvantages \& {D}isadvantages
+  | {I}{B}{M} --- ibm.com.
+\newblock
+  \url{https://www.ibm.com/think/insights/enterprise-resource-planning-advantages-disadvantages}.
+\newblock [Accessed 10-12-2025].
+
+\bibitem{dynatechconsultancyImplementationChallenges}
+{E}{R}{P} {I}mplementation {C}hallenges and {E}ffective {S}olutions -
+  {D}ynatech {S}ystems --- dynatechconsultancy.com.
+\newblock
+  \url{https://dynatechconsultancy.com/blog/erp-implementation-challenges-and-effective-solutions}.
+\newblock [Accessed 11-12-2025].
+
+\bibitem{ibmWhatIndustry}
+{W}hat is {I}ndustry 4.0 and how does it work? | {I}{B}{M} --- ibm.com.
+\newblock
+  \url{https://www.ibm.com/think/topics/industry-4-0#:~:text=Industry%204.0%2C%20which%20is%20synonymous,improve%20and%20distribute%20their%20products.}
+\newblock [Accessed 10-12-2025].
+
+\bibitem{Beleţ2017The}
+Teodor Beleţ and A.~Purcarea.
+\newblock The evolution of enterprise resource planning systems.
+\newblock {\em International Journal of Advanced engineering, Management and
+  Science}, 3:239942, 2017.
+
+\bibitem{box2015time}
+George E.~P. Box, Gwilym~M. Jenkins, Gregory~C. Reinsel, and Greta~M. Ljung.
+\newblock {\em Time Series Analysis: Forecasting and Control}.
+\newblock John Wiley \& Sons, 5 edition, 2015.
+
+\bibitem{breiman2001random}
+Leo Breiman.
+\newblock Random forests.
+\newblock {\em Machine Learning}, 45(1):5--32, 2001.
+
+\bibitem{Challa2024Harmony}
+Narayana Challa~Narayana Challa.
+\newblock Harmony in integration: Unveiling novel paradigms in erp
+  implementation and trends.
+\newblock {\em Journal of Technology and Systems}, 2024.
+
+\bibitem{chen2016xgboost}
+Tianqi Chen and Carlos Guestrin.
+\newblock Xgboost: A scalable tree boosting system.
+\newblock In {\em Proceedings of the 22nd ACM SIGKDD International Conference
+  on Knowledge Discovery and Data Mining}, pages 785--794. ACM, 2016.
+
+\bibitem{chopra2019supply}
+Sunil Chopra and Peter Meindl.
+\newblock {\em Supply Chain Management: Strategy, Planning, and Operation}.
+\newblock Pearson Education, 7 edition, 2019.
+
+\bibitem{croston1972forecasting}
+J.~D. Croston.
+\newblock Forecasting and stock control for intermittent demands.
+\newblock {\em Journal of the Operational Research Society}, 23(3):289--303,
+  1972.
+
+\bibitem{Dziembek2021Integrated}
+Damian Dziembek.
+\newblock Integrated erp-class management information systems – evolution,
+  current state and development directions.
+\newblock {\em Problemy Zarzadzania - Management Issues}, 2021.
+
+\bibitem{hochreiter1997long}
+Sepp Hochreiter and Jürgen Schmidhuber.
+\newblock Long short-term memory.
+\newblock {\em Neural Computation}, 9(8):1735--1780, 1997.
+
+\bibitem{hyndman2018forecasting}
+Rob~J. Hyndman and George Athanasopoulos.
+\newblock {\em Forecasting: Principles and Practice}.
+\newblock OTexts, 2 edition, 2018.
+
+\bibitem{Jacobs2007Enterprise}
+F.~Jacobs and F.~Weston.
+\newblock Enterprise resource planning (erp)—a brief history.
+\newblock {\em Journal of Operations Management}, 25:357--363, 2007.
+
+\bibitem{MLOptimizationComprehansiveReview}
+Zainab~Nathim Jawad and Villanyi Balazs.
+\newblock Machine learning‐driven optimization of enterprise resource
+  planning (erp) systems: a comprehensive review.
+\newblock \url{https://doi.org/10.1186/s43088-023-00460-y}, 2024.
+\newblock [Accessed 10-12-2025].
+
+\bibitem{Kenge2020A}
+R.~Kenge and Z.~Khan.
+\newblock A research study on the erp system implementation and current trends
+  in erp.
+\newblock {\em Shanlax International Journal of Management}, 2020.
+
+\bibitem{Kumar2025An}
+Kiran Kumar, Mandula Samuel, Krishnamoorthy Selvaraj, and S.~Lakshmanan.
+\newblock An assessment on enterprise resource planning using weighted sum
+  method.
+\newblock {\em Computer Science, Engineering and Technology}, 2025.
+
+\bibitem{syscomgsWhatTwoTier}
+marikotagala.
+\newblock {W}hat is {T}wo-{T}ier {E}{R}{P}?: {W}hat it is, why it’s growing
+  in popularity, and who should adopt it - {S}{Y}{S}{C}{O}{M}
+  {G}{L}{O}{B}{A}{L} {S}{O}{L}{U}{T}{I}{O}{N}{S} --- syscomgs.com.
+\newblock \url{https://syscomgs.com/en/blog-two-tier-erp/}.
+\newblock [Accessed 10-12-2025].
+
+\bibitem{Menon2019Complexity}
+Sreekumar~A. Menon.
+\newblock Complexity theory: Insights from a canadian erp project
+  implementation.
+\newblock {\em EngRN: Operations Research (Topic)}, 2019.
+
+\bibitem{Menon2019Critical}
+Sreekumar~A. Menon, Marc Muchnick, C.~Butler, and Tony Pizur.
+\newblock Critical challenges in enterprise resource planning (erp)
+  implementation.
+\newblock {\em International Journal of Business and Management}, 2019.
+
+\bibitem{Morawiec2023ERP}
+Patryk Morawiec and Anna Sołtysik-Piorunkiewicz.
+\newblock Erp system development for business agility in industry 4.0—a
+  literature review based on the toe framework.
+\newblock {\em Sustainability}, 2023.
+
+\bibitem{top10erpUnderstandingModules}
+Christina Morrison.
+\newblock {U}nderstanding {E}{R}{P} {M}odules --- top10erp.org.
+\newblock \url{https://www.top10erp.org/blog/erp-modules}, 2025.
+\newblock [Accessed 10-12-2025].
+
+\bibitem{NetSuite.com}
+NetSuite.com.
+\newblock What is erp?
+
+\bibitem{Rashid2002The}
+M.~A. Rashid and Jon~David Patrick.
+\newblock The evolution of erp systems: A historical perspective.
+\newblock pages 1--16, 2002.
+
+\bibitem{Riyas2021Exploring}
+M.~N. Riyas.
+\newblock Exploring the challenges of implementation of enterprise resource
+  planning in small and medium enterprises.
+\newblock {The International Journal of Business \& Management}, 2021.
+
+\bibitem{saaty1980analytic}
+Thomas~L. Saaty.
+\newblock {\em The Analytic Hierarchy Process: Planning, Priority Setting,
+  Resource Allocation}.
+\newblock McGraw-Hill, 1980.
+
+\bibitem{SAP_ERP_introduction}
+sap.com.
+\newblock How does erp work?
+
+\bibitem{Sheik2020Enterprise}
+P.~Sheik and M.~M. Sulphey.
+\newblock Enterprise resource planning (erp) as a potential tool for
+  organizational effectiveness.
+\newblock {\em Webology}, 17:317--327, 2020.
+
+\bibitem{silver1998inventory}
+Edward~A. Silver, David~F. Pyke, and Rein Peterson.
+\newblock {\em Inventory Management and Production Planning and Scheduling}.
+\newblock John Wiley \& Sons, 3 edition, 1998.
+
+\bibitem{Szelagowski2023PAVING}
+Marek Szelągowski, Justyna Berniak‐Woźny, Audrone Lupeikiene, and Piotr
+  Senkus.
+\newblock Paving the way for tomorrow: The evolution of erp and bpms systems.
+\newblock {\em Scientific Papers of Silesian University of Technology.
+  Organization and Management Series}, 2023.
+
+\bibitem{taylor2018forecasting}
+Sean~J. Taylor and Ben Letham.
+\newblock Forecasting at scale.
+\newblock {\em The American Statistician}, 72(1):37--45, 2018.
+
+\bibitem{who_gdp}
+{World Health Organization}.
+\newblock {\em WHO Good Distribution Practices for Pharmaceutical Products}.
+\newblock Number 992 in WHO Technical Report Series. World Health Organization,
+  2015.
+
+\end{thebibliography}
