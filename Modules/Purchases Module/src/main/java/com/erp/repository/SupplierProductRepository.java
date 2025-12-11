@@ -13,3 +13,5 @@ public interface SupplierProductRepository extends JpaRepository<SupplierProduct
     List<SupplierProduct> findByProductId(Integer productId);
 }
 
+
+

@@ -12,3 +12,5 @@ public interface SupplierQuotationRepository extends JpaRepository<SupplierQuota
 }
 
 
+
+
