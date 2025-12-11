@@ -1,0 +1,64 @@
+This is BibTeX, Version 0.99d
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+Reallocating 'name_of_file' (item size: 1) to 23 items.
+A level-1 auxiliary file: Preamble/Frontpage.aux
+Reallocating 'name_of_file' (item size: 1) to 22 items.
+A level-1 auxiliary file: Chapter1/Chapter1.aux
+Reallocating 'name_of_file' (item size: 1) to 22 items.
+A level-1 auxiliary file: Chapter2/Chapter2.aux
+Reallocating 'name_of_file' (item size: 1) to 6 items.
+The style file: plain.bst
+Reallocating 'name_of_file' (item size: 1) to 13 items.
+Database file #1: bibliography.bib
+Repeated entry---line 96 of file bibliography.bib
+ : @article{Dziembek2021Integrated
+ :                                ,
+I'm skipping whatever remains of this entry
+Warning--I didn't find a database entry for "SAP"
+Warning--to sort, need author or key in ibmWhatIndustry
+Warning--to sort, need author or key in ibmEnterpriseResource
+Warning--to sort, need author or key in dynatechconsultancyImplementationChallenges
+Warning--empty journal in Rashid2002The
+You've used 32 entries,
+            2118 wiz_defined-function locations,
+            685 strings with 9676 characters,
+and the built_in function-call counts, 8373 in all, are:
+= -- 814
+> -- 353
+< -- 3
++ -- 147
+- -- 110
+* -- 460
+:= -- 1424
+add.period$ -- 99
+call.type$ -- 32
+change.case$ -- 149
+chr.to.int$ -- 0
+cite$ -- 36
+duplicate$ -- 334
+empty$ -- 715
+format.name$ -- 110
+if$ -- 1766
+int.to.chr$ -- 0
+int.to.str$ -- 32
+missing$ -- 30
+newline$ -- 164
+num.names$ -- 58
+pop$ -- 202
+preamble$ -- 1
+purify$ -- 119
+quote$ -- 0
+skip$ -- 242
+stack$ -- 0
+substring$ -- 363
+swap$ -- 47
+text.length$ -- 3
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 116
+warning$ -- 4
+while$ -- 74
+width$ -- 34
+write$ -- 332
+(There was 1 error message)

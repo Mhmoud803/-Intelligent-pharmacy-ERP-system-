@@ -1,0 +1,173 @@
+% !TEX root =  ../main.tex
+
+\chapter{Introduction}
+
+
+%To make a call to the introduction, put \ref{sec:Introduction}. Overleaf can auto-fill it for you
+
+Pharmacies face complex challenges in stock management, medicine safety and deficiencies that directly impact patient safety and also business profitability, these issues consists of expired medicines and the bad management of the near expiry date medicines, inaccurate stock records that happen because of the clerk fault or some human mistakes, sudden stock-outs of essential drugs, poor stock visibility and manageability between multiple branch inventories and inefficient manual procurement orders. Unlike ordinary retail systems, Pharmacies must maintain safety stock for emergencies, monitor product batches and expiration dates, manage medications under stringent regulatory requirements, and guarantee ideal storage conditions like temperature-controlled zones.
+
+To solve these present problems in the pharmacies systems, our team is developing a Smart ERP System an intelligent solution that is specifically design for pharmaceutical management, the system integrates key pharmacy functionalities like inventory management, procurement, reporting analytics and anomaly detection.
+
+The system constantly analyzing branch stock, predicting future medicine demand using AI forecasting and automatically generates replenishment requests before stock shortages or expiration date. It also make a smart decision of the best warehouse to request a stocks from based on some factors like distance and regular stocks in this warehouse. There is also vendor selections AI decision making which selects the best vendor to make a purchase order from. It also automates the stocktakings operations to avoid any conflict of the recorded data and the real items in the inventory.
+
+By automating the workflow of the system and storing the data in an unified database pharmcies can eliminate data redundancy, minimize medicine waste, reduce financial losses, and ensure continuous medicine availability. With real-time dashboards , smart alerts and periodic reports that enhance decision making and controllability of the system with also making it more efficient.
+\section{Problem Statement}
+Modern pharmacies struggle with inventory management, stock transfers and important stock shortages. The most critical problem is the inability to accurately monitor and manage medicines, batches and enforce a expiry control technique that comply with health regulations that enforced by organizations like Ministry of Health with maximizing the profit for the business.
+Pharmacies face some critical problems:
+\begin{itemize}
+    \item Essential Drug Stock-outs: manual stock monitoring and reordering cause shortages of high demand or emergency medicines
+    \item Lack of Batch and Lot Traceability: Without structured batch records pharmacies cannot track which items came from which supplier, warehouse, or branch, the process of prioritize batches and transfers become very challenging.
+    \item Inaccurate stock records and manual errors: the mismatch between the recorded amount of stock on the system and the real items in the inventory become a real problem.
+    \item Poor Multi-Brach management: the managers can’t see the other branches stocks and can’t order stocks form near warehouses.
+    \item Manual Procurement Process: pharmacists spend a lot of time comparing supplier prices and following up purchased orders and handling invoices.
+    \item Expiry Stock Management: medicines are stored for long times automated expiry tracing and prioritization is necessary for the pharmacies to cut the losses form the expired stocks. 
+\end{itemize}
+
+\section{Suggested Solution}
+Our suggested solution is to implement a pharmacy ERP system tailored to address the challenges faced by pharmacies in managing their operations. Our Pharmacy ERP system will integrate and automate key business functions while providing real-time visibility, scalability, and flexibility.
+The pharmacy ERP system will encompass the following features and components:
+\begin{itemize}
+    \item Comprehensive Integration: The system will centralize data and process of the pharmacyinto a single integrated platform to eliminate data silos and inaccuracies.
+    \item Streamlined Processes: By automating workflows and standardizing processes, the ERP system will enhance efficiency and reduce manual errors.
+    \item Enhanced Visibility and Control: Real-time analytics and reporting capabilities will provide pharmacists with the visibility and control needed to make informed decisions, optimize performance, and reduce losses.
+    \item Scalability and Flexibility: The system will be designed to accommodate growth and changes in pharmacy business requirements, ensuring scalability and flexibility over time.
+\end{itemize}
+
+
+\section{Project scope}
+In this project, we will design and implement an ERP system tailored for pharmacies’ business processes. We will implement the inventory and supply chain module from scratch while integrating with Odoo modules, including POS (sales and refunds) and Accounting. We are also including AI  and analytics features in the system, including \textbf{predictive demand forecasting} for purchasing new stock, \textbf{Supplier management optimization}, stock movement performance analysis, and expiry analysis.
+
+The \textbf{custom-made inventory module} includes: batch tracking, expiry monitoring, physical stocktakings’  creation and management, products’ details, movement history, stock evaluation, stock levels in different locations, safety and cycle stock management, AI-driven demand forecasting, replenishment requests, locations (warehouses and branches) creation and management, product categories creation and management, measurement units management, notebook of deficiencies for low stock tracking, and integration with POS and supply chain modules.
+
+The \textbf{custom-made supply chain module} includes: PO (Purchase Order) creation and management, supplier management, AI-driven supplier selection optimization, return management, automatic or semi-automatic replenishment, internal transfer management, integration with inventory and accounting modules.
+
+The project will not include or provide: HR or CRM modules, a mobile application, a full odoo replacement, or advanced clinical decision support (eg. drug interactions).
+
+\section{Project aim \& objectives}
+The aim of this project is to design and implement an ERP system tailored specifically for pharmacies. The system integrates custom-built inventory and supply chain modules with Odoo modules to provide a pharmacy digital solution. The solution aims to reduce expired products’ clearances and stockouts, optimize stock levels, and provide AI forecasting aiding procurement.
+
+The project also aims to facilitate the transactions between branches and warehouses and each other, make the business processes easier and synchronized among all the branches and the warehouses as it provides one source of truth that is shown to all the employees with different privileges depending on the role. It aims to help pharmacies either they were small (one or two branches) by eliminating the old ways of dealing with notebooks, or a big franchise (many branches with multiple warehouses) by synchronizing and streamlining the processes among all of them.
+
+Technical objectives include designing and implementing the ERP as a \textbf{single monolithic spring-boot} application using \textbf{React.js frontend}, building a \textbf{PostgreSQL database}, using \textbf{REST APIs} for integration with odoo modules and connecting the react frontend with spring-boot backend, and training \textbf{machine learning models} for demand forecasting and supplier management optimization.
+
+
+
+
+\section{Project Methodology}
+This project adopts a structured and iterative methodology to ensure that the Smart ERP System is developed efficiently , accurately, and in alignment with evolving requirements.
+The methodology defines how the project was planned, analyzed, designed , implemented and tested.
+
+\subsection{Software Development Methodology}
+A software development methodology provides a framework for planning , organizing and controlling the development life cycle, Because ERP systems typically  involve changing requirements , integration between modules , and continues validation from stakeholders , a flexible and adaptive methodology is required .
+
+Traditional models such as the \textbf{Waterfall} approach offer sequential phases but lack adaptability needed for enterprise systems, Therefore, the project utulizes an iterative and incremental approach that allows continues refinement and validation.
+
+\subsection{Agile-Scrum Framework}
+The \textbf{Agile-Scrum framework} was selected due to its emphasis on:
+\begin{itemize}
+    \item \textbf{Iterative development} through short sprints.
+    \item \textbf{Continues feedback} from supervisors .
+    \item \textbf{Incremental delivery} of system modules.
+    \item \textbf{Adaptability} to changing project requirements.
+\end{itemize}
+
+Scrum divides the project into time-boxed iterations called \textit{sprints}, each focusing on a specific module such as authentication , inventory, purchases or AI forecasting. At the end of every sprint, a review meeting ensure that deliverables meet expectaions before moving forward.
+
+The main roles involved in the development process according to the Scrum model are:
+\begin{itemize}
+    \item Product Owner: takes care of the end user’s interests.
+    \item Scrum Master: Ensures that the Scrum framework is followed. They also help remove any impediments that hinder the Development Team's progress.
+    \item Development Team: Its main tasks are programming, analysis, testing, etc.
+\end{itemize}
+
+\subsection{Phases of Scrum Model} 
+The Scrum framework consists of several phases, which together form the iterative
+development process, these phases include:
+\begin{itemize}
+\item Product Backlog Creation: The Product Owner collaborates with stakeholders to
+create and prioritize the Product Backlog, which is a prioritized list of all desired
+work on the project.
+\item Sprint Planning and Sprint Backlog Creation: At the beginning of each Sprint,
+the Scrum Team conducts a Sprint Planning meeting to select items from the Product
+Backlog to work on during the Sprint. The selected items are then broken down into
+tasks, and the Development Team creates the Sprint Backlog, a list of tasks to be
+completed during the Sprint.
+\item Working on the Sprint: During the Sprint, the Development Team works on the
+tasks identified in the Sprint Backlog. They collaborate to implement the selected
+Product Backlog items and deliver a potentially shippable product Increment by the
+end of the Sprint.
+
+\item Product Increment and Sprint Review: At the end of the Sprint, the Scrum Team
+holds a Sprint Review meeting to inspect the Increment and gather feedback from
+stakeholders. The Increment is demonstrated, and stakeholders provide input that
+informs future Sprint planning.
+
+\item Retrospective and Next Sprint Planning: Following the Sprint Review, the Scrum
+Team conducts a Sprint Retrospective meeting to reflect on the Sprint process and
+identify opportunities for improvement. Based on the outcomes of the Retrospective,
+the team plans the next Sprint, selecting new items from the Product Backlog to
+work on.
+\end{itemize}
+
+\newpage
+\subsection{Project Plan}
+\begin{table}[h]
+\centering
+    
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|c|p{4cm}|p{4cm}|p{4cm}|}
+\hline
+\textbf{\#} & \textbf{Sprint} & \textbf{Dates}  & \textbf{Deliverables} \\ \hline
+
+1 & System Analysis 
+  & 20/10/2025 -- 7/11/2025 
+
+  & Event table, UI mockups, requirement analysis \\ \hline
+
+
+2 & System Design 
+  & 15/11/2025 -- 28/11/2025 
+  & Database schema, frontend designs \\ \hline
+
+3 & Implementation (I) 
+  & 29/11/2025 -- 19/12/2025 
+  & Working prototypes of core modules \\ \hline
+4 & Implementation (II) 
+  & 17/1/2026 -- 6/2/2026 
+  & Last version of modules, module testing \\ \hline
+
+5 & Odoo Integration 
+  & 7/2/2026 -- 27/2/2026 
+  & Integrated ERP prototype \\ \hline
+
+6 & Enhancement 
+  & 28/2/2026 -- 27/3/2026 
+  & Competitive features, enhanced ERP behavior \\ \hline
+
+7 & Testing \& Validation (I) 
+  & TBD 
+  & Test reports, validated modules \\ \hline
+
+8 & Testing \& Validation (II) 
+  & TBD 
+  & Final tested system \\ \hline
+
+9 & Documentation \& Delivery 
+  & Until 30/5/2026 
+  & Submission-ready ERP system \\ \hline
+
+\end{tabular}
+\end{table}
+% \end{center}
+
+\section{Summary}
+This chapter introduced the motivation, scope, and objectives of the Smart Pharmacy ERP System project. It highlighted the critical challenges faced by modern pharmacies, including stock-outs, inaccurate inventory records, manual procurement processes, lack of batch traceability, and inefficient multi-branch management. 
+
+The chapter presented the proposed solution: a custom ERP system integrating inventory and supply chain modules with Odoo, enhanced with AI-driven demand forecasting, supplier optimization, and analytics for efficient stock management. Key features include batch and expiry tracking, automated replenishment, integration with sales and accounting, and real-time dashboards to enhance decision-making and operational efficiency.
+
+The project methodology was discussed, emphasizing an iterative, Agile-Scrum approach to ensure continuous feedback, incremental delivery, and adaptability to changing requirements. The roles of Product Owner, Scrum Master, and Development Team were defined, along with the phases of Scrum from backlog creation to sprint planning, development, review, and retrospective.
+
+Finally, a detailed project plan was presented, outlining the timeline for system analysis, design, implementation, integration, enhancement, testing, and documentation, providing a structured roadmap for achieving the project objectives efficiently.
+
+
