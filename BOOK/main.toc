@@ -45,17 +45,43 @@
 \contentsline {subsubsection}{Alignment with Business Strategy}{14}{section*.30}%
 \contentsline {subsection}{\numberline {2.1.6}Conclusion}{14}{subsection.2.1.6}%
 \contentsline {section}{\numberline {2.2}Pharmacy Workflow \& Regulations}{14}{section.2.2}%
-\contentsline {section}{\numberline {2.3}Inventory Management Literature}{14}{section.2.3}%
-\contentsline {section}{\numberline {2.4}Supply Chain \& Forecasting Literature}{14}{section.2.4}%
-\contentsline {subsection}{\numberline {2.4.1}Procurement Lifecycle and Event-Driven Architecture}{15}{subsection.2.4.1}%
-\contentsline {subsection}{\numberline {2.4.2}Supplier Selection and Performance Evaluation Framework}{16}{subsection.2.4.2}%
-\contentsline {subsection}{\numberline {2.4.3}Demand Forecasting: Methods, Architecture, and Implementation}{16}{subsection.2.4.3}%
-\contentsline {subsection}{\numberline {2.4.4}Machine Learning Architecture for the Pharmacy ERP Forecasting Module}{17}{subsection.2.4.4}%
-\contentsline {subsection}{\numberline {2.4.5}Safety Stock and Reorder Point Optimization}{18}{subsection.2.4.5}%
-\contentsline {subsection}{\numberline {2.4.6}Inventory Anomaly Detection and Delivery-Date Prediction}{18}{subsection.2.4.6}%
-\contentsline {subsection}{\numberline {2.4.7}Inventory Performance Metrics and KPI Dashboards}{19}{subsection.2.4.7}%
-\contentsline {subsection}{\numberline {2.4.8}Smart Warehouse Selection and Multi-Node Optimization}{19}{subsection.2.4.8}%
-\contentsline {subsection}{\numberline {2.4.9}Integration: Forecasts, Replenishment, and Procurement Orchestration}{20}{subsection.2.4.9}%
-\contentsline {subsection}{\numberline {2.4.10}Data Governance, Compliance, and Auditability}{20}{subsection.2.4.10}%
-\contentsline {subsection}{\numberline {2.4.11}Practical Considerations and Deployment Realities}{21}{subsection.2.4.11}%
-\contentsline {section}{\numberline {2.5}Related Works \& Research Gaps}{21}{section.2.5}%
+\contentsline {subsection}{\numberline {2.2.1}Role of Pharmacists and Pharmacy Managers}{14}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}Types of Stock in Pharmacies}{15}{subsection.2.2.2}%
+\contentsline {subsection}{\numberline {2.2.3}Pharmacy Inventory Pain Points}{15}{subsection.2.2.3}%
+\contentsline {subsection}{\numberline {2.2.4}Regulatory Compliance}{16}{subsection.2.2.4}%
+\contentsline {subsection}{\numberline {2.2.5}Addressing Egyptian Market Issues}{16}{subsection.2.2.5}%
+\contentsline {section}{\numberline {2.3}Inventory Management Literature}{17}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Methods of Inventory Management}{17}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Evaluation Of Inventory Management}{18}{subsection.2.3.2}%
+\contentsline {subsection}{\numberline {2.3.3}Factors Affecting Inventory Management }{18}{subsection.2.3.3}%
+\contentsline {subsection}{\numberline {2.3.4}The Role Of Information Technology In Inventory Management}{19}{subsection.2.3.4}%
+\contentsline {section}{\numberline {2.4}Supply Chain \& Forecasting Literature}{21}{section.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}Procurement Lifecycle and Event-Driven Architecture}{21}{subsection.2.4.1}%
+\contentsline {subsection}{\numberline {2.4.2}Supplier Selection and Performance Evaluation Framework}{22}{subsection.2.4.2}%
+\contentsline {subsection}{\numberline {2.4.3}Demand Forecasting: Methods, Architecture, and Implementation}{23}{subsection.2.4.3}%
+\contentsline {subsection}{\numberline {2.4.4}Machine Learning Architecture for the Pharmacy ERP Forecasting Module}{23}{subsection.2.4.4}%
+\contentsline {subsection}{\numberline {2.4.5}Safety Stock and Reorder Point Optimization}{24}{subsection.2.4.5}%
+\contentsline {subsection}{\numberline {2.4.6}Inventory Anomaly Detection and Delivery-Date Prediction}{25}{subsection.2.4.6}%
+\contentsline {subsection}{\numberline {2.4.7}Inventory Performance Metrics and KPI Dashboards}{25}{subsection.2.4.7}%
+\contentsline {subsection}{\numberline {2.4.8}Smart Warehouse Selection and Multi-Node Optimization}{26}{subsection.2.4.8}%
+\contentsline {subsection}{\numberline {2.4.9}Integration: Forecasts, Replenishment, and Procurement Orchestration}{26}{subsection.2.4.9}%
+\contentsline {subsection}{\numberline {2.4.10}Data Governance, Compliance, and Auditability}{27}{subsection.2.4.10}%
+\contentsline {subsection}{\numberline {2.4.11}Practical Considerations and Deployment Realities}{27}{subsection.2.4.11}%
+\contentsline {section}{\numberline {2.5}Related Works \& Research Gaps}{28}{section.2.5}%
+\contentsline {subsection}{\numberline {2.5.1}Competitor Review}{28}{subsection.2.5.1}%
+\contentsline {subsubsection}{Odoo 19}{29}{section*.31}%
+\contentsline {subsubsection}{ERPNext}{29}{section*.32}%
+\contentsline {subsubsection}{Aumet}{30}{section*.33}%
+\contentsline {subsubsection}{Daftra}{30}{section*.34}%
+\contentsline {subsection}{\numberline {2.5.2}Expanded Research Gap}{30}{subsection.2.5.2}%
+\contentsline {subsubsection}{Gap 1: Lack of Pharmacy-Specific ERP Architecture}{30}{section*.35}%
+\contentsline {subsubsection}{Gap 2: Lack of Predictive Expiry Risk Modelling}{30}{section*.36}%
+\contentsline {subsubsection}{Gap 3: Inadequate AI-Based Demand Forecasting}{31}{section*.37}%
+\contentsline {subsubsection}{Gap 4: Underdeveloped Vendor Performance Intelligence}{31}{section*.38}%
+\contentsline {subsubsection}{Gap 5: Absence of Explainable AI (XAI) for Decision-Making}{31}{section*.39}%
+\contentsline {subsubsection}{Gap 6: Weak Compliance With National Healthcare Regulations}{31}{section*.40}%
+\contentsline {subsubsection}{Gap 7: Missing End-to-End Pharmaceutical Traceability}{31}{section*.41}%
+\contentsline {subsubsection}{Gap 8: Limited Accessibility in Emerging Markets}{31}{section*.42}%
+\contentsline {subsubsection}{Gap 9: Lack of Data-Driven Purchasing Automation}{31}{section*.43}%
+\contentsline {subsubsection}{Gap 10: Insufficient Operational Risk Analytics}{31}{section*.44}%
+\contentsline {subsection}{\numberline {2.5.3}Summary}{31}{subsection.2.5.3}%

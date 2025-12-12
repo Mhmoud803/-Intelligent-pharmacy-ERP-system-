@@ -27,7 +27,7 @@ ERP systems have three main types of deployment, each of them has its benefits a
 \textbf{On-premises ERP}: It is the traditional deployment method for ERP which gives the business the highest level of control. It is installing the system directly on the business's devices. Although it gives total control to the business, it burdens it with installation and maintenance. 
 \cite{SAP_ERP_introduction} \\
 \textbf{Two-tier ERP}: This type of deployment is useful in a business that wants different versions of the system for different regions or branches. For example, in a multi-regional corporation, the tier 1 ERP may be the primary ERP system at the headquarters, and the tier 2 ERP would be the cloud-based system at the branches or subsidiaries which will have local functionalities tailored to their needs. It helps to provide localized features to support specific regions' or branches' needs.  \cite{syscomgsWhatTwoTier}  \\
-\textbf{Hybrid ERP}: It combines the on-premises and cloud deployment to give the company the flexibility to choose for each application. \cite{SAP} \\
+\textbf{Hybrid ERP}: It combines the on-premises and cloud deployment to give the company the flexibility to choose for each application. \cite{SAP_ERP_introduction} \\
 
 
 \subsection{ERP system modules}
@@ -151,9 +151,195 @@ The background stated in the previous section establishes the foundational conce
 
 
 
-\section{Pharmacy Workflow \& Regulations}
 
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Pharmacy Workflow \& Regulations}
+The pharmacy business is a combination of medical practice and retail delivery. Moreover, they need to act as commercial entities, balancing clinical safety with business goals. As a result, the pharmacy business process 
+stream encompasses supply and dispensary procedures, ranging from purchasing, stock management, and control to sales, payment, and delivery of charged or reimbursed clinical services. International recommendations and published 
+works indicate that integrating clinical activities with business operations is necessary for the long-term 
+viability of pharmacy practice and to achieve.
+ERP systems unify diverse business processes such as inventory management, order processing, and financial reporting into a centralized platform, enhancing data consistency and decision-making across pharmacy operations. In healthcare and pharmacy, ERP adoption streamlines workflows, automates routine tasks, and improves resource utilization.\cite{Khaing2024AI-Enhanced}
+
+\subsection{Role of Pharmacists and Pharmacy Managers}
+\begin{itemize}
+	\item \textbf{Pharmacists:} the person is responsible for dispensing medications, providing patient counselling, ensuring medication safety, and supporting public health initiatives. Their roles have expanded to include clinical care, medication management, and leadership within healthcare teams. \cite{Albanese2010Scope} 
+	\item \textbf{Pharmacy Managers:} oversee business operations, including human resources, financial management, marketing, inventory control, and compliance with regulations. They are tasked with planning, organizing, leading, and controlling all aspects of the pharmacy to ensure productivity and service quality. Effective management requires skills in staff supervision, financial planning, and workflow optimization \cite{Al-Arifi2013The}
+	\item \textbf{Leadership and Management Competencies:} Strong leadership and management skills are linked to higher work satisfaction and improved pharmacy performance. Training in these areas is increasingly recognized as vital for both pharmacists and managers \cite{Zeineddine2023The}
+\end{itemize}
+\subsection{Types of Stock in Pharmacies}
+Pharmacies manage several distinct types of stock to ensure medicine availability, cost efficiency, and patient safety. The main stock types include cycle stock, safety stock, anticipatory stock, and additional categories relevant to pharmacy operations.
+
+\textbf{Cycle Stock.}
+Cycle stock refers to the regular inventory needed to meet expected demand between replenishments. It represents the portion of inventory that is routinely consumed and restocked during normal pharmacy operations. Proper management of cycle stock helps pharmacies avoid shortages and excess inventory, ensuring efficient daily workflow \cite{Kelle2012Pharmaceutical,Nugraha2024Analysis}.
+
+\medskip
+
+\textbf{Safety Stock.}
+Safety stock is additional inventory held as a buffer against uncertainties in demand or supply, such as unexpected increases in prescriptions or supplier delays. Determining the optimal level of safety stock is essential to prevent stockouts while minimizing carrying costs. Pharmacies use various statistical and data-driven methods to estimate safety stock, often accounting for demand variability and lead time uncertainty \cite{Gonçalves2020Operations,Yamazaki2016An}.
+
+\medskip
+
+\textbf{Anticipatory Stock.}
+Anticipatory stock is inventory procured in advance in preparation for expected demand spikes or potential supply disruptions, such as seasonal illness periods or predicted shortages. It is managed using forecasting models and scenario planning to ensure readiness for unusual events \cite{Nugraha2024Analysis}.
+
+\medskip
+
+\textbf{Deadstock.}
+Deadstock refers to items that remain unsold or unused for prolonged periods (e.g., more than three months). This category of inventory creates a risk of wastage and financial loss \cite{Dewi2020Achieving}.
+
+\medskip
+
+\textbf{Overstock/Understock.}
+Overstock occurs when inventory levels exceed what is optimally required, whereas understock refers to insufficient inventory to meet demand. Both situations negatively affect pharmacy operations and patient care  \cite{Dewi2020Achieving,Nugraha2024Analysis}.
+
+\medskip
+
+\textbf{Normal Stock.}
+Normal stock refers to inventory maintained within ideal operating levels—neither excessive nor insufficient \cite{Dewi2020Achieving}.
+\subsection{Pharmacy Inventory Pain Points}
+All the pharmacies around the world faces challenges in inventory management, specifically monitoring drug expiry, batch tracking, and meeting regulatory requirements. These weak points can cause a big financial losses, patient safety risks, and operational inefficiency. \\
+\textbf{Expiry Management}
+expired medication are a major cause of wastage and financial loss in pharmacies. Key problems:
+\begin{itemize}
+	\item big amounts of expired stock due to overstocking that is mainly because of poor demand forecasting, and bad rotation of batches.
+	\item Manual tracking increases the risk of human error, leading to expired drugs remaining on shelves and potential patient harm.
+	\item Automated systems and regular audits,includes automatic expiry alerts and barcode scanning, which helps significantly in managing near expiry stocks.
+\end{itemize}
+\textbf{Batch Tracking}\\
+Batch tracking is mainly used in:
+\begin{itemize}
+	\item Ensuring traceability in case of recalls or adverse events.
+	\item Managing stock rotation and identifying specific batches nearing expiry to be used or moved.
+	\item Regulatory compliance, as authorities often require detailed batch records for controlled substances and high-risk medications.  \cite{Devi2025Pharmatrack,Friday2025Automated}
+\end{itemize}
+\subsection{Regulatory Compliance}
+Pharmacies must comply with strict regulations on storage, dispensing, and documentation:
+\begin{itemize}
+	\item Adherence to Good Pharmacy Practice (GPP), Good Manufacturing Practice (GMP), and local drug laws is mandatory
+	\item Compliance challenges include maintaining accurate records, ensuring secure storage, and regular staff training.
+	\item Automated inventory systems help generate compliance reports, monitor controlled substances, and support audits.
+\end{itemize}
+\subsection{Addressing Egyptian Market Issues}
+\textbf{Medicine shortages \& supply chain fluctuations: }\\
+In Egyptian market medicine shortages is directly affected by the process of importing medicines, supply chain disruptions, and regulatory challenges. Studies highlighted that digitization helped in redistribute the excess stock and reduce the expiry-related losses, and improve the supply chain sustainability\cite{Hammam2024The}, However some persistent issues such as late deliveries, dependency on external partners, and poor stock management remain a big problem emphasizing the need for a robust management system.\\
+\textbf{Expiry Management and Drug Batches: }\\
+Manual tracking of expiry dates is error-prone and inefficient, automated ERP modules for expiry detection, batch tracking and alert systems have shown a major improvements and preventing errors like expired medicines reaching patients.\\
+\textbf{E-Invoicing and Regulatory Compliance: }\\
+Although there is an undeniable potential for benefits from the implementation of ERP and digitalization in Egypt, there are a number of obstacles including lack of funds, inadequate education, and lack of ownership. Recommendations include improving digital literacy among pharmacy employees, incorporating ERP and digital supply chain management in pharmacy education, and bringing laws on compulsory use of digital inventory and batch tracking.\cite{Hammam2024The,Micheel2022The}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Inventory Management Literature}
+In pharmacy operations, inventory is referred to as the stock of pharmaceutical products retained to meet future demand. Inventory represents the largest asset in pharmacy practice, and its value continues to rise because of the growth in variety and cost of pharmaceutical products. From both financial and operational perspectives,  efficient inventory management plays a great role in pharmacy practice. Inventory management aims at reducing procurement and carrying costs, while maintaining an effective stock of products to satisfy customer and prescriber demands. This section reviews methods of inventory management in pharmacy practice, and highlights approaches by which the process of inventory management is evaluated. Factors affecting inventory management, including the role of information technology, are summarized.
+\subsection{Methods of Inventory Management}
+Inventory  management  is  defined  as  the  continuing “process  of  planning, organizing and controlling  inventory” that aims at “minimizing the  investment  in  inventory  while balancing  supply  and  demand”.\\
+\\There are three methods used in pharmacy to manage inventory: the visual method, the periodic method, and the perpetual method. The visual method implies the pharmacist  (or other designated personnel)to visually compare the stock on hand with a listing of the amount of products that should be carried. The pharmacist places a purchasing order when the stock number falls below the desired listed amount. The periodic method requires the pharmacist to count the stock and compare it with a listing of minimum desired level of the inventory on a regular basis at predetermined periods of time. When the quantities fall below the minimum amount, the products are ordered. The perpetual inventory management method is the commonest method in industrialized countries, and it is the most efficient method to manage pharmacy inventory.  It involves a computerized system that monitors the inventory at all times on a continuous systematic basis. In this system, the inventory on hand is entered into the computer software, and the appropriate amount of products is automatically reduced from the inventory when a prescription or medication order is filled.\\
+Pharmacists can employ a hybrid of methods, e.g. conducting annual physical count (visual and periodic methods), while maintaining a computerized system (perpetual method). This strategy enables the pharmacist to compare the quantities of products in computer with what is actually on the shelves.  By virtue of this approach, potential variances owing to fluctuations in supply and demand will be identified and corrected, and the accuracy of the pharmacy’s financial records will be evaluated and verified.  Furthermore, pharmacists should adhere to the regulations of their pharmacy boards/associations with regard to inventory management of specific entities, such as controlled substances, vaccines,  and biological products. Table 1 lists the pros and cons of the three methods.
+\subsection{Evaluation Of Inventory Management}
+Given the great deal of resources invested in pharmacy inventory management, evaluating how well a pharmacy is managing its inventory is crucial. The most practical approach is calculating the inventory turnover rate (ITOR), which can be determined for the entire pharmacy stock, or specific department (e.g. parenteral products), or a specific individual product. The ITOR is calculated as the ratio of the cost of products sold to the average inventory.  Average inventory is calculated by averaging beginning inventory and ending inventory values during a specified period of time. According to the  National  Community  Pharmacists Association, ITOR value of 10 or greater is consistent with the US  national average for independent community pharmacies, which indicates that the pharmacy sold the entire stored inventory a total of  10 times during a given time interval. The ITOR should be interpreted in light of the  ITOR  values for the previous period of time  (e.g. past year) in order to draw conclusions about how well the inventory is managed. Higher ITOR values indicate the inventory was quickly purchased, sold,  and replaced within a specific time interval. On the other hand, lower  ITOR  values indicate poor management of pharmacy inventory, and the products were sitting on the shelves and not being dispensed.  In such a situation,  the pharmacist should consider whether too much quantity of the right product was ordered,  the wrong product was ordered,  or other systematic errors in inventory management were occurred, e.g. inputting the wrong product or quantity in the computerized software with an absent physical count of the products on shelves. Moreover, besides the ITOR, the pharmacist should determine the relationship between the net profit and the inventory turns during the specified period of time. This can be accomplished by calculating the percent net profit (PNP), which is expressed as the percent ratio of net profit to average inventory.  Higher PNP values indicate the products being sold with higher mark-ups. When the calculations show an increase in the ITOR value over time, while the  PNP  trends downward during the same period of time, this suggests more products were sold, but the profit was lower,  because the products are sold with lower mark-ups.  However, percentage values for the net profit are relative quantities, and the absolute net profit in total currency amounts should also be compared across relevant time periods. Similar to the ITOR, the PNP should be compared with the previous period of time to draw more informed conclusions about the efficiency of pharmacy inventory management. Table \ref{inventory literature} shows an example of calculating these estimates.
+\subsection{Factors Affecting Inventory Management }
+Pharmacists should consider the following factors when evaluating their pharmacy inventory management: product type(generic,  brand), inventory size, returned-product policies, unclaimed prescriptions, inventory shrinkage, and use of formularies.  Generic products have lower acquisition costs compared to brand-named counterparts, thereby minimize inventory costs. Basic product lines carry a smaller inventory size compared to full product lines; although this will reduce the investment in inventory, however; this decision should be weighed with patient and prescriber demand. Most product vendors(manufacturers and wholesalers) have policies regarding products that may be returned. Examples of such policies include providing credits for future orders,  product replacement, and cash back to the pharmacy. Efficient inventory management enable pharmacists to use these benefits before such policy expiration take effect. About 1.5\% of all prescriptions filled by American community pharmacies remain unclaimed. Pharmacists should monitor such prescriptions and specify a threshold time period (e.g. two weeks)  for returning the products to the shelves.  Every attempt should be made to remind the patient or caregiver about  the filled or refilled prescriptions, especially patients with chronic diseases and elderly patients,  who increasingly show poor medication adherence. 
+\subsection{The  Role  Of  Information  Technology  In  Inventory Management}
+The value of information technology can be recognized in pharmacy inventory management, where computerized systems are broadly available in virtually all pharmacy practice settings in industrialized countries. Technology makes methods of inventory management and  methods of evaluating inventory management more efficient, precise, and accurate.  Examples of the role of technology in inventory management include utilizing hand-held scanning devices for periodic inventory control by scanning the barcodes on the product packaging or shelf labels, submitting purchasing orders electronically after inputting the scanned information into a computer via a web-based system, e.g. e-procurement.  Nowadays,  technology is utilized in almost all pharmacy operations, from ordering, procurement, storage, to paying for products. Pharmacists should employ the benefits of newer technologies in their practice for better management of their pharmacy inventory. An example of newer technology to improve product distribution from manufacturers to wholesalers to pharmacies is the use of radiofrequency identification  (RFID) microchips, or “tag”. Such tags are intended to store information about the pharmaceutical product from the manufacturing date until arriving to and removing from the storage shelves in pharmacies. Furthermore, automation in pharmacy inventory management creates additional time for pharmacists to provide pharmaceutical care and other pharmaceutical services to patients and customers. Undoubtedly, information technology can be employed in pharmacy operations to improve inventory management and evaluation by appreciably minimizing procurement costs and protecting against inventory shrinkage because of theft. In addition, the potential for medication errors is further curtailed when product bar-code scanning is employed in pharmacy practice, especially in hospital pharmacy settings.\cite{article}
+\begin{table}[H]
+	\centering
+	\caption{ Comparison Of Inventory Management Methods Commonly Used In Pharmacy}
+	\renewcommand{\arraystretch}{1.5}
+	\begin{tabularx}{\textwidth}{| l | X | X |}
+		\toprule
+		\textbf{Method} &  \textbf{Strength} &  \textbf{Limitation} \\ 
+		\midrule
+		\textbf{Visual} &
+		\begin{itemize}[leftmargin=* , nosep]
+			\item Inexpensive and convenient
+			\item Requires fewer pharmacy personnel 
+		\end{itemize}
+		&
+		\begin{itemize}[leftmargin=* , nosep]
+			\item Less efficient method, because it only focuses on the amount of the stock rather than the cost
+			\item High likelihood of staff oversight and overlooking low stock
+		\end{itemize} \\
+		\textbf{Periodic}&
+		\begin{itemize}[leftmargin=* , nosep]
+			\item Requires less record keeping  
+			\item Physical inventory enables the purchasing pharmacist to account for fluctuations in supply and demand
+		\end{itemize}
+		&
+		\begin{itemize}[leftmargin=* , nosep]
+			\item Doesn’t reflect the actual amount of inventory. It measures inventory at a single point of time  
+			\item Physical inventory is required in order to generate accurate financial statements
+			\item Cost and personnel time intensive
+		\end{itemize}\\
+		\textbf{Perpetual}&
+		\begin{itemize}[leftmargin=* , nosep]
+			\item Maintains up-to-date and accurate records of product stock and associated costs
+			\item Quick and accurate assessment of inventory value
+			\item Reduces  procurement  and  carrying costs
+			\item Does not require physical inventory; however, products need to be entered into the computer, which can be done by hand-held barcode scanning devices
+			\item Can  easily  measure  inventory shrinkage by comparing computerized inventory with physical inventory 
+			\item Cost of products sold is calculated on a continuous basis
+			\item Generate reports and analyses that are beneficial in maintaining adequate supply and minimum overstock 
+		\end{itemize} & 
+		\begin{itemize}[leftmargin=* , nosep]
+			\item Requires much record keeping by including all the purchases and sales in the computerized system 
+			\item Fluctuations  in supply  and demand  need to be  considered  in  updating  the  system on regular basis 
+			\item Requires moderate staff training in efficient computerized system application
+			\item Different software and hardware vendors have different systems and associated maintenance policies 
+		\end{itemize}\\
+		\bottomrule
+	\end{tabularx}
+	\label{inventory literature}
+\end{table}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -332,6 +518,170 @@ Fifth, you have to be realistic about complexity. A forecasting system with 5,00
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Related Works \& Research Gaps}
+
+Pharmacies operate within a tightly regulated environment in which accuracy, traceability, and medication safety are non-negotiable. Traditional Enterprise Resource Planning (ERP) systems were originally developed for general business workflows and therefore do not inherently support expiry-sensitive, batch-traceable, and compliance-driven requirements typical of pharmaceutical operations \cite{momoh2010}. This section presents a comprehensive analysis of leading ERP and procurement systems, followed by an expanded identification of unresolved research gaps.
+
+\subsection{Competitor Review}
+
+The competitor review examines four systems widely used in regional and international markets:  
+(1) Odoo 19,  
+(2) ERPNext,  
+(3) Aumet, and  
+(4) Daftra.  
+
+Each platform is evaluated based on seven criteria central to pharmacy operations:
+
+\begin{itemize}
+	\item Expiry governance  
+	\item FEFO/batch management  
+	\item Pharmacy regulatory compliance
+	\item AI-enabled demand forecasting
+	\item Purchasing and supplier analytics
+	\item Local market adaptation (Arabic support, MOH alignment)
+	\item Cost, implementation complexity, and technical accessibility
+\end{itemize}
+
+\subsubsection{Odoo 19}
+
+Odoo 19 introduces UI and automation enhancements but remains fundamentally generic rather than pharmacy-specific \cite{odoo}.
+
+\textbf{Strengths}
+\begin{itemize}
+	\item Highly modular and customizable  
+	\item Improved workflow automation  
+	\item Strong accounting, POS, and supply chain modules  
+\end{itemize}
+
+\textbf{Limitations in a Pharmacy Context}
+\begin{itemize}
+	\item No native FEFO enforcement or drug-specific batch logic  
+	\item Absence of real-time expiry alerts or predictive shelf-life analytics  
+	\item No pharmaceutical regulatory workflows (controlled substances, narcotics logging)  
+	\item Batch recall and traceability workflows do not meet pharmaceutical standards  
+	\item Forecasting relies on basic statistical models, not AI or epidemiological trends  
+	\item Customization depends heavily on external developers, increasing cost  
+\end{itemize}
+
+\textbf{Conclusion:} Odoo 19 remains enterprise-generic, lacking pharmacy-optimized functionality.
+
+\subsubsection{ERPNext}
+
+ERPNext provides an extensive open-source ERP framework but shares many limitations with Odoo \cite{erpnext}.
+
+\textbf{Strengths}
+\begin{itemize}
+	\item Open-source and highly customizable  
+	\item Strong inventory and manufacturing modules  
+	\item Affordable for small and medium enterprises  
+\end{itemize}
+
+\textbf{Limitations}
+\begin{itemize}
+	\item No pharmaceutical compliance workflows  
+	\item Basic expiry tracking without predictive analysis  
+	\item Forecasting limited to simple moving averages  
+	\item No integrated vendor scoring or risk management  
+	\item Setup and maintenance require technical expertise  
+\end{itemize}
+
+\textbf{Conclusion:} Capable, but lacks pharmacy intelligence and compliance mechanisms.
+
+\subsubsection{Aumet}
+
+Aumet operates primarily as a healthcare procurement marketplace, not a full ERP \cite{aumet}.
+
+\textbf{Strengths}
+\begin{itemize}
+	\item Effective supplier access and price comparison  
+\end{itemize}
+
+\textbf{Limitations}
+\begin{itemize}
+	\item No inventory, expiry, or warehouse management  
+	\item No FEFO enforcement  
+	\item No accounting or end-to-end process integration  
+	\item No demand forecasting, AI, or vendor analytics  
+\end{itemize}
+
+\textbf{Conclusion:} Suitable for procurement, but not pharmacy operations.
+
+\subsubsection{Daftra}
+
+Daftra provides lightweight, cloud-based business management tools suitable for SMEs \cite{daftra}.
+
+\textbf{Strengths}
+\begin{itemize}
+	\item Easy to use and cost-effective  
+	\item Suitable for small retail settings  
+\end{itemize}
+
+\textbf{Limitations}
+\begin{itemize}
+	\item Not designed for healthcare or pharmacy workflows  
+	\item No expiry tracking or FEFO management  
+	\item No MOH or controlled-substance compliance  
+	\item No forecasting, analytics, or supplier scoring  
+\end{itemize}
+
+\textbf{Conclusion:} Useful for general SMEs, but not valid for pharmaceutical operations.
+
+
+\subsection{Expanded Research Gap}
+
+The updated analysis reveals ten critical research gaps that remain unaddressed.
+
+\subsubsection{Gap 1: Lack of Pharmacy-Specific ERP Architecture}
+
+Existing ERP systems retrofit generic business workflows rather than providing drug-centric data models, cold-chain handling, or controlled-substance auditability \cite{selecthub}.
+
+\subsubsection{Gap 2: Lack of Predictive Expiry Risk Modelling}
+
+Most systems merely store expiry dates and fail to deliver predictive modelling or FEFO-driven optimization \cite{deloitte}.
+
+\subsubsection{Gap 3: Inadequate AI-Based Demand Forecasting}
+
+Current forecasting is basic and does not incorporate epidemiological trends, seasonality, or anomaly detection \cite{netsuite}.
+
+\subsubsection{Gap 4: Underdeveloped Vendor Performance Intelligence}
+
+None of the platforms assess expiry quality, fill-rate accuracy, or lead-time stability.
+
+\subsubsection{Gap 5: Absence of Explainable AI (XAI) for Decision-Making}
+
+Healthcare procurement and regulatory auditing require transparent, explainable predictions—something missing from all reviewed systems.
+
+\subsubsection{Gap 6: Weak Compliance With National Healthcare Regulations}
+
+MOH reporting, narcotics logs, and digital prescription validation are not supported.
+
+\subsubsection{Gap 7: Missing End-to-End Pharmaceutical Traceability}
+
+No system provides GS1 serialization, counterfeit detection, or automated recall workflows.
+
+\subsubsection{Gap 8: Limited Accessibility in Emerging Markets}
+
+Customization cost, localization gaps, and poor adaptability hinder adoption in developing markets.
+
+\subsubsection{Gap 9: Lack of Data-Driven Purchasing Automation}
+
+Dynamic reorder points, supplier-switching recommendations, and contract optimization remain unsupported.
+
+\subsubsection{Gap 10: Insufficient Operational Risk Analytics}
+
+Existing systems lack risk modelling for stockouts, expiry losses, supplier failure, and cash-flow impacts.
+
+\subsection{Summary}
+
+Although platforms such as Odoo 19, ERPNext, Aumet, and Daftra offer foundational ERP features, they do not provide the advanced intelligence, regulatory compliance, or pharmacy-specific decision support required for modern pharmaceutical operations. These gaps highlight the need for a Smart Pharmacy ERP integrating:
+
+\begin{itemize}
+	\item AI-driven demand forecasting  
+	\item Predictive expiry management  
+	\item Automated vendor scoring and procurement optimization  
+	\item Full pharmaceutical traceability  
+	\item MOH-compliant workflows  
+	\item Explainable AI (XAI) decision support  
+\end{itemize}
 
 
 

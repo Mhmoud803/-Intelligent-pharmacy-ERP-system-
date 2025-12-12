@@ -20,6 +20,28 @@
   \url{https://www.ibm.com/think/topics/industry-4-0#:~:text=Industry%204.0%2C%20which%20is%20synonymous,improve%20and%20distribute%20their%20products.}
 \newblock [Accessed 10-12-2025].
 
+\bibitem{Al-Arifi2013The}
+Mohamed Al-Arifi.
+\newblock The managerial role of pharmacist at community pharmacy setting in
+  saudi arabia.
+\newblock {\em Pharmacology \& Pharmacy}, 4:63--70, 2013.
+
+\bibitem{Albanese2010Scope}
+Nicole~P. Albanese and M.~Rouse.
+\newblock Scope of contemporary pharmacy practice: roles, responsibilities, and
+  functions of pharmacists and pharmacy technicians.
+\newblock {\em Journal of the American Pharmacists Association : JAPhA}, 50
+  2:e35--69, 2010.
+
+\bibitem{article}
+A.~Ali.
+\newblock Inventory management in pharmacy practice: A review of literature.
+\newblock {\em Journal of Pharmacy Practice}, 2:151--156, 09 2011.
+
+\bibitem{aumet}
+Aumet Inc.
+\newblock {\em Aumet Procurement Platform}, 2024.
+
 \bibitem{Beleţ2017The}
 Teodor Beleţ and A.~Purcarea.
 \newblock The evolution of enterprise resource planning systems.
@@ -59,11 +81,56 @@ J.~D. Croston.
 \newblock {\em Journal of the Operational Research Society}, 23(3):289--303,
   1972.
 
+\bibitem{daftra}
+Daftra.
+\newblock {\em Daftra Cloud Business Management System}, 2024.
+
+\bibitem{deloitte}
+Deloitte Insights.
+\newblock {\em Digital Transformation in Healthcare Supply Chains}, 2023.
+
+\bibitem{Devi2025Pharmatrack}
+N.Mirudhula Devi, Architha Rajeswaran, G.~Hema, and S.Rajesh Kumar.
+\newblock Pharmatrack innovations advanced pharmacy app enhancing efficiency,
+  compliance, and management with ai \& ml.
+\newblock {\em 2025 International Conference on Computing and Communication
+  Technologies (ICCCT)}, pages 1--6, 2025.
+
+\bibitem{Dewi2020Achieving}
+Ertha~Kusuma Dewi, M.~Dahlui, Djazuly Chalidyanto, and T.~Rochmah.
+\newblock Achieving cost-efficient management of drug supply via economic order
+  quantity and minimum-maximum stock level.
+\newblock {\em Expert Review of Pharmacoeconomics \& Outcomes Research}, 20:289
+  -- 294, 2020.
+
 \bibitem{Dziembek2021Integrated}
 Damian Dziembek.
 \newblock Integrated erp-class management information systems – evolution,
   current state and development directions.
 \newblock {\em Problemy Zarzadzania - Management Issues}, 2021.
+
+\bibitem{erpnext}
+ERPNext Foundation.
+\newblock {\em ERPNext Functional Overview}, 2024.
+
+\bibitem{Friday2025Automated}
+Ebole Friday and Tiamiyu Sorlihu.
+\newblock Automated drug expiry detection and alert system via email
+  notifications.
+\newblock {\em American Journal of Networks and Communications}, 2025.
+
+\bibitem{Gonçalves2020Operations}
+João N.~C. Gonçalves, M.~Sameiro Carvalho, and P.~Cortez.
+\newblock Operations research models and methods for safety stock
+  determination: A review.
+\newblock {\em Operations Research Perspectives}, 7:100164 -- 100164, 2020.
+
+\bibitem{Hammam2024The}
+Karem Hosam Abd El~Halim Hammam.
+\newblock The role of digital collaboration network on pharmaceutical supply
+  chain sustainability in aswan.
+\newblock {\em International Journal of Industry and Sustainable Development},
+  2024.
 
 \bibitem{hochreiter1997long}
 Sepp Hochreiter and Jürgen Schmidhuber.
@@ -87,11 +154,22 @@ Zainab~Nathim Jawad and Villanyi Balazs.
 \newblock \url{https://doi.org/10.1186/s43088-023-00460-y}, 2024.
 \newblock [Accessed 10-12-2025].
 
+\bibitem{Kelle2012Pharmaceutical}
+P.~Kelle, John~M. Woosley, and H.~Schneider.
+\newblock Pharmaceutical supply chain specifics and inventory solutions for a
+  hospital case.
+\newblock {\em Operations research for health care}, 1:54--63, 2012.
+
 \bibitem{Kenge2020A}
 R.~Kenge and Z.~Khan.
 \newblock A research study on the erp system implementation and current trends
   in erp.
 \newblock {\em Shanlax International Journal of Management}, 2020.
+
+\bibitem{Khaing2024AI-Enhanced}
+M.~Khaing and Than~Than Htike.
+\newblock Ai-enhanced workflow automation within erp systems.
+\newblock {\em International Journal For Multidisciplinary Research}, 2024.
 
 \bibitem{Kumar2025An}
 Kiran Kumar, Mandula Samuel, Krishnamoorthy Selvaraj, and S.~Lakshmanan.
@@ -119,6 +197,18 @@ Sreekumar~A. Menon, Marc Muchnick, C.~Butler, and Tony Pizur.
   implementation.
 \newblock {\em International Journal of Business and Management}, 2019.
 
+\bibitem{Micheel2022The}
+Shiry Micheel and Amgad Hamed Abd-Elrazeq Omara.
+\newblock The relationship between sustainable supply chain management
+  practices and the product quality in the pharmaceutical companies in egypt.
+\newblock {\em cfdj.journals.ekb.eg}, 2022.
+
+\bibitem{momoh2010}
+R.~Momoh, R.~Roy, and E.~Shehab.
+\newblock Challenges in enterprise resource planning implementation:
+  state-of-the-art.
+\newblock {\em Business Process Management Journal}, 16(4):537--565, 2010.
+
 \bibitem{Morawiec2023ERP}
 Patryk Morawiec and Anna Sołtysik-Piorunkiewicz.
 \newblock Erp system development for business agility in industry 4.0—a
@@ -135,6 +225,20 @@ Christina Morrison.
 NetSuite.com.
 \newblock What is erp?
 
+\bibitem{Nugraha2024Analysis}
+Rizky~Faisal Nugraha and M.~T. Dr. Eng. Mursyid Hasan~Basri, S.~T.
+\newblock Analysis of inventory management system at pharmacy of xyz hospital.
+\newblock {\em International Journal of Current Science Research and Review},
+  2024.
+
+\bibitem{odoo}
+Odoo S.A.
+\newblock {\em Odoo ERP Documentation}, 2024.
+
+\bibitem{netsuite}
+Oracle NetSuite.
+\newblock {\em NetSuite Cloud ERP Overview}, 2024.
+
 \bibitem{Rashid2002The}
 M.~A. Rashid and Jon~David Patrick.
 \newblock The evolution of erp systems: A historical perspective.
@@ -144,7 +248,7 @@ M.~A. Rashid and Jon~David Patrick.
 M.~N. Riyas.
 \newblock Exploring the challenges of implementation of enterprise resource
   planning in small and medium enterprises.
-\newblock {The International Journal of Business \& Management}, 2021.
+\newblock {\em The International Journal of Business \& Management}, 2021.
 
 \bibitem{saaty1980analytic}
 Thomas~L. Saaty.
@@ -155,6 +259,10 @@ Thomas~L. Saaty.
 \bibitem{SAP_ERP_introduction}
 sap.com.
 \newblock How does erp work?
+
+\bibitem{selecthub}
+SelectHub.
+\newblock {\em ERP Software Comparison Guide}, 2024.
 
 \bibitem{Sheik2020Enterprise}
 P.~Sheik and M.~M. Sulphey.
@@ -168,7 +276,7 @@ Edward~A. Silver, David~F. Pyke, and Rein Peterson.
 \newblock John Wiley \& Sons, 3 edition, 1998.
 
 \bibitem{Szelagowski2023PAVING}
-Marek Szelągowski, Justyna Berniak‐Woźny, Audrone Lupeikiene, and Piotr
+Marek Szelagowski, Justyna Berniak‐Wozny, Audrone Lupeikiene, and Piotr
   Senkus.
 \newblock Paving the way for tomorrow: The evolution of erp and bpms systems.
 \newblock {\em Scientific Papers of Silesian University of Technology.
@@ -184,5 +292,18 @@ Sean~J. Taylor and Ben Letham.
 \newblock {\em WHO Good Distribution Practices for Pharmaceutical Products}.
 \newblock Number 992 in WHO Technical Report Series. World Health Organization,
   2015.
+
+\bibitem{Yamazaki2016An}
+Tomoaki Yamazaki, Keisuke Shida, and Takashi Kanazawa.
+\newblock An approach to establishing a method for calculating inventory.
+\newblock {\em International Journal of Production Research}, 54:2320 -- 2331,
+  2016.
+
+\bibitem{Zeineddine2023The}
+Lama Zeineddine, H.~Sacre, C.~Haddad, M.~R. Zeenny, M.~Akel, A.~Hajj, and
+  P.~Salameh.
+\newblock The association of management and leadership competencies with work
+  satisfaction among pharmacists in lebanon.
+\newblock {\em Journal of Pharmaceutical Policy and Practice}, 16, 2023.
 
 \end{thebibliography}
