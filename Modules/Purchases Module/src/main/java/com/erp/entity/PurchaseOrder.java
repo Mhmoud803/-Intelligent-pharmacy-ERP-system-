@@ -42,5 +42,13 @@ public class PurchaseOrder {
 
     @Column(name = "total_amount")
     private Integer totalAmount;
-}
 
+    @Column(name = "warehouse")
+    private String warehouse;
+
+    @Column(name = "payment_terms")
+    private String paymentTerms;
+
+    @Column(name = "notes")
+    private String notes;
+}

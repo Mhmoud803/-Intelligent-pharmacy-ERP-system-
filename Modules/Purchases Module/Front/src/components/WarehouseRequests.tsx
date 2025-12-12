@@ -1,7 +1,11 @@
 import { useState, useEffect } from 'react';
+<<<<<<< Updated upstream:Modules/Purchases Module/Front/src/components/WarehouseRequests.tsx
 import { Package, CheckCircle, XCircle, Clock, FileText, Eye, AlertCircle, Loader2 } from 'lucide-react';
+=======
+import { Package, CheckCircle, XCircle, Clock, FileText, Eye, AlertCircle, Loader2, ArrowRight, Plus } from 'lucide-react';
+>>>>>>> Stashed changes:modules/frontend/erp-web/src/modules/purchases/components/WarehouseRequests.tsx
 import { toast } from 'sonner';
-import { warehouseRequestAPI, WarehouseRequest } from '../services/api';
+import { warehouseRequestAPI, WarehouseRequest, CreateWarehouseRequest, supplierAPI, Supplier } from '../services/api';
 
 export function WarehouseRequests() {
   const [requests, setRequests] = useState<WarehouseRequest[]>([]);
@@ -12,9 +16,30 @@ export function WarehouseRequests() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+
+  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+
+  // Create Modal State
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [newRequest, setNewRequest] = useState<CreateWarehouseRequest>({
+    locationId: 0,
+    productId: 0,
+    requestedQty: 0
+  });
+
   useEffect(() => {
     fetchWarehouseRequests();
+    fetchSuppliers();
   }, []);
+
+  const fetchSuppliers = async () => {
+    try {
+      const data = await supplierAPI.getAll();
+      setSuppliers(data);
+    } catch (err) {
+      console.error("Failed to fetch suppliers", err);
+    }
+  };
 
   const fetchWarehouseRequests = async () => {
     try {
@@ -60,6 +85,36 @@ export function WarehouseRequests() {
     }
   };
 
+<<<<<<< Updated upstream:Modules/Purchases Module/Front/src/components/WarehouseRequests.tsx
+=======
+  const handleConvertToRFQ = async (request: WarehouseRequest) => {
+    try {
+      const result = await warehouseRequestAPI.convertToRFQ(request.id);
+      toast.success(`تم تحويل الطلب إلى RFQ بنجاح! رقم RFQ: ${result.rfqId}`);
+      fetchWarehouseRequests();
+    } catch (err: any) {
+      toast.error(err?.error || "Failed to convert request to RFQ");
+      console.error("Error converting to RFQ:", err);
+    }
+  };
+
+  const handleCreateRequest = async () => {
+    try {
+      if (!newRequest.locationId || !newRequest.productId || !newRequest.requestedQty) {
+        toast.error("Please fill in all required fields");
+        return;
+      }
+      await warehouseRequestAPI.create(newRequest);
+      toast.success("Request created successfully");
+      setShowCreateModal(false);
+      setNewRequest({ locationId: 0, productId: 0, requestedQty: 0 }); // Reset form
+      fetchWarehouseRequests();
+    } catch (err: any) {
+      toast.error(err?.error || "Failed to create request");
+    }
+  };
+
+>>>>>>> Stashed changes:modules/frontend/erp-web/src/modules/purchases/components/WarehouseRequests.tsx
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'pending': return 'bg-yellow-100 text-yellow-700 border border-yellow-300';
@@ -118,6 +173,13 @@ export function WarehouseRequests() {
           <h1 className="text-gray-900 mb-2">طلبات المخزن</h1>
           <p className="text-gray-600">إدارة الطلبات الواردة من الفروع وتحويلها إلى RFQ</p>
         </div>
+        <button
+          onClick={() => setShowCreateModal(true)}
+          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors"
+        >
+          <Plus className="w-5 h-5" />
+          <span>طلب جديد</span>
+        </button>
       </div>
 
 
@@ -476,9 +538,8 @@ export function WarehouseRequests() {
               <button
                 onClick={handleReject}
                 disabled={!rejectionReason.trim()}
-                className={`flex-1 px-6 py-3 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors ${
-                  !rejectionReason.trim() ? 'opacity-50 cursor-not-allowed' : ''
-                }`}
+                className={`flex-1 px-6 py-3 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors ${!rejectionReason.trim() ? 'opacity-50 cursor-not-allowed' : ''
+                  }`}
               >
                 تأكيد الرفض
               </button>
@@ -496,6 +557,91 @@ export function WarehouseRequests() {
           </div>
         </div>
       )}
-    </div>
+
+      {/* Create Modal */}
+      {
+        showCreateModal && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-2xl max-w-md w-full p-6">
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-xl font-bold text-gray-900">إنشاء طلب جديد</h2>
+                <button
+                  onClick={() => setShowCreateModal(false)}
+                  className="text-gray-500 hover:text-gray-700"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">رقم الموقع (Location ID)</label>
+                  <input
+                    type="number"
+                    value={newRequest.locationId || ''}
+                    onChange={(e) => setNewRequest({ ...newRequest, locationId: parseInt(e.target.value) || 0 })}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Enter Location ID"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">رقم المنتج (Product ID)</label>
+                  <input
+                    type="number"
+                    value={newRequest.productId || ''}
+                    onChange={(e) => setNewRequest({ ...newRequest, productId: parseInt(e.target.value) || 0 })}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Enter Product ID"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">المورد - اختياري (Supplier)</label>
+                  <select
+                    value={newRequest.supplierId || ''}
+                    onChange={(e) => setNewRequest({ ...newRequest, supplierId: e.target.value ? parseInt(e.target.value) : undefined })}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="">اختر مورد...</option>
+                    {suppliers.map(supplier => (
+                      <option key={supplier.id} value={supplier.id}>
+                        {supplier.supplierName}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">الكمية المطلوبة</label>
+                  <input
+                    type="number"
+                    value={newRequest.requestedQty || ''}
+                    onChange={(e) => setNewRequest({ ...newRequest, requestedQty: parseInt(e.target.value) || 0 })}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Enter Quantity"
+                  />
+                </div>
+
+                <div className="flex gap-3 mt-6">
+                  <button
+                    onClick={handleCreateRequest}
+                    className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-medium"
+                  >
+                    إنشاء الطلب
+                  </button>
+                  <button
+                    onClick={() => setShowCreateModal(false)}
+                    className="flex-1 px-6 py-3 bg-gray-200 text-gray-700 rounded-xl hover:bg-gray-300 transition-colors font-medium"
+                  >
+                    إلغاء
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )
+      }
+    </div >
   );
 }

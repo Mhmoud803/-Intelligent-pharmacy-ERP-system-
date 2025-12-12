@@ -24,6 +24,15 @@ public class WarehouseRequestController {
         return ResponseEntity.ok(requests);
     }
 
+    @PostMapping
+    // @PreAuthorize("hasRole('SUPPLIER_MANAGER')") // TODO: Re-enable after
+    // authentication
+    public ResponseEntity<WarehouseRequestDTO> createRequest(
+            @RequestBody com.erp.purchases.dto.warehouse.CreateWarehouseRequestDTO createDTO) {
+        WarehouseRequestDTO request = service.createRequest(createDTO);
+        return ResponseEntity.ok(request);
+    }
+
     @GetMapping("/{id}")
     @PreAuthorize("hasRole('SUPPLIER_MANAGER')")
     public ResponseEntity<WarehouseRequestDTO> getRequestById(@PathVariable Long id) {

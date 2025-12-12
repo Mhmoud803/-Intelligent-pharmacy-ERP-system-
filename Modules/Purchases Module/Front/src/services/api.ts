@@ -39,7 +39,7 @@ apiClient.interceptors.response.use(
 // ==================== SUPPLIER APIs ====================
 
 export interface Supplier {
-  supplierId: number;
+  id: number;
   supplierName: string;
   supplierPhone?: string;
   supplierEmail: string;
@@ -149,6 +149,13 @@ export interface PO {
   poId: number;
   rfqId: number;
   createdDate: string;
+  supplierName?: string;
+  totalAmount: number;
+  status: string;
+  expectedDate: string;
+  warehouse: string;
+  paymentTerms: string;
+  notes: string;
 }
 
 export interface SupplierQuotationResponse {
@@ -211,6 +218,18 @@ export const rfqAPI = {
 
 // ==================== Purchase Order APIs ====================
 
+export interface POItemCreateRequest {
+  productId: number;
+  qty: number;
+  unitPrice?: number;
+}
+
+export interface CreatePurchaseOrderRequest {
+  supplierId?: number;
+  expectedDate?: string;
+  items: POItemCreateRequest[];
+}
+
 export const purchaseOrderAPI = {
   // Get all purchase orders
   getAll: async (): Promise<PO[]> => {
@@ -221,6 +240,12 @@ export const purchaseOrderAPI = {
   // Get purchase order by ID
   getById: async (id: number): Promise<PO> => {
     const response = await apiClient.get<PO>(`/purchase-orders/${id}`);
+    return response.data;
+  },
+
+  // Create purchase order
+  create: async (data: CreatePurchaseOrderRequest): Promise<PO> => {
+    const response = await apiClient.post<PO>('/purchase-orders', data);
     return response.data;
   }
 };
@@ -257,6 +282,13 @@ export interface RejectRequest {
   reason?: string;
 }
 
+export interface CreateWarehouseRequest {
+  locationId: number;
+  productId: number;
+  supplierId?: number;
+  requestedQty: number;
+}
+
 export const warehouseRequestAPI = {
   // Get all warehouse requests
   getAll: async (): Promise<WarehouseRequest[]> => {
@@ -267,6 +299,12 @@ export const warehouseRequestAPI = {
   // Get warehouse request by ID
   getById: async (id: number): Promise<WarehouseRequest> => {
     const response = await apiClient.get<WarehouseRequest>(`/warehouse-requests/${id}`);
+    return response.data;
+  },
+
+  // Create warehouse request
+  create: async (data: CreateWarehouseRequest): Promise<WarehouseRequest> => {
+    const response = await apiClient.post<WarehouseRequest>('/warehouse-requests', data);
     return response.data;
   },
 

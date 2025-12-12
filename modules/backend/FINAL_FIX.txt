@@ -1,0 +1,33 @@
+================================================================================
+                    FINAL SOLUTION - COPY AND PASTE THIS
+================================================================================
+
+The PostgreSQL password is wrong. Here's the EXACT command to fix it:
+
+STEP 1: Reset PostgreSQL password (run this in terminal):
+----------------------------------------------------------
+sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'admin123';"
+
+(You'll need to enter your sudo password)
+
+STEP 2: The application.yml is already configured to use 'admin123', so 
+        just start the app:
+----------------------------------------------------------
+cd erp-backend
+mvn spring-boot:run
+
+================================================================================
+                    THAT'S IT! Just 2 commands!
+================================================================================
+
+ALTERNATIVE: If you want to use a different password:
+-----------------------------------------------------
+1. Reset password: sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'your_password';"
+2. Edit: erp-backend/src/main/resources/application.yml
+3. Change line 8: password: ${DB_PASSWORD:your_password}
+4. Run: cd erp-backend && mvn spring-boot:run
+
+================================================================================
+
+
+

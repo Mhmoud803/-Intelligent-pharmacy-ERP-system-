@@ -1,0 +1,36 @@
+=================================================================
+QUICK SOLUTION - DO THIS NOW:
+=================================================================
+
+Your PostgreSQL password is incorrect. Here's the EASIEST fix:
+
+OPTION 1: Reset password and update config (ONE COMMAND):
+----------------------------------------------------------
+cd /home/mahmoud/git/-Intelligent-pharmacy-ERP-system-/modules/backend
+./fix-and-run.sh
+
+This will:
+1. Reset PostgreSQL password to 'admin123'
+2. Update application.yml automatically
+3. Start your application
+
+OPTION 2: Manual fix (if you know your password):
+--------------------------------------------------
+1. Edit: backend/erp-backend/src/main/resources/application.yml
+2. Find line 7: password: ${DB_PASSWORD:CHANGE_THIS_TO_YOUR_POSTGRES_PASSWORD}
+3. Replace with: password: YOUR_ACTUAL_PASSWORD
+4. Save file
+5. Run: cd erp-backend && mvn spring-boot:run
+
+OPTION 3: Reset password yourself:
+-----------------------------------
+sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'your_new_password';"
+
+Then use OPTION 2 with your new password.
+
+=================================================================
+After fixing, your app will start on http://localhost:8080
+=================================================================
+
+
+

@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "RFQ_items")
+@Table(name = "rfq_items")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -14,17 +14,16 @@ public class RFQItem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "RFQ_item_id")
+    @Column(name = "rfq_item_id")
     private Long rfqItemId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "RFQ_id")
+    @JoinColumn(name = "rfq_id")
     private RFQ rfq;
 
-    @Column(name = "Product_id")
+    @Column(name = "product_id")
     private Integer productId;
 
-    @Column(name = "Qty")
+    @Column(name = "qty")
     private Integer qty;
 }
-
