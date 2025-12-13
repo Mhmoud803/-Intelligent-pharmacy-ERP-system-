@@ -30,6 +30,7 @@ com/erp/purchases/controller/rfq/RFQController.class
 com/erp/purchases/dto/supplier/SupplierCreateRequest.class
 com/erp/inventory/entity/ProductIngredient.class
 com/erp/inventory/service/BatchService.class
+com/erp/purchases/converter/RFQStatusConverter$1.class
 com/erp/inventory/entity/MeasurementUnit.class
 com/erp/purchases/dto/supplier/SupplierDTO.class
 com/erp/inventory/service/LocationSpecifications.class
@@ -38,6 +39,7 @@ com/erp/purchases/service/supplier/SupplierService.class
 com/erp/inventory/dto/UpsertIngredientRequest.class
 com/erp/inventory/dto/ProductDto.class
 com/erp/inventory/converter/LocationTypeConverter$1.class
+com/erp/purchases/converter/PurchaseOrderStatusConverter.class
 com/erp/inventory/entity/StockLevel.class
 com/erp/purchases/entity/PurchaseOrder.class
 com/erp/inventory/repository/LocationRepository.class
@@ -91,6 +93,7 @@ com/erp/purchases/dto/rfq/RFQItemUpdateRequest.class
 com/erp/purchases/controller/po/PurchaseOrderController.class
 com/erp/purchases/service/pdf/PDFExtractionService.class
 com/erp/inventory/dto/UpsertBatchShelfAllocationRequest.class
+com/erp/purchases/converter/RFQStatusConverter.class
 com/erp/auth/repository/UserRepository.class
 com/erp/inventory/dto/UpsertBatchRequest.class
 com/erp/inventory/service/LocationService.class
@@ -103,6 +106,7 @@ com/erp/purchases/dto/rfq/PODTO.class
 com/erp/purchases/exception/GlobalExceptionHandler.class
 com/erp/purchases/dto/rfq/CreateRFQRequest.class
 com/erp/inventory/controller/IngredientController.class
+com/erp/purchases/converter/PurchaseOrderStatusConverter$1.class
 com/erp/inventory/dto/UpdateProductRequest.class
 com/erp/inventory/repository/ProductRepository.class
 com/erp/inventory/repository/ProductIngredientRepository.class

@@ -36,11 +36,14 @@ public class PurchaseOrder {
     @Column(name = "requested_by")
     private Integer requestedBy;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status", length = 255)
+    @Convert(converter = com.erp.purchases.converter.PurchaseOrderStatusConverter.class)
+    @Column(name = "status")
     private PurchaseOrderStatus status;
 
     @Column(name = "total_amount")
     private Integer totalAmount; // Stored as integer (cents or base currency unit)
+
+    @Column(name = "rfq_id")
+    private Long rfqId; // Link to RFQ that generated this PO
 }
 

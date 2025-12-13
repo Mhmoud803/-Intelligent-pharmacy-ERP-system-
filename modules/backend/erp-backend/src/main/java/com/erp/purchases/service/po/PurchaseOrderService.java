@@ -74,11 +74,17 @@ public class PurchaseOrderService {
         // Basic fields
         dto.setPoId(po.getPoId());
         // po_number is already stored as string (e.g., "PO-1001")
-        dto.setPoNumber(po.getPoNumber());
+        dto.setPoNumber(po.getPoNumber() != null ? po.getPoNumber() : "PO-" + String.format("%04d", po.getPoId()));
         dto.setOrderDate(po.getOrderDate());
         dto.setExpectedDate(po.getExpectedDate());
-        dto.setTotalAmount(po.getTotalAmount());
-        dto.setStatus(po.getStatus() != null ? po.getStatus().name() : null);
+        dto.setTotalAmount(po.getTotalAmount() != null ? po.getTotalAmount() : 0);
+        dto.setStatus(po.getStatus() != null ? po.getStatus().name() : "PENDING");
+        
+        // RFQ relationship
+        dto.setRfqId(po.getRfqId());
+        
+        // Alias for frontend compatibility
+        dto.setCreatedDate(po.getOrderDate());
         
         // Related entities
         dto.setSupplierId(po.getSupplierId());
@@ -88,11 +94,15 @@ public class PurchaseOrderService {
         if (po.getSupplierId() != null) {
             supplierRepository.findById(po.getSupplierId().longValue())
                     .ifPresent(supplier -> dto.setSupplierName(supplier.getSupplierName()));
+        } else {
+            dto.setSupplierName("Unknown Supplier");
         }
         
         // Set requested by name (placeholder - would need UserRepository)
         if (po.getRequestedBy() != null) {
             dto.setRequestedByName("User " + po.getRequestedBy());
+        } else {
+            dto.setRequestedByName("User N/A");
         }
         
         // Calculate delivery time and status

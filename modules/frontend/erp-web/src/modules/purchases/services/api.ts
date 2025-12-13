@@ -142,8 +142,17 @@ export interface RFQItemUpdateRequest {
 
 export interface PO {
   poId: number;
-  rfqId: number;
-  createdDate: string;
+  rfqId?: number;
+  poNumber?: string;
+  orderDate?: string;
+  expectedDate?: string;
+  totalAmount?: number;
+  status?: string;
+  supplierId?: number;
+  supplierName?: string;
+  requestedBy?: number;
+  requestedByName?: string;
+  createdDate?: string; // Alias for orderDate for frontend compatibility
 }
 
 export const rfqAPI = {

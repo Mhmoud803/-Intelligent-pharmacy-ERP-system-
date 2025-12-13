@@ -59,33 +59,46 @@ export function PurchaseOrders() {
 
   const mapPOToOrder = (po: PO, rfq: RFQ | null): any => {
     const items = rfq?.items || [];
-    const totalAmount = items.reduce((sum, item) => sum + ((item.unitPrice || 0) * item.qty), 0);
+    // Use PO's totalAmount if available, otherwise calculate from RFQ items
+    const calculatedTotal = items.reduce((sum, item) => sum + ((item.unitPrice || 0) * item.qty), 0);
+    const totalAmount = po.totalAmount || calculatedTotal;
     const discount = totalAmount * 0.05; // 5% default discount
     const finalAmount = totalAmount - discount;
 
+    // Use orderDate or createdDate for date fields
+    const orderDate = po.orderDate || po.createdDate || new Date().toISOString().split('T')[0];
+    const orderDateObj = new Date(orderDate);
+    const expectedDate = po.expectedDate ? new Date(po.expectedDate) : new Date(orderDateObj.getTime() + 15 * 24 * 60 * 60 * 1000);
+
     return {
-      id: `PO-${String(po.poId).padStart(4, '0')}`,
+      id: po.poNumber || `PO-${String(po.poId).padStart(4, '0')}`,
       poId: po.poId,
       rfqId: po.rfqId,
-      pfqId: `RFQ-${po.rfqId}`,
-      supplier: rfq?.supplierName || 'Unknown Supplier',
-      items: items.map(item => ({
+      pfqId: po.rfqId ? `RFQ-${po.rfqId}` : 'RFQ-undefined',
+      supplier: po.supplierName || rfq?.supplierName || 'Unknown Supplier',
+      items: items.length > 0 ? items.map(item => ({
         name: `Product ${item.productId}`,
         quantity: item.qty,
         unitPrice: item.unitPrice || 0,
         total: (item.unitPrice || 0) * item.qty,
         batch: `BT-${item.productId}`
-      })),
-      totalAmount,
+      })) : [{
+        name: 'No items',
+        quantity: 0,
+        unitPrice: 0,
+        total: 0,
+        batch: 'N/A'
+      }],
+      totalAmount: totalAmount,
       discount,
       finalAmount,
-      status: 'confirmed', // Default status
-      statusText: 'مؤكد',
-      createdDate: new Date(po.createdDate).toLocaleString('ar-EG'),
-      confirmedDate: new Date(po.createdDate).toLocaleString('ar-EG'),
-      expectedDelivery: new Date(new Date(po.createdDate).getTime() + 4 * 24 * 60 * 60 * 1000).toLocaleString('ar-EG'),
+      status: po.status?.toLowerCase() === 'approved' ? 'confirmed' : 'pending',
+      statusText: po.status === 'APPROVED' ? 'مؤكد' : po.status === 'CANCELLED' ? 'ملغي' : 'قيد الانتظار',
+      createdDate: orderDateObj.toLocaleString('ar-EG'),
+      confirmedDate: orderDateObj.toLocaleString('ar-EG'),
+      expectedDelivery: expectedDate.toLocaleString('ar-EG'),
       warehouse: 'مستودع العقدة الشمالية',
-      procurementOfficer: `User ${rfq?.userId || 'N/A'}`,
+      procurementOfficer: po.requestedByName || `User ${rfq?.userId || po.requestedBy || 'N/A'}`,
       paymentTerms: 'آجل ٣٠ يوم',
       notes: ''
     };

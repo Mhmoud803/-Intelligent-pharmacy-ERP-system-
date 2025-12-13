@@ -28,7 +28,7 @@ public class RFQ {
     @Column(name = "created_date")
     private LocalDate createdDate;
 
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = com.erp.purchases.converter.RFQStatusConverter.class)
     @Column(name = "status")
     private RFQStatus status = RFQStatus.DRAFT;
 

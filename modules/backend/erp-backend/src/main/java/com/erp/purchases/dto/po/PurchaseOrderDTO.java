@@ -1,5 +1,6 @@
 package com.erp.purchases.dto.po;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -9,6 +10,7 @@ import java.time.LocalDate;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonInclude(JsonInclude.Include.ALWAYS)
 public class PurchaseOrderDTO {
     // Basic fields
     private Long poId;
@@ -34,5 +36,11 @@ public class PurchaseOrderDTO {
     private Boolean canApprove; // true if status is PENDING
     private Boolean canCancel; // true if status is PENDING
     private Boolean isLocked; // true if status is COMPLETED, CONVERTED, or CANCELLED
+    
+    // RFQ relationship
+    private Long rfqId; // Link to RFQ
+    
+    // Alias for frontend compatibility
+    private LocalDate createdDate; // Alias for orderDate
 }
 
