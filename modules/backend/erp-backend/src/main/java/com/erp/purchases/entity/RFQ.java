@@ -19,7 +19,7 @@ public class RFQ {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "RFQ_id")
+    @Column(name = "rfq_id")
     private Long rfqId;
 
     @Column(name = "user_id")

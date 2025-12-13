@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Package, CheckCircle, XCircle, Clock, FileText, Eye, AlertCircle, Loader2 } from 'lucide-react';
+import { Package, CheckCircle, XCircle, Clock, FileText, Eye, AlertCircle, Loader2, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { warehouseRequestAPI, WarehouseRequest } from '../services/api';
 
@@ -21,11 +21,14 @@ export function WarehouseRequests() {
       setLoading(true);
       setError(null);
       const data = await warehouseRequestAPI.getAll();
-      setRequests(data);
+      console.log("Fetched warehouse requests:", data);
+      setRequests(Array.isArray(data) ? data : []);
     } catch (err: any) {
-      setError(err?.error || "Failed to fetch warehouse requests");
-      toast.error("Error loading warehouse requests");
       console.error("Error fetching warehouse requests:", err);
+      const errorMessage = err?.error || err?.message || "Failed to fetch warehouse requests";
+      setError(errorMessage);
+      toast.error(errorMessage);
+      setRequests([]); // Set empty array on error
     } finally {
       setLoading(false);
     }
@@ -57,6 +60,17 @@ export function WarehouseRequests() {
       } catch (err: any) {
         toast.error(err?.error || "Failed to reject request");
       }
+    }
+  };
+
+  const handleConvertToRFQ = async (requestId: number) => {
+    try {
+      const updatedRequest = await warehouseRequestAPI.convertToRFQ(requestId);
+      toast.success(`تم تحويل الطلب إلى RFQ بنجاح! RFQ ID: ${updatedRequest.rfqId}`);
+      fetchWarehouseRequests();
+    } catch (err: any) {
+      toast.error(err?.error || "فشل في تحويل الطلب إلى RFQ");
+      console.error("Error converting to RFQ:", err);
     }
   };
 
@@ -212,6 +226,7 @@ export function WarehouseRequests() {
                         <button
                           onClick={() => setSelectedRequest(request)}
                           className="text-blue-600 hover:text-blue-700 text-sm font-medium transition-colors"
+                          title="عرض التفاصيل"
                         >
                           <Eye className="w-4 h-4" />
                         </button>
@@ -223,6 +238,7 @@ export function WarehouseRequests() {
                                 setShowApprovalModal(true);
                               }}
                               className="text-green-600 hover:text-green-700 text-sm font-medium transition-colors"
+                              title="الموافقة"
                             >
                               <CheckCircle className="w-4 h-4" />
                             </button>
@@ -232,10 +248,34 @@ export function WarehouseRequests() {
                                 setShowRejectionModal(true);
                               }}
                               className="text-red-600 hover:text-red-700 text-sm font-medium transition-colors"
+                              title="الرفض"
                             >
                               <XCircle className="w-4 h-4" />
                             </button>
+                            <button
+                              onClick={() => handleConvertToRFQ(request.id)}
+                              className="text-purple-600 hover:text-purple-700 text-sm font-medium transition-colors flex items-center gap-1 px-2 py-1 rounded bg-purple-50 hover:bg-purple-100"
+                              title="تحويل إلى RFQ"
+                            >
+                              <ArrowRight className="w-4 h-4" />
+                              <span className="text-xs">RFQ</span>
+                            </button>
                           </>
+                        )}
+                        {request.status === 'approved' && !request.rfqId && (
+                          <button
+                            onClick={() => handleConvertToRFQ(request.id)}
+                            className="text-purple-600 hover:text-purple-700 text-sm font-medium transition-colors flex items-center gap-1 px-2 py-1 rounded bg-purple-50 hover:bg-purple-100"
+                            title="تحويل إلى RFQ"
+                          >
+                            <ArrowRight className="w-4 h-4" />
+                            <span className="text-xs">RFQ</span>
+                          </button>
+                        )}
+                        {request.rfqId && (
+                          <span className="text-xs text-purple-600 bg-purple-50 px-2 py-1 rounded" title={`RFQ ID: ${request.rfqId}`}>
+                            RFQ: {request.rfqId}
+                          </span>
                         )}
                       </div>
                     </td>

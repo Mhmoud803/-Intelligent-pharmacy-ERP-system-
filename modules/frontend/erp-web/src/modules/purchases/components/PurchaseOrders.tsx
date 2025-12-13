@@ -21,13 +21,23 @@ export function PurchaseOrders() {
       
       // Fetch all purchase orders
       const pos = await purchaseOrderAPI.getAll();
+      console.log("Fetched purchase orders:", pos);
+      
+      if (!Array.isArray(pos) || pos.length === 0) {
+        setOrders([]);
+        return;
+      }
       
       // For each PO, fetch the related RFQ to get items and supplier info
       const ordersWithDetails = await Promise.all(
         pos.map(async (po) => {
           try {
-            const rfq = await rfqAPI.getById(po.rfqId);
-            return mapPOToOrder(po, rfq);
+            if (po.rfqId) {
+              const rfq = await rfqAPI.getById(po.rfqId);
+              return mapPOToOrder(po, rfq);
+            } else {
+              return mapPOToOrder(po, null);
+            }
           } catch (err) {
             console.error(`Error fetching RFQ ${po.rfqId}:`, err);
             return mapPOToOrder(po, null);
@@ -37,9 +47,11 @@ export function PurchaseOrders() {
       
       setOrders(ordersWithDetails);
     } catch (err: any) {
-      setError(err?.error || "Failed to fetch purchase orders");
-      toast.error("Error loading purchase orders");
       console.error("Error fetching purchase orders:", err);
+      const errorMessage = err?.error || err?.message || "Failed to fetch purchase orders";
+      setError(errorMessage);
+      toast.error(errorMessage);
+      setOrders([]); // Set empty array on error
     } finally {
       setLoading(false);
     }

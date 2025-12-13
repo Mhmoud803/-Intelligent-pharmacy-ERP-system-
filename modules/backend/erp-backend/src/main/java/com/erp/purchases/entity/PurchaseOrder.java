@@ -6,8 +6,11 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
 @Entity
-@Table(name = "PurchaseOrder")
+@Table(name = "purchase_order")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -18,26 +21,26 @@ public class PurchaseOrder {
     @Column(name = "po_id")
     private Long poId;
 
-    @Column(name = "requested_by")
-    private Integer requestedBy;
+    @Column(name = "po_number")
+    private String poNumber; // Stored as VARCHAR in database (e.g., "PO-1001")
+
+    @Column(name = "order_date")
+    private LocalDate orderDate;
+
+    @Column(name = "expected_date")
+    private LocalDate expectedDate;
 
     @Column(name = "supplier_id")
     private Integer supplierId;
 
-    @Column(name = "po_number")
-    private Integer poNumber;
-
-    @Column(name = "order_date")
-    private java.time.LocalDate orderDate;
-
-    @Column(name = "expected_date")
-    private java.time.LocalDate expectedDate;
+    @Column(name = "requested_by")
+    private Integer requestedBy;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status")
+    @Column(name = "status", length = 255)
     private PurchaseOrderStatus status;
 
     @Column(name = "total_amount")
-    private Integer totalAmount;
+    private Integer totalAmount; // Stored as integer (cents or base currency unit)
 }
 

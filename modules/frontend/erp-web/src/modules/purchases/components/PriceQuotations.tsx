@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { FileText, TrendingDown, Star, Clock, CheckCircle, Send, Filter, Plus, X, Loader2, AlertCircle } from 'lucide-react';
+import { FileText, TrendingDown, Star, Clock, CheckCircle, Send, Filter, Plus, X, Loader2, AlertCircle, User, Calendar, Package, Trash2 } from 'lucide-react';
 import { rfqAPI, RFQ } from '../services/api';
 import { toast } from 'sonner';
 
@@ -26,11 +26,14 @@ export function PriceQuotations() {
       setLoading(true);
       setError(null);
       const data = await rfqAPI.getAll();
-      setRfqs(data);
+      console.log("Fetched RFQs:", data);
+      setRfqs(Array.isArray(data) ? data : []);
     } catch (err: any) {
-      setError(err?.error || "Failed to fetch RFQs");
-      toast.error("Error loading RFQs");
       console.error("Error fetching RFQs:", err);
+      const errorMessage = err?.error || err?.message || "Failed to fetch RFQs";
+      setError(errorMessage);
+      toast.error(errorMessage);
+      setRfqs([]); // Set empty array on error
     } finally {
       setLoading(false);
     }
