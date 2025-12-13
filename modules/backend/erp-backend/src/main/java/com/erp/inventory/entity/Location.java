@@ -28,7 +28,7 @@ public class Location {
     @Column(name = "location_name", length = 50, nullable = false)
     private String locationName;
 
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = com.erp.inventory.converter.LocationTypeConverter.class)
     @Column(name = "location_type", length = 20, nullable = false)
     private LocationType locationType;
 

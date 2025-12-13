@@ -27,6 +27,7 @@
 /home/mahmoud/-Intelligent-pharmacy-ERP-system-/modules/backend/erp-backend/src/main/java/com/erp/inventory/entity/Location.java
 /home/mahmoud/-Intelligent-pharmacy-ERP-system-/modules/backend/erp-backend/src/main/java/com/erp/purchases/service/rfq/RFQPDFService.java
 /home/mahmoud/-Intelligent-pharmacy-ERP-system-/modules/backend/erp-backend/src/main/java/com/erp/purchases/controller/rfq/RFQController.java
+/home/mahmoud/-Intelligent-pharmacy-ERP-system-/modules/backend/erp-backend/src/main/java/com/erp/inventory/converter/StockTypeConverter.java
 /home/mahmoud/-Intelligent-pharmacy-ERP-system-/modules/backend/erp-backend/src/main/java/com/erp/inventory/dto/StockLevelDto.java
 /home/mahmoud/-Intelligent-pharmacy-ERP-system-/modules/backend/erp-backend/src/main/java/com/erp/purchases/dto/po/PurchaseOrderDTO.java
 /home/mahmoud/-Intelligent-pharmacy-ERP-system-/modules/backend/erp-backend/src/main/java/com/erp/inventory/dto/ProductDto.java
@@ -112,6 +113,7 @@
 /home/mahmoud/-Intelligent-pharmacy-ERP-system-/modules/backend/erp-backend/src/main/java/com/erp/purchases/dto/rfq/RFQItemCreateRequest.java
 /home/mahmoud/-Intelligent-pharmacy-ERP-system-/modules/backend/erp-backend/src/main/java/com/erp/inventory/controller/BatchShelfAllocationController.java
 /home/mahmoud/-Intelligent-pharmacy-ERP-system-/modules/backend/erp-backend/src/main/java/com/erp/inventory/exception/NotFoundException.java
+/home/mahmoud/-Intelligent-pharmacy-ERP-system-/modules/backend/erp-backend/src/main/java/com/erp/inventory/converter/LocationTypeConverter.java
 /home/mahmoud/-Intelligent-pharmacy-ERP-system-/modules/backend/erp-backend/src/main/java/com/erp/inventory/controller/StockLevelController.java
 /home/mahmoud/-Intelligent-pharmacy-ERP-system-/modules/backend/erp-backend/src/main/java/com/erp/purchases/repository/WarehouseRequestRepository.java
 /home/mahmoud/-Intelligent-pharmacy-ERP-system-/modules/backend/erp-backend/src/main/java/com/erp/inventory/dto/UpsertMeasurementUnitRequest.java

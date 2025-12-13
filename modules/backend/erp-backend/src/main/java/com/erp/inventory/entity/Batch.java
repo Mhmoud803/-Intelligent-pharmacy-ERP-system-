@@ -31,7 +31,7 @@ public class Batch {
     @JoinColumn(name = "location_id", nullable = false)
     private Location location;
 
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = com.erp.inventory.converter.StockTypeConverter.class)
     @Column(name = "stock_type")
     private StockType stockType;
 
