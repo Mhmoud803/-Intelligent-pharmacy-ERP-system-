@@ -9,7 +9,7 @@ const apiClient = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 10000, // 10 second timeout
+  timeout: 60000, // 60 seconds timeout (increased for PDF upload and AI processing)
 });
 
 // Request interceptor for error handling
@@ -118,7 +118,7 @@ export interface RFQ {
   rfqId: number;
   userId: number;
   createdDate: string;
-  status: 'DRAFT' | 'PENDING_APPROVAL' | 'CONVERTED';
+  status: 'DRAFT' | 'PENDING_APPROVAL' | 'QUOTED' | 'CONVERTED';
   supplierId?: number;
   supplierName?: string;
   items: RFQItem[];
@@ -186,8 +186,47 @@ export const rfqAPI = {
   convertToPO: async (rfqId: number): Promise<PO> => {
     const response = await apiClient.post<PO>(`/rfq/${rfqId}/convert-to-po`);
     return response.data;
+  },
+
+  // Upload PDF and extract RFQ data
+  uploadPDF: async (rfqId: number, file: File): Promise<ExtractedRFQ> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await apiClient.post<ExtractedRFQ>(`/rfq/${rfqId}/upload-pdf`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  },
+
+  // Confirm and save extracted RFQ data
+  confirmExtraction: async (rfqId: number, data: ExtractedRFQ): Promise<any> => {
+    const response = await apiClient.post(`/rfq/${rfqId}/confirm-extraction`, data);
+    return response.data;
   }
 };
+
+// ==================== Extracted RFQ Interfaces ====================
+
+export interface ExtractedRFQItem {
+  productName: string;
+  quantity: number;
+  unitPrice: number;
+  totalPrice: number;
+}
+
+export interface ExtractedRFQ {
+  supplierName: string;
+  rfqNumber?: string;
+  quotationDate?: string;
+  currency?: string;
+  items: ExtractedRFQItem[];
+  subtotal?: number;
+  tax?: number;
+  grandTotal: number;
+  deliveryLeadTimeDays?: number;
+}
 
 // ==================== Purchase Order APIs ====================
 

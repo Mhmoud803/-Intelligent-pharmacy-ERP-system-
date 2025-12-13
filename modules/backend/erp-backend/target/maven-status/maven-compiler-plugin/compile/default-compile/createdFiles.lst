@@ -6,10 +6,12 @@ com/erp/inventory/repository/IngredientRepository.class
 com/erp/inventory/service/ShelfService.class
 com/erp/purchases/exception/ResourceNotFoundException.class
 com/erp/inventory/dto/AttachCategoryRequest.class
+com/erp/purchases/dto/rfq/ExtractedRFQItemDTO.class
 com/erp/inventory/exception/NotFoundException.class
 com/erp/inventory/dto/UpsertShelfRequest.class
 com/erp/purchases/exception/BusinessException.class
 com/erp/purchases/dto/warehouse/ApproveRequestDTO.class
+com/erp/purchases/repository/RFQQuotationItemRepository.class
 com/erp/inventory/dto/UpsertStockLevelRequest.class
 com/erp/auth/controller/AuthController.class
 com/erp/inventory/repository/BatchShelfAllocationRepository.class
@@ -37,6 +39,7 @@ com/erp/inventory/entity/StockLevel.class
 com/erp/purchases/entity/PurchaseOrder.class
 com/erp/inventory/repository/LocationRepository.class
 com/erp/purchases/repository/PurchaseOrderRepository.class
+com/erp/purchases/controller/rfq/RFQPDFController.class
 com/erp/inventory/service/CategoryService.class
 com/erp/inventory/entity/Location.class
 com/erp/inventory/controller/MeasurementUnitController.class
@@ -46,7 +49,9 @@ com/erp/purchases/repository/SupplierRepository.class
 com/erp/purchases/repository/RFQRepository.class
 com/erp/inventory/dto/UpsertMeasurementUnitRequest.class
 com/erp/purchases/repository/WarehouseRequestRepository.class
+com/erp/purchases/entity/RFQQuotation.class
 com/erp/inventory/entity/Product.class
+com/erp/purchases/repository/RFQQuotationRepository.class
 com/erp/auth/service/AuthService.class
 com/erp/inventory/enums/StockType.class
 com/erp/inventory/repository/ShelfRepository.class
@@ -74,16 +79,19 @@ com/erp/purchases/entity/RFQ.class
 com/erp/purchases/dto/supplier/SupplierUpdateRequest.class
 com/erp/purchases/entity/WarehouseRequest.class
 com/erp/purchases/dto/rfq/RFQItemCreateRequest.class
+com/erp/purchases/entity/RFQQuotationItem.class
 com/erp/auth/repository/RoleRepository.class
 com/erp/inventory/entity/Category.class
 com/erp/purchases/controller/supplier/SupplierController.class
 com/erp/purchases/dto/rfq/RFQItemUpdateRequest.class
 com/erp/purchases/controller/po/PurchaseOrderController.class
+com/erp/purchases/service/pdf/PDFExtractionService.class
 com/erp/inventory/dto/UpsertBatchShelfAllocationRequest.class
 com/erp/auth/repository/UserRepository.class
 com/erp/inventory/dto/UpsertBatchRequest.class
 com/erp/inventory/service/LocationService.class
 com/erp/inventory/service/StockLevelService.class
+com/erp/purchases/service/ai/LLaMAService.class
 com/erp/auth/dto/LoginResponse.class
 com/erp/purchases/dto/po/PurchaseOrderDTO.class
 com/erp/inventory/service/ProductService.class
@@ -97,6 +105,7 @@ com/erp/inventory/repository/ProductIngredientRepository.class
 com/erp/inventory/config/CasePreservingPhysicalNamingStrategy.class
 com/erp/inventory/dto/MeasurementUnitDto.class
 com/erp/inventory/controller/ShelfController.class
+com/erp/purchases/service/rfq/RFQPDFService.class
 com/erp/inventory/repository/MeasurementUnitRepository.class
 com/erp/inventory/dto/BatchDto.class
 com/erp/inventory/dto/CreateProductRequest.class
@@ -111,3 +120,4 @@ com/erp/inventory/entity/Ingredient.class
 com/erp/inventory/service/ProductSpecifications.class
 com/erp/ErpApplication.class
 com/erp/inventory/dto/LocationDto.class
+com/erp/purchases/dto/rfq/ExtractedRFQDTO.class

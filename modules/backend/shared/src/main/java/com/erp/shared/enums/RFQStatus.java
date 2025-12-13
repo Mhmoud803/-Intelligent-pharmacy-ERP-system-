@@ -6,5 +6,6 @@ package com.erp.shared.enums;
 public enum RFQStatus {
     DRAFT,
     PENDING_APPROVAL,
+    QUOTED,  // Supplier has provided quotation
     CONVERTED
 }

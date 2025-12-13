@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { FileText, TrendingDown, Star, Clock, CheckCircle, Send, Filter, Plus, X, Loader2, AlertCircle, User, Calendar, Package, Trash2 } from 'lucide-react';
+import { FileText, TrendingDown, Star, Clock, CheckCircle, Send, Filter, Plus, X, Loader2, AlertCircle, User, Calendar, Package, Trash2, Upload } from 'lucide-react';
 import { rfqAPI, RFQ } from '../services/api';
 import { toast } from 'sonner';
+import { RFQPDFUploadModal } from './RFQPDFUploadModal';
 
 export function PriceQuotations() {
   const [selectedQuotation, setSelectedQuotation] = useState<any>(null);
@@ -10,6 +11,7 @@ export function PriceQuotations() {
   const [rfqs, setRfqs] = useState<RFQ[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [uploadingRFQId, setUploadingRFQId] = useState<number | null>(null);
   const [newRFQ, setNewRFQ] = useState({
     userId: 1, // Default user ID
     supplierId: undefined as number | undefined,
@@ -128,6 +130,7 @@ export function PriceQuotations() {
     const statusMap: Record<string, { status: string; statusText: string }> = {
       'DRAFT': { status: 'pending', statusText: 'مسودة' },
       'PENDING_APPROVAL': { status: 'pending', statusText: 'في الانتظار' },
+      'QUOTED': { status: 'quoted', statusText: 'تم الاقتباس' },
       'CONVERTED': { status: 'awarded', statusText: 'تم الترسية' }
     };
 
@@ -177,6 +180,7 @@ export function PriceQuotations() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'pending': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+      case 'quoted': return 'bg-purple-100 text-purple-800 border-purple-200';
       case 'awarded': return 'bg-green-100 text-green-800 border-green-200';
       case 'closed': return 'bg-gray-100 text-gray-800 border-gray-200';
       default: return 'bg-gray-100 text-gray-800 border-gray-200';
@@ -342,6 +346,16 @@ export function PriceQuotations() {
                   >
                     عرض التفاصيل الكاملة
                   </button>
+                  {quotation.rfqId && (
+                    <button
+                      onClick={() => setUploadingRFQId(quotation.rfqId)}
+                      className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center gap-2"
+                      title="Upload Supplier RFQ PDF"
+                    >
+                      <Upload className="w-4 h-4" />
+                      رفع PDF
+                    </button>
+                  )}
                   {quotation.status === 'pending' && quotation.rfqId && (
                     <button 
                       onClick={() => handleConvertToPO(quotation.rfqId)}
@@ -514,6 +528,19 @@ export function PriceQuotations() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* PDF Upload Modal */}
+      {uploadingRFQId && (
+        <RFQPDFUploadModal
+          rfqId={uploadingRFQId}
+          isOpen={true}
+          onClose={() => setUploadingRFQId(null)}
+          onSuccess={() => {
+            setUploadingRFQId(null);
+            fetchRFQs();
+          }}
+        />
       )}
     </div>
   );
