@@ -198,13 +198,21 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void createPurchaseOrder(RFQ rfq) {
-        PurchaseOrder po = new PurchaseOrder();
-        po.setRequestedBy(rfq.getUserId().intValue());
         // Note: supplier removed from RFQ, PO won't have supplier reference
         // Random date between 0-10 days ago
         int daysAgo = random.nextInt(11);
-        po.setOrderDate(LocalDate.now().minusDays(daysAgo));
-        po.setStatus(PurchaseOrderStatus.CONVERTED);
-        purchaseOrderRepository.save(po);
+        LocalDate orderDate = LocalDate.now().minusDays(daysAgo);
+        
+        // Use native query for PostgreSQL enum type (CONVERTED maps to "APPROVED" in DB)
+        purchaseOrderRepository.insertPO(
+                null,                                           // poNumber
+                orderDate,
+                null,                                           // expectedDate
+                null,                                           // supplierId
+                rfq.getUserId() != null ? rfq.getUserId().intValue() : null,  // requestedBy
+                "APPROVED",                                     // status - CONVERTED maps to APPROVED in DB
+                null,                                           // totalAmount
+                rfq.getRfqId()                                  // rfqId
+        );
     }
 }

@@ -9,3 +9,4 @@ export { measurementUnitsApi } from './measurement-units';
 export { locationsApi, shelvesApi } from './locations';
 export { batchesApi } from './batches';
 export { stockLevelsApi } from './stock-levels';
+export { lowStockApi } from './low-stock';

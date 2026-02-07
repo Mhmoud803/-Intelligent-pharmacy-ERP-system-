@@ -5,7 +5,10 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Data
 @NoArgsConstructor
@@ -17,7 +20,7 @@ public class PurchaseOrderDTO {
     private String poNumber; // Formatted as "PO-XXXX" for display
     private LocalDate orderDate;
     private LocalDate expectedDate;
-    private Integer totalAmount; // In base currency units
+    private Integer totalAmount; // In base currency units (legacy)
     private String status;
     
     // Related entities
@@ -42,5 +45,15 @@ public class PurchaseOrderDTO {
     
     // Alias for frontend compatibility
     private LocalDate createdDate; // Alias for orderDate
+    
+    // Line items with product details
+    private List<PurchaseOrderItemDTO> items = new ArrayList<>();
+    private int itemsCount;
+    
+    // Totals (calculated from items)
+    private BigDecimal subtotal;
+    private BigDecimal tax;
+    private BigDecimal grandTotal;
+    private String currency;
 }
 

@@ -3,19 +3,18 @@ import {
   Package, 
   Layers,
   Users, 
-  MapPin, 
   Archive,
   Menu,
-  X
+  X,
+  AlertTriangle
 } from 'lucide-react';
 import { ProductsList } from './components/ProductsList';
 import { ProductDetail } from './components/ProductDetail';
 import { CategoriesIngredients } from './components/CategoriesIngredientsDynamic';
 import { UnitsSuppliers } from './components/UnitsSuppliersDynamic';
-import { LocationsListDynamic as LocationsList } from './components/LocationsListDynamic';
-import { LocationDetail } from './components/LocationDetail';
 import { StockManagementDynamic as StockManagement } from './components/StockManagementDynamic';
 import { BatchDetailDynamic as BatchDetail } from './components/BatchDetailDynamic';
+import { LowStockAlerts } from './components/LowStockAlerts';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
 type Page = 
@@ -23,16 +22,14 @@ type Page =
   | 'product-detail'
   | 'categories-ingredients'
   | 'units-suppliers'
-  | 'locations'
-  | 'location-detail'
   | 'stock-management'
-  | 'batch-detail';
+  | 'batch-detail'
+  | 'low-stock-alerts';
 
 export default function InventoryDashboard() {
   const [currentPage, setCurrentPage] = useState<Page>('products');
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
-  const [selectedLocationId, setSelectedLocationId] = useState<string | null>(null);
   const [selectedBatchId, setSelectedBatchId] = useState<string | null>(null);
 
   const masterDataMenu = [
@@ -42,15 +39,13 @@ export default function InventoryDashboard() {
   ];
 
   const stockMenu = [
-    { id: 'locations', label: 'المواقع', icon: MapPin },
     { id: 'stock-management', label: 'إدارة المخزون', icon: Archive },
+    { id: 'low-stock-alerts', label: 'تنبيهات نقص المخزون', icon: AlertTriangle },
   ];
 
   const handleNavigate = (page: Page, id?: string) => {
     if (page === 'product-detail' && id) {
       setSelectedProductId(id);
-    } else if (page === 'location-detail' && id) {
-      setSelectedLocationId(id);
     } else if (page === 'batch-detail' && id) {
       setSelectedBatchId(id);
     }
@@ -86,21 +81,6 @@ export default function InventoryDashboard() {
             <UnitsSuppliers />
           </ErrorBoundary>
         );
-      case 'locations':
-        return (
-          <ErrorBoundary fallbackMessage="خطأ في تحميل صفحة المواقع">
-            <LocationsList onNavigate={handleNavigate} />
-          </ErrorBoundary>
-        );
-      case 'location-detail':
-        return (
-          <ErrorBoundary fallbackMessage="خطأ في تحميل تفاصيل الموقع">
-            <LocationDetail 
-              locationId={selectedLocationId!}
-              onNavigate={handleNavigate}
-            />
-          </ErrorBoundary>
-        );
       case 'stock-management':
         return (
           <ErrorBoundary fallbackMessage="خطأ في تحميل إدارة المخزون">
@@ -114,6 +94,12 @@ export default function InventoryDashboard() {
               batchId={selectedBatchId!}
               onNavigate={handleNavigate}
             />
+          </ErrorBoundary>
+        );
+      case 'low-stock-alerts':
+        return (
+          <ErrorBoundary fallbackMessage="خطأ في تحميل تنبيهات نقص المخزون">
+            <LowStockAlerts />
           </ErrorBoundary>
         );
       default:

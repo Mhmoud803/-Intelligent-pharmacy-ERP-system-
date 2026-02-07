@@ -23,5 +23,17 @@ public interface SupplierRepository extends JpaRepository<Supplier, Long> {
     List<Supplier> searchSuppliers(@Param("name") String name, @Param("phone") String phone);
     
     List<Supplier> findByActiveStatus(SupplierStatus status);
+    
+    /**
+     * Find supplier by exact name match (case-insensitive)
+     */
+    @Query("SELECT s FROM Supplier s WHERE LOWER(s.supplierName) = LOWER(:name)")
+    Optional<Supplier> findBySupplierNameIgnoreCase(@Param("name") String name);
+    
+    /**
+     * Find suppliers whose name contains the search term (case-insensitive)
+     */
+    @Query("SELECT s FROM Supplier s WHERE LOWER(s.supplierName) LIKE LOWER(CONCAT('%', :name, '%'))")
+    List<Supplier> findBySupplierNameContainingIgnoreCase(@Param("name") String name);
 }
 

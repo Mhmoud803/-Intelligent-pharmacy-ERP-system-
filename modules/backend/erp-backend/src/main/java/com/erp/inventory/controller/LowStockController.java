@@ -1,0 +1,75 @@
+package com.erp.inventory.controller;
+
+import com.erp.inventory.dto.CreateReplenishmentRequest;
+import com.erp.inventory.dto.LowStockProductDto;
+import com.erp.inventory.dto.ReplenishmentRequestDto;
+import com.erp.inventory.service.LowStockService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/inventory")
+@CrossOrigin(origins = "*")
+public class LowStockController {
+
+    private final LowStockService lowStockService;
+
+    public LowStockController(LowStockService lowStockService) {
+        this.lowStockService = lowStockService;
+    }
+
+    /**
+     * Get all products with stock below their threshold.
+     * 
+     * @param search Optional search term for product name, SKU, or barcode
+     * @param categoryId Optional filter by category ID
+     * @param locationId Optional filter by location ID
+     * @return List of low-stock products
+     */
+    @GetMapping("/low-stock")
+    public ResponseEntity<List<LowStockProductDto>> getLowStockProducts(
+            @RequestParam(value = "search", required = false) String search,
+            @RequestParam(value = "categoryId", required = false) Integer categoryId,
+            @RequestParam(value = "locationId", required = false) Integer locationId) {
+        
+        List<LowStockProductDto> lowStockProducts = lowStockService.getLowStockProducts(search, categoryId, locationId);
+        return ResponseEntity.ok(lowStockProducts);
+    }
+
+    /**
+     * Create a replenishment request for a low-stock product.
+     * 
+     * @param request The replenishment request details
+     * @return The created replenishment request
+     */
+    @PostMapping("/replenishment-requests")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<ReplenishmentRequestDto> createReplenishmentRequest(
+            @Valid @RequestBody CreateReplenishmentRequest request) {
+        
+        ReplenishmentRequestDto created = lowStockService.createReplenishmentRequest(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    }
+
+    /**
+     * Check if a product has an open replenishment request.
+     * 
+     * @param productId The product ID
+     * @param locationId Optional location ID
+     * @return Object with hasOpenRequest boolean
+     */
+    @GetMapping("/replenishment-requests/check")
+    public ResponseEntity<Map<String, Boolean>> checkOpenRequest(
+            @RequestParam("productId") Integer productId,
+            @RequestParam(value = "locationId", required = false) Integer locationId) {
+        
+        boolean hasOpen = lowStockService.hasOpenRequest(productId, locationId);
+        return ResponseEntity.ok(Map.of("hasOpenRequest", hasOpen));
+    }
+}
+

@@ -32,6 +32,16 @@ public interface RFQRepository extends JpaRepository<RFQ, Long> {
     void updateStatusById(@Param("rfqId") Long rfqId, @Param("status") String status);
     
     /**
+     * Synchronizes the sequence with the current max ID in the table.
+     * Uses DO block to avoid returning a result.
+     */
+    @Modifying
+    @Transactional
+    @Query(value = "DO $$ BEGIN PERFORM setval('request_for_quotation_rfq_id_seq', COALESCE((SELECT MAX(rfq_id) FROM request_for_quotation), 0), true); END $$", 
+           nativeQuery = true)
+    void syncSequence();
+    
+    /**
      * Inserts a new RFQ using native SQL to handle PostgreSQL custom enum type.
      * Uses nextval to get the sequence value.
      */

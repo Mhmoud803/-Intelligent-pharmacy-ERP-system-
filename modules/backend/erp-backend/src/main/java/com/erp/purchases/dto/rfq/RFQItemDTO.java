@@ -13,6 +13,9 @@ public class RFQItemDTO {
     private Long rfqItemId;
     private Long rfqId;
     private Long productId;
+    private String productName;
+    private String productSku;
+    private String productCategory;
     private Integer qty;
     private BigDecimal unitPrice;
 }

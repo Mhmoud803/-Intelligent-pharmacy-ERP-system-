@@ -332,3 +332,47 @@ export interface LocationFilters extends PaginationParams, SortParams {
   type?: LocationType;
   status?: LocationStatus;
 }
+
+// Low Stock types
+export interface LowStockProduct {
+  productId: number;
+  productName: string;
+  sku?: string;
+  categoryId?: number;
+  categoryName?: string;
+  locationId?: number;
+  locationName?: string;
+  currentStock: number;
+  threshold: number;
+  suggestedReorderQty: number;
+  supplierId?: number;
+  supplierName?: string;
+  hasOpenRequest: boolean;
+}
+
+export interface LowStockFilters {
+  search?: string;
+  categoryId?: number;
+  locationId?: number;
+}
+
+export interface CreateReplenishmentRequest {
+  productId: number;
+  requestedQty: number;
+  locationId?: number;
+  supplierId?: number;
+  notes?: string;
+}
+
+export interface ReplenishmentRequest {
+  id: number;
+  productId: number;
+  productName: string;
+  locationId?: number;
+  locationName?: string;
+  supplierId?: number;
+  supplierName?: string;
+  requestedQty: number;
+  status: string;
+  requestedDate: string;
+}

@@ -24,8 +24,12 @@ server:
   port: 8080
 
 # LLaMA API Configuration
+# Available models (by memory requirement):
+#   - tinyllama (1GB) - fastest, good for testing
+#   - llama2 (2.5GB) - better accuracy
+#   - llama3.2:1b (1.5GB) - newer, balanced
 llama:
   api:
     url: ${LLAMA_API_URL:http://localhost:11434/api/generate}
     key: ${LLAMA_API_KEY:}
-    model: ${LLAMA_MODEL:llama2}
+    model: ${LLAMA_MODEL:llama3.2}

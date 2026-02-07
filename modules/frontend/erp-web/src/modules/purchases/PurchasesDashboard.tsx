@@ -6,8 +6,6 @@ import { PurchasesDashboard as PurchasesDashboardComponent } from './components/
 import { PriceQuotations } from './components/PriceQuotations';
 import { PurchaseOrders } from './components/PurchaseOrders';
 import { WarehouseRequests } from './components/WarehouseRequests';
-import { GoodsReceipt } from './components/GoodsReceipt';
-import { ReturnsManagement } from './components/ReturnsManagement';
 import { SupplierAnalytics } from './components/SupplierAnalytics';
 import { SupplyChainReports } from './components/SupplyChainReports';
 import { AIForecasting } from './components/AIForecasting';
@@ -25,10 +23,6 @@ export default function PurchasesDashboard() {
         return <PriceQuotations />;
       case 'purchase-orders':
         return <PurchaseOrders />;
-      case 'goods-receipt':
-        return <GoodsReceipt />;
-      case 'returns':
-        return <ReturnsManagement />;
       case 'suppliers':
         return <SupplierAnalytics />;
       case 'reports':

@@ -58,38 +58,64 @@ export function PurchaseOrders() {
   };
 
   const mapPOToOrder = (po: PO, rfq: RFQ | null): any => {
-    const items = rfq?.items || [];
-    // Use PO's totalAmount if available, otherwise calculate from RFQ items
-    const calculatedTotal = items.reduce((sum, item) => sum + ((item.unitPrice || 0) * item.qty), 0);
-    const totalAmount = po.totalAmount || calculatedTotal;
-    const discount = totalAmount * 0.05; // 5% default discount
-    const finalAmount = totalAmount - discount;
+    // Use PO items first (new enriched data), fallback to RFQ items
+    const poItems = po.items || [];
+    const rfqItems = rfq?.items || [];
+    
+    // Use PO's grandTotal or totalAmount, fallback to calculated total
+    const grandTotal = po.grandTotal || po.totalAmount || 0;
+    const discount = grandTotal * 0.05; // 5% default discount
+    const finalAmount = grandTotal - discount;
 
     // Use orderDate or createdDate for date fields
     const orderDate = po.orderDate || po.createdDate || new Date().toISOString().split('T')[0];
     const orderDateObj = new Date(orderDate);
     const expectedDate = po.expectedDate ? new Date(po.expectedDate) : new Date(orderDateObj.getTime() + 15 * 24 * 60 * 60 * 1000);
 
-    return {
-      id: po.poNumber || `PO-${String(po.poId).padStart(4, '0')}`,
-      poId: po.poId,
-      rfqId: po.rfqId,
-      pfqId: po.rfqId ? `RFQ-${po.rfqId}` : 'RFQ-undefined',
-      supplier: po.supplierName || rfq?.supplierName || 'Unknown Supplier',
-      items: items.length > 0 ? items.map(item => ({
-        name: `Product ${item.productId}`,
+    // Map items: prefer PO items with product details, fallback to RFQ items
+    let mappedItems;
+    if (poItems.length > 0) {
+      // Use PO items (have product names from backend)
+      mappedItems = poItems.map(item => ({
+        name: item.productName || `Product ${item.productId || 'N/A'}`,
+        sku: item.productSku || '',
+        quantity: item.quantity || 0,
+        unitPrice: item.unitPrice || 0,
+        total: item.lineTotal || (item.unitPrice || 0) * (item.quantity || 0),
+        batch: `BT-${item.productId || 0}`
+      }));
+    } else if (rfqItems.length > 0) {
+      // Fallback to RFQ items
+      mappedItems = rfqItems.map(item => ({
+        name: item.productName || `Product ${item.productId}`,
+        sku: item.productSku || '',
         quantity: item.qty,
         unitPrice: item.unitPrice || 0,
         total: (item.unitPrice || 0) * item.qty,
         batch: `BT-${item.productId}`
-      })) : [{
-        name: 'No items',
+      }));
+    } else {
+      mappedItems = [{
+        name: 'لا توجد أصناف',
+        sku: '',
         quantity: 0,
         unitPrice: 0,
         total: 0,
         batch: 'N/A'
-      }],
-      totalAmount: totalAmount,
+      }];
+    }
+
+    return {
+      id: po.poNumber || `PO-${String(po.poId).padStart(4, '0')}`,
+      poId: po.poId,
+      rfqId: po.rfqId,
+      pfqId: po.rfqId ? `RFQ-${po.rfqId}` : 'لا يوجد',
+      supplier: po.supplierName || rfq?.supplierName || 'غير محدد',
+      items: mappedItems,
+      totalAmount: grandTotal,
+      subtotal: po.subtotal || grandTotal,
+      tax: po.tax || 0,
+      currency: po.currency || 'EGP',
       discount,
       finalAmount,
       status: po.status?.toLowerCase() === 'approved' ? 'confirmed' : 'pending',
@@ -257,13 +283,13 @@ export function PurchaseOrders() {
                   </div>
 
                   {/* Items */}
-                  {order.items.length > 0 && (
+                  {order.items.length > 0 && order.items[0].name !== 'لا توجد أصناف' && (
                     <div className="bg-gray-50 rounded-lg p-4 mb-4">
                       <div className="font-medium text-gray-900 mb-2">الأصناف ({order.items.length}):</div>
                       <div className="space-y-1">
                         {order.items.map((item: any, index: number) => (
                           <div key={index} className="text-sm text-gray-700">
-                            • {item.name} - {item.quantity} × {item.unitPrice.toLocaleString()} ج.م = {item.total.toLocaleString()} ج.م
+                            • {item.name}{item.sku ? ` (${item.sku})` : ''} - {item.quantity} × {Number(item.unitPrice).toLocaleString()} {order.currency} = {Number(item.total).toLocaleString()} {order.currency}
                           </div>
                         ))}
                       </div>
@@ -335,6 +361,7 @@ export function PurchaseOrders() {
                     <thead className="bg-gray-50">
                       <tr>
                         <th className="px-4 py-3 text-right text-gray-700">الصنف</th>
+                        <th className="px-4 py-3 text-right text-gray-700">SKU</th>
                         <th className="px-4 py-3 text-right text-gray-700">الكمية</th>
                         <th className="px-4 py-3 text-right text-gray-700">سعر الوحدة</th>
                         <th className="px-4 py-3 text-right text-gray-700">الإجمالي</th>
@@ -344,16 +371,27 @@ export function PurchaseOrders() {
                       {selectedOrder.items.map((item: any, index: number) => (
                         <tr key={index} className="hover:bg-gray-50">
                           <td className="px-4 py-3 font-medium text-gray-900">{item.name}</td>
+                          <td className="px-4 py-3 text-gray-500 text-sm">{item.sku || '-'}</td>
                           <td className="px-4 py-3 text-gray-600">{item.quantity}</td>
-                          <td className="px-4 py-3 text-gray-600">{item.unitPrice.toLocaleString()} ج.م</td>
-                          <td className="px-4 py-3 text-gray-600">{item.total.toLocaleString()} ج.م</td>
+                          <td className="px-4 py-3 text-gray-600">{Number(item.unitPrice).toLocaleString()} {selectedOrder.currency}</td>
+                          <td className="px-4 py-3 text-gray-600">{Number(item.total).toLocaleString()} {selectedOrder.currency}</td>
                         </tr>
                       ))}
                     </tbody>
                     <tfoot className="bg-gray-50">
                       <tr>
-                        <td colSpan={3} className="px-4 py-3 text-right font-medium text-gray-900">الإجمالي:</td>
-                        <td className="px-4 py-3 font-bold text-green-600">{selectedOrder.finalAmount.toLocaleString()} ج.م</td>
+                        <td colSpan={3} className="px-4 py-3 text-right text-gray-600">المجموع الفرعي:</td>
+                        <td colSpan={2} className="px-4 py-3 text-gray-900">{Number(selectedOrder.subtotal).toLocaleString()} {selectedOrder.currency}</td>
+                      </tr>
+                      {selectedOrder.tax > 0 && (
+                        <tr>
+                          <td colSpan={3} className="px-4 py-3 text-right text-gray-600">الضريبة:</td>
+                          <td colSpan={2} className="px-4 py-3 text-gray-900">{Number(selectedOrder.tax).toLocaleString()} {selectedOrder.currency}</td>
+                        </tr>
+                      )}
+                      <tr>
+                        <td colSpan={3} className="px-4 py-3 text-right font-medium text-gray-900">الإجمالي النهائي:</td>
+                        <td colSpan={2} className="px-4 py-3 font-bold text-green-600">{Number(selectedOrder.finalAmount).toLocaleString()} {selectedOrder.currency}</td>
                       </tr>
                     </tfoot>
                   </table>

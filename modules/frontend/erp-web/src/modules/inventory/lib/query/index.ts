@@ -6,7 +6,7 @@ export * from './batches';
 
 // Re-export ingredients, suppliers, locations, and stock-levels hooks
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ingredientsApi, suppliersApi, measurementUnitsApi, locationsApi, shelvesApi, stockLevelsApi } from '../api';
+import { ingredientsApi, suppliersApi, measurementUnitsApi, locationsApi, shelvesApi, stockLevelsApi, lowStockApi } from '../api';
 import { queryKeys } from './config';
 import { toast } from 'sonner';
 import type {
@@ -20,6 +20,8 @@ import type {
   UpsertShelfRequest,
   StockLevelFilters,
   UpsertStockLevelRequest,
+  LowStockFilters,
+  CreateReplenishmentRequest,
 } from '../api/types';
 
 // Ingredients
@@ -286,5 +288,29 @@ export const useDeleteStockLevel = () => {
       toast.success('تم حذف مستوى المخزون بنجاح');
     },
     onError: (error: any) => toast.error(error.response?.data?.message || 'فشل حذف مستوى المخزون'),
+  });
+};
+
+// Low Stock
+export const useLowStockProducts = (filters?: LowStockFilters) => {
+  return useQuery({
+    queryKey: queryKeys.lowStock.list(filters),
+    queryFn: () => lowStockApi.getLowStockProducts(filters),
+  });
+};
+
+export const useCreateReplenishmentRequest = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: CreateReplenishmentRequest) => lowStockApi.createReplenishmentRequest(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.lowStock.lists() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.replenishmentRequests.lists() });
+      toast.success('تم إنشاء طلب التوريد بنجاح');
+    },
+    onError: (error: any) => {
+      const message = error.response?.data?.message || error.response?.data || 'فشل إنشاء طلب التوريد';
+      toast.error(message);
+    },
   });
 };

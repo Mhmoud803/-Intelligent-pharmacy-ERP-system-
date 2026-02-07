@@ -1,18 +1,28 @@
 package com.erp.purchases.service.po;
 
+import com.erp.inventory.repository.ProductRepository;
 import com.erp.purchases.dto.po.PurchaseOrderDTO;
+import com.erp.purchases.dto.po.PurchaseOrderItemDTO;
 import com.erp.purchases.entity.PurchaseOrder;
+import com.erp.purchases.entity.PurchaseOrderItem;
+import com.erp.purchases.entity.RFQQuotation;
 import com.erp.purchases.enums.PurchaseOrderStatus;
 import com.erp.purchases.exception.ResourceNotFoundException;
 import com.erp.purchases.repository.PurchaseOrderRepository;
+import com.erp.purchases.repository.PurchaseOrderItemRepository;
+import com.erp.purchases.repository.RFQQuotationRepository;
 import com.erp.shared.entity.Supplier;
 import com.erp.purchases.repository.SupplierRepository;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -20,10 +30,13 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class PurchaseOrderService {
 
+    private static final Logger logger = LoggerFactory.getLogger(PurchaseOrderService.class);
+
     private final PurchaseOrderRepository purchaseOrderRepository;
+    private final PurchaseOrderItemRepository purchaseOrderItemRepository;
+    private final ProductRepository productRepository;
     private final SupplierRepository supplierRepository;
-    // Note: UserRepository would be needed if we want to fetch user names
-    // For now, we'll use a placeholder
+    private final RFQQuotationRepository rfqQuotationRepository;
 
     @Transactional(readOnly = true)
     public List<PurchaseOrderDTO> getAllPurchaseOrders() {
@@ -49,8 +62,11 @@ public class PurchaseOrderService {
             throw new IllegalStateException("Only PENDING purchase orders can be approved");
         }
         
-        po.setStatus(PurchaseOrderStatus.APPROVED);
-        PurchaseOrder saved = purchaseOrderRepository.save(po);
+        // Use native query for PostgreSQL enum type (APPROVED maps to "APPROVED" in DB)
+        purchaseOrderRepository.updateStatusById(id, "APPROVED");
+        
+        // Fetch updated PO
+        PurchaseOrder saved = purchaseOrderRepository.findById(id).orElse(po);
         return mapToDTO(saved);
     }
 
@@ -63,8 +79,11 @@ public class PurchaseOrderService {
             throw new IllegalStateException("Only PENDING purchase orders can be cancelled");
         }
         
-        po.setStatus(PurchaseOrderStatus.CANCELLED);
-        PurchaseOrder saved = purchaseOrderRepository.save(po);
+        // Use native query for PostgreSQL enum type (CANCELLED maps to "CANCELLED" in DB)
+        purchaseOrderRepository.updateStatusById(id, "CANCELLED");
+        
+        // Fetch updated PO
+        PurchaseOrder saved = purchaseOrderRepository.findById(id).orElse(po);
         return mapToDTO(saved);
     }
 
@@ -91,12 +110,27 @@ public class PurchaseOrderService {
         dto.setRequestedBy(po.getRequestedBy());
         
         // Fetch supplier name
+        String supplierName = null;
+        
+        // First try to get from supplier table by ID
         if (po.getSupplierId() != null) {
-            supplierRepository.findById(po.getSupplierId().longValue())
-                    .ifPresent(supplier -> dto.setSupplierName(supplier.getSupplierName()));
-        } else {
-            dto.setSupplierName("Unknown Supplier");
+            supplierName = supplierRepository.findById(po.getSupplierId().longValue())
+                    .map(Supplier::getSupplierName)
+                    .orElse(null);
         }
+        
+        // If no supplier ID or supplier not found, try to get from linked RFQ quotation
+        if (supplierName == null && po.getRfqId() != null) {
+            List<RFQQuotation> quotations = rfqQuotationRepository.findByRfq_RfqId(po.getRfqId());
+            if (!quotations.isEmpty()) {
+                // Get the first quotation's supplier name (usually the selected one)
+                RFQQuotation quotation = quotations.get(0);
+                supplierName = quotation.getSupplierName();
+                logger.debug("Got supplier name '{}' from RFQ quotation for PO {}", supplierName, po.getPoId());
+            }
+        }
+        
+        dto.setSupplierName(supplierName != null ? supplierName : "غير محدد");
         
         // Set requested by name (placeholder - would need UserRepository)
         if (po.getRequestedBy() != null) {
@@ -105,6 +139,14 @@ public class PurchaseOrderService {
             dto.setRequestedByName("User N/A");
         }
         
+        // Load PO items with product details
+        List<PurchaseOrderItemDTO> itemDTOs = loadPOItems(po.getPoId());
+        dto.setItems(itemDTOs);
+        dto.setItemsCount(itemDTOs.size());
+        
+        // Calculate totals from items
+        calculateTotals(dto, itemDTOs);
+        
         // Calculate delivery time and status
         calculateDeliveryMetrics(dto, po);
         
@@ -112,6 +154,77 @@ public class PurchaseOrderService {
         setActionFlags(dto, po);
         
         return dto;
+    }
+    
+    /**
+     * Load PO items with product details
+     */
+    private List<PurchaseOrderItemDTO> loadPOItems(Long poId) {
+        List<PurchaseOrderItem> items = purchaseOrderItemRepository.findByPoId(poId);
+        List<PurchaseOrderItemDTO> itemDTOs = new ArrayList<>();
+        
+        for (PurchaseOrderItem item : items) {
+            PurchaseOrderItemDTO itemDTO = new PurchaseOrderItemDTO();
+            itemDTO.setLineId(item.getLineId());
+            itemDTO.setPoId(item.getPoId());
+            itemDTO.setProductId(item.getProductId());
+            itemDTO.setQuantity(item.getQuantity());
+            
+            // Convert unit price from integer to BigDecimal
+            BigDecimal unitPrice = item.getUnitPrice() != null 
+                    ? BigDecimal.valueOf(item.getUnitPrice()) 
+                    : BigDecimal.ZERO;
+            itemDTO.setUnitPrice(unitPrice);
+            
+            itemDTO.setDiscount(item.getDiscount() != null ? item.getDiscount() : BigDecimal.ZERO);
+            
+            // Calculate line total
+            BigDecimal lineTotal = unitPrice.multiply(BigDecimal.valueOf(item.getQuantity() != null ? item.getQuantity() : 0));
+            if (item.getDiscount() != null) {
+                lineTotal = lineTotal.subtract(item.getDiscount());
+            }
+            itemDTO.setLineTotal(lineTotal);
+            
+            // Fetch product details
+            if (item.getProductId() != null) {
+                productRepository.findById(item.getProductId()).ifPresentOrElse(
+                    product -> {
+                        itemDTO.setProductName(product.getName());
+                        itemDTO.setProductSku(product.getSku());
+                    },
+                    () -> {
+                        itemDTO.setProductName("منتج غير معروف"); // "Unknown product"
+                        itemDTO.setProductSku(null);
+                    }
+                );
+            } else {
+                itemDTO.setProductName("منتج غير معروف");
+            }
+            
+            itemDTOs.add(itemDTO);
+        }
+        
+        return itemDTOs;
+    }
+    
+    /**
+     * Calculate totals from items
+     */
+    private void calculateTotals(PurchaseOrderDTO dto, List<PurchaseOrderItemDTO> items) {
+        BigDecimal subtotal = items.stream()
+                .map(item -> item.getLineTotal() != null ? item.getLineTotal() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        dto.setSubtotal(subtotal);
+        dto.setTax(BigDecimal.ZERO); // Tax calculation could be added if needed
+        dto.setGrandTotal(subtotal);
+        dto.setCurrency("EGP"); // Default currency
+        
+        // If header has total_amount but no items, use header value
+        if (items.isEmpty() && dto.getTotalAmount() != null && dto.getTotalAmount() > 0) {
+            dto.setGrandTotal(BigDecimal.valueOf(dto.getTotalAmount()));
+            dto.setSubtotal(BigDecimal.valueOf(dto.getTotalAmount()));
+        }
     }
 
     private void calculateDeliveryMetrics(PurchaseOrderDTO dto, PurchaseOrder po) {

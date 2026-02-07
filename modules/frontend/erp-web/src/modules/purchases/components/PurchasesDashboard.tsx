@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { useState, useEffect } from 'react';
-import { supplierAPI, rfqAPI } from '../services/api';
+import { supplierAPI, rfqAPI, purchaseOrderAPI } from '../services/api';
 import { Loader2 } from 'lucide-react';
 
 interface PurchasesDashboardProps {
@@ -27,7 +27,7 @@ export function PurchasesDashboard({ setActivePage }: PurchasesDashboardProps) {
   const [suppliersCount, setSuppliersCount] = useState(0);
   const [rfqsCount, setRfqsCount] = useState(0);
   const [activeRFQsCount, setActiveRFQsCount] = useState(0);
-  const [convertedRFQsCount, setConvertedRFQsCount] = useState(0);
+  const [purchaseOrdersCount, setPurchaseOrdersCount] = useState(0);
 
   useEffect(() => {
     fetchDashboardData();
@@ -36,15 +36,16 @@ export function PurchasesDashboard({ setActivePage }: PurchasesDashboardProps) {
   const fetchDashboardData = async () => {
     try {
       setLoading(true);
-      const [suppliers, rfqs] = await Promise.all([
+      const [suppliers, rfqs, pos] = await Promise.all([
         supplierAPI.getAll(),
-        rfqAPI.getAll()
+        rfqAPI.getAll(),
+        purchaseOrderAPI.getAll()
       ]);
       
       setSuppliersCount(suppliers.length);
       setRfqsCount(rfqs.length);
-      setActiveRFQsCount(rfqs.filter(r => r.status === 'PENDING_APPROVAL' || r.status === 'DRAFT').length);
-      setConvertedRFQsCount(rfqs.filter(r => r.status === 'CONVERTED').length);
+      setActiveRFQsCount(rfqs.filter(r => r.status === 'PENDING_APPROVAL' || r.status === 'QUOTED' || r.status === 'DRAFT').length);
+      setPurchaseOrdersCount(pos.length);
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
     } finally {
@@ -72,8 +73,8 @@ export function PurchasesDashboard({ setActivePage }: PurchasesDashboardProps) {
       page: 'quotations'
     },
     {
-      title: 'أوامر الشراء المكتملة',
-      value: loading ? '...' : convertedRFQsCount.toString(),
+      title: 'أوامر الشراء',
+      value: loading ? '...' : purchaseOrdersCount.toString(),
       change: '',
       trend: 'up' as const,
       color: 'from-green-500 to-green-600',

@@ -4,16 +4,9 @@ import {
   Package, 
   FileText, 
   TrendingUp, 
-  BarChart3,
-  ArrowLeftRight,
-  ClipboardList,
-  PackageCheck,
-  RotateCcw,
   Users,
-  Brain,
   Settings,
   Warehouse,
-  RefreshCcw,
   FileBarChart
 } from 'lucide-react';
 
@@ -28,8 +21,6 @@ export function Sidebar({ activePage, setActivePage }: SidebarProps) {
     { id: 'warehouse-requests', label: 'طلبات المخزن', icon: Warehouse },
     { id: 'quotations', label: 'عروض الأسعار', icon: FileText },
     { id: 'purchase-orders', label: 'أوامر الشراء', icon: ShoppingCart },
-    { id: 'goods-receipt', label: 'استلام البضائع', icon: PackageCheck },
-    { id: 'returns', label: 'إدارة المرتجعات', icon: RefreshCcw },
     { id: 'suppliers', label: 'تحليل الموردين', icon: Users },
     { id: 'reports', label: 'التقارير', icon: FileBarChart },
     { id: 'ai-forecasting', label: 'التنبؤ بالذكاء', icon: TrendingUp },

@@ -7,16 +7,21 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
+import reactor.netty.http.client.HttpClient;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Service for interacting with LLaMA AI model to extract structured data from text
@@ -25,42 +30,17 @@ import java.util.Map;
 public class LLaMAService {
 
     private static final Logger logger = LoggerFactory.getLogger(LLaMAService.class);
+    private static final int TIMEOUT_SECONDS = 120; // 2 minutes timeout for AI processing
+    
     private final WebClient webClient;
     private final ObjectMapper objectMapper;
     private final String llamaApiUrl;
     private final String llamaApiKey;
     private final String llamaModel;
 
-    // JSON Schema for validation
-    private static final String JSON_SCHEMA = """
-        {
-          "type": "object",
-          "properties": {
-            "supplier_name": {"type": "string"},
-            "rfq_number": {"type": "string"},
-            "quotation_date": {"type": "string", "format": "date"},
-            "currency": {"type": "string"},
-            "items": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "product_name": {"type": "string"},
-                  "quantity": {"type": "number"},
-                  "unit_price": {"type": "number"},
-                  "total_price": {"type": "number"}
-                },
-                "required": ["product_name", "quantity", "unit_price", "total_price"]
-              }
-            },
-            "subtotal": {"type": "number"},
-            "tax": {"type": "number"},
-            "grand_total": {"type": "number"},
-            "delivery_lead_time_days": {"type": "number"}
-          },
-          "required": ["supplier_name", "items", "grand_total"]
-        }
-        """;
+    // Store raw text for debugging
+    private String lastRawResponse;
+    private String lastExtractedText;
 
     public LLaMAService(
             @Value("${llama.api.url:http://localhost:11434/api/generate}") String llamaApiUrl,
@@ -71,9 +51,25 @@ public class LLaMAService {
         this.llamaApiKey = llamaApiKey;
         this.llamaModel = llamaModel;
         this.objectMapper = objectMapper;
+        
+        // Configure WebClient with timeout
+        HttpClient httpClient = HttpClient.create()
+                .responseTimeout(Duration.ofSeconds(TIMEOUT_SECONDS));
+        
         this.webClient = WebClient.builder()
-                .baseUrl(llamaApiUrl)
+                .clientConnector(new ReactorClientHttpConnector(httpClient))
                 .build();
+        
+        logger.info("LLaMAService initialized with URL: {}, model: {}, timeout: {}s", 
+                llamaApiUrl, llamaModel, TIMEOUT_SECONDS);
+    }
+    
+    public String getLastRawResponse() {
+        return lastRawResponse;
+    }
+    
+    public String getLastExtractedText() {
+        return lastExtractedText;
     }
 
     /**
@@ -84,62 +80,81 @@ public class LLaMAService {
      * @throws Exception if extraction fails or returns invalid data
      */
     public ExtractedRFQDTO extractRFQData(String extractedText) throws Exception {
+        this.lastExtractedText = extractedText;
         String prompt = buildPrompt(extractedText);
-        logger.info("Sending prompt to LLaMA API");
+        logger.info("Sending prompt to LLaMA API (text length: {} chars)", extractedText.length());
 
         try {
             // Call LLaMA API
             String jsonResponse = callLLaMAAPI(prompt);
-            logger.info("Received response from LLaMA: {}", jsonResponse.substring(0, Math.min(200, jsonResponse.length())));
+            this.lastRawResponse = jsonResponse;
+            logger.info("Received response from LLaMA: {}", 
+                    jsonResponse.substring(0, Math.min(500, jsonResponse.length())));
 
-            // Parse JSON response
+            // Parse JSON response with repair attempts
             ExtractedRFQDTO extractedData = parseJSONResponse(jsonResponse);
             
             // Validate extracted data
             validateExtractedData(extractedData);
 
+            logger.info("Successfully extracted RFQ data: supplier={}, items={}, total={}", 
+                    extractedData.getSupplierName(), 
+                    extractedData.getItems().size(),
+                    extractedData.getGrandTotal());
+
             return extractedData;
         } catch (Exception e) {
-            logger.error("Error extracting RFQ data from LLaMA", e);
+            logger.error("Error extracting RFQ data from LLaMA: {}", e.getMessage());
+            logger.debug("Last raw response: {}", lastRawResponse);
             throw new Exception("Failed to extract RFQ data: " + e.getMessage(), e);
         }
     }
 
     /**
-     * Builds the prompt for LLaMA
+     * Builds the prompt for LLaMA - strict JSON-only output
      */
     private String buildPrompt(String extractedText) {
+        // Limit text to avoid context overflow
+        String truncatedText = extractedText.length() > 8000 
+                ? extractedText.substring(0, 8000) + "...[truncated]" 
+                : extractedText;
+        
         return """
-            You are a procurement data extraction agent.
-            Extract structured RFQ quotation data from the following text.
-            Return ONLY valid JSON following this schema exactly.
-            Do not include explanations or extra text.
-            
-            Required JSON Schema:
+            You are a procurement data extraction agent. Your task is to extract supplier quotation data from the text below.
+
+            CRITICAL RULES:
+            1. Output ONLY valid JSON - no markdown, no code fences, no explanations
+            2. If a field cannot be found, use null or empty string - do NOT hallucinate values
+            3. Prices should be numbers (not strings)
+            4. Dates should be in YYYY-MM-DD format
+            5. Calculate total_price as quantity * unit_price if not explicitly stated
+
+            Required JSON structure:
             {
-              "supplier_name": "string",
-              "rfq_number": "string",
-              "quotation_date": "YYYY-MM-DD",
-              "currency": "string",
+              "supplier_name": "string (required)",
+              "rfq_number": "string or null",
+              "quotation_date": "YYYY-MM-DD or null",
+              "currency": "string (EGP, USD, EUR, etc.)",
               "items": [
                 {
-                  "product_name": "string",
-                  "quantity": number,
-                  "unit_price": number,
+                  "product_name": "string (required)",
+                  "quantity": number (required, must be > 0),
+                  "unit_price": number (required, must be > 0),
                   "total_price": number
                 }
               ],
-              "subtotal": number,
-              "tax": number,
-              "grand_total": number,
-              "delivery_lead_time_days": number
+              "subtotal": number or null,
+              "tax": number or null,
+              "grand_total": number (required, must be > 0),
+              "delivery_lead_time_days": number or null
             }
-            
-            Extracted Text:
+
+            TEXT TO EXTRACT FROM:
+            ---
             %s
-            
-            Return ONLY the JSON object, nothing else.
-            """.formatted(extractedText);
+            ---
+
+            JSON OUTPUT:""".formatted(truncatedText);
     }
 
     /**
@@ -154,54 +169,87 @@ public class LLaMAService {
             "format", "json"
         );
 
+        logger.debug("Calling LLaMA API at: {} with model: {}", llamaApiUrl, llamaModel);
+
         try {
-            // For Ollama API (local LLaMA)
+            // For Ollama API (local LLaMA) - use full URI directly, not baseUrl
             Mono<Map> response = webClient.post()
-                    .uri(llamaApiUrl)
+                    .uri(llamaApiUrl)  // Full URL since we didn't set baseUrl
                     .contentType(MediaType.APPLICATION_JSON)
                     .bodyValue(requestBody)
                     .retrieve()
-                    .bodyToMono(Map.class);
+                    .onStatus(status -> status.is4xxClientError() || status.is5xxServerError(),
+                            clientResponse -> clientResponse.bodyToMono(String.class)
+                                    .map(body -> new RuntimeException("LLaMA API error: " + clientResponse.statusCode() + " - " + body)))
+                    .bodyToMono(Map.class)
+                    .timeout(Duration.ofSeconds(TIMEOUT_SECONDS));
 
             Map<String, Object> result = response.block();
             
             if (result == null) {
-                throw new Exception("LLaMA API returned null response");
+                throw new Exception("LLaMA API returned null response - is Ollama running?");
             }
 
             // Extract response text from Ollama format
             String responseText = (String) result.get("response");
             if (responseText == null || responseText.trim().isEmpty()) {
+                // Check for error in response
+                if (result.containsKey("error")) {
+                    throw new Exception("LLaMA API error: " + result.get("error"));
+                }
                 throw new Exception("LLaMA API returned empty response");
             }
 
+            logger.info("LLaMA API call successful, response length: {} chars", responseText.length());
             return responseText.trim();
+            
+        } catch (java.util.concurrent.TimeoutException e) {
+            logger.error("LLaMA API timeout after {} seconds", TIMEOUT_SECONDS);
+            throw new RuntimeException("LLaMA API timeout - the model is taking too long to respond. Try with a shorter PDF.", e);
         } catch (Exception e) {
-            logger.error("Error calling LLaMA API", e);
-            throw new RuntimeException("Failed to call LLaMA API: " + e.getMessage(), e);
+            logger.error("Error calling LLaMA API: {}", e.getMessage());
+            
+            String errorMsg = e.getMessage() != null ? e.getMessage() : "";
+            
+            // Handle specific error cases with helpful messages
+            if (errorMsg.contains("Connection refused")) {
+                throw new RuntimeException("Cannot connect to LLaMA/Ollama. Please ensure Ollama is running: 'ollama serve'", e);
+            }
+            if (errorMsg.contains("more system memory") || errorMsg.contains("memory")) {
+                throw new RuntimeException(
+                    "الذاكرة غير كافية - Insufficient memory for AI model. " +
+                    "Try: 1) Close other applications, 2) Use smaller model: 'ollama pull tinyllama' then set LLAMA_MODEL=tinyllama, " +
+                    "3) Or manually enter the PDF data.", e);
+            }
+            if (errorMsg.contains("model") && errorMsg.contains("not found")) {
+                throw new RuntimeException(
+                    "AI model not found. Please pull the model first: 'ollama pull " + llamaModel + "'", e);
+            }
+            
+            throw new RuntimeException("Failed to call LLaMA API: " + errorMsg, e);
         }
     }
 
     /**
-     * Parses JSON response from LLaMA
+     * Parses JSON response from LLaMA with repair attempts
      */
     private ExtractedRFQDTO parseJSONResponse(String jsonResponse) throws Exception {
         try {
-            // Clean JSON response (remove markdown code blocks if present)
-            String cleanedJson = jsonResponse.trim();
-            if (cleanedJson.startsWith("```json")) {
-                cleanedJson = cleanedJson.substring(7);
-            }
-            if (cleanedJson.startsWith("```")) {
-                cleanedJson = cleanedJson.substring(3);
-            }
-            if (cleanedJson.endsWith("```")) {
-                cleanedJson = cleanedJson.substring(0, cleanedJson.length() - 3);
-            }
-            cleanedJson = cleanedJson.trim();
+            // Step 1: Clean JSON response
+            String cleanedJson = repairJson(jsonResponse);
+            logger.debug("Cleaned JSON (first 500 chars): {}", 
+                    cleanedJson.substring(0, Math.min(500, cleanedJson.length())));
 
-            // Parse JSON
-            Map<String, Object> jsonMap = objectMapper.readValue(cleanedJson, Map.class);
+            // Step 2: Parse JSON
+            Map<String, Object> jsonMap;
+            try {
+                jsonMap = objectMapper.readValue(cleanedJson, Map.class);
+            } catch (Exception parseError) {
+                logger.warn("First parse attempt failed, trying additional repairs: {}", parseError.getMessage());
+                // Try extracting JSON object from response
+                cleanedJson = extractJsonObject(cleanedJson);
+                jsonMap = objectMapper.readValue(cleanedJson, Map.class);
+            }
 
             // Build DTO
             ExtractedRFQDTO dto = new ExtractedRFQDTO();
@@ -267,9 +315,66 @@ public class LLaMAService {
 
             return dto;
         } catch (Exception e) {
-            logger.error("Error parsing JSON response from LLaMA", e);
-            throw new Exception("Failed to parse JSON response: " + e.getMessage(), e);
+            logger.error("Error parsing JSON response from LLaMA: {}", e.getMessage());
+            logger.debug("Raw response that failed to parse: {}", jsonResponse);
+            throw new Exception("تعذر استخراج البيانات من الملف - Failed to parse AI response: " + e.getMessage(), e);
         }
+    }
+    
+    /**
+     * Repairs common JSON issues from LLaMA output
+     */
+    private String repairJson(String jsonResponse) {
+        String cleaned = jsonResponse.trim();
+        
+        // Remove markdown code blocks
+        if (cleaned.startsWith("```json")) {
+            cleaned = cleaned.substring(7);
+        } else if (cleaned.startsWith("```")) {
+            cleaned = cleaned.substring(3);
+        }
+        if (cleaned.endsWith("```")) {
+            cleaned = cleaned.substring(0, cleaned.length() - 3);
+        }
+        
+        // Remove any leading/trailing non-JSON characters
+        cleaned = cleaned.trim();
+        
+        // Fix trailing commas before } or ]
+        cleaned = cleaned.replaceAll(",\\s*}", "}");
+        cleaned = cleaned.replaceAll(",\\s*]", "]");
+        
+        // Fix single quotes to double quotes (common LLM mistake)
+        // Only if no double quotes exist (to avoid breaking valid JSON)
+        if (!cleaned.contains("\"") && cleaned.contains("'")) {
+            cleaned = cleaned.replace("'", "\"");
+        }
+        
+        return cleaned.trim();
+        }
+    
+    /**
+     * Extracts a JSON object from text that might have extra content
+     */
+    private String extractJsonObject(String text) {
+        // Find the first { and last } 
+        int start = text.indexOf('{');
+        int end = text.lastIndexOf('}');
+        
+        if (start >= 0 && end > start) {
+            return text.substring(start, end + 1);
+        }
+        
+        // Try to find JSON array
+        start = text.indexOf('[');
+        end = text.lastIndexOf(']');
+        
+        if (start >= 0 && end > start) {
+            // Wrap in object if it's an array
+            return "{\"items\":" + text.substring(start, end + 1) + "}";
+        }
+        
+        return text;
     }
 
     /**

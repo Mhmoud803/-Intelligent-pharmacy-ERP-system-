@@ -14,4 +14,5 @@ public class PODTO {
     private Long rfqId;
     private LocalDate orderDate;
     private Long supplierId;
+    private String supplierName;
 }

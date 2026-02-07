@@ -110,6 +110,9 @@ export interface RFQItem {
   rfqItemId?: number;
   rfqId?: number;
   productId: number;
+  productName?: string;
+  productSku?: string;
+  productCategory?: string;
   qty: number;
   unitPrice?: number;
 }
@@ -117,11 +120,61 @@ export interface RFQItem {
 export interface RFQ {
   rfqId: number;
   userId: number;
+  userName?: string;
   createdDate: string;
   status: 'DRAFT' | 'PENDING_APPROVAL' | 'QUOTED' | 'CONVERTED';
+  statusArabic?: string;
   supplierId?: number;
   supplierName?: string;
   items: RFQItem[];
+  itemsCount?: number;
+  
+  // Supplier response tracking
+  responsesReceived?: number;
+  suppliersInvited?: number;
+  canConvertToPO?: boolean;
+  conversionBlockReason?: string;
+  
+  // Best quotation info
+  bestQuoteTotal?: number;
+  bestQuoteSupplier?: string;
+  bestQuoteLeadTimeDays?: number;
+  
+  // Supplier responses (quotations) for details view
+  supplierResponses?: SupplierResponse[];
+}
+
+export interface SupplierResponseItem {
+  quotationItemId?: number;
+  productId?: number;
+  productName?: string;
+  productSku?: string;
+  quantity: number;
+  unitPrice: number;
+  totalPrice: number;
+  availability?: 'IN_STOCK' | 'BACKORDER' | 'OUT_OF_STOCK' | 'UNKNOWN';
+}
+
+export interface SupplierResponse {
+  quotationId: number;
+  rfqId: number;
+  supplierId?: number;
+  supplierName: string;
+  status: 'NOT_UPLOADED' | 'UPLOADED' | 'EXTRACTED_SUCCESS' | 'EXTRACTED_FAILED';
+  statusArabic?: string;
+  rfqNumber?: string;
+  quotationDate?: string;
+  currency?: string;
+  subtotal?: number;
+  tax?: number;
+  grandTotal?: number;
+  deliveryLeadTimeDays?: number;
+  pdfFileName?: string;
+  pdfPath?: string;
+  items?: SupplierResponseItem[];
+  uploadedAt?: string;
+  extractedAt?: string;
+  extractionError?: string;
 }
 
 export interface CreateRFQRequest {
@@ -140,6 +193,18 @@ export interface RFQItemUpdateRequest {
   unitPrice?: number;
 }
 
+export interface POItem {
+  lineId: number;
+  poId: number;
+  productId?: number;
+  productName?: string;
+  productSku?: string;
+  quantity?: number;
+  unitPrice?: number; // BigDecimal comes as number
+  discount?: number;
+  lineTotal?: number;
+}
+
 export interface PO {
   poId: number;
   rfqId?: number;
@@ -153,6 +218,14 @@ export interface PO {
   requestedBy?: number;
   requestedByName?: string;
   createdDate?: string; // Alias for orderDate for frontend compatibility
+  // Line items with product details
+  items?: POItem[];
+  itemsCount?: number;
+  // Totals calculated from items
+  subtotal?: number;
+  tax?: number;
+  grandTotal?: number;
+  currency?: string;
 }
 
 export const rfqAPI = {
@@ -235,6 +308,20 @@ export interface ExtractedRFQ {
   tax?: number;
   grandTotal: number;
   deliveryLeadTimeDays?: number;
+  
+  // Metadata fields (from backend)
+  extractedAt?: string;
+  pdfFileName?: string;
+  pdfFileSize?: number;
+  extractionStatus?: 'SUCCESS' | 'PARTIAL' | 'NEEDS_REVIEW';
+  validationNotes?: string;
+  rawExtractedText?: string;
+  rawAIResponse?: string;
+}
+
+export interface APIError {
+  error: string;
+  status?: string;
 }
 
 // ==================== Purchase Order APIs ====================
@@ -259,6 +346,7 @@ export interface WarehouseRequest {
   id: number;
   branch: string;
   location: string;
+  locationId?: number;
   requestedBy: string;
   requestDate: string;
   totalItems: number;
@@ -266,6 +354,16 @@ export interface WarehouseRequest {
   priority: string;
   status: 'pending' | 'approved' | 'rejected' | 'processing';
   rfqId?: number; // ID of the created RFQ when converted
+  
+  // Product details
+  productId?: number;
+  productName?: string;
+  productSku?: string;
+  requestedQty?: number;
+  
+  // Supplier details
+  supplierId?: number;
+  supplierName?: string;
 }
 
 export interface RejectRequest {

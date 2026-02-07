@@ -2,18 +2,18 @@
 -- This script creates RFQs, links them to POs, and ensures all data is properly populated
 
 -- 1. First, ensure we have RFQs to link to
--- Note: RFQ status constraint allows: DRAFT, PENDING_APPROVAL, QUOTED, CONVERTED
+-- Note: request_for_quotation.status uses generic_status_t
 INSERT INTO request_for_quotation (rfq_id, user_id, created_date, status)
 VALUES 
-    (2, 1, CURRENT_DATE - INTERVAL '10 days', 'CONVERTED'::character varying),
-    (3, 1, CURRENT_DATE - INTERVAL '8 days', 'CONVERTED'::character varying),
-    (4, 2, CURRENT_DATE - INTERVAL '15 days', 'CONVERTED'::character varying),
-    (5, 1, CURRENT_DATE - INTERVAL '5 days', 'CONVERTED'::character varying),
-    (6, 2, CURRENT_DATE - INTERVAL '3 days', 'CONVERTED'::character varying),
-    (7, 1, CURRENT_DATE - INTERVAL '12 days', 'CONVERTED'::character varying),
-    (8, 2, CURRENT_DATE - INTERVAL '7 days', 'CONVERTED'::character varying),
-    (9, 1, CURRENT_DATE - INTERVAL '4 days', 'CONVERTED'::character varying),
-    (10, 2, CURRENT_DATE - INTERVAL '2 days', 'CONVERTED'::character varying)
+    (2, 1, CURRENT_DATE - INTERVAL '10 days', 'CLOSED'::generic_status_t),
+    (3, 1, CURRENT_DATE - INTERVAL '8 days', 'CLOSED'::generic_status_t),
+    (4, 2, CURRENT_DATE - INTERVAL '15 days', 'CLOSED'::generic_status_t),
+    (5, 1, CURRENT_DATE - INTERVAL '5 days', 'CLOSED'::generic_status_t),
+    (6, 2, CURRENT_DATE - INTERVAL '3 days', 'CLOSED'::generic_status_t),
+    (7, 1, CURRENT_DATE - INTERVAL '12 days', 'CLOSED'::generic_status_t),
+    (8, 2, CURRENT_DATE - INTERVAL '7 days', 'CLOSED'::generic_status_t),
+    (9, 1, CURRENT_DATE - INTERVAL '4 days', 'CLOSED'::generic_status_t),
+    (10, 2, CURRENT_DATE - INTERVAL '2 days', 'CLOSED'::generic_status_t)
 ON CONFLICT (rfq_id) DO NOTHING;
 
 -- 2. Add rfq_id column to purchase_order if it doesn't exist
@@ -31,36 +31,36 @@ BEGIN
 END $$;
 
 -- 3. Add RFQ items for the RFQs
-INSERT INTO rfq_items (rfq_id, product_id, qty, unit_price)
+INSERT INTO rfq_items (rfq_id, product_id, qty)
 VALUES 
     -- RFQ 2 items
-    (2, 1, 50, 2500),   -- Amoxicillin
-    (2, 4, 100, 1000),  -- Paracetamol
-    (2, 5, 80, 1500),   -- Ibuprofen
+    (2, 1, 50),   -- Amoxicillin
+    (2, 4, 100),  -- Paracetamol
+    (2, 5, 80),   -- Ibuprofen
     -- RFQ 3 items
-    (3, 7, 30, 4500),   -- Amlodipine
-    (3, 8, 25, 5500),   -- Atorvastatin
+    (3, 7, 30),   -- Amlodipine
+    (3, 8, 25),   -- Atorvastatin
     -- RFQ 4 items
-    (4, 10, 60, 2500),  -- Vitamin D3
-    (4, 11, 70, 1800),  -- Vitamin C
-    (4, 12, 40, 4500),  -- Multivitamin
+    (4, 10, 60),  -- Vitamin D3
+    (4, 11, 70),  -- Vitamin C
+    (4, 12, 40),  -- Multivitamin
     -- RFQ 5 items
-    (5, 13, 45, 2000),  -- Metformin
-    (5, 18, 35, 3000),  -- Omeprazole
+    (5, 13, 45),  -- Metformin
+    (5, 18, 35),  -- Omeprazole
     -- RFQ 6 items
-    (6, 16, 20, 6000),  -- Salbutamol Inhaler
-    (6, 17, 18, 7000),  -- Beclomethasone
+    (6, 16, 20),  -- Salbutamol Inhaler
+    (6, 17, 18),  -- Beclomethasone
     -- RFQ 7 items
-    (7, 20, 40, 1800),  -- Hydrocortisone Cream
-    (7, 21, 50, 1200),  -- Antiseptic Solution
+    (7, 20, 40),  -- Hydrocortisone Cream
+    (7, 21, 50),  -- Antiseptic Solution
     -- RFQ 8 items
-    (8, 22, 30, 1200),  -- Bandages
-    (8, 23, 40, 1000),  -- Gauze Pads
+    (8, 22, 30),  -- Bandages
+    (8, 23, 40),  -- Gauze Pads
     -- RFQ 9 items
-    (9, 24, 10, 3000),  -- Thermometer
-    (9, 25, 5, 15000),  -- Blood Pressure Monitor
+    (9, 24, 10),  -- Thermometer
+    (9, 25, 5),   -- Blood Pressure Monitor
     -- RFQ 10 items
-    (10, 26, 8, 4500)   -- Pulse Oximeter
+    (10, 26, 8)   -- Pulse Oximeter
 ON CONFLICT DO NOTHING;
 
 -- 4. Update existing purchase orders with proper data
@@ -97,28 +97,32 @@ SET
 WHERE po_id IN (1, 2, 3, 4, 5);
 
 -- 5. Insert additional sample purchase orders if needed
+WITH new_rows AS (
+    SELECT row_number() OVER () AS rn
+    FROM generate_series(1, 4)
+)
 INSERT INTO purchase_order (po_number, rfq_id, supplier_id, requested_by, order_date, expected_date, total_amount, status)
 SELECT 
-    'PO-' || LPAD((6 + row_number() OVER ())::text, 4, '0') as po_number,
-    6 + row_number() OVER () as rfq_id,
-    CASE (row_number() OVER ()) % 4 
+    'PO-' || LPAD((6 + rn)::text, 4, '0') as po_number,
+    6 + rn as rfq_id,
+    CASE rn % 4 
         WHEN 0 THEN 1 WHEN 1 THEN 2 WHEN 2 THEN 3 ELSE 4 
     END as supplier_id,
-    CASE (row_number() OVER ()) % 2 
+    CASE rn % 2 
         WHEN 0 THEN 1 ELSE 2 
     END as requested_by,
-    CURRENT_DATE - INTERVAL '6 days' + (row_number() OVER () || ' days')::interval as order_date,
-    CURRENT_DATE - INTERVAL '6 days' + (row_number() OVER () || ' days')::interval + INTERVAL '15 days' as expected_date,
-    CASE row_number() OVER ()
+    CURRENT_DATE - INTERVAL '6 days' + (rn || ' days')::interval as order_date,
+    CURRENT_DATE - INTERVAL '6 days' + (rn || ' days')::interval + INTERVAL '15 days' as expected_date,
+    CASE rn
         WHEN 1 THEN 132000  -- RFQ 7: 40*1800 + 50*1200 = 72000 + 60000 = 132000
         WHEN 2 THEN 76000   -- RFQ 8: 30*1200 + 40*1000 = 36000 + 40000 = 76000
-        WHEN 3 THEN 180000   -- RFQ 9: 10*3000 + 5*15000 = 30000 + 75000 = 105000, but let's make it 180000
-        WHEN 4 THEN 36000    -- RFQ 10: 8*4500 = 36000
+        WHEN 3 THEN 180000  -- RFQ 9: 10*3000 + 5*15000 = 30000 + 75000 = 105000, but let's make it 180000
+        WHEN 4 THEN 36000   -- RFQ 10: 8*4500 = 36000
         ELSE 100000
     END as total_amount,
-    'APPROVED'::generic_status_t as status
-FROM generate_series(1, 4) 
-WHERE NOT EXISTS (SELECT 1 FROM purchase_order WHERE po_id = 6 + row_number() OVER ())
+    'APPROVED' as status
+FROM new_rows
+WHERE NOT EXISTS (SELECT 1 FROM purchase_order WHERE po_id = 6 + new_rows.rn)
 ON CONFLICT DO NOTHING;
 
 -- 6. Verify the data

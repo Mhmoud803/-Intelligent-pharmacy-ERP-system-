@@ -99,4 +99,18 @@ export const queryKeys = {
     details: () => [...queryKeys.stockLevels.all, 'detail'] as const,
     detail: (id: string) => [...queryKeys.stockLevels.details(), id] as const,
   },
+  
+  // Low Stock
+  lowStock: {
+    all: ['low-stock'] as const,
+    lists: () => [...queryKeys.lowStock.all, 'list'] as const,
+    list: (filters?: unknown) => [...queryKeys.lowStock.lists(), filters] as const,
+  },
+  
+  // Replenishment Requests
+  replenishmentRequests: {
+    all: ['replenishment-requests'] as const,
+    lists: () => [...queryKeys.replenishmentRequests.all, 'list'] as const,
+    list: (filters?: unknown) => [...queryKeys.replenishmentRequests.lists(), filters] as const,
+  },
 };

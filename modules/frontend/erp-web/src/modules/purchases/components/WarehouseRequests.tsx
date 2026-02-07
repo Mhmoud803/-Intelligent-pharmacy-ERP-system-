@@ -168,14 +168,15 @@ export function WarehouseRequests() {
       {/* Requests Table */}
       <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
         <div className="p-6 border-b border-gray-200">
-          <h2 className="text-gray-900">جميع طلبات المخزن</h2>
+          <h2 className="text-gray-900">جميع طلبات التوريد</h2>
+          <p className="text-sm text-gray-500 mt-1">طلبات إعادة التزويد الواردة من نظام المخزون</p>
         </div>
         {requests.length === 0 ? (
           <div className="p-12 text-center">
             <Package className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-            <p className="text-gray-500">No warehouse requests found</p>
+            <p className="text-gray-500">لا توجد طلبات توريد</p>
             <p className="text-gray-400 text-sm mt-2">
-              {error ? error : 'No requests available'}
+              {error ? error : 'قم بإنشاء طلب توريد من صفحة تنبيهات نقص المخزون'}
             </p>
           </div>
         ) : (
@@ -184,12 +185,10 @@ export function WarehouseRequests() {
               <thead className="bg-gray-50 border-b border-gray-200">
                 <tr>
                   <th className="px-6 py-4 text-right text-gray-700 font-medium">رقم الطلب</th>
-                  <th className="px-6 py-4 text-right text-gray-700 font-medium">الفرع</th>
-                  <th className="px-6 py-4 text-right text-gray-700 font-medium">مقدم الطلب</th>
+                  <th className="px-6 py-4 text-right text-gray-700 font-medium">المنتج</th>
+                  <th className="px-6 py-4 text-right text-gray-700 font-medium">الموقع</th>
+                  <th className="px-6 py-4 text-right text-gray-700 font-medium">الكمية المطلوبة</th>
                   <th className="px-6 py-4 text-right text-gray-700 font-medium">التاريخ</th>
-                  <th className="px-6 py-4 text-right text-gray-700 font-medium">عدد الأصناف</th>
-                  <th className="px-6 py-4 text-right text-gray-700 font-medium">القيمة المتوقعة</th>
-                  <th className="px-6 py-4 text-right text-gray-700 font-medium">الأولوية</th>
                   <th className="px-6 py-4 text-right text-gray-700 font-medium">الحالة</th>
                   <th className="px-6 py-4 text-right text-gray-700 font-medium">الإجراءات</th>
                 </tr>
@@ -198,21 +197,38 @@ export function WarehouseRequests() {
                 {requests.map((request) => (
                   <tr key={request.id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-6 py-4">
-                      <div className="font-medium text-blue-600">{request.id}</div>
+                      <div className="font-medium text-blue-600">#{request.id}</div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="font-medium text-gray-900">{request.branch}</div>
-                      <div className="text-sm text-gray-500">{request.location}</div>
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white">
+                          <Package className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <div className="font-medium text-gray-900">
+                            {request.productName || 'منتج غير محدد'}
+                          </div>
+                          {request.productSku && (
+                            <div className="text-xs text-gray-500 font-mono">
+                              {request.productSku}
+                            </div>
+                          )}
+                        </div>
+                      </div>
                     </td>
-                    <td className="px-6 py-4 text-gray-600">{request.requestedBy}</td>
-                    <td className="px-6 py-4 text-gray-600">{request.requestDate}</td>
-                    <td className="px-6 py-4 text-gray-900 font-medium">{request.totalItems}</td>
-                    <td className="px-6 py-4 text-gray-900 font-medium">{request.totalValue}</td>
                     <td className="px-6 py-4">
-                      <span className={`inline-flex px-3 py-1 rounded-full text-xs ${getPriorityColor(request.priority)}`}>
-                        {request.priority}
+                      <div className="text-gray-900">{request.location}</div>
+                      {request.supplierName && (
+                        <div className="text-xs text-gray-500">المورد: {request.supplierName}</div>
+                      )}
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className="text-xl font-bold text-gray-900">
+                        {request.requestedQty || request.totalItems}
                       </span>
+                      <span className="text-sm text-gray-500 mr-1">وحدة</span>
                     </td>
+                    <td className="px-6 py-4 text-gray-600">{request.requestDate}</td>
                     <td className="px-6 py-4">
                       <span className={`inline-flex px-3 py-1 rounded-full text-xs ${getStatusColor(request.status)}`}>
                         {getStatusText(request.status)}
@@ -232,7 +248,7 @@ export function WarehouseRequests() {
                             <button
                               onClick={() => handleConvertToRFQ(request)}
                               className="text-purple-600 hover:text-purple-700 text-sm font-medium transition-colors"
-                              title="تحويل إلى RFQ"
+                              title="تحويل إلى طلب عرض سعر"
                             >
                               <ArrowRight className="w-4 h-4" />
                             </button>
@@ -258,9 +274,9 @@ export function WarehouseRequests() {
                             </button>
                           </>
                         )}
-                        {request.status === 'processing' && request.rfqId && (
-                          <span className="text-xs text-purple-600 font-medium">
-                            RFQ: {request.rfqId}
+                        {request.status === 'approved' && request.rfqId && (
+                          <span className="text-xs text-purple-600 font-medium bg-purple-50 px-2 py-1 rounded">
+                            RFQ: #{request.rfqId}
                           </span>
                         )}
                       </div>
@@ -273,14 +289,14 @@ export function WarehouseRequests() {
         )}
       </div>
 
-      {/* Detail Modal - Keep existing modal code */}
+      {/* Detail Modal */}
       {selectedRequest && !showApprovalModal && !showRejectionModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-white border-b border-gray-200 p-6 flex items-center justify-between">
               <div>
-                <h2 className="text-gray-900 mb-1">تفاصيل طلب المخزن</h2>
-                <p className="text-gray-600">{selectedRequest.id}</p>
+                <h2 className="text-gray-900 mb-1">تفاصيل طلب التوريد</h2>
+                <p className="text-gray-600">طلب رقم #{selectedRequest.id}</p>
               </div>
               <button
                 onClick={() => setSelectedRequest(null)}
@@ -291,10 +307,37 @@ export function WarehouseRequests() {
             </div>
 
             <div className="p-6 space-y-6">
+              {/* Product Section */}
+              <div className="bg-blue-50 rounded-xl p-4">
+                <h3 className="text-sm font-medium text-blue-800 mb-3">معلومات المنتج</h3>
+                <div className="flex items-center gap-4">
+                  <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white">
+                    <Package className="w-8 h-8" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-xl font-bold text-gray-900">
+                      {selectedRequest.productName || 'منتج غير محدد'}
+                    </p>
+                    {selectedRequest.productSku && (
+                      <p className="text-sm text-gray-600 font-mono mt-1">
+                        الكود: {selectedRequest.productSku}
+                      </p>
+                    )}
+                  </div>
+                  <div className="text-left">
+                    <p className="text-sm text-gray-500">الكمية المطلوبة</p>
+                    <p className="text-3xl font-bold text-blue-600">
+                      {selectedRequest.requestedQty || selectedRequest.totalItems}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Details Grid */}
               <div className="grid grid-cols-2 gap-6">
                 <div>
                   <label className="text-sm font-medium text-gray-500">رقم الطلب</label>
-                  <p className="text-lg font-semibold text-gray-900 mt-1">{selectedRequest.id}</p>
+                  <p className="text-lg font-semibold text-gray-900 mt-1">#{selectedRequest.id}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-500">الحالة</label>
@@ -305,38 +348,60 @@ export function WarehouseRequests() {
                   </p>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-500">الفرع</label>
-                  <p className="text-lg text-gray-900 mt-1">{selectedRequest.branch}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-500">الموقع</label>
+                  <label className="text-sm font-medium text-gray-500">الموقع / الفرع</label>
                   <p className="text-lg text-gray-900 mt-1">{selectedRequest.location}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-500">مقدم الطلب</label>
-                  <p className="text-lg text-gray-900 mt-1">{selectedRequest.requestedBy}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-500">تاريخ الطلب</label>
                   <p className="text-lg text-gray-900 mt-1">{selectedRequest.requestDate}</p>
                 </div>
+                {selectedRequest.supplierName && (
                 <div>
-                  <label className="text-sm font-medium text-gray-500">عدد الأصناف</label>
-                  <p className="text-lg text-gray-900 mt-1">{selectedRequest.totalItems}</p>
+                    <label className="text-sm font-medium text-gray-500">المورد</label>
+                    <p className="text-lg text-gray-900 mt-1">{selectedRequest.supplierName}</p>
                 </div>
+                )}
                 <div>
-                  <label className="text-sm font-medium text-gray-500">القيمة المتوقعة</label>
-                  <p className="text-lg text-gray-900 mt-1">{selectedRequest.totalValue}</p>
+                  <label className="text-sm font-medium text-gray-500">مصدر الطلب</label>
+                  <p className="text-lg text-gray-900 mt-1">{selectedRequest.requestedBy}</p>
                 </div>
+                {selectedRequest.rfqId && (
                 <div>
-                  <label className="text-sm font-medium text-gray-500">الأولوية</label>
-                  <p className="mt-1">
-                    <span className={`inline-flex px-3 py-1 rounded-full text-xs ${getPriorityColor(selectedRequest.priority)}`}>
-                      {selectedRequest.priority}
-                    </span>
-                  </p>
+                    <label className="text-sm font-medium text-gray-500">رقم طلب عرض السعر</label>
+                    <p className="text-lg text-purple-600 font-semibold mt-1">#{selectedRequest.rfqId}</p>
                 </div>
+                )}
               </div>
+
+              {/* Actions for pending requests */}
+              {selectedRequest.status === 'pending' && (
+                <div className="flex gap-3 pt-4 border-t border-gray-200">
+                  <button
+                    onClick={() => {
+                      handleConvertToRFQ(selectedRequest);
+                      setSelectedRequest(null);
+                    }}
+                    className="flex-1 px-6 py-3 bg-purple-600 text-white rounded-xl hover:bg-purple-700 transition-colors flex items-center justify-center gap-2"
+                  >
+                    <ArrowRight className="w-5 h-5" />
+                    تحويل إلى طلب عرض سعر
+                  </button>
+                  <button
+                    onClick={() => setShowApprovalModal(true)}
+                    className="px-6 py-3 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors flex items-center justify-center gap-2"
+                  >
+                    <CheckCircle className="w-5 h-5" />
+                    موافقة
+                  </button>
+                  <button
+                    onClick={() => setShowRejectionModal(true)}
+                    className="px-6 py-3 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors flex items-center justify-center gap-2"
+                  >
+                    <XCircle className="w-5 h-5" />
+                    رفض
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>
