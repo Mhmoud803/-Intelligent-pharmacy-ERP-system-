@@ -1,5 +1,6 @@
 package com.erp.inventory.controller;
 
+import com.erp.inventory.dto.BatchClearanceRequest;
 import com.erp.inventory.dto.BatchDto;
 import com.erp.inventory.dto.UpsertBatchRequest;
 import com.erp.inventory.enums.StockType;
@@ -62,6 +63,12 @@ public class BatchController {
     public BatchDto updateBatch(@PathVariable Integer batchId,
             @Valid @RequestBody UpsertBatchRequest request) {
         return batchService.update(batchId, request);
+    }
+
+    @PostMapping("/{batchId}/clear")
+    public BatchDto clearBatch(@PathVariable Integer batchId,
+                              @Valid @RequestBody BatchClearanceRequest request) {
+        return batchService.clearBatch(batchId, request);
     }
 
     @DeleteMapping("/{batchId}")

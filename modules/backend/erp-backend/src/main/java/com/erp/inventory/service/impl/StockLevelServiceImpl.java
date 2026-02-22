@@ -54,6 +54,9 @@ public class StockLevelServiceImpl implements StockLevelService {
 
     @Override
     public StockLevelDto create(UpsertStockLevelRequest request) {
+        if (request.onHandQuantity() != null && request.onHandQuantity() < 0) {
+            throw new IllegalArgumentException("On-hand quantity must be non-negative");
+        }
         Product product = productRepository.findById(request.productId())
                 .orElseThrow(() -> new NotFoundException("Product not found: " + request.productId()));
         Location location = locationRepository.findById(request.locationId())
@@ -79,6 +82,9 @@ public class StockLevelServiceImpl implements StockLevelService {
 
     @Override
     public StockLevelDto update(Integer id, UpsertStockLevelRequest request) {
+        if (request.onHandQuantity() != null && request.onHandQuantity() < 0) {
+            throw new IllegalArgumentException("On-hand quantity must be non-negative");
+        }
         StockLevel stockLevel = findStockLevel(id);
         if (request.productId() != null && !request.productId().equals(stockLevel.getProduct().getId())) {
             Product product = productRepository.findById(request.productId())

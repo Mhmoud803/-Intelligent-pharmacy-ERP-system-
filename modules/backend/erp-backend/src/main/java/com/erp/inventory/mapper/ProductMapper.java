@@ -35,6 +35,8 @@ public class ProductMapper {
                 entity.getControlledSubstance(),
                 muId,
                 muName,
+                entity.getSafetyStockMin(),
+                entity.getReorderQuantity(),
                 categories,
                 ingredients
         );

@@ -1,5 +1,6 @@
 package com.erp.inventory.service.impl;
 
+import com.erp.inventory.dto.BatchClearanceRequest;
 import com.erp.inventory.dto.BatchDto;
 import com.erp.inventory.dto.UpsertBatchRequest;
 import com.erp.inventory.entity.Batch;
@@ -72,7 +73,7 @@ class BatchServiceImplTest {
         batch.setLocation(loc);
         batch.setStockType(StockType.AVAILABLE);
         when(batchRepository.findById(1)).thenReturn(Optional.of(batch));
-        BatchDto dto = new BatchDto(1, 10, "P", 20, "WH", StockType.AVAILABLE, 100, null, null, null, null, null, null, null, null);
+        BatchDto dto = new BatchDto(1, 10, "P", 20, "WH", StockType.AVAILABLE, 100, null, null, null, null, null, null, null, null, null, null);
         when(batchMapper.toDto(batch)).thenReturn(dto);
 
         BatchDto result = batchService.getBatch(1);
@@ -83,7 +84,7 @@ class BatchServiceImplTest {
 
     @Test
     void create_usesProductAndLocation() {
-        UpsertBatchRequest request = new UpsertBatchRequest(10, 20, StockType.AVAILABLE, 50, "B-001", null, null, null, null, null, null, null);
+        UpsertBatchRequest request = new UpsertBatchRequest(10, 20, StockType.AVAILABLE, 50, "B-001", null, null, LocalDate.now().plusYears(1), null, null, null, null, null);
         Product product = new Product();
         product.setId(10);
         Location location = new Location();
@@ -93,7 +94,7 @@ class BatchServiceImplTest {
         Batch saved = new Batch();
         saved.setId(1);
         when(batchRepository.save(any(Batch.class))).thenReturn(saved);
-        when(batchMapper.toDto(saved)).thenReturn(new BatchDto(1, 10, null, 20, null, StockType.AVAILABLE, 50, "B-001", null, null, null, null, null, null, null));
+        when(batchMapper.toDto(saved)).thenReturn(new BatchDto(1, 10, null, 20, null, StockType.AVAILABLE, 50, "B-001", null, null, null, null, null, null, null, null, null));
 
         BatchDto result = batchService.create(request);
 

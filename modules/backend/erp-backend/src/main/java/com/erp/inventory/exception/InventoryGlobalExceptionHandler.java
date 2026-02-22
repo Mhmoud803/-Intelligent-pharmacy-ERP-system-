@@ -11,7 +11,7 @@ import java.util.Map;
  * Maps domain exceptions to HTTP responses (single place for API error contract).
  */
 @RestControllerAdvice(basePackages = "com.erp.inventory.controller")
-public class GlobalExceptionHandler {
+public class InventoryGlobalExceptionHandler {
 
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<Map<String, String>> handleNotFound(NotFoundException ex) {

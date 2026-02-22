@@ -11,11 +11,21 @@ import type {
 } from './types';
 
 export const productsApi = {
-  // Get paginated and filtered products
+  // Get paginated and filtered products (params aligned with backend: filter, size, sort)
   getAll: async (filters?: ProductFilters): Promise<PaginatedResponse<Product>> => {
-    const { data } = await apiClient.get<PaginatedResponse<Product>>('/products', {
-      params: filters,
-    });
+    const params: Record<string, unknown> = {};
+    if (filters) {
+      params.filter = filters.search;
+      params.categoryId = filters.categoryId;
+      params.isDrug = filters.isDrug;
+      params.controlledSubstance = filters.controlledSubstance;
+      params.page = filters.page ?? 0;
+      params.size = filters.pageSize ?? 20;
+      if (filters.sortBy != null && filters.sortDirection != null) {
+        params.sort = `${filters.sortBy},${filters.sortDirection}`;
+      }
+    }
+    const { data } = await apiClient.get<PaginatedResponse<Product>>('/products', { params });
     return data;
   },
 

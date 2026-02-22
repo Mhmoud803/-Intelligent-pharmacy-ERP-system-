@@ -1,5 +1,6 @@
 package com.erp.inventory.service.impl;
 
+import com.erp.inventory.dto.BatchClearanceRequest;
 import com.erp.inventory.dto.BatchDto;
 import com.erp.inventory.dto.UpsertBatchRequest;
 import com.erp.inventory.entity.Batch;
@@ -55,6 +56,12 @@ public class BatchServiceImpl implements BatchService {
 
     @Override
     public BatchDto create(UpsertBatchRequest request) {
+        if (request.expiryDate() == null) {
+            throw new IllegalArgumentException("Batch must have an expiry date");
+        }
+        if (request.quantity() == null || request.quantity() < 0) {
+            throw new IllegalArgumentException("Quantity must be non-negative");
+        }
         Product product = productRepository.findById(request.productId())
                 .orElseThrow(() -> new NotFoundException("Product not found: " + request.productId()));
         Location location = locationRepository.findById(request.locationId())
@@ -88,14 +95,21 @@ public class BatchServiceImpl implements BatchService {
 
     @Override
     public BatchDto update(Integer batchId, UpsertBatchRequest request) {
+        if (request.quantity() != null && request.quantity() < 0) {
+            throw new IllegalArgumentException("Quantity must be non-negative");
+        }
         Batch batch = findBatch(batchId);
         if (request.productId() != null && !request.productId().equals(batch.getProduct().getId())) {
-            batch.setProduct(productRepository.findById(request.productId())
-                    .orElseThrow(() -> new NotFoundException("Product not found: " + request.productId()));
+            Integer pid = request.productId();
+            Product p = productRepository.findById(pid)
+                    .orElseThrow(() -> new NotFoundException("Product not found: " + pid));
+            batch.setProduct(p);
         }
         if (request.locationId() != null && !request.locationId().equals(batch.getLocation().getId())) {
-            batch.setLocation(locationRepository.findById(request.locationId())
-                    .orElseThrow(() -> new NotFoundException("Location not found: " + request.locationId()));
+            Integer lid = request.locationId();
+            Location loc = locationRepository.findById(lid)
+                    .orElseThrow(() -> new NotFoundException("Location not found: " + lid));
+            batch.setLocation(loc);
         }
         if (request.stockType() != null) batch.setStockType(request.stockType());
         if (request.quantity() != null) batch.setQuantity(request.quantity());
@@ -108,12 +122,26 @@ public class BatchServiceImpl implements BatchService {
         if (request.alertDate() != null) batch.setAlertDate(request.alertDate());
         if (request.clearanceDate() != null) batch.setClearanceDate(request.clearanceDate());
         if (request.parentBatchId() != null) {
-            batch.setParentBatch(batchRepository.findById(request.parentBatchId())
-                    .orElseThrow(() -> new NotFoundException("Parent batch not found: " + request.parentBatchId()));
+            Integer parentId = request.parentBatchId();
+            Batch parent = batchRepository.findById(parentId)
+                    .orElseThrow(() -> new NotFoundException("Parent batch not found: " + parentId));
+            batch.setParentBatch(parent);
         } else if (request.parentBatchId() == null && batch.getParentBatch() != null) {
             batch.setParentBatch(null);
         }
         return batchMapper.toDto(batch);
+    }
+
+    @Override
+    public BatchDto clearBatch(Integer batchId, BatchClearanceRequest request) {
+        Batch batch = findBatch(batchId);
+        if (request.quantityToDeduct() > batch.getQuantity()) {
+            throw new IllegalArgumentException("Quantity to deduct cannot exceed batch quantity");
+        }
+        batch.setClearanceDate(java.time.LocalDate.now());
+        batch.setClearanceReason(request.reason());
+        batch.setQuantity(batch.getQuantity() - request.quantityToDeduct());
+        return batchMapper.toDto(batchRepository.save(batch));
     }
 
     @Override

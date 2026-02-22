@@ -81,6 +81,8 @@ public class ProductServiceImpl implements ProductService {
                     .orElseThrow(() -> new NotFoundException("Measurement unit not found: " + request.measurementUnitId()));
             product.setMeasurementUnit(mu);
         }
+        if (request.safetyStockMin() != null) product.setSafetyStockMin(request.safetyStockMin());
+        if (request.reorderQuantity() != null) product.setReorderQuantity(request.reorderQuantity());
         Product saved = productRepository.save(product);
         return productMapper.toDto(saved);
     }
@@ -108,6 +110,8 @@ public class ProductServiceImpl implements ProductService {
                     .orElseThrow(() -> new NotFoundException("Measurement unit not found: " + request.measurementUnitId()));
             product.setMeasurementUnit(mu);
         }
+        if (request.safetyStockMin() != null) product.setSafetyStockMin(request.safetyStockMin());
+        if (request.reorderQuantity() != null) product.setReorderQuantity(request.reorderQuantity());
         return productMapper.toDto(product);
     }
 

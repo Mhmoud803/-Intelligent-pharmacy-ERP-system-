@@ -6,8 +6,11 @@ import {
   Archive,
   Menu,
   X,
-  AlertTriangle
+  AlertTriangle,
+  CalendarClock,
+  DollarSign
 } from 'lucide-react';
+import { useDashboardStats } from './lib/query';
 import { ProductsList } from './components/ProductsList';
 import { ProductDetail } from './components/ProductDetail';
 import { CategoriesIngredients } from './components/CategoriesIngredientsDynamic';
@@ -119,6 +122,9 @@ export default function InventoryDashboard() {
   const user = userStr ? JSON.parse(userStr) : null;
   const userName = user?.fullName || user?.userName || 'User';
 
+  const { data: dashboardStats } = useDashboardStats(90);
+  const formatValue = (n: number) => new Intl.NumberFormat('ar-EG', { minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(n);
+
   return (
     <div className="flex h-screen bg-gray-50" dir="rtl">
       {/* Sidebar */}
@@ -205,6 +211,32 @@ export default function InventoryDashboard() {
             </div>
           </div>
         </header>
+
+        {/* Dashboard stats strip */}
+        {dashboardStats && (
+          <div className="bg-white border-b border-gray-100 px-6 py-3 flex flex-wrap gap-4">
+            <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-50 text-blue-800">
+              <Package className="w-5 h-5" />
+              <span className="text-sm font-medium">إجمالي المنتجات</span>
+              <span className="font-bold">{formatValue(dashboardStats.totalProducts)}</span>
+            </div>
+            <div className={`flex items-center gap-2 px-4 py-2 rounded-xl ${dashboardStats.lowStockCount > 0 ? 'bg-red-50 text-red-800' : 'bg-green-50 text-green-800'}`}>
+              <AlertTriangle className="w-5 h-5" />
+              <span className="text-sm font-medium">نقص مخزون</span>
+              <span className="font-bold">{formatValue(dashboardStats.lowStockCount)}</span>
+            </div>
+            <div className={`flex items-center gap-2 px-4 py-2 rounded-xl ${dashboardStats.nearExpiryCount > 0 ? 'bg-amber-50 text-amber-800' : 'bg-green-50 text-green-800'}`}>
+              <CalendarClock className="w-5 h-5" />
+              <span className="text-sm font-medium">قرب الانتهاء</span>
+              <span className="font-bold">{formatValue(dashboardStats.nearExpiryCount)}</span>
+            </div>
+            <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-green-50 text-green-800">
+              <DollarSign className="w-5 h-5" />
+              <span className="text-sm font-medium">قيمة المخزون</span>
+              <span className="font-bold">{formatValue(dashboardStats.totalInventoryValue)}</span>
+            </div>
+          </div>
+        )}
 
         {/* Page Content */}
         <main className="flex-1 overflow-auto">

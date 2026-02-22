@@ -67,7 +67,7 @@ class ProductServiceImplTest {
         product.setId(1);
         product.setName("Test");
         when(productRepository.findById(1)).thenReturn(Optional.of(product));
-        ProductDto dto = new ProductDto(1, "Test", null, null, null, null, null, null, null, null, null, null, List.of(), List.of());
+        ProductDto dto = new ProductDto(1, "Test", null, null, null, null, null, null, null, null, null, null, null, null, List.of(), List.of());
         when(productMapper.toDto(product)).thenReturn(dto);
 
         ProductDto result = productService.getProduct(1);
@@ -78,12 +78,12 @@ class ProductServiceImplTest {
 
     @Test
     void createProduct_savesAndReturnsDto() {
-        CreateProductRequest request = new CreateProductRequest("Aspirin", null, null, null, null, 100, 150, false, false, null);
+        CreateProductRequest request = new CreateProductRequest("Aspirin", null, null, null, null, 100, 150, false, false, null, null, null);
         Product saved = new Product();
         saved.setId(1);
         saved.setName("Aspirin");
         when(productRepository.save(any(Product.class))).thenReturn(saved);
-        when(productMapper.toDto(saved)).thenReturn(new ProductDto(1, "Aspirin", null, null, null, null, 100, 150, false, false, null, null, List.of(), List.of()));
+        when(productMapper.toDto(saved)).thenReturn(new ProductDto(1, "Aspirin", null, null, null, null, 100, 150, false, false, null, null, null, null, List.of(), List.of()));
 
         ProductDto result = productService.createProduct(request);
 

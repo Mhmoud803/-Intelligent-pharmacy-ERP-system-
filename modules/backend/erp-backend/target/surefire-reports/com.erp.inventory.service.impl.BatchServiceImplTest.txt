@@ -1,0 +1,12 @@
+-------------------------------------------------------------------------------
+Test set: com.erp.inventory.service.impl.BatchServiceImplTest
+-------------------------------------------------------------------------------
+Tests run: 4, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.850 s <<< FAILURE! -- in com.erp.inventory.service.impl.BatchServiceImplTest
+com.erp.inventory.service.impl.BatchServiceImplTest.create_usesProductAndLocation -- Time elapsed: 0.791 s <<< ERROR!
+java.lang.IllegalArgumentException: Batch must have an expiry date
+	at com.erp.inventory.service.impl.BatchServiceImpl.create(BatchServiceImpl.java:60)
+	at com.erp.inventory.service.impl.BatchServiceImplTest.create_usesProductAndLocation(BatchServiceImplTest.java:99)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+

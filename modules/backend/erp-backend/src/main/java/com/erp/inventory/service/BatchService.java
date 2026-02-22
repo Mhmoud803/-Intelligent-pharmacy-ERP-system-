@@ -1,5 +1,6 @@
 package com.erp.inventory.service;
 
+import com.erp.inventory.dto.BatchClearanceRequest;
 import com.erp.inventory.dto.BatchDto;
 import com.erp.inventory.dto.UpsertBatchRequest;
 import com.erp.inventory.enums.StockType;
@@ -18,6 +19,8 @@ public interface BatchService {
     BatchDto getBatch(Integer batchId);
 
     BatchDto update(Integer batchId, UpsertBatchRequest request);
+
+    BatchDto clearBatch(Integer batchId, BatchClearanceRequest request);
 
     void delete(Integer batchId);
 }

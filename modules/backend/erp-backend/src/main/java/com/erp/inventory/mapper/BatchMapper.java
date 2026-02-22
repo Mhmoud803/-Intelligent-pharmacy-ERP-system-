@@ -26,6 +26,7 @@ public class BatchMapper {
                 entity.getReceivingDate(),
                 entity.getAlertDate(),
                 entity.getClearanceDate(),
+                entity.getClearanceReason(),
                 parentBatchId
         );
     }

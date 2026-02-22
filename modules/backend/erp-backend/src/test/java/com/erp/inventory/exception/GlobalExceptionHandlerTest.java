@@ -4,11 +4,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import java.util.Map;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 class GlobalExceptionHandlerTest {
 
-    private final GlobalExceptionHandler handler = new GlobalExceptionHandler();
+    private final InventoryGlobalExceptionHandler handler = new InventoryGlobalExceptionHandler();
 
     @Test
     void handleNotFound_returns404AndMessage() {
@@ -30,7 +32,7 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void handleIllegalState_returns422AndMessage() {
-        ResponseEntity<Map<String, String>> result =
+        ResponseEntity<java.util.Map<String, String>> result =
                 handler.handleIllegalState(new IllegalStateException("Cannot delete"));
 
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);

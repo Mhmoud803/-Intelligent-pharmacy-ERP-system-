@@ -81,7 +81,9 @@ export function ProductDetail({ productId, onNavigate }: ProductDetailProps) {
         sellingPrice: product.sellingPrice || 0,
         isDrug: product.isDrug || false,
         controlledSubstance: product.controlledSubstance || false,
-        measurementUnitId: product.measurementUnitId || null
+        measurementUnitId: product.measurementUnitId || null,
+        safetyStockMin: product.safetyStockMin ?? product.minSafetyStock ?? undefined,
+        reorderQuantity: product.reorderQuantity ?? product.reorderQty ?? undefined
       });
     }
   }, [product]);
@@ -403,16 +405,32 @@ export function ProductDetail({ productId, onNavigate }: ProductDetailProps) {
               </div>
 
               <div>
+                <label className="block text-sm text-gray-600 mb-2">الحد الأدنى للمخزون الآمن</label>
+                {isEditing ? (
+                  <input
+                    type="number"
+                    min={0}
+                    value={formData.safetyStockMin ?? ''}
+                    onChange={(e) => setFormData({ ...formData, safetyStockMin: e.target.value === '' ? undefined : Number(e.target.value) })}
+                    className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                ) : (
+                  <p className="px-4 py-2.5 bg-gray-50 rounded-lg">{product.safetyStockMin ?? product.minSafetyStock ?? '-'}</p>
+                )}
+              </div>
+
+              <div>
                 <label className="block text-sm text-gray-600 mb-2">كمية إعادة الطلب</label>
                 {isEditing ? (
                   <input
                     type="number"
-                    value={formData.reorderQty || 0}
-                    onChange={(e) => setFormData({ ...formData, reorderQty: Number(e.target.value) })}
+                    min={0}
+                    value={formData.reorderQuantity ?? formData.reorderQty ?? ''}
+                    onChange={(e) => setFormData({ ...formData, reorderQuantity: e.target.value === '' ? undefined : Number(e.target.value) })}
                     className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 ) : (
-                  <p className="px-4 py-2.5 bg-gray-50 rounded-lg">{product.reorderQty}</p>
+                  <p className="px-4 py-2.5 bg-gray-50 rounded-lg">{product.reorderQuantity ?? product.reorderQty ?? '-'}</p>
                 )}
               </div>
 
