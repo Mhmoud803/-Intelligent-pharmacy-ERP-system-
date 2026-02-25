@@ -2,9 +2,12 @@ spring:
   application:
     name: erp-backend
   datasource:
-    url: jdbc:postgresql://localhost:5432/pharmacy
-    username: postgres
-    password: Mo17112003
+    # Database "pharmacy" must exist. Create it once: psql -U postgres -c "CREATE DATABASE pharmacy;"
+    # Or use another DB: export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/yourdb
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/pharmacy}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    # Override if your PostgreSQL password differs: export SPRING_DATASOURCE_PASSWORD=yourpassword
+    password: ${SPRING_DATASOURCE_PASSWORD:Mo17112003}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -23,6 +26,18 @@ spring:
 server:
   port: 8080
 
+# OpenAPI / Swagger UI
+# - Full API JSON: GET /v3/api-docs
+# - Inventory-only JSON: GET /v3/api-docs/inventory
+# - Swagger UI: /swagger-ui.html or /swagger-ui/index.html
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  show-actuator: false
 # AI Supplier Analytics Service (Python Flask, port 5001)
 ai:
   supplier-analytics:

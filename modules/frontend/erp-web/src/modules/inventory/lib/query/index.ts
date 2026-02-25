@@ -6,7 +6,7 @@ export * from './batches';
 
 // Re-export ingredients, suppliers, locations, and stock-levels hooks
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ingredientsApi, suppliersApi, measurementUnitsApi, locationsApi, shelvesApi, stockLevelsApi, lowStockApi } from '../api';
+import { ingredientsApi, suppliersApi, measurementUnitsApi, locationsApi, shelvesApi, stockLevelsApi, lowStockApi, dashboardApi } from '../api';
 import { queryKeys } from './config';
 import { toast } from 'sonner';
 import type {
@@ -312,5 +312,14 @@ export const useCreateReplenishmentRequest = () => {
       const message = error.response?.data?.message || error.response?.data || 'فشل إنشاء طلب التوريد';
       toast.error(message);
     },
+  });
+};
+
+// Inventory Dashboard stats
+export const useDashboardStats = (nearExpiryDays?: number) => {
+  return useQuery({
+    queryKey: queryKeys.dashboard.stats(nearExpiryDays ?? 90),
+    queryFn: () => dashboardApi.getStats(nearExpiryDays ?? 90),
+    staleTime: 2 * 60 * 1000, // 2 minutes
   });
 };

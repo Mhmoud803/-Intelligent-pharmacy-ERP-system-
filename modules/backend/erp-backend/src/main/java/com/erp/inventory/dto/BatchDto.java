@@ -20,6 +20,7 @@ public record BatchDto(
         LocalDate receivingDate,
         LocalDate alertDate,
         LocalDate clearanceDate,
+        String clearanceReason,
         Integer parentBatchId
 ) {
 }

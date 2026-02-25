@@ -62,6 +62,9 @@ public class Batch {
     @Column(name = "clearance_date")
     private LocalDate clearanceDate;
 
+    @Column(name = "clearance_reason", length = 500)
+    private String clearanceReason;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_batch_id")
     private Batch parentBatch;

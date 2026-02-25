@@ -15,6 +15,8 @@ public record ProductDto(
         Boolean controlledSubstance,
         Integer measurementUnitId,
         String measurementUnitName,
+        Integer safetyStockMin,
+        Integer reorderQuantity,
         List<CategorySummaryDto> categories,
         List<ProductIngredientDto> ingredients
 ) {

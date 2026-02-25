@@ -1,0 +1,53 @@
+package com.erp.inventory.mapper;
+
+import com.erp.inventory.dto.CategorySummaryDto;
+import com.erp.inventory.dto.ProductDto;
+import com.erp.inventory.dto.ProductIngredientDto;
+import com.erp.inventory.entity.Product;
+import com.erp.inventory.entity.ProductIngredient;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+
+@Component
+public class ProductMapper {
+
+    public ProductDto toDto(Product entity) {
+        if (entity == null) return null;
+        List<CategorySummaryDto> categories = entity.getCategories().stream()
+                .map(c -> new CategorySummaryDto(c.getId(), c.getName()))
+                .toList();
+        List<ProductIngredientDto> ingredients = entity.getIngredients().stream()
+                .map(this::toIngredientDto)
+                .toList();
+        Integer muId = entity.getMeasurementUnit() != null ? entity.getMeasurementUnit().getId() : null;
+        String muName = entity.getMeasurementUnit() != null ? entity.getMeasurementUnit().getName() : null;
+        return new ProductDto(
+                entity.getId(),
+                entity.getName(),
+                entity.getBarcode(),
+                entity.getSku(),
+                entity.getScientificName(),
+                entity.getDescription(),
+                entity.getCost(),
+                entity.getSellingPrice(),
+                entity.getIsDrug(),
+                entity.getControlledSubstance(),
+                muId,
+                muName,
+                entity.getSafetyStockMin(),
+                entity.getReorderQuantity(),
+                categories,
+                ingredients
+        );
+    }
+
+    public ProductIngredientDto toIngredientDto(ProductIngredient pi) {
+        if (pi == null || pi.getIngredient() == null) return null;
+        return new ProductIngredientDto(
+                pi.getIngredient().getId(),
+                pi.getIngredient().getName(),
+                pi.getAmount()
+        );
+    }
+}

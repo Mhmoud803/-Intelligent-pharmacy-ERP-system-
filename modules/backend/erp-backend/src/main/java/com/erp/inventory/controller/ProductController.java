@@ -1,6 +1,13 @@
 package com.erp.inventory.controller;
 
-import com.erp.inventory.dto.*;
+import com.erp.inventory.dto.ProductDetailDto;
+import com.erp.inventory.dto.ProductDto;
+import com.erp.inventory.dto.CreateProductRequest;
+import com.erp.inventory.dto.UpdateProductRequest;
+import com.erp.inventory.dto.CategorySummaryDto;
+import com.erp.inventory.dto.AttachCategoryRequest;
+import com.erp.inventory.dto.ProductIngredientDto;
+import com.erp.inventory.dto.UpsertProductIngredientRequest;
 import com.erp.inventory.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -49,9 +56,19 @@ public class ProductController {
         return productService.createProduct(request);
     }
 
+    @GetMapping("/by-name")
+    public ProductDto getProductByName(@RequestParam String name) {
+        return productService.getProductByName(name);
+    }
+
     @GetMapping("/{productId}")
     public ProductDto getProduct(@PathVariable Integer productId) {
         return productService.getProduct(productId);
+    }
+
+    @GetMapping("/{productId}/detail")
+    public ProductDetailDto getProductDetail(@PathVariable Integer productId) {
+        return productService.getProductDetail(productId);
     }
 
     @PatchMapping("/{productId}")

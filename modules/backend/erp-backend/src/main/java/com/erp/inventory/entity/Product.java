@@ -51,6 +51,12 @@ public class Product {
     @Column(name = "controlled_substance")
     private Boolean controlledSubstance;
 
+    @Column(name = "safety_stock_min")
+    private Integer safetyStockMin;
+
+    @Column(name = "reorder_quantity")
+    private Integer reorderQuantity;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "measurement_unit_id")
     private MeasurementUnit measurementUnit;

@@ -10,3 +10,4 @@ export { locationsApi, shelvesApi } from './locations';
 export { batchesApi } from './batches';
 export { stockLevelsApi } from './stock-levels';
 export { lowStockApi } from './low-stock';
+export { dashboardApi } from './dashboard';
