@@ -38,6 +38,11 @@ springdoc:
     tags-sorter: alpha
     operations-sorter: alpha
   show-actuator: false
+# AI Supplier Analytics Service (Python Flask, port 5001)
+ai:
+  supplier-analytics:
+    url: ${AI_ANALYTICS_URL:http://localhost:5001}
+    timeout-seconds: ${AI_ANALYTICS_TIMEOUT:60}
 
 # LLaMA API Configuration
 # Available models (by memory requirement):

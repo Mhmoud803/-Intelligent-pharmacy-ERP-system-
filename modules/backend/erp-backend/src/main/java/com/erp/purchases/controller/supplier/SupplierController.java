@@ -1,8 +1,10 @@
 package com.erp.purchases.controller.supplier;
 
+import com.erp.purchases.dto.supplier.SupplierAnalyticsResponseDTO;
 import com.erp.purchases.dto.supplier.SupplierCreateRequest;
 import com.erp.purchases.dto.supplier.SupplierDTO;
 import com.erp.purchases.dto.supplier.SupplierUpdateRequest;
+import com.erp.purchases.service.supplier.SupplierAnalyticsService;
 import com.erp.purchases.service.supplier.SupplierService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -17,9 +19,12 @@ import java.util.List;
 public class SupplierController {
 
     private final SupplierService supplierService;
+    private final SupplierAnalyticsService supplierAnalyticsService;
 
-    public SupplierController(SupplierService supplierService) {
+    public SupplierController(SupplierService supplierService,
+                              SupplierAnalyticsService supplierAnalyticsService) {
         this.supplierService = supplierService;
+        this.supplierAnalyticsService = supplierAnalyticsService;
     }
 
     @PostMapping
@@ -68,5 +73,15 @@ public class SupplierController {
     public ResponseEntity<Void> deleteSupplier(@PathVariable Long id) {
         supplierService.deleteSupplier(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/analytics")
+    public ResponseEntity<SupplierAnalyticsResponseDTO> getSupplierAnalytics() {
+        return ResponseEntity.ok(supplierAnalyticsService.getSupplierAnalytics());
+    }
+
+    @PostMapping("/analytics/refresh")
+    public ResponseEntity<SupplierAnalyticsResponseDTO> refreshSupplierAnalytics() {
+        return ResponseEntity.ok(supplierAnalyticsService.refreshSupplierAnalytics());
     }
 }
