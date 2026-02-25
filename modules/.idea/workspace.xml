@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="343f6079-c0bd-454b-b5ac-1de2540bb791" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/ErpApplication.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/ErpApplication.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/auth/config/CorsConfig.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/auth/config/CorsConfig.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/auth/config/SecurityConfig.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/auth/config/SecurityConfig.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/auth/controller/AuthController.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/auth/controller/AuthController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/auth/dto/LoginRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/auth/dto/LoginRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/auth/dto/LoginResponse$UserInfo.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/auth/dto/LoginResponse$UserInfo.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/auth/dto/LoginResponse.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/auth/dto/LoginResponse.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/auth/repository/RoleRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/auth/repository/RoleRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/auth/repository/UserRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/auth/repository/UserRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/auth/service/AuthService.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/auth/service/AuthService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/config/CasePreservingPhysicalNamingStrategy.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/config/CasePreservingPhysicalNamingStrategy.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/config/WebConfig.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/config/WebConfig.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/controller/BatchController.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/controller/BatchController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/controller/BatchShelfAllocationController.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/controller/BatchShelfAllocationController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/controller/CategoryController.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/controller/CategoryController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/controller/IngredientController.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/controller/IngredientController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/controller/LocationController.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/controller/LocationController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/controller/MeasurementUnitController.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/controller/MeasurementUnitController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/controller/ProductController.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/controller/ProductController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/controller/ShelfController.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/controller/ShelfController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/controller/StockLevelController.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/controller/StockLevelController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/converter/LocationTypeConverter$1.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/converter/LocationTypeConverter.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/converter/LocationTypeConverter.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/converter/StockTypeConverter$1.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/converter/StockTypeConverter.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/converter/StockTypeConverter.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/AttachCategoryRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/AttachCategoryRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/BatchDto.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/BatchDto.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/BatchShelfAllocationDto.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/BatchShelfAllocationDto.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/CategoryDto.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/CategoryDto.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/CategorySummaryDto.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/CategorySummaryDto.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/CreateProductRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/CreateProductRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/IngredientDto.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/IngredientDto.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/LocationDto.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/LocationDto.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/MeasurementUnitDto.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/MeasurementUnitDto.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/ProductDto.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/ProductDto.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/ProductIngredientDto.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/ProductIngredientDto.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/ShelfDto.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/ShelfDto.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/StockLevelDto.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/StockLevelDto.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/UpdateProductRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/UpdateProductRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/UpsertBatchRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/UpsertBatchRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/UpsertBatchShelfAllocationRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/UpsertBatchShelfAllocationRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/UpsertCategoryRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/UpsertCategoryRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/UpsertIngredientRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/UpsertIngredientRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/UpsertLocationRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/UpsertLocationRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/UpsertMeasurementUnitRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/UpsertMeasurementUnitRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/UpsertProductIngredientRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/UpsertProductIngredientRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/UpsertShelfRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/UpsertShelfRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/UpsertStockLevelRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/dto/UpsertStockLevelRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/entity/Batch.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/entity/Batch.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/entity/BatchShelfAllocation.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/entity/BatchShelfAllocation.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/entity/Category.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/entity/Category.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/entity/Ingredient.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/entity/Ingredient.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/entity/Location.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/entity/Location.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/entity/MeasurementUnit.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/entity/MeasurementUnit.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/entity/Product.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/entity/Product.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/entity/ProductIngredient.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/entity/ProductIngredient.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/entity/Shelf.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/entity/Shelf.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/entity/StockLevel.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/entity/StockLevel.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/enums/StockType.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/enums/StockType.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/exception/NotFoundException.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/exception/NotFoundException.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/repository/BatchRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/repository/BatchRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/repository/BatchShelfAllocationRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/repository/BatchShelfAllocationRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/repository/CategoryRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/repository/CategoryRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/repository/IngredientRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/repository/IngredientRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/repository/LocationRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/repository/LocationRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/repository/MeasurementUnitRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/repository/MeasurementUnitRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/repository/ProductIngredientRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/repository/ProductIngredientRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/repository/ProductRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/repository/ProductRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/repository/ShelfRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/repository/ShelfRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/repository/StockLevelRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/repository/StockLevelRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/service/BatchService.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/service/BatchService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/service/BatchShelfAllocationService.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/service/BatchShelfAllocationService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/service/BatchSpecifications.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/service/BatchSpecifications.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/service/CategoryService.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/service/CategoryService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/service/IngredientService.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/service/IngredientService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/service/LocationService.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/service/LocationService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/service/LocationSpecifications.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/service/LocationSpecifications.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/service/MeasurementUnitService.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/service/MeasurementUnitService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/service/ProductService.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/service/ProductService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/service/ProductSpecifications.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/service/ProductSpecifications.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/service/ShelfService.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/service/ShelfService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/service/StockLevelService.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/inventory/service/StockLevelService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/config/DataInitializer.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/config/DataInitializer.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/controller/po/PurchaseOrderController.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/controller/po/PurchaseOrderController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/controller/rfq/RFQController.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/controller/rfq/RFQController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/controller/rfq/RFQPDFController.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/controller/rfq/RFQPDFController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/controller/supplier/SupplierController.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/controller/supplier/SupplierController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/controller/warehouse/WarehouseRequestController.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/controller/warehouse/WarehouseRequestController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/converter/PurchaseOrderStatusConverter$1.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/converter/PurchaseOrderStatusConverter.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/converter/PurchaseOrderStatusConverter.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/converter/RFQStatusConverter$1.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/converter/RFQStatusConverter.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/converter/RFQStatusConverter.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/po/PurchaseOrderDTO.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/po/PurchaseOrderDTO.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/rfq/CreateRFQRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/rfq/CreateRFQRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/rfq/ExtractedRFQDTO.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/rfq/ExtractedRFQDTO.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/rfq/ExtractedRFQItemDTO.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/rfq/ExtractedRFQItemDTO.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/rfq/PODTO.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/rfq/PODTO.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/rfq/RFQDTO.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/rfq/RFQDTO.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/rfq/RFQItemCreateRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/rfq/RFQItemCreateRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/rfq/RFQItemDTO.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/rfq/RFQItemDTO.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/rfq/RFQItemUpdateRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/rfq/RFQItemUpdateRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/supplier/SupplierCreateRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/supplier/SupplierCreateRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/supplier/SupplierDTO.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/supplier/SupplierDTO.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/supplier/SupplierUpdateRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/supplier/SupplierUpdateRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/warehouse/ApproveRequestDTO.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/warehouse/ApproveRequestDTO.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/warehouse/WarehouseRequestDTO.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/dto/warehouse/WarehouseRequestDTO.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/entity/PurchaseOrder.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/entity/PurchaseOrder.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/entity/RFQ.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/entity/RFQ.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/entity/RFQItem.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/entity/RFQItem.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/entity/RFQQuotation.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/entity/RFQQuotation.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/entity/RFQQuotationItem.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/entity/RFQQuotationItem.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/entity/WarehouseRequest.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/entity/WarehouseRequest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/enums/PurchaseOrderStatus.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/enums/PurchaseOrderStatus.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/enums/WarehouseRequestStatus.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/enums/WarehouseRequestStatus.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/exception/BusinessException.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/exception/BusinessException.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/exception/GlobalExceptionHandler.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/exception/GlobalExceptionHandler.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/exception/ResourceNotFoundException.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/exception/ResourceNotFoundException.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/repository/PurchaseOrderRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/repository/PurchaseOrderRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/repository/RFQItemRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/repository/RFQItemRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/repository/RFQQuotationItemRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/repository/RFQQuotationItemRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/repository/RFQQuotationRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/repository/RFQQuotationRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/repository/RFQRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/repository/RFQRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/repository/SupplierRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/repository/SupplierRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/repository/WarehouseRequestRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/repository/WarehouseRequestRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/service/ai/LLaMAService.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/service/ai/LLaMAService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/service/pdf/PDFExtractionService.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/service/pdf/PDFExtractionService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/service/po/PurchaseOrderService.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/service/po/PurchaseOrderService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/service/rfq/RFQPDFService.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/service/rfq/RFQPDFService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/service/rfq/RFQService.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/service/rfq/RFQService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/service/supplier/SupplierService.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/service/supplier/SupplierService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/service/warehouse/WarehouseRequestService.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/erp-backend/target/classes/com/erp/purchases/service/warehouse/WarehouseRequestService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/config/SupplierStatusConverter.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/config/SupplierStatusConverter.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/dto/ApiResponse.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/dto/ApiResponse.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/dto/PagedResponse.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/dto/PagedResponse.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/entity/Category.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/entity/Category.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/entity/Location.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/entity/Location.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/entity/Product.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/entity/Product.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/entity/Role.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/entity/Role.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/entity/Supplier.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/entity/Supplier.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/entity/User.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/entity/User.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/enums/ActiveStatus.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/enums/ActiveStatus.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/enums/GenericStatus.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/enums/GenericStatus.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/enums/LocationStatus.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/enums/LocationStatus.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/enums/LocationType.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/enums/LocationType.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/enums/RFQStatus.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/enums/RFQStatus.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/enums/RoleName.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/enums/RoleName.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/enums/SupplierStatus.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/enums/SupplierStatus.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/enums/UserStatus.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/enums/UserStatus.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/exception/BusinessException.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/exception/BusinessException.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/exception/NotFoundException.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/exception/NotFoundException.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/exception/ResourceNotFoundException.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/exception/ResourceNotFoundException.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/exception/ValidationException.class" beforeDir="false" afterPath="$PROJECT_DIR$/backend/shared/target/classes/com/erp/shared/exception/ValidationException.class" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;AliHossamTesla&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;git@github.com:Mhmoud803/-Intelligent-pharmacy-ERP-system-&quot;,
+    &quot;accountId&quot;: &quot;dd009943-e57f-4b0b-bb1d-9169a1dc6363&quot;
+  }
+}</component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 5
+}</component>
+  <component name="ProjectId" id="372dBHNWZRcbRQt63kC5Go9NelI" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  }
+}</component>
+  <component name="RunManager">
+    <configuration name="ErpApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <module name="erp-backend" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="com.erp.ErpApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-9823dce3aa75-bf35d07a577b-intellij.indexing.shared.core-IU-252.25557.131" />
+        <option value="bundled-js-predefined-d6986cc7102b-b598e85cdad2-JavaScript-IU-252.25557.131" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="343f6079-c0bd-454b-b5ac-1de2540bb791" name="Changes" comment="" />
+      <created>1766104963909</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1766104963909</updated>
+      <workItem from="1766104967994" duration="223000" />
+      <workItem from="1766105207906" duration="304000" />
+      <workItem from="1769639536582" duration="328000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+</project>
