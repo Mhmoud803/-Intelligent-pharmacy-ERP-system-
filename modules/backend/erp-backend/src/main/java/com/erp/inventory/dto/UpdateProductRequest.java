@@ -15,7 +15,8 @@ public record UpdateProductRequest(
         Boolean controlledSubstance,
         Integer measurementUnitId,
         @Min(0) Integer safetyStockMin,
-        @Min(0) Integer reorderQuantity
+        @Min(0) Integer reorderQuantity,
+        Integer preferredSupplierId
 ) {
 }
 

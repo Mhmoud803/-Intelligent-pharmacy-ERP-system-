@@ -15,4 +15,10 @@ public interface LowStockService {
     ReplenishmentRequestDto getReplenishmentRequest(Long id);
 
     boolean hasOpenRequest(Integer productId, Integer locationId);
+
+    /**
+     * Update replenishment request status with allowed transitions:
+     * DRAFT/OPEN -> APPROVED -> SENT -> RECEIVED (and REJECTED/CLOSED/CANCELLED from draft/open).
+     */
+    ReplenishmentRequestDto updateReplenishmentStatus(Long id, String newStatus);
 }

@@ -7,6 +7,7 @@
 /home/tesla/GP/-Intelligent-pharmacy-ERP-system-/modules/backend/erp-backend/src/test/java/com/erp/inventory/service/impl/InventoryAlertServiceImplTest.java
 /home/tesla/GP/-Intelligent-pharmacy-ERP-system-/modules/backend/erp-backend/src/test/java/com/erp/inventory/mapper/CategoryMapperTest.java
 /home/tesla/GP/-Intelligent-pharmacy-ERP-system-/modules/backend/erp-backend/src/test/java/com/erp/inventory/mapper/BatchMapperTest.java
+/home/tesla/GP/-Intelligent-pharmacy-ERP-system-/modules/backend/erp-backend/src/test/java/com/erp/inventory/controller/ProductControllerSecurityTest.java
 /home/tesla/GP/-Intelligent-pharmacy-ERP-system-/modules/backend/erp-backend/src/test/java/com/erp/inventory/service/impl/StockLevelServiceImplTest.java
 /home/tesla/GP/-Intelligent-pharmacy-ERP-system-/modules/backend/erp-backend/src/test/java/com/erp/inventory/exception/GlobalExceptionHandlerTest.java
 /home/tesla/GP/-Intelligent-pharmacy-ERP-system-/modules/backend/erp-backend/src/test/java/com/erp/inventory/controller/LocationControllerIntegrationTest.java

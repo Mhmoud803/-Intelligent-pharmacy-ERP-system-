@@ -37,6 +37,8 @@ public class ProductMapper {
                 muName,
                 entity.getSafetyStockMin(),
                 entity.getReorderQuantity(),
+                entity.getPreferredSupplierId(),
+                null, // preferredSupplierName: resolve via supplier service if needed
                 categories,
                 ingredients
         );

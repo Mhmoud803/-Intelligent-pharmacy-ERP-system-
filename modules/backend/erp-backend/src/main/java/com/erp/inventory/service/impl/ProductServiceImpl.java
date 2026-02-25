@@ -96,6 +96,7 @@ public class ProductServiceImpl implements ProductService {
         }
         if (request.safetyStockMin() != null) product.setSafetyStockMin(request.safetyStockMin());
         if (request.reorderQuantity() != null) product.setReorderQuantity(request.reorderQuantity());
+        if (request.preferredSupplierId() != null) product.setPreferredSupplierId(request.preferredSupplierId());
         Product saved = productRepository.save(product);
         return productMapper.toDto(saved);
     }
@@ -157,6 +158,7 @@ public class ProductServiceImpl implements ProductService {
         }
         if (request.safetyStockMin() != null) product.setSafetyStockMin(request.safetyStockMin());
         if (request.reorderQuantity() != null) product.setReorderQuantity(request.reorderQuantity());
+        if (request.preferredSupplierId() != null) product.setPreferredSupplierId(request.preferredSupplierId());
         productRepository.flush();
         String newValues = auditValues(product);
         ProductDto dto = productMapper.toDto(product);

@@ -47,9 +47,12 @@ public class InventoryAlertServiceImpl implements InventoryAlertService {
             List<LowStockProductDto> lowStock = lowStockService.getLowStockProducts(null, null, null);
             for (LowStockProductDto p : lowStock) {
                 InventoryAlert a = new InventoryAlert();
-                a.setAlertType("LOW_STOCK");
+                String alertType = (p.currentStock() != null && p.currentStock() == 0) ? "STOCK_OUT" : "LOW_STOCK";
+                a.setAlertType(alertType);
                 a.setProductId(p.productId());
-                a.setMessage("Low stock: " + p.productName() + " (current: " + p.currentStock() + ", threshold: " + p.threshold() + ")");
+                a.setMessage(alertType.equals("STOCK_OUT")
+                        ? "Stock out: " + p.productName() + " (on hand: 0)"
+                        : "Low stock: " + p.productName() + " (current: " + p.currentStock() + ", threshold: " + p.threshold() + ")");
                 alertRepository.save(a);
             }
         } catch (Exception ignored) { }

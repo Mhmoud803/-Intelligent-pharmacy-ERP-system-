@@ -5,6 +5,7 @@ import com.erp.inventory.dto.UpsertStockLevelRequest;
 import com.erp.inventory.service.StockLevelService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,6 +22,7 @@ public class StockLevelController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('INVENTORY_VIEW','INVENTORY_MANAGER')")
     public List<StockLevelDto> searchStockLevels(
             @RequestParam(value = "productId", required = false) Integer productId,
             @RequestParam(value = "locationId", required = false) Integer locationId) {
@@ -29,16 +31,19 @@ public class StockLevelController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('INVENTORY_MANAGER')")
     public StockLevelDto createStockLevel(@Valid @RequestBody UpsertStockLevelRequest request) {
         return stockLevelService.create(request);
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('INVENTORY_VIEW','INVENTORY_MANAGER')")
     public StockLevelDto getStockLevel(@PathVariable Integer id) {
         return stockLevelService.getStockLevel(id);
     }
 
     @PatchMapping("/{id}")
+    @PreAuthorize("hasRole('INVENTORY_MANAGER')")
     public StockLevelDto updateStockLevel(@PathVariable Integer id,
             @Valid @RequestBody UpsertStockLevelRequest request) {
         return stockLevelService.update(id, request);
@@ -46,6 +51,7 @@ public class StockLevelController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasRole('INVENTORY_MANAGER')")
     public void deleteStockLevel(@PathVariable Integer id) {
         stockLevelService.delete(id);
     }

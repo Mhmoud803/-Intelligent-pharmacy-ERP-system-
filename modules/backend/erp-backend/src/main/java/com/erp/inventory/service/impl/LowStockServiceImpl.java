@@ -198,4 +198,37 @@ public class LowStockServiceImpl implements LowStockService {
                 locationId);
         return count != null && count > 0;
     }
+
+    /** Allowed transitions: DRAFT/OPEN -> APPROVED | REJECTED | CLOSED | CANCELLED; APPROVED -> SENT; SENT -> RECEIVED. */
+    private static boolean isAllowedTransition(String current, String next) {
+        if (current == null || next == null) return false;
+        String c = current.toUpperCase();
+        String n = next.toUpperCase();
+        if (c.equals(n)) return false;
+        if ("DRAFT".equals(c) || "OPEN".equals(c)) {
+            return "APPROVED".equals(n) || "REJECTED".equals(n) || "CLOSED".equals(n) || "CANCELLED".equals(n);
+        }
+        if ("APPROVED".equals(c)) return "SENT".equals(n);
+        if ("SENT".equals(c)) return "RECEIVED".equals(n);
+        return false;
+    }
+
+    @Override
+    public ReplenishmentRequestDto updateReplenishmentStatus(Long id, String newStatus) {
+        String current = jdbcTemplate.queryForObject(
+                "SELECT CAST(status AS text) FROM replenishment_request WHERE rep_id = ?",
+                String.class,
+                id);
+        if (current == null) {
+            throw new NotFoundException("Replenishment request not found: " + id);
+        }
+        if (!isAllowedTransition(current, newStatus)) {
+            throw new ConflictException("Invalid status transition from " + current + " to " + newStatus);
+        }
+        jdbcTemplate.update(
+                "UPDATE replenishment_request SET status = CAST(? AS generic_status_t) WHERE rep_id = ?",
+                newStatus,
+                id);
+        return getReplenishmentRequest(id);
+    }
 }
