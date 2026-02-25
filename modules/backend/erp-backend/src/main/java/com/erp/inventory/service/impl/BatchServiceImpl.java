@@ -204,7 +204,16 @@ public class BatchServiceImpl implements BatchService {
 
     @Override
     public void delete(Integer batchId) {
-        batchRepository.delete(findBatch(batchId));
+        Batch batch = findBatch(batchId);
+        BatchTransactionLog log = new BatchTransactionLog();
+        log.setBatchId(batch.getId());
+        log.setOperationType("DELETE");
+        log.setQuantityBefore(batch.getQuantity());
+        log.setQuantityAfter(null);
+        log.setQuantityDelta(batch.getQuantity() != null ? -batch.getQuantity() : null);
+        log.setUserIdentifier(currentUserIdentifier());
+        batchTransactionLogRepository.save(log);
+        batchRepository.delete(batch);
     }
 
     private Batch findBatch(Integer batchId) {

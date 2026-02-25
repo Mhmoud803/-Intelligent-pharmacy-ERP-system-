@@ -17,6 +17,8 @@ public record ProductDto(
         String measurementUnitName,
         Integer safetyStockMin,
         Integer reorderQuantity,
+        Integer preferredSupplierId,
+        String preferredSupplierName,
         List<CategorySummaryDto> categories,
         List<ProductIngredientDto> ingredients
 ) {

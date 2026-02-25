@@ -4,7 +4,6 @@ com/erp/inventory/controller/ProductControllerIntegrationTest.class
 com/erp/inventory/controller/ShelfControllerIntegrationTest.class
 com/erp/inventory/service/impl/StockLevelServiceImplTest.class
 com/erp/inventory/exception/GlobalExceptionHandlerTest.class
-com/erp/inventory/service/impl/ProductServiceImplTest.class
 com/erp/inventory/mapper/BatchMapperTest.class
 com/erp/inventory/controller/BatchControllerIntegrationTest.class
 com/erp/inventory/mapper/ProductMapperTest.class

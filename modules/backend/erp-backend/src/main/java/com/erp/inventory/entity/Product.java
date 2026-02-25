@@ -57,6 +57,10 @@ public class Product {
     @Column(name = "reorder_quantity")
     private Integer reorderQuantity;
 
+    /** Optional preferred supplier for replenishment (references external Supplier). */
+    @Column(name = "preferred_supplier_id")
+    private Integer preferredSupplierId;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "measurement_unit_id")
     private MeasurementUnit measurementUnit;
