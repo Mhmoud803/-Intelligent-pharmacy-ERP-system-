@@ -7,10 +7,8 @@ import {
   Menu,
   X,
   AlertTriangle,
-  CalendarClock,
-  DollarSign
+  MapPin
 } from 'lucide-react';
-import { useDashboardStats } from './lib/query';
 import { ProductsList } from './components/ProductsList';
 import { ProductDetail } from './components/ProductDetail';
 import { CategoriesIngredients } from './components/CategoriesIngredientsDynamic';
@@ -18,27 +16,35 @@ import { UnitsSuppliers } from './components/UnitsSuppliersDynamic';
 import { StockManagementDynamic as StockManagement } from './components/StockManagementDynamic';
 import { BatchDetailDynamic as BatchDetail } from './components/BatchDetailDynamic';
 import { LowStockAlerts } from './components/LowStockAlerts';
+import { LocationsListDynamic } from './components/LocationsListDynamic';
+import { LocationDetail } from './components/LocationDetail';
+import { InventoryOverview } from './components/InventoryOverview';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
 type Page = 
+  | 'overview'
   | 'products'
   | 'product-detail'
   | 'categories-ingredients'
   | 'units-suppliers'
+  | 'locations'
+  | 'location-detail'
   | 'stock-management'
   | 'batch-detail'
   | 'low-stock-alerts';
 
 export default function InventoryDashboard() {
-  const [currentPage, setCurrentPage] = useState<Page>('products');
+  const [currentPage, setCurrentPage] = useState<Page>('overview');
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
   const [selectedBatchId, setSelectedBatchId] = useState<string | null>(null);
+  const [selectedLocationId, setSelectedLocationId] = useState<string | null>(null);
 
   const masterDataMenu = [
     { id: 'products', label: 'المنتجات', icon: Package },
     { id: 'categories-ingredients', label: 'التصنيفات والمكونات', icon: Layers },
     { id: 'units-suppliers', label: 'الوحدات والموردين', icon: Users },
+    { id: 'locations', label: 'المواقع والأرفف', icon: MapPin },
   ];
 
   const stockMenu = [
@@ -51,12 +57,20 @@ export default function InventoryDashboard() {
       setSelectedProductId(id);
     } else if (page === 'batch-detail' && id) {
       setSelectedBatchId(id);
+    } else if (page === 'location-detail' && id) {
+      setSelectedLocationId(id);
     }
     setCurrentPage(page);
   };
 
   const renderPage = () => {
     switch (currentPage) {
+      case 'overview':
+        return (
+          <ErrorBoundary fallbackMessage="خطأ في تحميل لوحة التحكم">
+            <InventoryOverview onNavigate={handleNavigate} />
+          </ErrorBoundary>
+        );
       case 'products':
         return (
           <ErrorBoundary fallbackMessage="خطأ في تحميل صفحة المنتجات">
@@ -83,6 +97,24 @@ export default function InventoryDashboard() {
           <ErrorBoundary fallbackMessage="خطأ في تحميل الوحدات والموردين">
             <UnitsSuppliers />
           </ErrorBoundary>
+        );
+      case 'locations':
+        return (
+          <ErrorBoundary fallbackMessage="خطأ في تحميل المواقع">
+            <LocationsListDynamic onNavigate={handleNavigate} />
+          </ErrorBoundary>
+        );
+      case 'location-detail':
+        return selectedLocationId ? (
+          <ErrorBoundary fallbackMessage="خطأ في تحميل تفاصيل الموقع">
+            <LocationDetail locationId={selectedLocationId} onNavigate={handleNavigate} />
+          </ErrorBoundary>
+        ) : (
+          <div className="flex items-center justify-center h-full">
+            <button onClick={() => setCurrentPage('locations')} className="text-blue-600">
+              العودة للمواقع
+            </button>
+          </div>
         );
       case 'stock-management':
         return (
@@ -122,9 +154,6 @@ export default function InventoryDashboard() {
   const user = userStr ? JSON.parse(userStr) : null;
   const userName = user?.fullName || user?.userName || 'User';
 
-  const { data: dashboardStats } = useDashboardStats(90);
-  const formatValue = (n: number) => new Intl.NumberFormat('ar-EG', { minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(n);
-
   return (
     <div className="flex h-screen bg-gray-50" dir="rtl">
       {/* Sidebar */}
@@ -136,6 +165,21 @@ export default function InventoryDashboard() {
         <div className="p-6">
           <h1 className="text-xl mb-8">نظام ERP الصيدلية</h1>
           
+          {/* Overview */}
+          <div className="mb-6">
+            <button
+              onClick={() => setCurrentPage('overview')}
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
+                currentPage === 'overview'
+                  ? 'bg-blue-600 text-white'
+                  : 'text-blue-100 hover:bg-blue-900/50'
+              }`}
+            >
+              <LayoutDashboard className="w-5 h-5" />
+              <span className="text-sm">لوحة التحكم</span>
+            </button>
+          </div>
+
           {/* Master Data Module */}
           <div className="mb-6">
             <h3 className="text-xs uppercase tracking-wider text-blue-300 mb-3">
@@ -211,32 +255,6 @@ export default function InventoryDashboard() {
             </div>
           </div>
         </header>
-
-        {/* Dashboard stats strip */}
-        {dashboardStats && (
-          <div className="bg-white border-b border-gray-100 px-6 py-3 flex flex-wrap gap-4">
-            <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-50 text-blue-800">
-              <Package className="w-5 h-5" />
-              <span className="text-sm font-medium">إجمالي المنتجات</span>
-              <span className="font-bold">{formatValue(dashboardStats.totalProducts)}</span>
-            </div>
-            <div className={`flex items-center gap-2 px-4 py-2 rounded-xl ${dashboardStats.lowStockCount > 0 ? 'bg-red-50 text-red-800' : 'bg-green-50 text-green-800'}`}>
-              <AlertTriangle className="w-5 h-5" />
-              <span className="text-sm font-medium">نقص مخزون</span>
-              <span className="font-bold">{formatValue(dashboardStats.lowStockCount)}</span>
-            </div>
-            <div className={`flex items-center gap-2 px-4 py-2 rounded-xl ${dashboardStats.nearExpiryCount > 0 ? 'bg-amber-50 text-amber-800' : 'bg-green-50 text-green-800'}`}>
-              <CalendarClock className="w-5 h-5" />
-              <span className="text-sm font-medium">قرب الانتهاء</span>
-              <span className="font-bold">{formatValue(dashboardStats.nearExpiryCount)}</span>
-            </div>
-            <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-green-50 text-green-800">
-              <DollarSign className="w-5 h-5" />
-              <span className="text-sm font-medium">قيمة المخزون</span>
-              <span className="font-bold">{formatValue(dashboardStats.totalInventoryValue)}</span>
-            </div>
-          </div>
-        )}
 
         {/* Page Content */}
         <main className="flex-1 overflow-auto">

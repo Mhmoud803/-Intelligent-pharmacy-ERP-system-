@@ -1,8 +1,12 @@
 package com.erp.inventory.controller;
 
 import com.erp.inventory.dto.CreateReplenishmentRequest;
+import com.erp.inventory.dto.DeficiencyReportDto;
+import com.erp.inventory.dto.InventoryAlertDto;
 import com.erp.inventory.dto.LowStockProductDto;
 import com.erp.inventory.dto.ReplenishmentRequestDto;
+import com.erp.inventory.service.DeficiencyReportService;
+import com.erp.inventory.service.InventoryAlertService;
 import com.erp.inventory.service.LowStockService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -18,9 +22,15 @@ import java.util.Map;
 public class LowStockController {
 
     private final LowStockService lowStockService;
+    private final DeficiencyReportService deficiencyReportService;
+    private final InventoryAlertService inventoryAlertService;
 
-    public LowStockController(LowStockService lowStockService) {
+    public LowStockController(LowStockService lowStockService,
+                             DeficiencyReportService deficiencyReportService,
+                             InventoryAlertService inventoryAlertService) {
         this.lowStockService = lowStockService;
+        this.deficiencyReportService = deficiencyReportService;
+        this.inventoryAlertService = inventoryAlertService;
     }
 
     /**
@@ -70,6 +80,30 @@ public class LowStockController {
         
         boolean hasOpen = lowStockService.hasOpenRequest(productId, locationId);
         return ResponseEntity.ok(Map.of("hasOpenRequest", hasOpen));
+    }
+
+    @GetMapping("/deficiency-report")
+    public DeficiencyReportDto getDeficiencyReport(
+            @RequestParam(value = "nearExpiryDays", defaultValue = "90") int nearExpiryDays) {
+        return deficiencyReportService.generateReport(nearExpiryDays);
+    }
+
+    @GetMapping("/alerts")
+    public List<InventoryAlertDto> getAlerts(
+            @RequestParam(value = "unreadOnly", required = false) Boolean unreadOnly) {
+        return inventoryAlertService.getAlerts(unreadOnly);
+    }
+
+    @PostMapping("/alerts/refresh")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void refreshAlerts(@RequestParam(value = "nearExpiryDays", defaultValue = "90") int nearExpiryDays) {
+        inventoryAlertService.refreshAlerts(nearExpiryDays);
+    }
+
+    @PatchMapping("/alerts/{id}/read")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void markAlertAsRead(@PathVariable Long id) {
+        inventoryAlertService.markAsRead(id);
     }
 }
 

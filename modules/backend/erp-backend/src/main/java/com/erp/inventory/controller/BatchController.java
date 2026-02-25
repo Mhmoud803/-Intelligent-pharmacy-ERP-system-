@@ -14,6 +14,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.time.LocalDate;
 
 @RestController
@@ -46,6 +47,19 @@ public class BatchController {
 
         Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sortField));
         return batchService.searchBatches(productId, locationId, stockType, expiryBefore, batchNumber, pageable);
+    }
+
+    @GetMapping("/available-fefo")
+    public List<BatchDto> getAvailableBatchesFefo(
+            @RequestParam("productId") Integer productId,
+            @RequestParam("locationId") Integer locationId) {
+        return batchService.getAvailableBatchesFefo(productId, locationId);
+    }
+
+    @GetMapping("/{batchId}/validate-for-sale")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void validateBatchForSale(@PathVariable Integer batchId) {
+        batchService.validateBatchAvailableForSale(batchId);
     }
 
     @PostMapping

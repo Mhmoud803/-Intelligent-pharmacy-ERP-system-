@@ -3,6 +3,7 @@ package com.erp.inventory.service.impl;
 import com.erp.inventory.dto.BatchClearanceRequest;
 import com.erp.inventory.dto.BatchDto;
 import com.erp.inventory.dto.UpsertBatchRequest;
+import com.erp.inventory.entity.BatchTransactionLog;
 import com.erp.inventory.entity.Batch;
 import com.erp.inventory.entity.Location;
 import com.erp.inventory.entity.Product;
@@ -10,6 +11,7 @@ import com.erp.inventory.enums.StockType;
 import com.erp.inventory.exception.NotFoundException;
 import com.erp.inventory.mapper.BatchMapper;
 import com.erp.inventory.repository.BatchRepository;
+import com.erp.inventory.repository.BatchTransactionLogRepository;
 import com.erp.inventory.repository.LocationRepository;
 import com.erp.inventory.repository.ProductRepository;
 import org.junit.jupiter.api.Test;
@@ -37,6 +39,9 @@ class BatchServiceImplTest {
 
     @Mock
     private BatchRepository batchRepository;
+
+    @Mock
+    private BatchTransactionLogRepository batchTransactionLogRepository;
 
     @Mock
     private ProductRepository productRepository;
@@ -84,7 +89,7 @@ class BatchServiceImplTest {
 
     @Test
     void create_usesProductAndLocation() {
-        UpsertBatchRequest request = new UpsertBatchRequest(10, 20, StockType.AVAILABLE, 50, "B-001", null, null, LocalDate.now().plusYears(1), null, null, null, null, null);
+        UpsertBatchRequest request = new UpsertBatchRequest(10, 20, StockType.AVAILABLE, 50, "B-001", null, null, null, LocalDate.now().plusYears(1), null, null, null, null);
         Product product = new Product();
         product.setId(10);
         Location location = new Location();

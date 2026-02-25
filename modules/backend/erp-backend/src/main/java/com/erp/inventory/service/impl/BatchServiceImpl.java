@@ -4,12 +4,14 @@ import com.erp.inventory.dto.BatchClearanceRequest;
 import com.erp.inventory.dto.BatchDto;
 import com.erp.inventory.dto.UpsertBatchRequest;
 import com.erp.inventory.entity.Batch;
+import com.erp.inventory.entity.BatchTransactionLog;
 import com.erp.inventory.entity.Location;
 import com.erp.inventory.entity.Product;
 import com.erp.inventory.enums.StockType;
 import com.erp.inventory.exception.NotFoundException;
 import com.erp.inventory.mapper.BatchMapper;
 import com.erp.inventory.repository.BatchRepository;
+import com.erp.inventory.repository.BatchTransactionLogRepository;
 import com.erp.inventory.repository.LocationRepository;
 import com.erp.inventory.repository.ProductRepository;
 import com.erp.inventory.service.BatchService;
@@ -19,7 +21,9 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 
 import static com.erp.inventory.service.BatchSpecifications.*;
 
@@ -28,18 +32,40 @@ import static com.erp.inventory.service.BatchSpecifications.*;
 public class BatchServiceImpl implements BatchService {
 
     private final BatchRepository batchRepository;
+    private final BatchTransactionLogRepository batchTransactionLogRepository;
     private final ProductRepository productRepository;
     private final LocationRepository locationRepository;
     private final BatchMapper batchMapper;
 
     public BatchServiceImpl(BatchRepository batchRepository,
+                            BatchTransactionLogRepository batchTransactionLogRepository,
                             ProductRepository productRepository,
                             LocationRepository locationRepository,
                             BatchMapper batchMapper) {
         this.batchRepository = batchRepository;
+        this.batchTransactionLogRepository = batchTransactionLogRepository;
         this.productRepository = productRepository;
         this.locationRepository = locationRepository;
         this.batchMapper = batchMapper;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<BatchDto> getAvailableBatchesFefo(Integer productId, Integer locationId) {
+        List<Batch> batches = batchRepository.findAvailableByProductAndLocationOrderByExpiryAsc(
+                productId, locationId, LocalDate.now());
+        return batches.stream().map(batchMapper::toDto).toList();
+    }
+
+    @Override
+    public void validateBatchAvailableForSale(Integer batchId) {
+        Batch batch = findBatch(batchId);
+        if (batch.getExpiryDate() != null && batch.getExpiryDate().isBefore(LocalDate.now())) {
+            throw new IllegalStateException("Cannot sell from expired batch (id=" + batchId + ", expiry=" + batch.getExpiryDate() + ")");
+        }
+        if (batch.getStockType() == StockType.EXPIRED) {
+            throw new IllegalStateException("Cannot sell from batch with status EXPIRED (id=" + batchId + ")");
+        }
     }
 
     @Override
@@ -84,7 +110,16 @@ public class BatchServiceImpl implements BatchService {
                     .orElseThrow(() -> new NotFoundException("Parent batch not found: " + request.parentBatchId()));
             batch.setParentBatch(parent);
         }
-        return batchMapper.toDto(batchRepository.save(batch));
+        Batch saved = batchRepository.save(batch);
+        BatchTransactionLog log = new BatchTransactionLog();
+        log.setBatchId(saved.getId());
+        log.setOperationType("CREATE");
+        log.setQuantityBefore(null);
+        log.setQuantityAfter(saved.getQuantity());
+        log.setQuantityDelta(saved.getQuantity());
+        log.setUserIdentifier(currentUserIdentifier());
+        batchTransactionLogRepository.save(log);
+        return batchMapper.toDto(saved);
     }
 
     @Override
@@ -99,6 +134,7 @@ public class BatchServiceImpl implements BatchService {
             throw new IllegalArgumentException("Quantity must be non-negative");
         }
         Batch batch = findBatch(batchId);
+        Integer qtyBefore = batch.getQuantity();
         if (request.productId() != null && !request.productId().equals(batch.getProduct().getId())) {
             Integer pid = request.productId();
             Product p = productRepository.findById(pid)
@@ -129,7 +165,16 @@ public class BatchServiceImpl implements BatchService {
         } else if (request.parentBatchId() == null && batch.getParentBatch() != null) {
             batch.setParentBatch(null);
         }
-        return batchMapper.toDto(batch);
+        Batch saved = batchRepository.save(batch);
+        BatchTransactionLog log = new BatchTransactionLog();
+        log.setBatchId(saved.getId());
+        log.setOperationType("UPDATE");
+        log.setQuantityBefore(qtyBefore);
+        log.setQuantityAfter(saved.getQuantity());
+        log.setQuantityDelta(saved.getQuantity() != null && qtyBefore != null ? saved.getQuantity() - qtyBefore : null);
+        log.setUserIdentifier(currentUserIdentifier());
+        batchTransactionLogRepository.save(log);
+        return batchMapper.toDto(saved);
     }
 
     @Override
@@ -138,10 +183,23 @@ public class BatchServiceImpl implements BatchService {
         if (request.quantityToDeduct() > batch.getQuantity()) {
             throw new IllegalArgumentException("Quantity to deduct cannot exceed batch quantity");
         }
-        batch.setClearanceDate(java.time.LocalDate.now());
+        int qtyBefore = batch.getQuantity();
+        int deduct = request.quantityToDeduct();
+        long financialLossCents = (batch.getCost() != null ? batch.getCost() : 0) * (long) deduct;
+        batch.setClearanceDate(LocalDate.now());
         batch.setClearanceReason(request.reason());
-        batch.setQuantity(batch.getQuantity() - request.quantityToDeduct());
-        return batchMapper.toDto(batchRepository.save(batch));
+        batch.setQuantity(qtyBefore - deduct);
+        Batch saved = batchRepository.save(batch);
+        BatchTransactionLog log = new BatchTransactionLog();
+        log.setBatchId(saved.getId());
+        log.setOperationType("CLEAR");
+        log.setQuantityBefore(qtyBefore);
+        log.setQuantityAfter(saved.getQuantity());
+        log.setQuantityDelta(-deduct);
+        log.setFinancialLossCents(financialLossCents);
+        log.setUserIdentifier(currentUserIdentifier());
+        batchTransactionLogRepository.save(log);
+        return batchMapper.toDto(saved);
     }
 
     @Override
@@ -152,5 +210,15 @@ public class BatchServiceImpl implements BatchService {
     private Batch findBatch(Integer batchId) {
         return batchRepository.findById(batchId)
                 .orElseThrow(() -> new NotFoundException("Batch not found: " + batchId));
+    }
+
+    private static String currentUserIdentifier() {
+        try {
+            var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            if (auth != null && auth.isAuthenticated() && !"anonymousUser".equals(auth.getPrincipal())) {
+                return auth.getName();
+            }
+        } catch (Exception ignored) { }
+        return "system";
     }
 }

@@ -5,11 +5,13 @@ import com.erp.inventory.dto.UpsertStockLevelRequest;
 import com.erp.inventory.entity.Location;
 import com.erp.inventory.entity.Product;
 import com.erp.inventory.entity.StockLevel;
+import com.erp.inventory.entity.StockLevelTransaction;
 import com.erp.inventory.exception.NotFoundException;
 import com.erp.inventory.mapper.StockLevelMapper;
 import com.erp.inventory.repository.LocationRepository;
 import com.erp.inventory.repository.ProductRepository;
 import com.erp.inventory.repository.StockLevelRepository;
+import com.erp.inventory.repository.StockLevelTransactionRepository;
 import com.erp.inventory.service.StockLevelService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,15 +23,18 @@ import java.util.List;
 public class StockLevelServiceImpl implements StockLevelService {
 
     private final StockLevelRepository stockLevelRepository;
+    private final StockLevelTransactionRepository stockLevelTransactionRepository;
     private final ProductRepository productRepository;
     private final LocationRepository locationRepository;
     private final StockLevelMapper stockLevelMapper;
 
     public StockLevelServiceImpl(StockLevelRepository stockLevelRepository,
+                                 StockLevelTransactionRepository stockLevelTransactionRepository,
                                  ProductRepository productRepository,
                                  LocationRepository locationRepository,
                                  StockLevelMapper stockLevelMapper) {
         this.stockLevelRepository = stockLevelRepository;
+        this.stockLevelTransactionRepository = stockLevelTransactionRepository;
         this.productRepository = productRepository;
         this.locationRepository = locationRepository;
         this.stockLevelMapper = stockLevelMapper;
@@ -71,7 +76,15 @@ public class StockLevelServiceImpl implements StockLevelService {
         stockLevel.setStockType(request.stockType());
         stockLevel.setOnHandQuantity(request.onHandQuantity());
         stockLevel.setDispatchMethod(request.dispatchMethod());
-        return stockLevelMapper.toDto(stockLevelRepository.save(stockLevel));
+        StockLevel saved = stockLevelRepository.save(stockLevel);
+        StockLevelTransaction tx = new StockLevelTransaction();
+        tx.setStockLevelId(saved.getId());
+        tx.setOperationType("CREATE");
+        tx.setQuantityBefore(null);
+        tx.setQuantityAfter(saved.getOnHandQuantity());
+        tx.setUserIdentifier(currentUserIdentifier());
+        stockLevelTransactionRepository.save(tx);
+        return stockLevelMapper.toDto(saved);
     }
 
     @Override
@@ -86,6 +99,7 @@ public class StockLevelServiceImpl implements StockLevelService {
             throw new IllegalArgumentException("On-hand quantity must be non-negative");
         }
         StockLevel stockLevel = findStockLevel(id);
+        Integer qtyBefore = stockLevel.getOnHandQuantity();
         if (request.productId() != null && !request.productId().equals(stockLevel.getProduct().getId())) {
             Product product = productRepository.findById(request.productId())
                     .orElseThrow(() -> new NotFoundException("Product not found: " + request.productId()));
@@ -99,7 +113,15 @@ public class StockLevelServiceImpl implements StockLevelService {
         if (request.stockType() != null) stockLevel.setStockType(request.stockType());
         if (request.onHandQuantity() != null) stockLevel.setOnHandQuantity(request.onHandQuantity());
         if (request.dispatchMethod() != null) stockLevel.setDispatchMethod(request.dispatchMethod());
-        return stockLevelMapper.toDto(stockLevel);
+        StockLevel saved = stockLevelRepository.save(stockLevel);
+        StockLevelTransaction tx = new StockLevelTransaction();
+        tx.setStockLevelId(saved.getId());
+        tx.setOperationType("UPDATE");
+        tx.setQuantityBefore(qtyBefore);
+        tx.setQuantityAfter(saved.getOnHandQuantity());
+        tx.setUserIdentifier(currentUserIdentifier());
+        stockLevelTransactionRepository.save(tx);
+        return stockLevelMapper.toDto(saved);
     }
 
     @Override
@@ -110,5 +132,15 @@ public class StockLevelServiceImpl implements StockLevelService {
     private StockLevel findStockLevel(Integer id) {
         return stockLevelRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Stock level not found: " + id));
+    }
+
+    private static String currentUserIdentifier() {
+        try {
+            var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            if (auth != null && auth.isAuthenticated() && !"anonymousUser".equals(auth.getPrincipal())) {
+                return auth.getName();
+            }
+        } catch (Exception ignored) { }
+        return "system";
     }
 }

@@ -85,6 +85,6 @@ class StockLevelControllerIntegrationTest {
         mockMvc.perform(post("/api/stock-levels")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(slBody))
-                .andExpect(status().is5xxServerError());
+                .andExpect(status().isBadRequest());
     }
 }

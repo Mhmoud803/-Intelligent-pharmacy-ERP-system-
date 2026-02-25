@@ -1,0 +1,89 @@
+package com.erp.inventory.service.impl;
+
+import com.erp.inventory.dto.InventoryAlertDto;
+import com.erp.inventory.dto.LowStockProductDto;
+import com.erp.inventory.entity.Batch;
+import com.erp.inventory.entity.InventoryAlert;
+import com.erp.inventory.repository.BatchRepository;
+import com.erp.inventory.repository.InventoryAlertRepository;
+import com.erp.inventory.service.InventoryAlertService;
+import com.erp.inventory.service.LowStockService;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class InventoryAlertServiceImpl implements InventoryAlertService {
+
+    private final InventoryAlertRepository alertRepository;
+    private final LowStockService lowStockService;
+    private final BatchRepository batchRepository;
+
+    public InventoryAlertServiceImpl(InventoryAlertRepository alertRepository,
+                                     LowStockService lowStockService,
+                                     BatchRepository batchRepository) {
+        this.alertRepository = alertRepository;
+        this.lowStockService = lowStockService;
+        this.batchRepository = batchRepository;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<InventoryAlertDto> getAlerts(Boolean unreadOnly) {
+        List<InventoryAlert> list = Boolean.TRUE.equals(unreadOnly)
+                ? alertRepository.findByReadFlagFalseOrderByCreatedAtDesc()
+                : alertRepository.findByOrderByCreatedAtDesc(org.springframework.data.domain.PageRequest.of(0, 500));
+        return list.stream().map(this::toDto).collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional
+    public void refreshAlerts(int nearExpiryDays) {
+        alertRepository.deleteAll();
+        try {
+            List<LowStockProductDto> lowStock = lowStockService.getLowStockProducts(null, null, null);
+            for (LowStockProductDto p : lowStock) {
+                InventoryAlert a = new InventoryAlert();
+                a.setAlertType("LOW_STOCK");
+                a.setProductId(p.productId());
+                a.setMessage("Low stock: " + p.productName() + " (current: " + p.currentStock() + ", threshold: " + p.threshold() + ")");
+                alertRepository.save(a);
+            }
+        } catch (Exception ignored) { }
+        LocalDate today = LocalDate.now();
+        LocalDate until = today.plusDays(nearExpiryDays);
+        List<Batch> nearExpiry = batchRepository.findByExpiryDateBetween(today, until);
+        for (Batch b : nearExpiry) {
+            InventoryAlert a = new InventoryAlert();
+            a.setAlertType("NEAR_EXPIRY");
+            a.setProductId(b.getProduct().getId());
+            a.setBatchId(b.getId());
+            a.setMessage("Batch " + b.getBatchNumber() + " (" + b.getProduct().getName() + ") expires on " + b.getExpiryDate());
+            alertRepository.save(a);
+        }
+    }
+
+    @Override
+    @Transactional
+    public void markAsRead(Long alertId) {
+        alertRepository.findById(alertId).ifPresent(a -> {
+            a.setReadFlag(true);
+            alertRepository.save(a);
+        });
+    }
+
+    private InventoryAlertDto toDto(InventoryAlert a) {
+        return new InventoryAlertDto(
+                a.getId(),
+                a.getAlertType(),
+                a.getProductId(),
+                a.getBatchId(),
+                a.getMessage(),
+                a.getReadFlag(),
+                a.getCreatedAt()
+        );
+    }
+}

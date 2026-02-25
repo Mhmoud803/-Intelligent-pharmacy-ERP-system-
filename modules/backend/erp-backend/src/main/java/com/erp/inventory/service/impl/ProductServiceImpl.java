@@ -8,13 +8,17 @@ import com.erp.inventory.entity.Product;
 import com.erp.inventory.entity.ProductIngredient;
 import com.erp.inventory.exception.NotFoundException;
 import com.erp.inventory.mapper.ProductMapper;
+import com.erp.inventory.entity.ProductAuditLog;
 import com.erp.inventory.repository.BatchRepository;
 import com.erp.inventory.repository.CategoryRepository;
 import com.erp.inventory.repository.IngredientRepository;
 import com.erp.inventory.repository.MeasurementUnitRepository;
+import com.erp.inventory.repository.ProductAuditLogRepository;
 import com.erp.inventory.repository.ProductIngredientRepository;
 import com.erp.inventory.repository.ProductRepository;
+import com.erp.inventory.service.BatchService;
 import com.erp.inventory.service.ProductService;
+import com.erp.inventory.service.StockLevelService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -30,26 +34,35 @@ import static com.erp.inventory.service.ProductSpecifications.*;
 public class ProductServiceImpl implements ProductService {
 
     private final ProductRepository productRepository;
+    private final ProductAuditLogRepository productAuditLogRepository;
     private final CategoryRepository categoryRepository;
     private final IngredientRepository ingredientRepository;
     private final ProductIngredientRepository productIngredientRepository;
     private final MeasurementUnitRepository measurementUnitRepository;
     private final BatchRepository batchRepository;
+    private final BatchService batchService;
+    private final StockLevelService stockLevelService;
     private final ProductMapper productMapper;
 
     public ProductServiceImpl(ProductRepository productRepository,
+                              ProductAuditLogRepository productAuditLogRepository,
                               CategoryRepository categoryRepository,
                               IngredientRepository ingredientRepository,
                               ProductIngredientRepository productIngredientRepository,
                               MeasurementUnitRepository measurementUnitRepository,
                               BatchRepository batchRepository,
+                              BatchService batchService,
+                              StockLevelService stockLevelService,
                               ProductMapper productMapper) {
         this.productRepository = productRepository;
+        this.productAuditLogRepository = productAuditLogRepository;
         this.categoryRepository = categoryRepository;
         this.ingredientRepository = ingredientRepository;
         this.productIngredientRepository = productIngredientRepository;
         this.measurementUnitRepository = measurementUnitRepository;
         this.batchRepository = batchRepository;
+        this.batchService = batchService;
+        this.stockLevelService = stockLevelService;
         this.productMapper = productMapper;
     }
 
@@ -94,8 +107,40 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public ProductDto getProductByName(String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Product name is required");
+        }
+        return productRepository.findFirstByNameIgnoreCase(name.trim())
+                .map(productMapper::toDto)
+                .orElseThrow(() -> new NotFoundException("Product not found with name: " + name));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ProductDetailDto getProductDetail(Integer productId) {
+        Product product = findProduct(productId);
+        List<com.erp.inventory.dto.StockLevelDto> stockPerLocation = stockLevelService.search(productId, null);
+        org.springframework.data.domain.Pageable unpaged = org.springframework.data.domain.Pageable.unpaged();
+        List<com.erp.inventory.dto.BatchDto> batchSummary = batchService.searchBatches(productId, null, null, null, null, unpaged).getContent();
+        Integer primarySupplierId = batchSummary.stream()
+                .map(com.erp.inventory.dto.BatchDto::supplierId)
+                .filter(java.util.Objects::nonNull)
+                .findFirst()
+                .orElse(null);
+        return new ProductDetailDto(
+                productMapper.toDto(product),
+                primarySupplierId,
+                stockPerLocation,
+                batchSummary
+        );
+    }
+
+    @Override
     public ProductDto updateProduct(Integer productId, UpdateProductRequest request) {
         Product product = findProduct(productId);
+        String oldValues = auditValues(product);
         if (request.name() != null) product.setName(request.name());
         if (request.barcode() != null) product.setBarcode(request.barcode());
         if (request.sku() != null) product.setSku(request.sku());
@@ -112,7 +157,32 @@ public class ProductServiceImpl implements ProductService {
         }
         if (request.safetyStockMin() != null) product.setSafetyStockMin(request.safetyStockMin());
         if (request.reorderQuantity() != null) product.setReorderQuantity(request.reorderQuantity());
-        return productMapper.toDto(product);
+        productRepository.flush();
+        String newValues = auditValues(product);
+        ProductDto dto = productMapper.toDto(product);
+        ProductAuditLog log = new ProductAuditLog();
+        log.setProductId(productId);
+        log.setAction("UPDATE");
+        log.setOldValues(oldValues);
+        log.setNewValues(newValues);
+        log.setUserIdentifier(currentUserIdentifier());
+        productAuditLogRepository.save(log);
+        return dto;
+    }
+
+    private static String auditValues(Product p) {
+        return "name=" + p.getName() + ",cost=" + p.getCost() + ",sellingPrice=" + p.getSellingPrice()
+                + ",safetyStockMin=" + p.getSafetyStockMin() + ",reorderQuantity=" + p.getReorderQuantity();
+    }
+
+    private static String currentUserIdentifier() {
+        try {
+            var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            if (auth != null && auth.isAuthenticated() && !"anonymousUser".equals(auth.getPrincipal())) {
+                return auth.getName();
+            }
+        } catch (Exception ignored) { }
+        return "system";
     }
 
     @Override

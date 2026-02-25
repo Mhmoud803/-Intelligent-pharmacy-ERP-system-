@@ -142,4 +142,36 @@ class BatchControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.quantity").value(50));
     }
+
+    @Test
+    @Order(5)
+    void getAvailableFefo_returnsBatchesOrderedByExpiry() throws Exception {
+        objectMapper.registerModule(new JavaTimeModule());
+        String productBody = "{\"name\":\"Fefo Product\",\"barcode\":\"FEFO\",\"sku\":\"FEFO1\",\"scientificName\":null,\"description\":null,\"cost\":10,\"sellingPrice\":20,\"isDrug\":false,\"controlledSubstance\":false,\"measurementUnitId\":null}";
+        MvcResult pr = mockMvc.perform(post("/api/products").contentType(MediaType.APPLICATION_JSON).content(productBody)).andExpect(status().isCreated()).andReturn();
+        int productId = objectMapper.readTree(pr.getResponse().getContentAsString()).get("id").asInt();
+        String locBody = "{\"locationName\":\"Fefo Loc\",\"locationType\":\"WAREHOUSE\",\"parentLocationId\":null,\"isDirectToMain\":false,\"address\":\"\",\"status\":\"ACTIVE\"}";
+        MvcResult lr = mockMvc.perform(post("/api/locations").contentType(MediaType.APPLICATION_JSON).content(locBody)).andExpect(status().isCreated()).andReturn();
+        int locationId = objectMapper.readTree(lr.getResponse().getContentAsString()).get("id").asInt();
+        mockMvc.perform(get("/api/batches/available-fefo").param("productId", String.valueOf(productId)).param("locationId", String.valueOf(locationId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
+    }
+
+    @Test
+    @Order(6)
+    void validateForSale_returns204_whenBatchValid() throws Exception {
+        objectMapper.registerModule(new JavaTimeModule());
+        String productBody = "{\"name\":\"Valid Sale Product\",\"barcode\":\"VSP\",\"sku\":\"VSP1\",\"scientificName\":null,\"description\":null,\"cost\":10,\"sellingPrice\":20,\"isDrug\":false,\"controlledSubstance\":false,\"measurementUnitId\":null}";
+        MvcResult pr = mockMvc.perform(post("/api/products").contentType(MediaType.APPLICATION_JSON).content(productBody)).andExpect(status().isCreated()).andReturn();
+        int productId = objectMapper.readTree(pr.getResponse().getContentAsString()).get("id").asInt();
+        String locBody = "{\"locationName\":\"VSP Loc\",\"locationType\":\"WAREHOUSE\",\"parentLocationId\":null,\"isDirectToMain\":false,\"address\":\"\",\"status\":\"ACTIVE\"}";
+        MvcResult lr = mockMvc.perform(post("/api/locations").contentType(MediaType.APPLICATION_JSON).content(locBody)).andExpect(status().isCreated()).andReturn();
+        int locationId = objectMapper.readTree(lr.getResponse().getContentAsString()).get("id").asInt();
+        String batchBody = String.format("{\"productId\":%d,\"locationId\":%d,\"stockType\":\"AVAILABLE\",\"quantity\":10,\"batchNumber\":\"VSP-B1\",\"cost\":10,\"supplierId\":null,\"manufacturingDate\":null,\"expiryDate\":\"2030-12-31\",\"receivingDate\":null,\"alertDate\":null,\"clearanceDate\":null,\"parentBatchId\":null}", productId, locationId);
+        MvcResult br = mockMvc.perform(post("/api/batches").contentType(MediaType.APPLICATION_JSON).content(batchBody)).andExpect(status().isCreated()).andReturn();
+        int batchId = objectMapper.readTree(br.getResponse().getContentAsString()).get("id").asInt();
+        mockMvc.perform(get("/api/batches/" + batchId + "/validate-for-sale"))
+                .andExpect(status().isNoContent());
+    }
 }

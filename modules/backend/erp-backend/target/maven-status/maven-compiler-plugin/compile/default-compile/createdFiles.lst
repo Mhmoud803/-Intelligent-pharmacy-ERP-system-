@@ -5,6 +5,7 @@ com/erp/inventory/mapper/StockLevelMapper.class
 com/erp/purchases/service/po/PurchaseOrderService.class
 com/erp/inventory/service/InventoryDashboardService.class
 com/erp/inventory/repository/BatchRepository.class
+com/erp/inventory/repository/StockLevelTransactionRepository.class
 com/erp/inventory/converter/StockTypeConverter$1.class
 com/erp/inventory/mapper/IngredientMapper.class
 com/erp/purchases/dto/rfq/SupplierResponseItemDTO.class
@@ -35,6 +36,7 @@ com/erp/inventory/config/WebConfig.class
 com/erp/inventory/service/MeasurementUnitService.class
 com/erp/purchases/service/rfq/RFQPDFService$ProcessingStatus.class
 com/erp/inventory/controller/BatchController.class
+com/erp/inventory/dto/DeficiencyReportDto.class
 com/erp/auth/config/CorsConfig.class
 com/erp/inventory/controller/LocationController.class
 com/erp/inventory/controller/CategoryController.class
@@ -47,6 +49,7 @@ com/erp/inventory/service/BatchService.class
 com/erp/inventory/service/impl/IngredientServiceImpl.class
 com/erp/purchases/converter/RFQStatusConverter$1.class
 com/erp/inventory/service/impl/CategoryServiceImpl.class
+com/erp/inventory/dto/NearExpiryBatchDto.class
 com/erp/purchases/dto/supplier/SupplierDTO.class
 com/erp/inventory/entity/MeasurementUnit.class
 com/erp/inventory/service/LocationSpecifications.class
@@ -62,15 +65,19 @@ com/erp/inventory/service/impl/BatchServiceImpl.class
 com/erp/purchases/controller/rfq/RFQPDFController.class
 com/erp/purchases/repository/PurchaseOrderRepository.class
 com/erp/inventory/repository/LocationRepository.class
+com/erp/inventory/entity/StockLevelTransaction.class
 com/erp/inventory/service/CategoryService.class
 com/erp/inventory/controller/MeasurementUnitController.class
 com/erp/inventory/entity/Location.class
 com/erp/purchases/config/DataInitializer.class
 com/erp/inventory/dto/UpsertLocationRequest.class
+com/erp/inventory/entity/BatchTransactionLog.class
 com/erp/purchases/repository/SupplierRepository.class
 com/erp/purchases/repository/RFQRepository.class
+com/erp/inventory/service/InventoryAlertService.class
 com/erp/inventory/dto/UpsertMeasurementUnitRequest.class
 com/erp/purchases/exception/PurchasesGlobalExceptionHandler.class
+com/erp/inventory/entity/ProductAuditLog.class
 com/erp/inventory/package-info.class
 com/erp/inventory/dto/BatchClearanceRequest.class
 com/erp/purchases/entity/RFQQuotation.class
@@ -78,11 +85,15 @@ com/erp/purchases/repository/WarehouseRequestRepository.class
 com/erp/inventory/entity/Product.class
 com/erp/purchases/repository/RFQQuotationRepository.class
 com/erp/auth/service/AuthService.class
+com/erp/inventory/repository/InventoryAlertRepository.class
 com/erp/inventory/enums/StockType.class
 com/erp/inventory/repository/ShelfRepository.class
 com/erp/inventory/entity/Batch.class
 com/erp/inventory/dto/BatchShelfAllocationDto.class
 com/erp/inventory/controller/ProductController.class
+com/erp/inventory/service/DeficiencyReportService.class
+com/erp/inventory/service/impl/DeficiencyReportServiceImpl.class
+com/erp/inventory/repository/ProductAuditLogRepository.class
 com/erp/inventory/dto/IngredientDto.class
 com/erp/auth/config/SecurityConfig.class
 com/erp/inventory/dto/UpsertCategoryRequest.class
@@ -97,6 +108,8 @@ com/erp/inventory/dto/CategorySummaryDto.class
 com/erp/inventory/converter/StockTypeConverter.class
 com/erp/purchases/repository/RFQItemRepository.class
 com/erp/purchases/entity/RFQItem.class
+com/erp/inventory/entity/InventoryAlert.class
+com/erp/inventory/service/impl/InventoryAlertServiceImpl.class
 com/erp/inventory/dto/CategoryDto.class
 com/erp/inventory/mapper/CategoryMapper.class
 com/erp/inventory/service/impl/LowStockServiceImpl.class
@@ -132,6 +145,7 @@ com/erp/inventory/service/StockLevelService.class
 com/erp/auth/dto/LoginResponse.class
 com/erp/purchases/dto/po/PurchaseOrderDTO.class
 com/erp/inventory/service/ProductService.class
+com/erp/inventory/dto/InventoryAlertDto.class
 com/erp/purchases/dto/rfq/PODTO.class
 com/erp/inventory/exception/ConflictException.class
 com/erp/purchases/dto/rfq/CreateRFQRequest.class
@@ -153,6 +167,7 @@ com/erp/inventory/mapper/LocationMapper.class
 com/erp/inventory/dto/BatchDto.class
 com/erp/inventory/repository/MeasurementUnitRepository.class
 com/erp/inventory/dto/CreateProductRequest.class
+com/erp/inventory/repository/BatchTransactionLogRepository.class
 com/erp/auth/dto/LoginRequest.class
 com/erp/inventory/repository/CategoryRepository.class
 com/erp/inventory/controller/StockLevelController.class
@@ -166,4 +181,5 @@ com/erp/inventory/service/ProductSpecifications.class
 com/erp/ErpApplication.class
 com/erp/inventory/dto/LocationDto.class
 com/erp/purchases/dto/rfq/ExtractedRFQDTO.class
+com/erp/inventory/dto/ProductDetailDto.class
 com/erp/inventory/controller/InventoryDashboardController.class

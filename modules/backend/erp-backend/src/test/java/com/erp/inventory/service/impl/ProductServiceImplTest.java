@@ -1,8 +1,12 @@
 package com.erp.inventory.service.impl;
 
 import com.erp.inventory.dto.CreateProductRequest;
+import com.erp.inventory.dto.ProductDetailDto;
 import com.erp.inventory.dto.ProductDto;
+import com.erp.inventory.dto.StockLevelDto;
 import com.erp.inventory.entity.Product;
+import com.erp.inventory.service.BatchService;
+import com.erp.inventory.service.StockLevelService;
 import com.erp.inventory.exception.NotFoundException;
 import com.erp.inventory.mapper.ProductMapper;
 import com.erp.inventory.repository.BatchRepository;
@@ -22,6 +26,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 

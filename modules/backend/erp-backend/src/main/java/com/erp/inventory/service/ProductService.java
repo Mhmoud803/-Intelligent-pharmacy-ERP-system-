@@ -15,6 +15,10 @@ public interface ProductService {
 
     ProductDto getProduct(Integer productId);
 
+    ProductDto getProductByName(String name);
+
+    ProductDetailDto getProductDetail(Integer productId);
+
     ProductDto updateProduct(Integer productId, UpdateProductRequest request);
 
     void deleteProduct(Integer productId);
