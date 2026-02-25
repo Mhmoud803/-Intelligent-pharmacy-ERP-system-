@@ -22,6 +22,12 @@ public class PurchaseOrderController {
         return ResponseEntity.ok(pos);
     }
 
+    @GetMapping("/receivable")
+    public ResponseEntity<List<PurchaseOrderDTO>> getReceivablePurchaseOrders() {
+        List<PurchaseOrderDTO> pos = purchaseOrderService.getReceivablePurchaseOrders();
+        return ResponseEntity.ok(pos);
+    }
+
     @GetMapping("/{id}")
     // @PreAuthorize("hasRole('SUPPLIER_MANAGER')") // Temporarily disabled
     public ResponseEntity<PurchaseOrderDTO> getPurchaseOrderById(@PathVariable Long id) {

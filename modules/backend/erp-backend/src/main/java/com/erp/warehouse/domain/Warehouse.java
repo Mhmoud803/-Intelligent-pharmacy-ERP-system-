@@ -28,4 +28,7 @@ public class Warehouse {
 
     @Column(name = "capacity")
     private Integer capacity;
+
+    @Column(name = "location_id")
+    private Integer locationId;
 }

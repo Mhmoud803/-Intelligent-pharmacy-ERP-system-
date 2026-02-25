@@ -15,4 +15,6 @@ public interface GoodsReceiptRepository extends JpaRepository<GoodsReceipt, Long
     List<GoodsReceipt> findByWarehouseId(Long warehouseId);
 
     List<GoodsReceipt> findByPurchaseOrder_PoId(Long poId);
+
+    long countByStatus(GoodsReceiptStatus status);
 }

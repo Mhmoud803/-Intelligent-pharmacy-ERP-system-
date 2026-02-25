@@ -15,4 +15,6 @@ public interface WarehouseTransferRepository extends JpaRepository<WarehouseTran
     List<WarehouseTransfer> findBySourceWarehouseId(Long warehouseId);
 
     List<WarehouseTransfer> findByDestinationWarehouseId(Long warehouseId);
+
+    long countByStatus(TransferStatus status);
 }

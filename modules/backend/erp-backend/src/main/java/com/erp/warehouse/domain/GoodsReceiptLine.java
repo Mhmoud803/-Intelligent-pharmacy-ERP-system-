@@ -41,6 +41,9 @@ public class GoodsReceiptLine {
     @Column(name = "expiry_date")
     private LocalDate expiryDate;
 
+    @Column(name = "ordered_quantity")
+    private Integer orderedQuantity;
+
     @Column(name = "qty_received", nullable = false)
     private Integer qtyReceived;
 }
