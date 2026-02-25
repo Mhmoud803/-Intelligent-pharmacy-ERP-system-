@@ -1,0 +1,67 @@
+This is BibTeX, Version 0.99d
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+Reallocating 'name_of_file' (item size: 1) to 23 items.
+A level-1 auxiliary file: Preamble/Frontpage.aux
+Reallocating 'name_of_file' (item size: 1) to 22 items.
+A level-1 auxiliary file: Chapter1/Chapter1.aux
+Reallocating 'name_of_file' (item size: 1) to 22 items.
+A level-1 auxiliary file: Chapter2/Chapter2.aux
+Reallocating 'name_of_file' (item size: 1) to 6 items.
+The style file: plain.bst
+Reallocating 'name_of_file' (item size: 1) to 13 items.
+Database file #1: bibliography.bib
+Repeated entry---line 110 of file bibliography.bib
+ : @article{Dziembek2021Integrated
+ :                                ,
+I'm skipping whatever remains of this entry
+You're missing a field name---line 201 of file bibliography.bib
+ : @article{Tasgaonkar2024Stars,
+ :                              ,title={Stars, stripes and scripts: Innovations and challenges in US pharmacy},author={Roshan Tasgaonkar},journal={Future Healthcare Journal},year={2024},volume={11},doi={10.1016/j.fhj.2024.100201}}
+I'm skipping whatever remains of this entry
+Warning--to sort, need author or key in ibmWhatIndustry
+Warning--to sort, need author or key in ibmEnterpriseResource
+Warning--to sort, need author or key in dynatechconsultancyImplementationChallenges
+Warning--empty journal in Rashid2002The
+You've used 54 entries,
+            2118 wiz_defined-function locations,
+            794 strings with 13255 characters,
+and the built_in function-call counts, 14138 in all, are:
+= -- 1384
+> -- 602
+< -- 4
++ -- 254
+- -- 190
+* -- 838
+:= -- 2398
+add.period$ -- 158
+call.type$ -- 54
+change.case$ -- 255
+chr.to.int$ -- 0
+cite$ -- 58
+duplicate$ -- 554
+empty$ -- 1180
+format.name$ -- 190
+if$ -- 2969
+int.to.chr$ -- 0
+int.to.str$ -- 54
+missing$ -- 45
+newline$ -- 267
+num.names$ -- 88
+pop$ -- 290
+preamble$ -- 1
+purify$ -- 210
+quote$ -- 0
+skip$ -- 394
+stack$ -- 0
+substring$ -- 696
+swap$ -- 74
+text.length$ -- 4
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 204
+warning$ -- 4
+while$ -- 115
+width$ -- 56
+write$ -- 548
+(There were 2 error messages)

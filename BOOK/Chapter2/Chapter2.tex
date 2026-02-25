@@ -1,0 +1,691 @@
+% !TEX root =  ../main.tex
+
+\chapter{Literature Review}
+
+
+\textbf{ERP }is short for \textbf{Enterprise Resource Planning}. It is a category of business software that helps automating business processes and provides one source of truth to all departments including accounting, manufacturing, supply chain management, human resources, sales, and marketing.
+This chapter will explore the definition of ERP systems, why businesses need them, their evolution, and famous ERP providers.
+\\
+ We will also talk about the industry our system is focusing on, which is \textbf{retail pharmacy sector}. Pharmacy workflow, operations, roles, inventory management, and supply chain management in pharmacies will be reviewed.
+
+
+
+\section{Background}
+
+
+
+In this section, we will address the definition of ERP, its modules and architecture, evolution, benefits, and challenges in implementation and deployment.
+
+\subsection{Learning about ERP systems}
+ERP system is a piece of software that helps business processes become simpler and automated, reduces communication between departments and employees, and provide a unified source of truth for all departments using a central database for the whole system. Every business has multiple departments collaborating to achieve the organisation's goals. However, it becomes difficult when information is scattered across disconnected systems that may not be synchronised. \cite{NetSuite.com}
+The ERP system centralises data by streamlining all the data from all the departments and business processes into one database providing cross-department visibility, precise monitoring, and solving data conflicts. \\ 
+\subsubsection{How ERP system works}
+An ERP system consists of a \textbf{shared central database} from which all modules draw data, \textbf{common user interface }across different roles and departments having suitable permissions and access privileges to variable shards of the database and different functionalities, \textbf{modular architecture} as various modules integrate to cover some business processes and share information, and \textbf{built-in workflows and  logic} to make rules for business process automation. \cite{NetSuite.com}
+\subsubsection{Types of ERP deployment}
+ERP systems have three main types of deployment, each of them has its benefits and drawbacks. Selecting ERP types depends on the business environment and needs. \cite{SAP_ERP_introduction} \\
+\textbf{Cloud ERP}: In a cloud ERP, the system is not on the business's devices, but it resides on servers owned by the system providers or third party servers. The business accesses the ERP system via the internet as a SaaS (Software as a Service), while the system providers handle updates and security. This type of deployment is nowadays the most common one due to more efficient costs and better scalability and integration. \cite{SAP_ERP_introduction} \\
+\textbf{On-premises ERP}: It is the traditional deployment method for ERP which gives the business the highest level of control. It is installing the system directly on the business's devices. Although it gives total control to the business, it burdens it with installation and maintenance. 
+\cite{SAP_ERP_introduction} \\
+\textbf{Two-tier ERP}: This type of deployment is useful in a business that wants different versions of the system for different regions or branches. For example, in a multi-regional corporation, the tier 1 ERP may be the primary ERP system at the headquarters, and the tier 2 ERP would be the cloud-based system at the branches or subsidiaries which will have local functionalities tailored to their needs. It helps to provide localized features to support specific regions' or branches' needs.  \cite{syscomgsWhatTwoTier}  \\
+\textbf{Hybrid ERP}: It combines the on-premises and cloud deployment to give the company the flexibility to choose for each application. \cite{SAP_ERP_introduction} \\
+
+
+\subsection{ERP system modules}
+An ERP system is represented in an integration between multiple modules, which provides modularity and scalability. Each of these modules is concerned with a specific business function. \cite{SAP_ERP_introduction} There are some core modules that almost every ERP system has, and there are additional modules that vary according to the type of business. Most organizations start with the core modules, like financials, and expand their ERP functionality as they grow. Some businesses find ERP packages (some modules bundled together) that suite their systems, and some have very specified processes that do not apply to any of the software applications in market, so they purchase an \textbf{extensible} ERP software and they let their IT staff or support staff from the ERP system's company customise their system to their needs. Different ERP modules exist for almost every business function, some of them are core modules that exist in almost every basic package, and some are additional for tailored packages. Some of the \textbf{core modules }are as follows.   \cite{NetSuite.com}  \\ 
+\textbf{Financial management}: Financial module helps managing general ledger and journal entries. It tracks every transaction, including accounts payable and accounts receivable, and carries out financial reports. \cite{NetSuite.com} \\
+\textbf{Human resources management}: The HR module holds all the information about the workforce and labour relations of the organization. \cite{NetSuite.com} \\
+\textbf{Supply chain management}: The SCM module helps managing and monitoring the flow of goods from suppliers through manufacturing into customers' hands. \cite{NetSuite.com} \\
+\textbf{Customer relationship management}: The CRM module holds the information about the clients, tracks all customer communications, and manages customer services. \cite{NetSuite.com} \\
+Now with some additional ERP modules. \cite{NetSuite.com} \\
+\textbf{Manufacturing}: This module helps managing and monitoring the manufacturing processes, steps, and production rate, and helps production meet demand. \cite{NetSuite.com} \\
+\textbf{Inventory management}: This module shows stock levels across different locations if exist and update them real-time. If the business is based on products, this module helps optimize stock levels such the stock-outs and over-stockings are reduced. \cite{NetSuite.com} \\
+\textbf{Project management}: This module help planning and monitor projects' time and budget. It also helps project managers coordinate collaboration between designated departments and track how close they are to achieving their goal. \cite{NetSuite.com} \\
+\textbf{E commerce}: This module helps retailers manage their online stores data and looks. \cite{NetSuite.com} \\
+\textbf{Procurement}: This module helps in managing the purchases or raw ingredients and materials used in manufacturing or purchasing goods in retailers. \cite{NetSuite.com} \\
+\textbf{Sales \& order management}: This module tracks as sales and orders. It includes quotation management, order fulfilment, and billing. \cite{top10erpUnderstandingModules} \\
+\textbf{Bill of materials}: This module holds information about the ingredients, materials, and quantities for manufacturing products. \cite{top10erpUnderstandingModules} \\ \\ \\
+
+\begin{figure}[h!]
+	\centering
+	\includegraphics[width=\textwidth]{Chapter2/images/ERP modules.png}
+	\caption{ERP modules}
+\end{figure}
+ 
+
+The components of ERP systems can vary from an organisation to another, depending on the type of the organisation. For example, a product-based company would have modules like accounting, inventory, sales \& order management, CRM, and manufacturing (if they produce products). While a business that provide services may have modules like accounting, project management, professional service automation, and CRM. \cite{NetSuite.com} \\
+
+
+\subsection{Evolution of ERP Systems}
+Enterprise resource planning (ERP) systems have transformed from simple inventory management into complex, integrated modules focusing on modern business operations. In the following subsection, we will trace the historical development, technical milestones, and future direction of ERP.
+\subsubsection{Early foundations: From Inventory Control to MRP}
+In the 1960s, organizations started using mainframe computers for inventory control and basic material management \cite{Beleţ2017The}. These early systems automated inventory tracking, but were limited in flexibility. The 1970s saw the emergence of \textbf{Material Requirement Planning (MRP)}, which integrated production scheduling and inventory management. By fulfilment of material needs, MRP systems assisted firms in planning and managing processes more efficiently \cite{MLOptimizationComprehansiveReview}.
+MRP systems could be considered the origins of ERP. In the 1980s, MRP II showed up, and expanded this integration to include additional business functions such as finance and human resources, laying the groundwork for ERP. \cite{Kenge2020A} 
+\subsubsection{The birth and expansion of ERP}
+The term "ERP" was coined by Gartner in the early 1990s, marking a shift towards an enterprise-wide integration. ERP systems unified various business processes (finance, sales, inventory, manufacturing, Hr, supply chain) into one, real-time information system \cite{Beleţ2017The, Kenge2020A}. Major vendors like SAP and oracle played roles in this expansion. As SAP created R/3 (1992) that embodied the move to client-server architecture and modular design. In the 1990s and early 2000s, ERP systems became more popular and were were adopted rapidly. \cite{Jacobs2007Enterprise}
+\subsubsection{Technological Advancements and Industry Trends}
+ERP systems have evolves alongside advancements in IT. The 2000s introduced web-based interfaces and service-oriented architectures. Also increased the focus on integration with CRM and supply chain management \cite{Rashid2002The, Kenge2020A}. The last decade (2010 - 2020) has seen the rise of cloud-based ERP offering scalability, lower upfront costs, and easier updates. Artificial intelligence, machine learning, and the internet of things are now being integrated enabling predictive analysis, automation, and real-time decision-making. \cite{Dziembek2021Integrated, Szelagowski2023PAVING}
+\subsubsection{Contemporary Challenges and Future Directions}
+Modern ERP systems are evolving in terms of flexibility and modularity, enabling organizations to adapt quickly to changing business needs. and demands of \textbf{Industry 4.0}. \textbf{Industry 4.0} is the realization of digital transformation of the field (AI, IoT, Big data, Robotics) , delivering real-time decision-making, enhanced productivity, flexibility and agility to revolutionize the way companies manufacture, improve, and distribute their products. \cite{ibmWhatIndustry} \\
+However, companies still face complexity of implementation and high costs. There's also a growing trend towards open-source ERP systems, industry-specific systems, and deeper integration with emerging technologies like AI and cloud computing \cite{Morawiec2023ERP, Dziembek2021Integrated}.
+\begin{table}[h]
+	\centering
+	\begin{tabular}{c | c}
+		\hline
+		\textbf{Era} & \textbf{Key developments} \\
+		\hline
+		1960s - 1970s & Inventory control, MRP systems \\
+		1980s & MRP II, integration of Finance and HR \\
+		1990s & ERP term coined, enterprise-wide integration \\
+		2000s & Web-based, modular, globalization, CRM/SCM integration \\
+		2010s - 2020s & Cloud, AI, IoT, Industry 4.0, open-source ERP \\
+	\end{tabular}
+	\caption{Timeline of ERP historical milestones}
+\end{table}
+\subsubsection{Conclusion}
+The history of ERP shows a journey from a system that is concerned with manufacturing processes and inventory (MRP), to a system involving almost all the business processes in a company from financials to supply chain and CRM. ERP evolved and will continue evolving alongside the new technologies and inventions IT.
+
+
+\subsection{Benefits of ERP systems}
+\subsubsection{Improve Customer Service}
+Customer service is a vital part for an organization as it is one of their goals to increase profit. ERP systems can help with customer service and CRM as it puts all information about customers in one place and can help marketing be personalized.\cite{ibmEnterpriseResource} \\
+ERP stores contact information about the customer, his order history, profile info, and preferences. If this information was used efficiently, the customer will find his issues declining (no wrong services, or delays), a more personalized experience on the website (if the company has one).
+
+\subsubsection{Customize Reporting}
+ERP systems give organizations the ability to customize their reports across many different functions, such as finance, inventory, HR, and procurement depending on the reports' needs. This helps managers track whatever KPIs they decide on. Also, the data mentioned in the custom reports are real-time accurate data, so there will be no out-dated data. \cite{ibmEnterpriseResource}
+
+\subsubsection{Expand Collaboration}
+The centralized structure of ERP systems allow greater collaboration among departments, which facilitates communication and data sharing. This expanded collaboration can increase decision-making, while being a single data source. \cite{ibmEnterpriseResource}
+
+\subsubsection{Integration and Streamlining of Business Processes}
+ERP systems unify data and processes from various departments, such as finance, HR, procurement, and supply chain, into a single platform. This integration streamlines operations, reduces duplication, and improves coordination across the organization, leading to higher productivity and more efficient workflows. \cite{Kumar2025An}
+
+\subsubsection{Cost Savings}
+Implementing an ERP system can save organizations money in many ways \cite{NetSuite.com}. Automating simple, repetitive tasks will minimize both errors and the number of employees assigned for these tasks. Cross-company visibility allows managers to track records from many departments which help them detect any deficiencies faster, saving money.
+
+\subsubsection{Centralized Data}
+Because ERP systems can access real-time data across the company, managers can make use of their access to all the relevant data in their decision-making and insights. \cite{NetSuite.com}
+
+\subsubsection{Regulatory Compliance}
+Financial reporting standards and governmental regulations change frequently, and ERP systems can help keep the company compliant. ERP systems provide an audit trail by tracking the lifecycle of any transaction. Businesses could also reduce the chance of regulatory errors with automation. Also custom reports comply with the regulations. \cite{NetSuite.com}
+
+\subsubsection{Risk Management}
+Accurate data reduce the probability of lost sales or fines. The ability to see the status of the entire operation means employees can act fast and handle those risks. \cite{NetSuite.com}
+
+\subsubsection{Data Security}
+
+\subsubsection{Increased Productivity}
+Employees are most productive when they work together. ERP makes it easier to  collaborate and share information among teams. It knock down walls between departments and reduces data silos. \cite{NetSuite.com}
+
+\subsubsection{Scalability \& Flexibility}
+The ERP system should be scalable and flexible enough to be able to meet the company's specific needs, unique processes, and objectives. The system allows the administrators to customize the system to apply their specific workflows and system rules, and make automatic reports . \cite{NetSuite.com} 
+
+
+
+
+\subsection{Challenges in ERP system implementation}
+As we saw in the previous parts, ERP systems streamline and automate business processes, make collaboration between departments easier, acts as a single source of truth for all departments. So it became somehow essential in any business or company.\\
+However, the path to a successful ERP implementation is filled with challenges that demand certain strategic solutions. In the following section, we will discuss some challenges that are common during ERP implementation and some solutions to overcome them. \cite{dynatechconsultancyImplementationChallenges}
+
+\subsubsection{Resistance to Change}
+Employees often resist new systems due to fear of the unknown, disruption of established routines, or concerns about job security. This resistance can significantly obstruct the ERP adoption and effectiveness. \cite{Sheik2020Enterprise} 
+\subsubsection{Data Migration and Quality}
+Transferring data from legacy systems to the new ERP platform is often fraught with issues such as data inconsistency, poor data quality, and incomplete data cleansing, which can compromise the implementation. \cite{Menon2019Complexity}
+\subsubsection{System Integration}
+Integrating ERP with existing systems and ensuring interoperability can be technically challenging, especially when dealing with outdated or incompatible technologies. \cite{Menon2019Complexity}
+\subsubsection{Customization and Fit}
+Standard ERP packages may not align perfectly with unique business processes, leading to costly and risky customizations or process misfits. \cite{Menon2019Complexity}
+\subsubsection{High Costs and Budget Overruns}
+ERP projects require significant financial investment, and unanticipated expenses related to customization, training, or technical issues can lead to budget overruns. \cite{Riyas2021Exploring}
+\subsubsection{Timeline Delays}
+Implementation often takes longer than planned due to unforeseen technical or organizational obstacles, resulting in project fatigue and increased costs. \cite{Menon2019Critical}
+\subsubsection{Lack of Skilled Personnel} 
+A shortage of internal expertise in ERP systems, both technical and managerial, can impede progress and increase reliance on external consultants. \cite{Riyas2021Exploring}
+\subsubsection{Vendor and Consultant Issues}
+Dependence on external vendors or consultant who may lack understanding of the organization's specific needs can result in suboptimal solutions and knowledge transfer gaps. \cite{Menon2019Critical}
+\subsubsection{Alignment with Business Strategy}
+Failure to align ERP implementation with organizational goals and long-term strategies can limit the system's effectiveness and return on investment. \cite{Challa2024Harmony}
+
+
+\subsection{Conclusion}
+The background stated in the previous section establishes the foundational concepts necessary to understand how modern information systems can help support business processes. It outlined the definition of ERP systems, its types of deployment, different modules, evolution, benefits, implementation challenges. By tracing how these systems developed in response to the increased operations' complexity, this discussion provided the conceptual grounding for the subsequent sections of this chapter. 
+
+
+
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Pharmacy Workflow \& Regulations}
+The pharmacy business is a combination of medical practice and retail delivery. Moreover, they need to act as commercial entities, balancing clinical safety with business goals. As a result, the pharmacy business process 
+stream encompasses supply and dispensary procedures, ranging from purchasing, stock management, and control to sales, payment, and delivery of charged or reimbursed clinical services. International recommendations and published 
+works indicate that integrating clinical activities with business operations is necessary for the long-term 
+viability of pharmacy practice and to achieve.
+ERP systems unify diverse business processes such as inventory management, order processing, and financial reporting into a centralized platform, enhancing data consistency and decision-making across pharmacy operations. In healthcare and pharmacy, ERP adoption streamlines workflows, automates routine tasks, and improves resource utilization.\cite{Khaing2024AI-Enhanced}
+
+\subsection{Role of Pharmacists and Pharmacy Managers}
+\begin{itemize}
+	\item \textbf{Pharmacists:} the person is responsible for dispensing medications, providing patient counselling, ensuring medication safety, and supporting public health initiatives. Their roles have expanded to include clinical care, medication management, and leadership within healthcare teams. \cite{Albanese2010Scope} 
+	\item \textbf{Pharmacy Managers:} oversee business operations, including human resources, financial management, marketing, inventory control, and compliance with regulations. They are tasked with planning, organizing, leading, and controlling all aspects of the pharmacy to ensure productivity and service quality. Effective management requires skills in staff supervision, financial planning, and workflow optimization \cite{Al-Arifi2013The}
+	\item \textbf{Leadership and Management Competencies:} Strong leadership and management skills are linked to higher work satisfaction and improved pharmacy performance. Training in these areas is increasingly recognized as vital for both pharmacists and managers \cite{Zeineddine2023The}
+\end{itemize}
+\subsection{Types of Stock in Pharmacies}
+Pharmacies manage several distinct types of stock to ensure medicine availability, cost efficiency, and patient safety. The main stock types include cycle stock, safety stock, anticipatory stock, and additional categories relevant to pharmacy operations.
+
+\textbf{Cycle Stock.}
+Cycle stock refers to the regular inventory needed to meet expected demand between replenishments. It represents the portion of inventory that is routinely consumed and restocked during normal pharmacy operations. Proper management of cycle stock helps pharmacies avoid shortages and excess inventory, ensuring efficient daily workflow \cite{Kelle2012Pharmaceutical,Nugraha2024Analysis}.
+
+\medskip
+
+\textbf{Safety Stock.}
+Safety stock is additional inventory held as a buffer against uncertainties in demand or supply, such as unexpected increases in prescriptions or supplier delays. Determining the optimal level of safety stock is essential to prevent stockouts while minimizing carrying costs. Pharmacies use various statistical and data-driven methods to estimate safety stock, often accounting for demand variability and lead time uncertainty \cite{Gonçalves2020Operations,Yamazaki2016An}.
+
+\medskip
+
+\textbf{Anticipatory Stock.}
+Anticipatory stock is inventory procured in advance in preparation for expected demand spikes or potential supply disruptions, such as seasonal illness periods or predicted shortages. It is managed using forecasting models and scenario planning to ensure readiness for unusual events \cite{Nugraha2024Analysis}.
+
+\medskip
+
+\textbf{Deadstock.}
+Deadstock refers to items that remain unsold or unused for prolonged periods (e.g., more than three months). This category of inventory creates a risk of wastage and financial loss \cite{Dewi2020Achieving}.
+
+\medskip
+
+\textbf{Overstock/Understock.}
+Overstock occurs when inventory levels exceed what is optimally required, whereas understock refers to insufficient inventory to meet demand. Both situations negatively affect pharmacy operations and patient care  \cite{Dewi2020Achieving,Nugraha2024Analysis}.
+
+\medskip
+
+\textbf{Normal Stock.}
+Normal stock refers to inventory maintained within ideal operating levels—neither excessive nor insufficient \cite{Dewi2020Achieving}.
+\subsection{Pharmacy Inventory Pain Points}
+All the pharmacies around the world faces challenges in inventory management, specifically monitoring drug expiry, batch tracking, and meeting regulatory requirements. These weak points can cause a big financial losses, patient safety risks, and operational inefficiency. \\
+\textbf{Expiry Management}
+expired medication are a major cause of wastage and financial loss in pharmacies. Key problems:
+\begin{itemize}
+	\item big amounts of expired stock due to overstocking that is mainly because of poor demand forecasting, and bad rotation of batches.
+	\item Manual tracking increases the risk of human error, leading to expired drugs remaining on shelves and potential patient harm.
+	\item Automated systems and regular audits,includes automatic expiry alerts and barcode scanning, which helps significantly in managing near expiry stocks.
+\end{itemize}
+\textbf{Batch Tracking}\\
+Batch tracking is mainly used in:
+\begin{itemize}
+	\item Ensuring traceability in case of recalls or adverse events.
+	\item Managing stock rotation and identifying specific batches nearing expiry to be used or moved.
+	\item Regulatory compliance, as authorities often require detailed batch records for controlled substances and high-risk medications.  \cite{Devi2025Pharmatrack,Friday2025Automated}
+\end{itemize}
+\subsection{Regulatory Compliance}
+Pharmacies must comply with strict regulations on storage, dispensing, and documentation:
+\begin{itemize}
+	\item Adherence to Good Pharmacy Practice (GPP), Good Manufacturing Practice (GMP), and local drug laws is mandatory
+	\item Compliance challenges include maintaining accurate records, ensuring secure storage, and regular staff training.
+	\item Automated inventory systems help generate compliance reports, monitor controlled substances, and support audits.
+\end{itemize}
+\subsection{Addressing Egyptian Market Issues}
+\textbf{Medicine shortages \& supply chain fluctuations: }\\
+In Egyptian market medicine shortages is directly affected by the process of importing medicines, supply chain disruptions, and regulatory challenges. Studies highlighted that digitization helped in redistribute the excess stock and reduce the expiry-related losses, and improve the supply chain sustainability\cite{Hammam2024The}, However some persistent issues such as late deliveries, dependency on external partners, and poor stock management remain a big problem emphasizing the need for a robust management system.\\
+\textbf{Expiry Management and Drug Batches: }\\
+Manual tracking of expiry dates is error-prone and inefficient, automated ERP modules for expiry detection, batch tracking and alert systems have shown a major improvements and preventing errors like expired medicines reaching patients.\\
+\textbf{E-Invoicing and Regulatory Compliance: }\\
+Although there is an undeniable potential for benefits from the implementation of ERP and digitalization in Egypt, there are a number of obstacles including lack of funds, inadequate education, and lack of ownership. Recommendations include improving digital literacy among pharmacy employees, incorporating ERP and digital supply chain management in pharmacy education, and bringing laws on compulsory use of digital inventory and batch tracking.\cite{Hammam2024The,Micheel2022The}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Inventory Management Literature}
+In pharmacy operations, inventory is referred to as the stock of pharmaceutical products retained to meet future demand. Inventory represents the largest asset in pharmacy practice, and its value continues to rise because of the growth in variety and cost of pharmaceutical products. From both financial and operational perspectives,  efficient inventory management plays a great role in pharmacy practice. Inventory management aims at reducing procurement and carrying costs, while maintaining an effective stock of products to satisfy customer and prescriber demands. This section reviews methods of inventory management in pharmacy practice, and highlights approaches by which the process of inventory management is evaluated. Factors affecting inventory management, including the role of information technology, are summarized.
+\subsection{Methods of Inventory Management}
+Inventory  management  is  defined  as  the  continuing “process  of  planning, organizing and controlling  inventory” that aims at “minimizing the  investment  in  inventory  while balancing  supply  and  demand”.\\
+\\There are three methods used in pharmacy to manage inventory: the visual method, the periodic method, and the perpetual method. The visual method implies the pharmacist  (or other designated personnel)to visually compare the stock on hand with a listing of the amount of products that should be carried. The pharmacist places a purchasing order when the stock number falls below the desired listed amount. The periodic method requires the pharmacist to count the stock and compare it with a listing of minimum desired level of the inventory on a regular basis at predetermined periods of time. When the quantities fall below the minimum amount, the products are ordered. The perpetual inventory management method is the commonest method in industrialized countries, and it is the most efficient method to manage pharmacy inventory.  It involves a computerized system that monitors the inventory at all times on a continuous systematic basis. In this system, the inventory on hand is entered into the computer software, and the appropriate amount of products is automatically reduced from the inventory when a prescription or medication order is filled.\\
+Pharmacists can employ a hybrid of methods, e.g. conducting annual physical count (visual and periodic methods), while maintaining a computerized system (perpetual method). This strategy enables the pharmacist to compare the quantities of products in computer with what is actually on the shelves.  By virtue of this approach, potential variances owing to fluctuations in supply and demand will be identified and corrected, and the accuracy of the pharmacy’s financial records will be evaluated and verified.  Furthermore, pharmacists should adhere to the regulations of their pharmacy boards/associations with regard to inventory management of specific entities, such as controlled substances, vaccines,  and biological products. Table 1 lists the pros and cons of the three methods.
+\subsection{Evaluation Of Inventory Management}
+Given the great deal of resources invested in pharmacy inventory management, evaluating how well a pharmacy is managing its inventory is crucial. The most practical approach is calculating the inventory turnover rate (ITOR), which can be determined for the entire pharmacy stock, or specific department (e.g. parenteral products), or a specific individual product. The ITOR is calculated as the ratio of the cost of products sold to the average inventory.  Average inventory is calculated by averaging beginning inventory and ending inventory values during a specified period of time. According to the  National  Community  Pharmacists Association, ITOR value of 10 or greater is consistent with the US  national average for independent community pharmacies, which indicates that the pharmacy sold the entire stored inventory a total of  10 times during a given time interval. The ITOR should be interpreted in light of the  ITOR  values for the previous period of time  (e.g. past year) in order to draw conclusions about how well the inventory is managed. Higher ITOR values indicate the inventory was quickly purchased, sold,  and replaced within a specific time interval. On the other hand, lower  ITOR  values indicate poor management of pharmacy inventory, and the products were sitting on the shelves and not being dispensed.  In such a situation,  the pharmacist should consider whether too much quantity of the right product was ordered,  the wrong product was ordered,  or other systematic errors in inventory management were occurred, e.g. inputting the wrong product or quantity in the computerized software with an absent physical count of the products on shelves. Moreover, besides the ITOR, the pharmacist should determine the relationship between the net profit and the inventory turns during the specified period of time. This can be accomplished by calculating the percent net profit (PNP), which is expressed as the percent ratio of net profit to average inventory.  Higher PNP values indicate the products being sold with higher mark-ups. When the calculations show an increase in the ITOR value over time, while the  PNP  trends downward during the same period of time, this suggests more products were sold, but the profit was lower,  because the products are sold with lower mark-ups.  However, percentage values for the net profit are relative quantities, and the absolute net profit in total currency amounts should also be compared across relevant time periods. Similar to the ITOR, the PNP should be compared with the previous period of time to draw more informed conclusions about the efficiency of pharmacy inventory management. Table \ref{inventory literature} shows an example of calculating these estimates.
+\subsection{Factors Affecting Inventory Management }
+Pharmacists should consider the following factors when evaluating their pharmacy inventory management: product type(generic,  brand), inventory size, returned-product policies, unclaimed prescriptions, inventory shrinkage, and use of formularies.  Generic products have lower acquisition costs compared to brand-named counterparts, thereby minimize inventory costs. Basic product lines carry a smaller inventory size compared to full product lines; although this will reduce the investment in inventory, however; this decision should be weighed with patient and prescriber demand. Most product vendors(manufacturers and wholesalers) have policies regarding products that may be returned. Examples of such policies include providing credits for future orders,  product replacement, and cash back to the pharmacy. Efficient inventory management enable pharmacists to use these benefits before such policy expiration take effect. About 1.5\% of all prescriptions filled by American community pharmacies remain unclaimed. Pharmacists should monitor such prescriptions and specify a threshold time period (e.g. two weeks)  for returning the products to the shelves.  Every attempt should be made to remind the patient or caregiver about  the filled or refilled prescriptions, especially patients with chronic diseases and elderly patients,  who increasingly show poor medication adherence. 
+\subsection{The  Role  Of  Information  Technology  In  Inventory Management}
+The value of information technology can be recognized in pharmacy inventory management, where computerized systems are broadly available in virtually all pharmacy practice settings in industrialized countries. Technology makes methods of inventory management and  methods of evaluating inventory management more efficient, precise, and accurate.  Examples of the role of technology in inventory management include utilizing hand-held scanning devices for periodic inventory control by scanning the barcodes on the product packaging or shelf labels, submitting purchasing orders electronically after inputting the scanned information into a computer via a web-based system, e.g. e-procurement.  Nowadays,  technology is utilized in almost all pharmacy operations, from ordering, procurement, storage, to paying for products. Pharmacists should employ the benefits of newer technologies in their practice for better management of their pharmacy inventory. An example of newer technology to improve product distribution from manufacturers to wholesalers to pharmacies is the use of radiofrequency identification  (RFID) microchips, or “tag”. Such tags are intended to store information about the pharmaceutical product from the manufacturing date until arriving to and removing from the storage shelves in pharmacies. Furthermore, automation in pharmacy inventory management creates additional time for pharmacists to provide pharmaceutical care and other pharmaceutical services to patients and customers. Undoubtedly, information technology can be employed in pharmacy operations to improve inventory management and evaluation by appreciably minimizing procurement costs and protecting against inventory shrinkage because of theft. In addition, the potential for medication errors is further curtailed when product bar-code scanning is employed in pharmacy practice, especially in hospital pharmacy settings.\cite{article}
+\begin{table}[H]
+	\centering
+	\caption{ Comparison Of Inventory Management Methods Commonly Used In Pharmacy}
+	\renewcommand{\arraystretch}{1.5}
+	\begin{tabularx}{\textwidth}{| l | X | X |}
+		\toprule
+		\textbf{Method} &  \textbf{Strength} &  \textbf{Limitation} \\ 
+		\midrule
+		\textbf{Visual} &
+		\begin{itemize}[leftmargin=* , nosep]
+			\item Inexpensive and convenient
+			\item Requires fewer pharmacy personnel 
+		\end{itemize}
+		&
+		\begin{itemize}[leftmargin=* , nosep]
+			\item Less efficient method, because it only focuses on the amount of the stock rather than the cost
+			\item High likelihood of staff oversight and overlooking low stock
+		\end{itemize} \\
+		\textbf{Periodic}&
+		\begin{itemize}[leftmargin=* , nosep]
+			\item Requires less record keeping  
+			\item Physical inventory enables the purchasing pharmacist to account for fluctuations in supply and demand
+		\end{itemize}
+		&
+		\begin{itemize}[leftmargin=* , nosep]
+			\item Doesn’t reflect the actual amount of inventory. It measures inventory at a single point of time  
+			\item Physical inventory is required in order to generate accurate financial statements
+			\item Cost and personnel time intensive
+		\end{itemize}\\
+		\textbf{Perpetual}&
+		\begin{itemize}[leftmargin=* , nosep]
+			\item Maintains up-to-date and accurate records of product stock and associated costs
+			\item Quick and accurate assessment of inventory value
+			\item Reduces  procurement  and  carrying costs
+			\item Does not require physical inventory; however, products need to be entered into the computer, which can be done by hand-held barcode scanning devices
+			\item Can  easily  measure  inventory shrinkage by comparing computerized inventory with physical inventory 
+			\item Cost of products sold is calculated on a continuous basis
+			\item Generate reports and analyses that are beneficial in maintaining adequate supply and minimum overstock 
+		\end{itemize} & 
+		\begin{itemize}[leftmargin=* , nosep]
+			\item Requires much record keeping by including all the purchases and sales in the computerized system 
+			\item Fluctuations  in supply  and demand  need to be  considered  in  updating  the  system on regular basis 
+			\item Requires moderate staff training in efficient computerized system application
+			\item Different software and hardware vendors have different systems and associated maintenance policies 
+		\end{itemize}\\
+		\bottomrule
+	\end{tabularx}
+	\label{inventory literature}
+\end{table}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Supply Chain \& Forecasting Literature}
+
+Running a pharmacy supply chain is completely different from managing a regular retail store. There are regulations to follow, products expire, things need to be kept at specific temperatures, and you have to track everything for compliance. Unlike a clothing store that might run a sale when business is slow, a pharmacy can't really do that with medicines—people need what they need when they need it. So you're stuck trying to solve a puzzle: keep medicines available for customers, don't spend too much money on inventory sitting on shelves, and make sure you follow all the rules. A lot of research over the past 20 years or so has focused on how to handle these problems better \cite{chopra2019supply}.
+
+The real challenge is that these goals pull in different directions. If you want zero stockouts, you'd just buy tons of medicine and keep it everywhere. But then you're spending a fortune on storage and a bunch of it expires before anyone buys it. If you want to minimize costs, you'd keep almost nothing in stock, but then you run out constantly and people can't get their medications. And over top of all that, you have regulations from WHO and government agencies saying you have to document everything and prove you can trace where every batch came from \cite{who_gdp}.
+
+What makes pharmacy different? A few things. First, medications are heavily regulated. You can't just store them anywhere—many need refrigeration, you have to follow Good Distribution Practices, you need track-and-trace systems, and you have to keep records. These regulatory requirements exist whether you're selling one unit or a thousand units. Second, drugs have expiration dates. Once a drug passes its expiration, it's worthless. You have to write it off as a loss. You can't return it or sell it at a discount. Third, you don't just stock a few hundred products. You might stock thousands. Some medicines sell every week. Others might sit for months before anyone wants them. Some are seasonal—you'll sell way more cold medicine in winter than summer \cite{who_gdp}.
+
+\subsection{Procurement Lifecycle and Event-Driven Architecture}
+
+When you order medicines from a supplier, there's a pretty standard process that happens in seven steps. Modern pharmacy ERP systems track each step with events—records of what happened and when. This gives you better control and visibility.
+
+First, you need to figure out when to order. In an ERP system, the computer is constantly checking how much inventory you have compared to a threshold called the reorder point. This threshold is calculated based on how much demand you typically have and how long it takes the supplier to deliver. The idea comes from inventory theory—you figure out how often you're willing to be out of stock (maybe 5 percent of the time), and then you calculate how much safety stock you need to hit that target \cite{silver1998inventory}. When inventory falls below that point, the system automatically creates a replenishment request.
+
+Once you know you need to order something, you have to pick which supplier to use. Most companies maintain a list of pre-approved suppliers—these are companies that have already been checked out and are known to handle medicines correctly and follow the regulations. The procurement person sends an RFQ (request for quotation) to maybe three or four of them asking for their price and delivery terms. How many suppliers should you have? That's a real question. Too many and you spend all your time evaluating them and lose your negotiating power. Too few and you're in trouble if one has problems. The research suggests three to five per product category is usually about right \cite{silver1998inventory}.
+
+Now you have to choose which supplier actually gets the order. Cheapest price isn't the whole story. You also care about whether they actually deliver on time. Do they ship everything you ordered or do they sometimes leave stuff out? What's their quality like? How flexible are they? This is a multi-criteria decision problem and it's been studied a lot in the operations research literature \cite{saaty1980analytic}. Some companies now use machine learning to help with this—they feed historical data into algorithms that learn which suppliers tend to do well and which ones have issues \cite{chen2016xgboost}.
+
+Once you've picked a supplier, you issue a purchase order specifying what you want, the price, where it's going, and what quality standards it has to meet. The supplier then sends an advance shipping notice (ASN) telling you when it'll arrive. This is useful because you can get your warehouse ready and make sure someone is available to receive and inspect it.
+
+When the shipment shows up, that's when quality control happens. Someone checks that the batch numbers are right, that nothing has expired, that it wasn't damaged, and that if it needed refrigeration, it was kept cold the whole way. Only after inspection approves it does the system mark the goods as available. If there's a problem, it gets isolated and you have to deal with the supplier about it.
+
+The nice thing about using software to track all this with events is that you have a record of everything. If there's ever a problem later on, regulators can see exactly what happened. It also makes automation easier—different parts of the system can react to events without needing direct connections to each other. And you can spot patterns in the history: if one supplier keeps having rejected shipments, you know you've got a problem \cite{silver1998inventory}.
+
+\subsection{Supplier Selection and Performance Evaluation Framework}
+
+Before you can even think about comparing suppliers, there's a regulatory bar they have to clear. WHO has Good Distribution Practices guidelines that set minimum standards \cite{who_gdp}. A supplier needs to have proper equipment for cold storage, their facilities need to pass audits, they need quality systems in place, and they need to be able to trace products. If a supplier doesn't meet these basics, it doesn't matter if they're cheap—you can't use them \cite{who_gdp}.
+
+Once suppliers clear those regulatory hurdles, then you can compare them on other factors. Cheapest price is not the same as best value. You need to think about total cost: what's the shipping? How long does it actually take them to deliver? What happens if something goes wrong? The costs of late deliveries, quality problems, and inflexibility can be huge. You need to grade suppliers on multiple things: cost, quality, on-time delivery, flexibility. But these things matter differently depending on what you're trying to optimize \cite{saaty1980analytic}.
+
+There's an established method for this called AHP (Analytic Hierarchy Process) where you explicitly decide what matters, weight each factor, score each supplier on each factor, and calculate an overall score. More recently, machine learning approaches have started being used. The idea is to take years of historical data on supplier performance and train models like XGBoost to figure out which characteristics predict good performance \cite{chen2016xgboost}. Sometimes these algorithms can spot patterns that people miss. A supplier might look fine on average but have bad outliers (occasionally very late deliveries, occasionally bad quality). Machine learning is good at finding those patterns.
+
+\subsection{Demand Forecasting: Methods, Architecture, and Implementation}
+
+Predicting how much medicine people will need is tricky because pharmacy demand has some unusual characteristics. It's not like predicting how much clothing people will buy—that's somewhat responsive to price and fashion. Medicine demand is what it is. If people need asthma inhalers, they buy asthma inhalers regardless of price or discounts. 
+
+Some medicines have very predictable patterns. Allergy medications spike in spring and summer. Cold and flu stuff explodes in winter. Chronic disease medications are pretty steady year-round. But a lot of medicines are really unpredictable. Many drugs are rarely ordered—maybe one or two units a month, or sometimes zero. If you're trying to forecast when a product has so little demand, classical statistical methods break down \cite{box2015time, hyndman2018forecasting}.
+
+The standard statistical approach is exponential smoothing or ARIMA models. These work well if demand is reasonably steady and happens fairly regularly—typically if you're selling at least a few units a week. Box and Jenkins developed ARIMA specifically to handle patterns in time series data \cite{box2015time}. But here's the problem: if half your products have zero demand in most weeks, ARIMA just tells you to predict zero forever, which isn't helpful.
+
+For products with sparse, intermittent demand, there's a different approach called Croston's method. Instead of trying to forecast quantity sold, you forecast two things separately: whether a sale will happen, and if it does, how much. This works better because you're not trying to deal with all those zeros \cite{croston1972forecasting}.
+
+Modern forecasting often uses machine learning instead of (or in addition to) classical statistics. XGBoost and similar algorithms can learn which past values, time patterns, and external factors matter for predicting demand. They're good at finding nonlinear relationships. LSTM neural networks are good at learning patterns in sequences of data \cite{hochreiter1997long}. Facebook's Prophet framework is a hybrid approach designed specifically for time series with seasonality and trends \cite{taylor2018forecasting}.
+
+Feature engineering matters a lot. What information do you feed the model? Useful features include past demand (lags of different lengths), rolling averages, what day of the week it is, what month, whether it's a holiday, whether there was a price change, whether the product is new, epidemiological data (flu season data), weather if relevant. If you're doing this right, you spend a significant part of your effort just engineering good features. Something like XGBoost can then figure out which features matter most.
+
+\subsection{Machine Learning Architecture for the Pharmacy ERP Forecasting Module}
+
+A real forecasting system that actually works in a pharmacy has to do more than just run a model. It needs to handle data quality issues, manage a bunch of different products with different characteristics, retrain regularly, monitor performance, and integrate with the rest of the system.
+
+The data layer is first. You're pulling in sales transactions, inventory movements, supplier lead times, what prices are, promotions, anything relevant. You need at least 24 months of history to see seasonal patterns. 36-60 months is better if you can get it. Before you feed this data into any model, you need to clean it up: remove duplicates, handle missing values, reconcile inconsistencies between different systems.
+
+The preprocessing layer transforms that raw data into something usable. You might fill in missing values (forward fill for small gaps, or more sophisticated methods for bigger gaps). You aggregate sales at the right time scale (daily, weekly, monthly depending on the product). For sparse products, you might do hierarchical aggregation where you forecast at the category level and disaggregate.
+
+Feature engineering is where a lot of the skill is. You create features like: lagged demand (demand from last week, two weeks ago, a month ago, a year ago), rolling averages over different windows, day-of-week indicators, month-of-year indicators, holidays, whether there's a promotion, epidemiological data, weather. You normalize these features so they're all on the same scale before feeding them to algorithms.
+
+The actual modeling part uses an ensemble: a SARIMA or exponential smoothing model as a baseline (these are interpretable and robust), an XGBoost model that learns nonlinear patterns, and maybe an LSTM for learning temporal dynamics. Each model makes a prediction and they get combined—either by weighted average or through a meta-model that learns when to trust which model.
+
+For evaluation, you have to be careful about not using future data to train. You split the data into training and test, but crucially, the test set is always in the future relative to the training set (rolling origin evaluation). You measure performance with metrics that matter for your business: MAPE (mean absolute percentage error), service level (do we have enough inventory), cost (how much did we spend on inventory and stockouts).
+
+Once you have a working model, deployment is ongoing. You retrain weekly or bi-weekly with new data. You monitor whether accuracy is degrading—if it is, something has changed and you need to investigate. You don't just immediately push new models to production—you test them first \cite{breiman2001random}.
+
+\subsection{Safety Stock and Reorder Point Optimization}
+
+The formula for reorder point goes back to classical inventory theory. The idea is: when should you place an order? You want to order when you have enough inventory left to cover demand while waiting for the new shipment, plus a little extra to protect against randomness.
+
+\begin{equation}
+	\label{eq:rop}
+	\text{ROP} = \mu_D \cdot \mu_L + z_\alpha \cdot \sqrt{\mu_L \cdot \sigma_D^2 + \mu_D^2 \cdot \sigma_L^2}
+\end{equation}
+
+The first part ($\mu_D \cdot \mu_L$) is the expected demand during lead time—how much you'll definitely sell while waiting. The second part is the safety stock—extra buffer to handle variability. If demand is unpredictable (high $\sigma_D$) or delivery is unpredictable (high $\sigma_L$), you need more buffer.
+
+The $z_\alpha$ term comes from normal distribution statistics. It's the number of standard deviations you need to go out to hit your target service level. If you want stock available 95\% of the time, that's about 1.65 standard deviations. If you want 99\%, it's 2.33 standard deviations. Higher service level = more buffer = higher costs.
+
+In practice, pharmaceutical applications have complications. The formula assumes demand is independent across time, but lots of pharmaceutical products are seasonal—if demand was high last month, it's probably still high this month. For international suppliers, variability in lead time might be huge. And there's this perishability issue: if you carry too much inventory of something with a short shelf life, a lot of it expires.
+
+Service level targets aren't mathematical—they're business decisions. Do you want zero stockouts? That's expensive and you'll waste money on expiries. Do you want to accept occasional stockouts of less critical items? That's cheaper but patients might not get what they need. Most systems use different targets: life-saving medications get high targets (95-99%), routine medications get medium targets (80-95%), specialty items get low targets (60-80\%).
+
+\subsection{Inventory Anomaly Detection and Delivery-Date Prediction}
+
+Inventory systems should match physical reality, but they don't always. Stuff gets miscounted, data entry has errors, sometimes things go missing, sometimes things get recorded wrong. If your system says you have 100 units but you actually have 95, that's a problem. It throws off forecasts. It might mean you stock out when the system thinks you shouldn't.
+
+One approach is statistical anomaly detection. You look at your transaction history and find transactions that don't fit the pattern. Simple version: flag anything that's more than 3 standard deviations from normal. More sophisticated: use an exponential smoothing model to predict what normal transactions look like, then flag big deviations from that. Really sophisticated: use machine learning like autoencoders or isolation forests that can detect multi-dimensional anomalies.
+
+You can also write rules based on domain knowledge. Like: flag any negative adjustment that doesn't have a corresponding receipt. Or: flag transfers between unrelated warehouse zones. Or: flag transactions outside normal business hours. These rules catch things the statistical methods might miss.
+
+Another useful thing is predicting when a supplier will actually deliver. You say you ordered something on Monday and the supplier said it would arrive Thursday. Does it actually arrive Thursday? Prediction models trained on historical POs can learn which suppliers are reliable, what product types tend to be delayed, seasonal effects, etc. You can predict not just the average delivery time but a range (10th percentile to 90th percentile). Knowing there's an 80\% chance it arrives by Thursday and a 95\% chance by Saturday helps you plan better.
+
+\subsection{Inventory Performance Metrics and KPI Dashboards}
+
+If you want to optimize something, you need to measure it. There are several metrics that matter for inventory management.
+
+Inventory turnover is how fast inventory moves through the system. You calculate it as (Cost of Goods Sold) / (Average Inventory Value). High turnover is generally good—it means you're not tying up a lot of capital in inventory. But too high can mean you're understocked. Days Inventory Outstanding is the flip side: average number of days you hold inventory before it sells. 
+
+Fill rate is straightforward: what percentage of customer demand can you satisfy immediately from stock? 98\% fill rate means that for 2\% of orders, you have to backorder or tell the customer you don't have it. Service level is a time-based metric: what percentage of weeks (or months) do you have stock when customers want it? 95\% service level means 95\% of the time, you have what customers need.
+
+Backorder rate and stockout frequency measure the opposite: how often do you run out? These should be monitored because they directly affect customer satisfaction.
+
+Expiry and write-off rates measure waste. What percentage of stuff expires before anyone buys it? This tells you whether you're forecasting too high or stocking too much. The relationship between expiry rate and stockout rate is informative: high expiry + low stockout means you're over-forecasting. Low expiry + high stockout means you're under-forecasting.
+
+Supplier KPIs include on-time delivery (did they ship when they said?) and lead-time reliability (how much does actual delivery time vary?). These feed back into safety stock calculations and supplier selection.
+
+\subsection{Smart Warehouse Selection and Multi-Node Optimization}
+
+If a pharmacy company has multiple warehouses, when someone at a branch needs to reorder, which warehouse should fulfill it? Maybe there are three warehouses that have the product. Which one sends it?
+
+Several factors matter. Obviously, the warehouse needs to have stock. Beyond that: how far away is it (shipping costs, time, spoilage risk for temperature-sensitive products)? Does that warehouse have the right storage capability (cold storage for refrigerated items, for example)? How old is the stock there (FIFO principle—use older stock first)? How busy is that warehouse (might slow things down)?
+
+You can combine these into a scoring function:
+
+\begin{equation}
+	\text{Score}_w = w_a \cdot A_w - w_t \cdot T_w + w_s \cdot S_w - w_e \cdot E_w
+\end{equation}
+
+Where $A$ is availability, $T$ is transfer time, $S$ is storage suitability, and $E$ is expiry risk. The weights let you tune what you care about. A company focused on speed would give high weight to transfer time. A company focused on minimizing waste would weight expiry risk high. Pick the warehouse with the highest score.
+
+At a bigger strategic level, pharmacy companies sometimes open new warehouses or close existing ones. Where should a new warehouse go? It depends on where demand is, where suppliers are, labor costs, real estate costs, regulatory environment. These are complex optimization problems, usually solved with mixed-integer programming. The goal is to minimize total system cost (inventory, shipping, warehouse overhead) while meeting service level targets \cite{chopra2019supply}.
+
+\subsection{Integration: Forecasts, Replenishment, and Procurement Orchestration}
+
+All these pieces have to work together. Forecasts drive replenishment, replenishment drives procurement, and actual outcomes feed back to improve forecasts.
+
+Here's the flow: the forecasting engine produces demand predictions for each product at each location. The replenishment system uses these to calculate reorder points (using the formula from earlier) and generates replenishment requests when inventory falls below the threshold. These requests get sent to procurement. Initially, a person probably approves them. As the system proves itself, you might automate approval for low-risk items.
+
+When the new shipment arrives, actual delivery date gets recorded. This gets compared to what the forecasting model predicted. If the model systematically underestimated lead time, that's important information—you update the model. When the shipment gets shelved and starts selling, actual sales get compared to forecast. If you're consistently over-forecasting, that's a problem—you adjust.
+
+This feedback loop means the system improves over time. Early on, forecast accuracy might be 30\% off (MAPE around 30\%). After several months of data and learning, this often improves to 15-20\% off for regular-demand items. Intermittent items are harder—maybe 25-40\% off. Better forecasts mean fewer stockouts and less waste.
+
+\subsection{Data Governance, Compliance, and Auditability}
+
+Pharmaceuticals are heavily regulated. You need to be able to prove you followed the rules. An event-based system helps because every action gets logged: when an order was placed, when it arrived, when it was inspected, when it was put away. If there's ever a problem with a batch, you can trace exactly where it went.
+
+Forecasting and supplier selection should be documented too. When you pick a supplier, document why. If you override the model's forecast with a manual adjustment, document the reason. If you change a forecast model, document what changed and why. This creates an audit trail.
+
+Data retention is important. Regulations typically require keeping records for several years (3-7 years is common). But you can't keep everything online—that's too expensive. You might keep detailed transaction records online for 1-2 years, then archive older stuff. You keep aggregate reports (monthly summaries) longer because those inform strategy.
+
+Access control matters. Different people should have different permissions. A procurement officer shouldn't be able to approve payments (conflict of interest). A warehouse person shouldn't be able to change prices. These separations of duty reduce fraud risk and ensure decisions get reviewed by multiple people.
+
+\subsection{Practical Considerations and Deployment Realities}
+
+Implementing this all sounds good in theory, but real pharmacy networks have complications.
+
+First, a lot of products have intermittent demand. Maybe 30-50\% of your SKUs have zero demand in a typical week. Classical forecasting breaks on these. You need special methods. And the system has to be smart enough to route intermittent-demand products to the right method automatically.
+
+Second, data is messy. Your sales system and your inventory system might not agree. A supplier says they shipped something but it hasn't arrived yet and the ASN is late. Someone does a physical inventory count and it doesn't match the system. Dealing with all this requires good data quality processes and some manual investigation.
+
+Third, people resist change. Procurement officers who've been picking suppliers by judgment for 20 years might not trust an algorithm. Branch managers might order how they've always ordered, not what the system recommends. Successful implementations invest time in training and building trust.
+
+Fourth, systems don't talk to each other perfectly. You might have batch data exchanges (daily or weekly transfers) instead of real-time connections. Some data is incomplete. Effective systems have to work with this imperfect information.
+
+Fifth, you have to be realistic about complexity. A forecasting system with 5,000 SKUs across 20 locations, retraining daily, needs a lot of computational resources and expert oversight. Many companies do better with a stratified approach: sophisticated models for high-value items, simpler models for low-value items. That usually works better than trying to build one elaborate system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Related Works \& Research Gaps}
+
+Pharmacies operate within a tightly regulated environment in which accuracy, traceability, and medication safety are non-negotiable. Traditional Enterprise Resource Planning (ERP) systems were originally developed for general business workflows and therefore do not inherently support expiry-sensitive, batch-traceable, and compliance-driven requirements typical of pharmaceutical operations \cite{momoh2010}. This section presents a comprehensive analysis of leading ERP and procurement systems, followed by an expanded identification of unresolved research gaps.
+
+\subsection{Competitor Review}
+
+The competitor review examines four systems widely used in regional and international markets:  
+(1) Odoo 19,  
+(2) ERPNext,  
+(3) Aumet, and  
+(4) Daftra.  
+
+Each platform is evaluated based on seven criteria central to pharmacy operations:
+
+\begin{itemize}
+	\item Expiry governance  
+	\item FEFO/batch management  
+	\item Pharmacy regulatory compliance
+	\item AI-enabled demand forecasting
+	\item Purchasing and supplier analytics
+	\item Local market adaptation (Arabic support, MOH alignment)
+	\item Cost, implementation complexity, and technical accessibility
+\end{itemize}
+
+\subsubsection{Odoo 19}
+
+Odoo 19 introduces UI and automation enhancements but remains fundamentally generic rather than pharmacy-specific \cite{odoo}.
+
+\textbf{Strengths}
+\begin{itemize}
+	\item Highly modular and customizable  
+	\item Improved workflow automation  
+	\item Strong accounting, POS, and supply chain modules  
+\end{itemize}
+
+\textbf{Limitations in a Pharmacy Context}
+\begin{itemize}
+	\item No native FEFO enforcement or drug-specific batch logic  
+	\item Absence of real-time expiry alerts or predictive shelf-life analytics  
+	\item No pharmaceutical regulatory workflows (controlled substances, narcotics logging)  
+	\item Batch recall and traceability workflows do not meet pharmaceutical standards  
+	\item Forecasting relies on basic statistical models, not AI or epidemiological trends  
+	\item Customization depends heavily on external developers, increasing cost  
+\end{itemize}
+
+\textbf{Conclusion:} Odoo 19 remains enterprise-generic, lacking pharmacy-optimized functionality.
+
+\subsubsection{ERPNext}
+
+ERPNext provides an extensive open-source ERP framework but shares many limitations with Odoo \cite{erpnext}.
+
+\textbf{Strengths}
+\begin{itemize}
+	\item Open-source and highly customizable  
+	\item Strong inventory and manufacturing modules  
+	\item Affordable for small and medium enterprises  
+\end{itemize}
+
+\textbf{Limitations}
+\begin{itemize}
+	\item No pharmaceutical compliance workflows  
+	\item Basic expiry tracking without predictive analysis  
+	\item Forecasting limited to simple moving averages  
+	\item No integrated vendor scoring or risk management  
+	\item Setup and maintenance require technical expertise  
+\end{itemize}
+
+\textbf{Conclusion:} Capable, but lacks pharmacy intelligence and compliance mechanisms.
+
+\subsubsection{Aumet}
+
+Aumet operates primarily as a healthcare procurement marketplace, not a full ERP \cite{aumet}.
+
+\textbf{Strengths}
+\begin{itemize}
+	\item Effective supplier access and price comparison  
+\end{itemize}
+
+\textbf{Limitations}
+\begin{itemize}
+	\item No inventory, expiry, or warehouse management  
+	\item No FEFO enforcement  
+	\item No accounting or end-to-end process integration  
+	\item No demand forecasting, AI, or vendor analytics  
+\end{itemize}
+
+\textbf{Conclusion:} Suitable for procurement, but not pharmacy operations.
+
+\subsubsection{Daftra}
+
+Daftra provides lightweight, cloud-based business management tools suitable for SMEs \cite{daftra}.
+
+\textbf{Strengths}
+\begin{itemize}
+	\item Easy to use and cost-effective  
+	\item Suitable for small retail settings  
+\end{itemize}
+
+\textbf{Limitations}
+\begin{itemize}
+	\item Not designed for healthcare or pharmacy workflows  
+	\item No expiry tracking or FEFO management  
+	\item No MOH or controlled-substance compliance  
+	\item No forecasting, analytics, or supplier scoring  
+\end{itemize}
+
+\textbf{Conclusion:} Useful for general SMEs, but not valid for pharmaceutical operations.
+
+
+\subsection{Expanded Research Gap}
+
+The updated analysis reveals ten critical research gaps that remain unaddressed.
+
+\subsubsection{Gap 1: Lack of Pharmacy-Specific ERP Architecture}
+
+Existing ERP systems retrofit generic business workflows rather than providing drug-centric data models, cold-chain handling, or controlled-substance auditability \cite{selecthub}.
+
+\subsubsection{Gap 2: Lack of Predictive Expiry Risk Modelling}
+
+Most systems merely store expiry dates and fail to deliver predictive modelling or FEFO-driven optimization \cite{deloitte}.
+
+\subsubsection{Gap 3: Inadequate AI-Based Demand Forecasting}
+
+Current forecasting is basic and does not incorporate epidemiological trends, seasonality, or anomaly detection \cite{netsuite}.
+
+\subsubsection{Gap 4: Underdeveloped Vendor Performance Intelligence}
+
+None of the platforms assess expiry quality, fill-rate accuracy, or lead-time stability.
+
+\subsubsection{Gap 5: Absence of Explainable AI (XAI) for Decision-Making}
+
+Healthcare procurement and regulatory auditing require transparent, explainable predictions—something missing from all reviewed systems.
+
+\subsubsection{Gap 6: Weak Compliance With National Healthcare Regulations}
+
+MOH reporting, narcotics logs, and digital prescription validation are not supported.
+
+\subsubsection{Gap 7: Missing End-to-End Pharmaceutical Traceability}
+
+No system provides GS1 serialization, counterfeit detection, or automated recall workflows.
+
+\subsubsection{Gap 8: Limited Accessibility in Emerging Markets}
+
+Customization cost, localization gaps, and poor adaptability hinder adoption in developing markets.
+
+\subsubsection{Gap 9: Lack of Data-Driven Purchasing Automation}
+
+Dynamic reorder points, supplier-switching recommendations, and contract optimization remain unsupported.
+
+\subsubsection{Gap 10: Insufficient Operational Risk Analytics}
+
+Existing systems lack risk modelling for stockouts, expiry losses, supplier failure, and cash-flow impacts.
+
+\subsection{Summary}
+
+Although platforms such as Odoo 19, ERPNext, Aumet, and Daftra offer foundational ERP features, they do not provide the advanced intelligence, regulatory compliance, or pharmacy-specific decision support required for modern pharmaceutical operations. These gaps highlight the need for a Smart Pharmacy ERP integrating:
+
+\begin{itemize}
+	\item AI-driven demand forecasting  
+	\item Predictive expiry management  
+	\item Automated vendor scoring and procurement optimization  
+	\item Full pharmaceutical traceability  
+	\item MOH-compliant workflows  
+	\item Explainable AI (XAI) decision support  
+\end{itemize}
+
+
+
+
+
+
+
