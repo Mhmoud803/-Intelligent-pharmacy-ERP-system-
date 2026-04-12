@@ -1,0 +1,112 @@
+package com.erp.inventory.service.impl;
+
+import com.erp.inventory.dto.InventoryAlertDto;
+import com.erp.inventory.dto.LowStockProductDto;
+import com.erp.inventory.entity.Batch;
+import com.erp.inventory.entity.InventoryAlert;
+import com.erp.inventory.entity.Product;
+import com.erp.inventory.repository.BatchRepository;
+import com.erp.inventory.repository.InventoryAlertRepository;
+import com.erp.inventory.service.LowStockService;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageRequest;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class InventoryAlertServiceImplTest {
+
+    @Mock
+    private InventoryAlertRepository alertRepository;
+
+    @Mock
+    private LowStockService lowStockService;
+
+    @Mock
+    private BatchRepository batchRepository;
+
+    @InjectMocks
+    private InventoryAlertServiceImpl alertService;
+
+    @Test
+    void getAlerts_returnsAllWhenUnreadOnlyFalse() {
+        InventoryAlert a = new InventoryAlert();
+        a.setId(1L);
+        a.setAlertType("LOW_STOCK");
+        a.setProductId(10);
+        a.setMessage("Low stock");
+        a.setReadFlag(false);
+        a.setCreatedAt(Instant.now());
+        when(alertRepository.findByOrderByCreatedAtDesc(PageRequest.of(0, 500))).thenReturn(List.of(a));
+
+        List<InventoryAlertDto> result = alertService.getAlerts(false);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).alertType()).isEqualTo("LOW_STOCK");
+        assertThat(result.get(0).productId()).isEqualTo(10);
+    }
+
+    @Test
+    void getAlerts_returnsOnlyUnreadWhenUnreadOnlyTrue() {
+        when(alertRepository.findByReadFlagFalseOrderByCreatedAtDesc()).thenReturn(List.of());
+
+        List<InventoryAlertDto> result = alertService.getAlerts(true);
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void refreshAlerts_deletesAllThenCreatesLowStockAndNearExpiry() {
+        when(lowStockService.getLowStockProducts(null, null, null)).thenReturn(List.of(
+                new LowStockProductDto(1, "P", "SKU", null, null, null, null, 2, 10, 10, null, null, false)));
+        Batch batch = new Batch();
+        batch.setId(5);
+        batch.setBatchNumber("B-1");
+        batch.setExpiryDate(LocalDate.now().plusDays(14));
+        Product p = new Product();
+        p.setId(1);
+        p.setName("P");
+        batch.setProduct(p);
+        when(batchRepository.findByExpiryDateBetween(any(LocalDate.class), any(LocalDate.class)))
+                .thenReturn(List.of(batch));
+
+        alertService.refreshAlerts(90);
+
+        verify(alertRepository).deleteAll();
+        verify(alertRepository, org.mockito.Mockito.times(2)).save(any(InventoryAlert.class));
+    }
+
+    @Test
+    void markAsRead_setsReadFlagWhenAlertExists() {
+        InventoryAlert a = new InventoryAlert();
+        a.setId(1L);
+        a.setReadFlag(false);
+        when(alertRepository.findById(1L)).thenReturn(Optional.of(a));
+
+        alertService.markAsRead(1L);
+
+        verify(alertRepository).save(a);
+        assertThat(a.getReadFlag()).isTrue();
+    }
+
+    @Test
+    void markAsRead_doesNothingWhenAlertMissing() {
+        when(alertRepository.findById(999L)).thenReturn(Optional.empty());
+
+        alertService.markAsRead(999L);
+
+        verify(alertRepository).findById(999L);
+    }
+}

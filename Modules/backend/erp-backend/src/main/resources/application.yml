@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: erp-backend
+  datasource:
+    # Database "pharmacy" must exist. Create it once: psql -U postgres -c "CREATE DATABASE pharmacy;"
+    # Or use another DB: export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/yourdb
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/pharmacy}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    # Override if your PostgreSQL password differs: export SPRING_DATASOURCE_PASSWORD=yourpassword
+    password: ${SPRING_DATASOURCE_PASSWORD:&avalon_851}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+server:
+  port: 8080
+
+# OpenAPI / Swagger UI
+# - Full API JSON: GET /v3/api-docs
+# - Inventory-only JSON: GET /v3/api-docs/inventory
+# - Swagger UI: /swagger-ui.html or /swagger-ui/index.html
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  show-actuator: false
+# AI Supplier Analytics Service (Python Flask, port 5001)
+ai:
+  supplier-analytics:
+    url: ${AI_ANALYTICS_URL:http://localhost:5001}
+    timeout-seconds: ${AI_ANALYTICS_TIMEOUT:60}
+
+# LLaMA API Configuration
+# Available models (by memory requirement):
+#   - tinyllama (1GB) - fastest, good for testing
+#   - llama2 (2.5GB) - better accuracy
+#   - llama3.2:1b (1.5GB) - newer, balanced
+llama:
+  api:
+    url: ${LLAMA_API_URL:http://localhost:11434/api/generate}
+    key: ${LLAMA_API_KEY:}
+    model: ${LLAMA_MODEL:llama3.2}

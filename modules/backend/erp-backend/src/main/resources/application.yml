@@ -7,7 +7,7 @@ spring:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/pharmacy}
     username: ${SPRING_DATASOURCE_USERNAME:postgres}
     # Override if your PostgreSQL password differs: export SPRING_DATASOURCE_PASSWORD=yourpassword
-    password: ${SPRING_DATASOURCE_PASSWORD:Mo17112003}
+    password: ${SPRING_DATASOURCE_PASSWORD:&avalon_851}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:

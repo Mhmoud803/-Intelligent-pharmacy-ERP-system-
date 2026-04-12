@@ -1,0 +1,21 @@
+package com.erp.purchases.dto.rfq;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.math.BigDecimal;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class RFQItemDTO {
+    private Long rfqItemId;
+    private Long rfqId;
+    private Long productId;
+    private String productName;
+    private String productSku;
+    private String productCategory;
+    private Integer qty;
+    private BigDecimal unitPrice;
+}

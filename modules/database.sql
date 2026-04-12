@@ -496,6 +496,18 @@ CREATE SEQUENCE public.batches_shelves_id_seq AS integer START WITH 1 INCREMENT 
 ALTER SEQUENCE public.batches_shelves_id_seq OWNER TO postgres;
 ALTER SEQUENCE public.batches_shelves_id_seq OWNED BY public.batches_shelves.id;
 
+CREATE TABLE public.atc_codes (
+    atc_id integer NOT NULL,
+    code character varying(20) NOT NULL UNIQUE,
+    name character varying(255) NOT NULL,
+    description text
+);
+ALTER TABLE public.atc_codes OWNER TO postgres;
+
+CREATE SEQUENCE public.atc_codes_atc_id_seq AS integer START WITH 1 INCREMENT BY 1 NO MINVALUE NO MAXVALUE CACHE 1;
+ALTER SEQUENCE public.atc_codes_atc_id_seq OWNER TO postgres;
+ALTER SEQUENCE public.atc_codes_atc_id_seq OWNED BY public.atc_codes.atc_id;
+
 CREATE TABLE public.categories (
     cat_id integer NOT NULL,
     name character varying(30),
@@ -610,7 +622,8 @@ CREATE TABLE public.products (
     sku character varying(64),
     measurement_unit_id integer,
     manufacturer character varying(100),
-    strength character varying(50)
+    strength character varying(50),
+    atc_id integer
 );
 ALTER TABLE public.products OWNER TO postgres;
 
@@ -798,6 +811,7 @@ ALTER TABLE ONLY public."SupplierInvoice" ALTER COLUMN invoice_id SET DEFAULT ne
 ALTER TABLE ONLY public."SupplierInvoiceLine" ALTER COLUMN line_id SET DEFAULT nextval('public."SupplierInvoiceLine_line_id_seq"'::regclass);
 ALTER TABLE ONLY public."SupplierPerformace" ALTER COLUMN "SupplierId" SET DEFAULT nextval('public."SupplierPerformace_SupplierId_seq"'::regclass);
 ALTER TABLE ONLY public."SupplierQuotation" ALTER COLUMN "quotation_id " SET DEFAULT nextval('public."SupplierQuotation_quotation_id _seq"'::regclass);
+ALTER TABLE ONLY public.atc_codes ALTER COLUMN atc_id SET DEFAULT nextval('public.atc_codes_atc_id_seq'::regclass);
 ALTER TABLE ONLY public."Supplier_Product" ALTER COLUMN sup_prod_id SET DEFAULT nextval('public."Supplier_Product_sup_prod_id_seq"'::regclass);
 ALTER TABLE ONLY public."Users" ALTER COLUMN user_id SET DEFAULT nextval('public."Users_user_id_seq"'::regclass);
 
@@ -856,6 +870,7 @@ ALTER TABLE ONLY public."Users" ADD CONSTRAINT "Users_pkey" PRIMARY KEY (user_id
 ALTER TABLE ONLY public.batches ADD CONSTRAINT batches_pkey PRIMARY KEY (batch_id);
 ALTER TABLE ONLY public.batches_shelves ADD CONSTRAINT batches_shelves_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.categories ADD CONSTRAINT categories_pkey PRIMARY KEY (cat_id);
+ALTER TABLE ONLY public.atc_codes ADD CONSTRAINT atc_codes_pkey PRIMARY KEY (atc_id);
 ALTER TABLE ONLY public.ingredients ADD CONSTRAINT ingredients_pkey PRIMARY KEY (id);
 ALTER TABLE ONLY public.location ADD CONSTRAINT location_pkey PRIMARY KEY (location_id);
 ALTER TABLE ONLY public.location_stock_level ADD CONSTRAINT location_stock_level_pkey PRIMARY KEY (id);
@@ -878,6 +893,7 @@ ALTER TABLE ONLY public.users ADD CONSTRAINT users_pkey PRIMARY KEY (user_id);
 
 ALTER TABLE ONLY public.products ADD CONSTRAINT fk4cqhhlaltneekh9iirb74qjbn FOREIGN KEY (measurement_unit_id) REFERENCES public.measurement_units(m_id);
 ALTER TABLE ONLY public.product_category ADD CONSTRAINT fk5w81wp3eyugvi2lii94iao3fm FOREIGN KEY (product_id) REFERENCES public.products(product_id);
+ALTER TABLE ONLY public.products ADD CONSTRAINT fk_products_atc FOREIGN KEY (atc_id) REFERENCES public.atc_codes(atc_id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.batches ADD CONSTRAINT fk6b3gpdbxqj0b3vajhpqm62rmo FOREIGN KEY (location_id) REFERENCES public.location(location_id);
 ALTER TABLE ONLY public.location ADD CONSTRAINT fk9s1sco601u8l6ptdxf432h4kb FOREIGN KEY (parent_location_id) REFERENCES public.location(location_id);
 
