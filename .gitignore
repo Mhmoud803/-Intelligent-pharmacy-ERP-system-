@@ -1,25 +1,31 @@
-
-# Python
-__pycache__/
-*.pyc
-*.pyo
-*.egg-info/
-.venv/
-
-# Java / Maven
+### Backend (Spring Boot / Maven)
 target/
+*.log
 *.class
 *.jar
 *.war
+*.iml
+.idea/
+.vscode/
 
-# Node.js
+# Sometimes node_modules accidentally created inside backend
+modules/backend/**/node_modules/
+
+# Local configuration / secrets
+application-local.yml
+*.env
+
+### Frontend (React / Node)
 node_modules/
 dist/
 build/
+coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
-# IDE / OS
-.idea/
-*.iml
+### OS / Editor junk
 .DS_Store
+Thumbs.db
 
-target/
+

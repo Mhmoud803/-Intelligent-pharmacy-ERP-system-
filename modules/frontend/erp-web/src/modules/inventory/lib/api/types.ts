@@ -37,8 +37,6 @@ export interface Product {
   reorderQty?: number;
   minSafetyStock?: number;
   minCyclicStock?: number;
-  safetyStockMin?: number;
-  reorderQuantity?: number;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -54,18 +52,9 @@ export interface CreateProductRequest {
   measurementUnitId?: string;
   isDrug?: boolean;
   controlledSubstance?: boolean;
-  safetyStockMin?: number;
-  reorderQuantity?: number;
 }
 
 export interface UpdateProductRequest extends Partial<CreateProductRequest> { }
-
-export interface InventoryDashboardStats {
-  totalProducts: number;
-  lowStockCount: number;
-  nearExpiryCount: number;
-  totalInventoryValue: number;
-}
 
 // Category types
 export interface Category {

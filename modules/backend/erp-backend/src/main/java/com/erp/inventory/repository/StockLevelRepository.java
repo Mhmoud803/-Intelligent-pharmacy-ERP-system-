@@ -13,4 +13,6 @@ public interface StockLevelRepository extends JpaRepository<StockLevel, Integer>
     List<StockLevel> findByLocationId(Integer locationId);
 
     Optional<StockLevel> findByProductIdAndLocationId(Integer productId, Integer locationId);
+
+    Optional<StockLevel> findByProductIdAndLocationIdAndStockType(Integer productId, Integer locationId, String stockType);
 }
