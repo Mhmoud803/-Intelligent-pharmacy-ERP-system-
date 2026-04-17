@@ -7,12 +7,14 @@ import com.erp.purchases.entity.PurchaseOrder;
 import com.erp.purchases.entity.PurchaseOrderItem;
 import com.erp.purchases.enums.PurchaseOrderStatus;
 import com.erp.purchases.repository.PurchaseOrderItemRepository;
+import com.erp.shared.entity.Supplier;
 import com.erp.warehouse.domain.GoodsReceipt;
 import com.erp.warehouse.domain.GoodsReceiptLine;
 import com.erp.warehouse.domain.Warehouse;
 import com.erp.warehouse.enums.GoodsReceiptStatus;
 import com.erp.warehouse.exception.InvalidPurchaseOrderStateException;
 import com.erp.warehouse.exception.InvalidReceiptStateException;
+import com.erp.warehouse.exception.WarehouseNotFoundException;
 import com.erp.warehouse.repo.GoodsReceiptRepository;
 import com.erp.warehouse.repo.WarehouseRepository;
 import jakarta.persistence.EntityManager;
@@ -29,11 +31,27 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
+/**
+ * Unit tests for {@link GoodsReceiptService}.
+ *
+ * Covers the two primary state transitions:
+ * <ul>
+ *   <li>{@code createReceipt}: PO ({@code APPROVED}|{@code COMPLETED}) → Receipt ({@code PENDING})</li>
+ *   <li>{@code confirmReceipt}: Receipt ({@code PENDING} → {@code BLOCKED}) with per-line stock quarantine</li>
+ * </ul>
+ * Note: PO lookup goes through {@link EntityManager#find(Class, Object)}, not a JPA repository.
+ */
 @ExtendWith(MockitoExtension.class)
+@DisplayName("GoodsReceiptService")
 class GoodsReceiptServiceTest {
 
     @Mock private GoodsReceiptRepository goodsReceiptRepository;
@@ -81,8 +99,8 @@ class GoodsReceiptServiceTest {
     class CreateReceipt {
 
         @Test
-        @DisplayName("should create receipt when PO is APPROVED")
-        void shouldCreateReceipt_whenPOApproved() {
+        @DisplayName("creates PENDING receipt with one line per PO item when PO is APPROVED")
+        void createsReceipt_whenPOApproved() {
             when(entityManager.find(PurchaseOrder.class, 100L)).thenReturn(approvedPO);
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
             when(poItemRepository.findByPoId(100L)).thenReturn(List.of(poItem));
@@ -96,19 +114,25 @@ class GoodsReceiptServiceTest {
 
             GoodsReceipt result = service.createReceipt(100L, 1L, null);
 
-            assertNotNull(result);
-            assertEquals(GoodsReceiptStatus.PENDING, result.getStatus());
-            assertEquals(1, result.getLines().size());
+            assertThat(result).isNotNull();
+            assertThat(result.getStatus()).isEqualTo(GoodsReceiptStatus.PENDING);
+            assertThat(result.getPurchaseOrder()).isSameAs(approvedPO);
+            assertThat(result.getWarehouse()).isSameAs(warehouse);
+            assertThat(result.getReceivedAt()).isNotNull();
 
+            assertThat(result.getLines()).hasSize(1);
             GoodsReceiptLine line = result.getLines().get(0);
-            assertEquals(product, line.getProduct());
-            assertEquals(50, line.getQtyReceived());
-            assertEquals(50, line.getOrderedQuantity());
+            assertThat(line.getProduct()).isSameAs(product);
+            assertThat(line.getQtyReceived()).isEqualTo(50);
+            assertThat(line.getOrderedQuantity()).isEqualTo(50);
+            assertThat(line.getGoodsReceipt()).isSameAs(result);
+
+            verify(inventoryService, never()).blockStock(anyInt(), anyInt(), anyLong());
         }
 
         @Test
-        @DisplayName("should create receipt when PO is COMPLETED")
-        void shouldCreateReceipt_whenPOCompleted() {
+        @DisplayName("creates receipt when PO is COMPLETED (also receivable)")
+        void createsReceipt_whenPOCompleted() {
             approvedPO.setStatus(PurchaseOrderStatus.COMPLETED);
 
             when(entityManager.find(PurchaseOrder.class, 100L)).thenReturn(approvedPO);
@@ -119,73 +143,144 @@ class GoodsReceiptServiceTest {
 
             GoodsReceipt result = service.createReceipt(100L, 1L, null);
 
-            assertEquals(GoodsReceiptStatus.PENDING, result.getStatus());
+            assertThat(result.getStatus()).isEqualTo(GoodsReceiptStatus.PENDING);
             verify(goodsReceiptRepository).save(any(GoodsReceipt.class));
         }
 
         @Test
-        @DisplayName("should throw when PO not found")
-        void shouldThrow_whenPONotFound() {
-            when(entityManager.find(PurchaseOrder.class, 999L)).thenReturn(null);
+        @DisplayName("creates one receipt line per PO item, preserving quantities")
+        void createsOneLinePerItem() {
+            PurchaseOrderItem poItem2 = new PurchaseOrderItem();
+            poItem2.setPoId(100L);
+            poItem2.setProductId(43);
+            poItem2.setQuantity(30);
 
-            assertThrows(NotFoundException.class,
-                    () -> service.createReceipt(999L, 1L, null));
+            Product product2 = new Product();
+            product2.setId(43);
+
+            when(entityManager.find(PurchaseOrder.class, 100L)).thenReturn(approvedPO);
+            when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
+            when(poItemRepository.findByPoId(100L)).thenReturn(List.of(poItem, poItem2));
+            when(productRepository.findById(42)).thenReturn(Optional.of(product));
+            when(productRepository.findById(43)).thenReturn(Optional.of(product2));
+            when(goodsReceiptRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+            GoodsReceipt result = service.createReceipt(100L, 1L, null);
+
+            assertThat(result.getLines()).hasSize(2);
+            assertThat(result.getLines())
+                    .extracting(GoodsReceiptLine::getQtyReceived)
+                    .containsExactly(50, 30);
+            assertThat(result.getLines())
+                    .extracting(l -> l.getProduct().getId())
+                    .containsExactly(42, 43);
         }
 
         @Test
-        @DisplayName("should throw when PO status is PENDING")
-        void shouldThrow_whenPOStatusNotReceivable() {
+        @DisplayName("looks up supplier via EntityManager when PO has supplierId")
+        void lookupsSupplier_whenSupplierIdPresent() {
+            Supplier supplier = new Supplier();
+            when(entityManager.find(PurchaseOrder.class, 100L)).thenReturn(approvedPO);
+            when(entityManager.find(Supplier.class, 5L)).thenReturn(supplier);
+            when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
+            when(poItemRepository.findByPoId(100L)).thenReturn(List.of(poItem));
+            when(productRepository.findById(42)).thenReturn(Optional.of(product));
+            when(goodsReceiptRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+            GoodsReceipt result = service.createReceipt(100L, 1L, null);
+
+            assertThat(result.getSupplier()).isSameAs(supplier);
+            verify(entityManager).find(Supplier.class, 5L);
+        }
+
+        @Test
+        @DisplayName("throws NotFoundException when PO is not found")
+        void throws_whenPONotFound() {
+            when(entityManager.find(PurchaseOrder.class, 999L)).thenReturn(null);
+
+            assertThatThrownBy(() -> service.createReceipt(999L, 1L, null))
+                    .isInstanceOf(NotFoundException.class)
+                    .hasMessageContaining("999");
+
+            verify(goodsReceiptRepository, never()).save(any());
+            verify(warehouseRepository, never()).findById(any());
+        }
+
+        @Test
+        @DisplayName("throws InvalidPurchaseOrderStateException when PO status is PENDING")
+        void throws_whenPOStatusPending() {
             approvedPO.setStatus(PurchaseOrderStatus.PENDING);
             when(entityManager.find(PurchaseOrder.class, 100L)).thenReturn(approvedPO);
 
-            assertThrows(InvalidPurchaseOrderStateException.class,
-                    () -> service.createReceipt(100L, 1L, null));
+            assertThatThrownBy(() -> service.createReceipt(100L, 1L, null))
+                    .isInstanceOf(InvalidPurchaseOrderStateException.class)
+                    .hasMessageContaining("PENDING")
+                    .hasMessageContaining("APPROVED or COMPLETED");
         }
 
         @Test
-        @DisplayName("should throw when PO status is CANCELLED")
-        void shouldThrow_whenPOCancelled() {
+        @DisplayName("throws InvalidPurchaseOrderStateException when PO status is CANCELLED")
+        void throws_whenPOCancelled() {
             approvedPO.setStatus(PurchaseOrderStatus.CANCELLED);
             when(entityManager.find(PurchaseOrder.class, 100L)).thenReturn(approvedPO);
 
-            assertThrows(InvalidPurchaseOrderStateException.class,
-                    () -> service.createReceipt(100L, 1L, null));
+            assertThatThrownBy(() -> service.createReceipt(100L, 1L, null))
+                    .isInstanceOf(InvalidPurchaseOrderStateException.class);
         }
 
         @Test
-        @DisplayName("should throw when warehouse not found")
-        void shouldThrow_whenWarehouseNotFound() {
+        @DisplayName("throws WarehouseNotFoundException when warehouse is missing")
+        void throws_whenWarehouseNotFound() {
             when(entityManager.find(PurchaseOrder.class, 100L)).thenReturn(approvedPO);
             when(warehouseRepository.findById(99L)).thenReturn(Optional.empty());
 
-            assertThrows(Exception.class,
-                    () -> service.createReceipt(100L, 99L, null));
+            assertThatThrownBy(() -> service.createReceipt(100L, 99L, null))
+                    .isInstanceOf(WarehouseNotFoundException.class)
+                    .hasMessageContaining("99");
+
+            verify(goodsReceiptRepository, never()).save(any());
         }
 
         @Test
-        @DisplayName("should throw when PO has no items")
-        void shouldThrow_whenPOHasNoItems() {
+        @DisplayName("throws NotFoundException when PO has no items")
+        void throws_whenPOHasNoItems() {
             when(entityManager.find(PurchaseOrder.class, 100L)).thenReturn(approvedPO);
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
             when(poItemRepository.findByPoId(100L)).thenReturn(List.of());
 
-            assertThrows(NotFoundException.class,
-                    () -> service.createReceipt(100L, 1L, null));
+            assertThatThrownBy(() -> service.createReceipt(100L, 1L, null))
+                    .isInstanceOf(NotFoundException.class)
+                    .hasMessageContaining("No items");
+
+            verify(goodsReceiptRepository, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("throws NotFoundException when a product referenced by a PO item is missing")
+        void throws_whenProductNotFound() {
+            when(entityManager.find(PurchaseOrder.class, 100L)).thenReturn(approvedPO);
+            when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
+            when(poItemRepository.findByPoId(100L)).thenReturn(List.of(poItem));
+            when(productRepository.findById(42)).thenReturn(Optional.empty());
+
+            assertThatThrownBy(() -> service.createReceipt(100L, 1L, null))
+                    .isInstanceOf(NotFoundException.class)
+                    .hasMessageContaining("Product");
         }
     }
 
     // ════════════════════════════════════════════════════════
-    //  confirmReceipt
+    //  confirmReceipt  (PENDING → BLOCKED)
     // ════════════════════════════════════════════════════════
 
     @Nested
-    @DisplayName("confirmReceipt")
+    @DisplayName("confirmReceipt (PENDING → BLOCKED)")
     class ConfirmReceipt {
 
         private GoodsReceipt pendingReceipt;
 
         @BeforeEach
-        void setUp() {
+        void initReceipt() {
             pendingReceipt = new GoodsReceipt();
             pendingReceipt.setId(10L);
             pendingReceipt.setStatus(GoodsReceiptStatus.PENDING);
@@ -199,21 +294,24 @@ class GoodsReceiptServiceTest {
         }
 
         @Test
-        @DisplayName("should confirm receipt and block stock")
-        void shouldConfirmReceipt_andBlockStock() {
+        @DisplayName("transitions to BLOCKED and quarantines stock for the single line")
+        void transitionsToBlocked_andBlocksStock() {
             when(goodsReceiptRepository.findById(10L)).thenReturn(Optional.of(pendingReceipt));
             when(goodsReceiptRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
             GoodsReceipt result = service.confirmReceipt(10L);
 
-            assertEquals(GoodsReceiptStatus.BLOCKED, result.getStatus());
+            assertThat(result.getStatus()).isEqualTo(GoodsReceiptStatus.BLOCKED);
             verify(inventoryService).blockStock(42, 50, 1L);
-            verify(goodsReceiptRepository).save(pendingReceipt);
+
+            ArgumentCaptor<GoodsReceipt> captor = ArgumentCaptor.forClass(GoodsReceipt.class);
+            verify(goodsReceiptRepository).save(captor.capture());
+            assertThat(captor.getValue()).isSameAs(pendingReceipt);
         }
 
         @Test
-        @DisplayName("should block stock for every line item")
-        void shouldBlockStockForEveryLine() {
+        @DisplayName("calls blockStock once per line with that line's qty")
+        void blocksStockForEveryLine() {
             Product product2 = new Product();
             product2.setId(43);
             GoodsReceiptLine line2 = new GoodsReceiptLine();
@@ -232,33 +330,120 @@ class GoodsReceiptServiceTest {
         }
 
         @Test
-        @DisplayName("should throw when receipt already BLOCKED")
-        void shouldThrow_whenAlreadyBlocked() {
+        @DisplayName("throws InvalidReceiptStateException when receipt already BLOCKED and does not re-block")
+        void throws_whenAlreadyBlocked() {
             pendingReceipt.setStatus(GoodsReceiptStatus.BLOCKED);
             when(goodsReceiptRepository.findById(10L)).thenReturn(Optional.of(pendingReceipt));
 
-            assertThrows(InvalidReceiptStateException.class,
-                    () -> service.confirmReceipt(10L));
+            assertThatThrownBy(() -> service.confirmReceipt(10L))
+                    .isInstanceOf(InvalidReceiptStateException.class)
+                    .hasMessageContaining("BLOCKED")
+                    .hasMessageContaining("only PENDING");
+
+            verify(inventoryService, never()).blockStock(anyInt(), anyInt(), anyLong());
+            verify(goodsReceiptRepository, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("throws InvalidReceiptStateException when receipt is RELEASED")
+        void throws_whenReleased() {
+            pendingReceipt.setStatus(GoodsReceiptStatus.RELEASED);
+            when(goodsReceiptRepository.findById(10L)).thenReturn(Optional.of(pendingReceipt));
+
+            assertThatThrownBy(() -> service.confirmReceipt(10L))
+                    .isInstanceOf(InvalidReceiptStateException.class);
+
             verify(inventoryService, never()).blockStock(anyInt(), anyInt(), anyLong());
         }
 
         @Test
-        @DisplayName("should throw when receipt RELEASED")
-        void shouldThrow_whenReleased() {
-            pendingReceipt.setStatus(GoodsReceiptStatus.RELEASED);
+        @DisplayName("throws InvalidReceiptStateException when receipt is REJECTED")
+        void throws_whenRejected() {
+            pendingReceipt.setStatus(GoodsReceiptStatus.REJECTED);
             when(goodsReceiptRepository.findById(10L)).thenReturn(Optional.of(pendingReceipt));
 
-            assertThrows(InvalidReceiptStateException.class,
-                    () -> service.confirmReceipt(10L));
+            assertThatThrownBy(() -> service.confirmReceipt(10L))
+                    .isInstanceOf(InvalidReceiptStateException.class);
         }
 
         @Test
-        @DisplayName("should throw when receipt not found")
-        void shouldThrow_whenNotFound() {
+        @DisplayName("throws NotFoundException when receipt id is unknown")
+        void throws_whenNotFound() {
             when(goodsReceiptRepository.findById(999L)).thenReturn(Optional.empty());
 
-            assertThrows(NotFoundException.class,
-                    () -> service.confirmReceipt(999L));
+            assertThatThrownBy(() -> service.confirmReceipt(999L))
+                    .isInstanceOf(NotFoundException.class)
+                    .hasMessageContaining("999");
+        }
+
+        @Test
+        @DisplayName("propagates InsufficientStockException thrown by the inventory service")
+        void propagatesInventoryException() {
+            when(goodsReceiptRepository.findById(10L)).thenReturn(Optional.of(pendingReceipt));
+            doThrowFrom(inventoryService);
+
+            assertThatThrownBy(() -> service.confirmReceipt(10L))
+                    .isInstanceOf(RuntimeException.class)
+                    .hasMessageContaining("boom");
+
+            assertThat(pendingReceipt.getStatus())
+                    .as("Status should not be flipped to BLOCKED when inventory call fails")
+                    .isEqualTo(GoodsReceiptStatus.PENDING);
+            verify(goodsReceiptRepository, never()).save(any());
+        }
+
+        // helper – keeps the test method above concise
+        private void doThrowFrom(WarehouseInventoryService svc) {
+            org.mockito.Mockito
+                    .doThrow(new RuntimeException("boom"))
+                    .when(svc).blockStock(anyInt(), anyInt(), anyLong());
+        }
+    }
+
+    // ════════════════════════════════════════════════════════
+    //  Read-only queries
+    // ════════════════════════════════════════════════════════
+
+    @Nested
+    @DisplayName("Read queries")
+    class ReadQueries {
+
+        @Test
+        @DisplayName("getById delegates and returns repo result")
+        void getByIdDelegates() {
+            GoodsReceipt r = new GoodsReceipt();
+            r.setId(10L);
+            when(goodsReceiptRepository.findById(10L)).thenReturn(Optional.of(r));
+
+            assertThat(service.getById(10L)).isSameAs(r);
+        }
+
+        @Test
+        @DisplayName("getById throws NotFoundException when missing")
+        void getByIdThrows_whenMissing() {
+            when(goodsReceiptRepository.findById(999L)).thenReturn(Optional.empty());
+
+            assertThatThrownBy(() -> service.getById(999L))
+                    .isInstanceOf(NotFoundException.class);
+        }
+
+        @Test
+        @DisplayName("getByStatus delegates to the repo")
+        void getByStatusDelegates() {
+            GoodsReceipt r = new GoodsReceipt();
+            when(goodsReceiptRepository.findByStatus(GoodsReceiptStatus.PENDING))
+                    .thenReturn(List.of(r));
+
+            assertThat(service.getByStatus(GoodsReceiptStatus.PENDING)).containsExactly(r);
+        }
+
+        @Test
+        @DisplayName("getByWarehouse delegates to the repo")
+        void getByWarehouseDelegates() {
+            GoodsReceipt r = new GoodsReceipt();
+            when(goodsReceiptRepository.findByWarehouseId(1L)).thenReturn(List.of(r));
+
+            assertThat(service.getByWarehouse(1L)).containsExactly(r);
         }
     }
 }
