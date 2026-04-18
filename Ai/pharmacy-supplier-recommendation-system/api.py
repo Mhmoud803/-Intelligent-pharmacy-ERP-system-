@@ -7,6 +7,7 @@ the Spring Boot backend can consume results via WebClient.
 Usage:
     cd Ai/pharmacy-supplier-recommendation-system
     python api.py
+    # or: uvicorn api:app --host 0.0.0.0 --port 5001
 
 Endpoints:
     GET  /health                        → service health check
@@ -21,7 +22,9 @@ import sys
 import warnings
 import time
 import traceback
+from contextlib import asynccontextmanager
 from datetime import datetime
+from typing import Dict, List, Literal, Optional
 
 warnings.filterwarnings("ignore")
 
@@ -29,17 +32,17 @@ warnings.filterwarnings("ignore")
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, SCRIPT_DIR)
 
-from flask import Flask, jsonify, request
-from flask_cors import CORS
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, RedirectResponse
+from pydantic import BaseModel, Field
 
 from src.db_loader          import load_supplier_data
 from src.feature_engineering import compute_supplier_features, normalize_features
 from src.pca_weighting       import compute_pca_weights
 from src.ztopsis             import rank_suppliers
+from src.optimizer           import build_supplier_product_data_from_quotes, optimize_allocation
 from src import config
-
-app = Flask(__name__)
-CORS(app)
 
 # ── Simple in-memory cache (TTL = 5 minutes) ─────────────────────────────────
 _cache: dict = {"result": None, "ts": 0.0}
@@ -170,50 +173,202 @@ def _get_cached_result() -> dict:
     return _cache["result"]
 
 
-# ── Routes ────────────────────────────────────────────────────────────────────
-
-@app.route("/health", methods=["GET"])
-def health():
-    return jsonify({"status": "ok", "service": "supplier-analytics", "timestamp": datetime.now().isoformat()}), 200
-
-
-@app.route("/api/analytics/suppliers", methods=["GET"])
-def get_supplier_analytics():
-    try:
-        result = _get_cached_result()
-        return jsonify(result), 200
-    except Exception:
-        tb = traceback.format_exc()
-        print(f"[ERROR] Pipeline failed:\n{tb}")
-        return jsonify({"status": "error", "message": "Pipeline execution failed", "detail": tb}), 500
-
-
-@app.route("/api/analytics/suppliers/refresh", methods=["POST"])
-def refresh_analytics():
-    """Invalidate the cache so the next GET re-runs the full pipeline."""
-    _cache["result"] = None
-    _cache["ts"]     = 0.0
-    try:
-        result = _get_cached_result()
-        return jsonify({"status": "refreshed", **result}), 200
-    except Exception:
-        tb = traceback.format_exc()
-        return jsonify({"status": "error", "message": "Refresh failed", "detail": tb}), 500
-
-
-# ── Entry point ───────────────────────────────────────────────────────────────
-
-if __name__ == "__main__":
-    port = int(os.getenv("PORT", "5001"))
-    print(f"\n{'='*60}")
-    print("  Pharmacy Supplier Analytics API")
-    print(f"  http://localhost:{port}/api/analytics/suppliers")
-    print(f"{'='*60}\n")
-    # Pre-warm the cache on startup
+@asynccontextmanager
+async def _lifespan(app: FastAPI):
     try:
         print("Pre-warming analytics cache...")
         _get_cached_result()
         print("Cache ready.\n")
     except Exception as exc:
         print(f"Pre-warm failed (will retry on first request): {exc}\n")
-    app.run(host="0.0.0.0", port=port, debug=False)
+    yield
+
+
+app = FastAPI(title="Pharmacy Supplier Analytics", lifespan=_lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# ── Routes ────────────────────────────────────────────────────────────────────
+
+@app.get("/", include_in_schema=False)
+def root():
+    return RedirectResponse(url="/docs")
+
+class SupplierQuote(BaseModel):
+    supplierId: str = Field(..., min_length=1)
+    supplierName: str = Field(..., min_length=1)
+    productId: str = Field(..., min_length=1)
+    unitPrice: float = Field(..., gt=0)
+
+
+class RecommendationConstraints(BaseModel):
+    minSuppliers: Optional[int] = Field(default=None, ge=1)
+    maxSuppliers: Optional[int] = Field(default=None, ge=1)
+    maxSuppliersPerProduct: Optional[int] = Field(default=None, ge=1)
+    minOrderQty: Optional[float] = Field(default=None, gt=0)
+
+
+class SupplierRecommendationRequest(BaseModel):
+    demands: Dict[str, float] = Field(..., min_length=1)
+    quotes: List[SupplierQuote] = Field(..., min_length=1)
+    topNSuppliersFromRanking: int = Field(default=5, ge=1, le=50)
+    objective: Literal["cost", "balanced"] = "balanced"
+    costWeight: float = Field(default=1.0, gt=0)
+    performanceWeight: float = Field(default=1.0, ge=0)
+    constraints: RecommendationConstraints = Field(default_factory=RecommendationConstraints)
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "service": "supplier-analytics", "timestamp": datetime.now().isoformat()}
+
+
+@app.get("/api/analytics/suppliers")
+def get_supplier_analytics():
+    try:
+        return _get_cached_result()
+    except Exception:
+        tb = traceback.format_exc()
+        print(f"[ERROR] Pipeline failed:\n{tb}")
+        return JSONResponse(
+            status_code=500,
+            content={"status": "error", "message": "Pipeline execution failed", "detail": tb},
+        )
+
+
+@app.post("/api/analytics/suppliers/refresh")
+def refresh_analytics():
+    """Invalidate the cache so the next GET re-runs the full pipeline."""
+    _cache["result"] = None
+    _cache["ts"]     = 0.0
+    try:
+        result = _get_cached_result()
+        return {"status": "refreshed", **result}
+    except Exception:
+        tb = traceback.format_exc()
+        return JSONResponse(
+            status_code=500,
+            content={"status": "error", "message": "Refresh failed", "detail": tb},
+        )
+
+
+@app.post("/api/recommendations/suppliers")
+def recommend_suppliers(req: SupplierRecommendationRequest):
+    """
+    End-to-end recommendation:
+      - Uses cached TOPSIS ccScore as the performance score per supplier.
+      - Uses backend-provided RFQ quotes (supplier-product unit prices) + product demands.
+      - Solves an allocation problem (LP/MIP via PuLP).
+    """
+    try:
+        if any(v <= 0 for v in req.demands.values()):
+            return JSONResponse(
+                status_code=422,
+                content={"status": "error", "message": "All demand quantities must be > 0"},
+            )
+
+        analytics = _get_cached_result()
+        if analytics.get("status") != "success":
+            return JSONResponse(
+                status_code=500,
+                content={"status": "error", "message": "Analytics pipeline not ready"},
+            )
+
+        import pandas as pd
+        ranking_df = pd.DataFrame([
+            {"SupplierID": s["supplierId"], "Supplier": s["name"], "CC_Score": s["ccScore"], "Rank": s["rank"]}
+            for s in (analytics.get("suppliers") or [])
+        ])
+        if ranking_df.empty:
+            return JSONResponse(
+                status_code=500,
+                content={"status": "error", "message": "No ranking data available"},
+            )
+        ranking_df = ranking_df.sort_values("Rank", ascending=True).reset_index(drop=True)
+
+        supplier_product_data = build_supplier_product_data_from_quotes(
+            ranking_df=ranking_df,
+            quotes=[q.model_dump() for q in req.quotes],
+            demands=req.demands,
+            top_n=req.topNSuppliersFromRanking,
+        )
+
+        if supplier_product_data.empty:
+            return JSONResponse(
+                status_code=422,
+                content={
+                    "status": "error",
+                    "message": "No usable quote lines after filtering by demands and top-N ranking suppliers.",
+                    "hint": "Ensure quote.productId exists in demands and quote.supplierId (or supplierName) matches analytics output.",
+                },
+            )
+
+        alloc_df, total_cost, total_reliability = optimize_allocation(
+            supplier_product_data=supplier_product_data,
+            demands=req.demands,
+            objective=req.objective,
+            cost_weight=req.costWeight,
+            performance_weight=req.performanceWeight,
+            min_suppliers=req.constraints.minSuppliers,
+            max_suppliers=req.constraints.maxSuppliers,
+            max_suppliers_per_product=req.constraints.maxSuppliersPerProduct,
+            min_order_qty=req.constraints.minOrderQty,
+        )
+
+        if alloc_df.empty:
+            return JSONResponse(
+                status_code=422,
+                content={"status": "error", "message": "No feasible allocation found given constraints and quotes."},
+            )
+
+        allocations = alloc_df.to_dict(orient="records")
+        used_suppliers = sorted({row["Supplier"] for row in allocations})
+
+        supplier_scores = {
+            s["name"]: {"supplierId": s["supplierId"], "ccScore": s["ccScore"], "rating": s["rating"]}
+            for s in (analytics.get("suppliers") or [])
+        }
+        recommended_suppliers = [{"name": n, **(supplier_scores.get(n) or {})} for n in used_suppliers]
+
+        total_qty = sum(float(v) for v in req.demands.values())
+        avg_perf = (float(total_reliability) / total_qty) if total_qty > 0 else 0.0
+
+        return {
+            "status": "success",
+            "generatedAt": datetime.now().isoformat(timespec="seconds"),
+            "objective": req.objective,
+            "constraints": req.constraints.model_dump(),
+            "summary": {
+                "totalCost": round(float(total_cost), 2),
+                "avgPerformanceScore": round(avg_perf, 4),
+                "usedSuppliersCount": len(used_suppliers),
+            },
+            "recommendedSuppliers": recommended_suppliers,
+            "allocations": allocations,
+        }
+    except Exception:
+        tb = traceback.format_exc()
+        print(f"[ERROR] Recommendation failed:\n{tb}")
+        return JSONResponse(
+            status_code=500,
+            content={"status": "error", "message": "Recommendation failed", "detail": tb},
+        )
+
+
+# ── Entry point ───────────────────────────────────────────────────────────────
+
+if __name__ == "__main__":
+    import uvicorn
+
+    port = int(os.getenv("PORT", "5001"))
+    print(f"\n{'='*60}")
+    print("  Pharmacy Supplier Analytics API (FastAPI / Uvicorn)")
+    print(f"  http://localhost:{port}/api/analytics/suppliers")
+    print(f"{'='*60}\n")
+    uvicorn.run(app, host="0.0.0.0", port=port, reload=False)

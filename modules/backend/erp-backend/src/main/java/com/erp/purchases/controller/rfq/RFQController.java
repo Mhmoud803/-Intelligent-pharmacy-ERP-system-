@@ -1,6 +1,7 @@
 package com.erp.purchases.controller.rfq;
 
 import com.erp.purchases.dto.rfq.*;
+import com.erp.purchases.dto.supplier.SupplierRecommendationResponseDTO;
 import com.erp.purchases.service.rfq.RFQService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -63,5 +64,16 @@ public class RFQController {
     public ResponseEntity<PODTO> convertRFQToPO(@PathVariable Long id) {
         PODTO po = rfqService.convertRFQToPO(id);
         return ResponseEntity.status(HttpStatus.CREATED).body(po);
+    }
+
+    @PostMapping("/{id}/recommend-suppliers")
+    public ResponseEntity<SupplierRecommendationResponseDTO> recommendSuppliers(
+            @PathVariable Long id,
+            @RequestBody(required = false) RFQRecommendationRequestDTO request) {
+        SupplierRecommendationResponseDTO result = rfqService.recommendSuppliersForRFQ(
+                id,
+                request != null ? request : new RFQRecommendationRequestDTO()
+        );
+        return ResponseEntity.ok(result);
     }
 }

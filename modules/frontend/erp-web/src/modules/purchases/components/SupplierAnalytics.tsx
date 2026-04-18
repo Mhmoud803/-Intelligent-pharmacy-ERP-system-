@@ -2,13 +2,15 @@ import { useEffect, useState } from 'react';
 import {
   Star,
   TrendingUp,
-  Package,
+  ShieldCheck,
   Loader2,
   AlertCircle,
-  Info,
-  Building2,
+  RefreshCw,
 } from 'lucide-react';
-import { supplierAPI, type Supplier } from '../services/api';
+import {
+  supplierAPI,
+  type SupplierAnalyticsResponse,
+} from '../services/api';
 
 function getErrorMessage(err: any): string {
   if (typeof err === 'string') return err;
@@ -16,22 +18,30 @@ function getErrorMessage(err: any): string {
 }
 
 export function SupplierAnalytics() {
-  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+  const [analytics, setAnalytics] = useState<SupplierAnalyticsResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const fetchAnalytics = async () => {
+    setLoading(true);
+    setError(null);
+    const data = await supplierAPI.getAnalytics();
+    setAnalytics(data);
+    setLoading(false);
+  };
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        setLoading(true);
-        setError(null);
-        const data = await supplierAPI.getAll();
-        if (!cancelled) setSuppliers(Array.isArray(data) ? data : []);
+        const data = await supplierAPI.getAnalytics();
+        if (!cancelled) {
+          setAnalytics(data);
+          setLoading(false);
+        }
       } catch (err: any) {
         if (!cancelled) setError(getErrorMessage(err));
-      } finally {
-        if (!cancelled) setLoading(false);
       }
     })();
     return () => {
@@ -39,32 +49,37 @@ export function SupplierAnalytics() {
     };
   }, []);
 
-  const activeCount = suppliers.filter((s) => s.activeStatus === 'ACTIVE').length;
-  const avgRating =
-    suppliers.length === 0
-      ? 0
-      : suppliers.reduce((acc, s) => acc + (s.rating ?? 0), 0) / suppliers.length;
+  const summary = analytics?.summary;
+  const suppliers = analytics?.suppliers ?? [];
+
+  const handleRefresh = async () => {
+    try {
+      setRefreshing(true);
+      setError(null);
+      const data = await supplierAPI.refreshAnalytics();
+      setAnalytics(data);
+    } catch (err: any) {
+      setError(getErrorMessage(err));
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
-      <div>
+      <div className="flex items-start justify-between gap-4">
+        <div>
         <h1 className="text-gray-900 mb-2">تحليلات أداء الموردين</h1>
         <p className="text-gray-600">مقارنة شاملة لأداء الموردين لتسهيل اتخاذ القرارات</p>
-      </div>
-
-      {/* Info Banner */}
-      <div className="bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-200 rounded-xl p-4">
-        <div className="flex items-start gap-3">
-          <TrendingUp className="w-5 h-5 text-indigo-600 flex-shrink-0 mt-0.5" />
-          <div>
-            <p className="text-indigo-900 font-medium mb-1">بيانات الموردين</p>
-            <p className="text-indigo-700 text-sm">
-              يعرض هذا القسم بيانات الموردين المسجلين في النظام. مقاييس الأداء التفصيلية
-              (التسليم في الموعد، معدل العيوب، وقت الاستجابة) ستتوفر لاحقًا عند إضافة خدمة
-              التحليلات إلى الواجهة الخلفية.
-            </p>
-          </div>
         </div>
+        <button
+          onClick={handleRefresh}
+          disabled={refreshing || loading}
+          className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-60 flex items-center gap-2"
+        >
+          {refreshing ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
+          تحديث التحليل
+        </button>
       </div>
 
       {loading ? (
@@ -75,29 +90,39 @@ export function SupplierAnalytics() {
       ) : error ? (
         <div className="bg-white rounded-2xl shadow-lg p-10 text-center">
           <AlertCircle className="w-10 h-10 text-red-500 mx-auto mb-3" />
-          <p className="text-lg font-medium text-gray-900">تعذّر تحميل بيانات الموردين</p>
+          <p className="text-lg font-medium text-gray-900">تعذّر تحميل تحليلات الموردين</p>
           <p className="text-sm text-gray-500 mt-1">{error}</p>
+          <button
+            onClick={fetchAnalytics}
+            className="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+          >
+            إعادة المحاولة
+          </button>
         </div>
-      ) : suppliers.length === 0 ? (
+      ) : !analytics || suppliers.length === 0 ? (
         <div className="bg-white rounded-2xl shadow-lg p-10 text-center">
-          <Building2 className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-          <p className="text-lg font-medium text-gray-900">لا يوجد موردون مسجّلون بعد</p>
+          <AlertCircle className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+          <p className="text-lg font-medium text-gray-900">لا توجد نتائج تحليل متاحة</p>
           <p className="text-sm text-gray-500 mt-1">
-            أضف موردين من قسم المشتريات لبدء تتبّع أدائهم.
+            تأكد من توفر بيانات الأداء ثم أعد تشغيل التحليل.
           </p>
         </div>
       ) : (
         <>
-          {/* KPI Row (real) */}
+          <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4 text-sm text-indigo-800">
+            مصدر البيانات: <span className="font-semibold">{analytics.dataSource || 'غير محدد'}</span>
+            {' '}• تاريخ التوليد: <span className="font-semibold">{analytics.generatedAt || '—'}</span>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="bg-white rounded-2xl p-6 shadow-lg">
               <div className="flex items-center gap-3 mb-2">
                 <div className="p-3 bg-blue-100 rounded-xl">
-                  <Building2 className="w-6 h-6 text-blue-600" />
+                  <TrendingUp className="w-6 h-6 text-blue-600" />
                 </div>
                 <div>
-                  <div className="text-sm text-gray-600">إجمالي الموردين</div>
-                  <div className="text-2xl font-bold text-gray-900">{suppliers.length}</div>
+                  <div className="text-sm text-gray-600">الموردون المحلّلون</div>
+                  <div className="text-2xl font-bold text-gray-900">{summary?.totalSuppliersAnalyzed ?? suppliers.length}</div>
                 </div>
               </div>
             </div>
@@ -105,11 +130,11 @@ export function SupplierAnalytics() {
             <div className="bg-white rounded-2xl p-6 shadow-lg">
               <div className="flex items-center gap-3 mb-2">
                 <div className="p-3 bg-green-100 rounded-xl">
-                  <Package className="w-6 h-6 text-green-600" />
+                  <ShieldCheck className="w-6 h-6 text-green-600" />
                 </div>
                 <div>
-                  <div className="text-sm text-gray-600">موردون نشطون</div>
-                  <div className="text-2xl font-bold text-gray-900">{activeCount}</div>
+                  <div className="text-sm text-gray-600">متوسط جودة الموردين</div>
+                  <div className="text-2xl font-bold text-gray-900">{summary?.avgQualityRate?.toFixed(1) ?? '0.0'}%</div>
                 </div>
               </div>
             </div>
@@ -120,67 +145,59 @@ export function SupplierAnalytics() {
                   <Star className="w-6 h-6 text-yellow-600 fill-yellow-500" />
                 </div>
                 <div>
-                  <div className="text-sm text-gray-600">متوسط التقييم</div>
+                  <div className="text-sm text-gray-600">متوسط التقييم الذكي</div>
                   <div className="text-2xl font-bold text-gray-900">
-                    {avgRating.toFixed(1)}
+                    {summary?.avgRating?.toFixed(2) ?? '0.00'}
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Suppliers table (real) */}
           <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
             <div className="p-6 border-b border-gray-200">
-              <h3 className="text-gray-900">قائمة الموردين</h3>
+              <h3 className="text-gray-900">نتائج التحليل والترتيب</h3>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead className="bg-gray-50">
                   <tr>
+                    <th className="px-6 py-3 text-right text-gray-700">الترتيب</th>
                     <th className="px-6 py-3 text-right text-gray-700">المورد</th>
-                    <th className="px-6 py-3 text-right text-gray-700">الدولة</th>
-                    <th className="px-6 py-3 text-right text-gray-700">البريد الإلكتروني</th>
-                    <th className="px-6 py-3 text-right text-gray-700">الهاتف</th>
-                    <th className="px-6 py-3 text-right text-gray-700">العملة</th>
+                    <th className="px-6 py-3 text-right text-gray-700">CC Score</th>
                     <th className="px-6 py-3 text-right text-gray-700">التقييم</th>
-                    <th className="px-6 py-3 text-right text-gray-700">الحالة</th>
+                    <th className="px-6 py-3 text-right text-gray-700">التسليم في الموعد</th>
+                    <th className="px-6 py-3 text-right text-gray-700">الجودة</th>
+                    <th className="px-6 py-3 text-right text-gray-700">إجمالي قيمة الطلبات</th>
+                    <th className="px-6 py-3 text-right text-gray-700">التقييم</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
                   {suppliers.map((s) => (
                     <tr
-                      key={s.supplierId}
+                      key={`${s.supplierId}-${s.rank}`}
                       className="hover:bg-gray-50 transition-colors"
                     >
+                      <td className="px-6 py-4 font-semibold text-indigo-700">#{s.rank}</td>
                       <td className="px-6 py-4 font-medium text-gray-900">
-                        {s.supplierName}
+                        {s.name}
                       </td>
-                      <td className="px-6 py-4 text-gray-600">{s.country || '—'}</td>
-                      <td className="px-6 py-4 text-gray-600">{s.supplierEmail}</td>
-                      <td className="px-6 py-4 text-gray-600">{s.supplierPhone || '—'}</td>
-                      <td className="px-6 py-4 text-gray-600">{s.currency}</td>
-                      <td className="px-6 py-4">
-                        {s.rating != null ? (
-                          <div className="flex items-center gap-1">
-                            <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                            <span className="font-medium text-gray-900">
-                              {s.rating.toFixed(1)}
-                            </span>
-                          </div>
-                        ) : (
-                          <span className="text-gray-400">—</span>
-                        )}
-                      </td>
+                      <td className="px-6 py-4 text-gray-700">{s.ccScore?.toFixed(4) ?? '—'}</td>
+                      <td className="px-6 py-4 text-gray-700">{s.rating?.toFixed(1) ?? '—'}</td>
+                      <td className="px-6 py-4 text-gray-700">{s.kpis?.onTimeRate?.toFixed(1) ?? '—'}%</td>
+                      <td className="px-6 py-4 text-gray-700">{s.kpis?.qualityRate?.toFixed(1) ?? '—'}%</td>
+                      <td className="px-6 py-4 text-gray-700">{s.totalValue?.toLocaleString('ar-EG') ?? '—'}</td>
                       <td className="px-6 py-4">
                         <span
                           className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${
-                            s.activeStatus === 'ACTIVE'
+                            s.trend === 'up'
                               ? 'bg-green-100 text-green-700'
-                              : 'bg-gray-100 text-gray-600'
+                              : s.trend === 'down'
+                                ? 'bg-red-100 text-red-700'
+                                : 'bg-gray-100 text-gray-600'
                           }`}
                         >
-                          {s.activeStatus === 'ACTIVE' ? 'نشط' : 'غير نشط'}
+                          {s.trend === 'up' ? 'تحسن' : s.trend === 'down' ? 'انخفاض' : 'مستقر'}
                         </span>
                       </td>
                     </tr>
@@ -188,18 +205,6 @@ export function SupplierAnalytics() {
                 </tbody>
               </table>
             </div>
-          </div>
-
-          {/* Placeholder notice for missing analytics */}
-          <div className="bg-gray-50 border border-gray-200 rounded-xl p-6 text-center">
-            <Info className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-            <p className="text-gray-700 font-medium mb-1">
-              مقاييس الأداء التفصيلية غير متوفرة حاليًا
-            </p>
-            <p className="text-sm text-gray-500">
-              سيتم عرض معدل التسليم في الموعد، درجة الجودة، ووقت الاستجابة عند إضافة خدمة
-              التحليلات في الواجهة الخلفية.
-            </p>
           </div>
         </>
       )}
