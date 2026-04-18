@@ -1,6 +1,8 @@
 package com.erp.purchases.service.supplier;
 
 import com.erp.purchases.dto.supplier.SupplierAnalyticsResponseDTO;
+import com.erp.purchases.dto.supplier.SupplierRecommendationRequestDTO;
+import com.erp.purchases.dto.supplier.SupplierRecommendationResponseDTO;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
@@ -73,6 +75,22 @@ public class SupplierAnalyticsService {
                 })
                 .block();
     }
+
+            public SupplierRecommendationResponseDTO recommendSuppliers(SupplierRecommendationRequestDTO request) {
+            return webClient.post()
+                .uri("/api/recommendations/suppliers")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(request)
+                .retrieve()
+                .bodyToMono(SupplierRecommendationResponseDTO.class)
+                .timeout(Duration.ofSeconds(timeoutSeconds))
+                .onErrorMap(WebClientResponseException.class, ex ->
+                    new RuntimeException("AI recommendation service returned HTTP " + ex.getStatusCode()
+                        + ": " + ex.getResponseBodyAsString(), ex))
+                .onErrorMap(Exception.class, ex ->
+                    new RuntimeException("Cannot reach AI recommendation service: " + ex.getMessage(), ex))
+                .block();
+            }
 
     /**
      * Lightweight health probe — returns true if the Python service is reachable.

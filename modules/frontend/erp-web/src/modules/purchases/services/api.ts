@@ -45,6 +45,61 @@ export interface Supplier {
   activeStatus: 'ACTIVE' | 'INACTIVE';
 }
 
+export interface SupplierAnalyticsKpis {
+  onTimeRate: number;
+  fillRate: number;
+  qualityRate: number;
+  avgPrice: number;
+  onTimeTrend: number;
+  qualityTrend: number;
+}
+
+export interface SupplierAnalyticsPerformanceScores {
+  delivery: number;
+  fill: number;
+  quality: number;
+  price: number;
+  deliveryTrend: number;
+  qualityTrend: number;
+}
+
+export interface SupplierAnalyticsRadarPoint {
+  metric: string;
+  score: number;
+}
+
+export interface SupplierAnalyticsItem {
+  rank: number;
+  supplierId: string;
+  name: string;
+  ccScore: number;
+  rating: number;
+  trend: 'up' | 'down' | 'stable';
+  totalOrders: number;
+  totalValue: number;
+  kpis: SupplierAnalyticsKpis;
+  performanceScores: SupplierAnalyticsPerformanceScores;
+  radarData: SupplierAnalyticsRadarPoint[];
+}
+
+export interface SupplierAnalyticsSummary {
+  avgOnTimeRate: number;
+  avgQualityRate: number;
+  avgFillRate: number;
+  avgRating: number;
+  totalSuppliersAnalyzed: number;
+  topSupplierName: string;
+}
+
+export interface SupplierAnalyticsResponse {
+  status: string;
+  dataSource: string;
+  generatedAt: string;
+  computedInSec: number;
+  suppliers: SupplierAnalyticsItem[];
+  summary: SupplierAnalyticsSummary;
+}
+
 export interface SupplierCreateRequest {
   supplierName: string;
   supplierPhone?: string;
@@ -100,6 +155,16 @@ export const supplierAPI = {
     const response = await apiClient.get<Supplier[]>('/suppliers/search', {
       params: { name, phone }
     });
+    return response.data;
+  },
+
+  getAnalytics: async (): Promise<SupplierAnalyticsResponse> => {
+    const response = await apiClient.get<SupplierAnalyticsResponse>('/suppliers/analytics');
+    return response.data;
+  },
+
+  refreshAnalytics: async (): Promise<SupplierAnalyticsResponse> => {
+    const response = await apiClient.post<SupplierAnalyticsResponse>('/suppliers/analytics/refresh');
     return response.data;
   }
 };
@@ -228,6 +293,56 @@ export interface PO {
   currency?: string;
 }
 
+export interface RFQRecommendationRequest {
+  topNSuppliersFromRanking?: number;
+  objective?: 'cost' | 'balanced';
+  costWeight?: number;
+  performanceWeight?: number;
+  minSuppliers?: number;
+  maxSuppliers?: number;
+  maxSuppliersPerProduct?: number;
+  minOrderQty?: number;
+}
+
+export interface RFQRecommendationConstraints {
+  minSuppliers?: number;
+  maxSuppliers?: number;
+  maxSuppliersPerProduct?: number;
+  minOrderQty?: number;
+}
+
+export interface RFQRecommendationSummary {
+  totalCost: number;
+  avgPerformanceScore: number;
+  usedSuppliersCount: number;
+}
+
+export interface RFQRecommendedSupplier {
+  name: string;
+  supplierId?: string;
+  ccScore?: number;
+  rating?: number;
+}
+
+export interface RFQRecommendationAllocation {
+  productId: string;
+  supplier: string;
+  quantity: number;
+  unitPrice: number;
+  cost: number;
+  performanceScore: number;
+}
+
+export interface RFQRecommendationResponse {
+  status: string;
+  generatedAt: string;
+  objective: 'cost' | 'balanced';
+  constraints?: RFQRecommendationConstraints;
+  summary: RFQRecommendationSummary;
+  recommendedSuppliers: RFQRecommendedSupplier[];
+  allocations: RFQRecommendationAllocation[];
+}
+
 export const rfqAPI = {
   // Get all RFQs
   getAll: async (): Promise<RFQ[]> => {
@@ -285,6 +400,17 @@ export const rfqAPI = {
   // Confirm and save extracted RFQ data
   confirmExtraction: async (rfqId: number, data: ExtractedRFQ): Promise<any> => {
     const response = await apiClient.post(`/rfq/${rfqId}/confirm-extraction`, data);
+    return response.data;
+  },
+
+  recommendSuppliers: async (
+    rfqId: number,
+    data: RFQRecommendationRequest = {}
+  ): Promise<RFQRecommendationResponse> => {
+    const response = await apiClient.post<RFQRecommendationResponse>(
+      `/rfq/${rfqId}/recommend-suppliers`,
+      data
+    );
     return response.data;
   }
 };

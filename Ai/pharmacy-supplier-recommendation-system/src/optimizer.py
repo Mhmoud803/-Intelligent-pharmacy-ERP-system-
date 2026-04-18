@@ -3,7 +3,7 @@ from pulp import (
     LpProblem, LpMinimize, LpVariable, 
     lpSum, PULP_CBC_CMD, LpStatus, value as lp_value
 )
-from typing import Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 from . import config
 
 
@@ -42,10 +42,82 @@ def build_supplier_product_data(
     return pd.DataFrame(data)
 
 
+def build_supplier_product_data_from_quotes(
+    ranking_df: pd.DataFrame,
+    quotes: List[Dict[str, Any]],
+    demands: Dict[str, float],
+    top_n: int = 5,
+) -> pd.DataFrame:
+    """
+    Build a supplier-product dataset for optimization from RFQ quotes supplied by the caller (backend).
+
+    Expected quote keys:
+      - supplierId (str)   : ERP supplier identifier
+      - supplierName (str) : display name (must match ranking_df Supplier naming for ccScore lookup)
+      - productId (str)
+      - unitPrice (float)
+
+    Notes:
+      - We attach TOPSIS ccScore (PerformanceScore) by supplierName.
+      - This avoids relying on config.RFQ_PRICES (which is demo/synthetic data).
+    """
+    if ranking_df.empty:
+        return pd.DataFrame()
+
+    products = set(demands.keys())
+    # Prefer matching by supplierId (stable), fall back to supplierName.
+    score_by_id = dict(zip(ranking_df["SupplierID"].astype(str), ranking_df["CC_Score"]))
+    score_by_name = dict(zip(ranking_df["Supplier"], ranking_df["CC_Score"]))
+    allowed_ids = set(ranking_df.head(top_n)["SupplierID"].astype(str).tolist())
+    allowed_names = set(ranking_df.head(top_n)["Supplier"].tolist())
+
+    data = []
+    for q in quotes:
+        product_id = str(q.get("productId", ""))
+        if product_id not in products:
+            continue
+
+        supplier_id = str(q.get("supplierId", ""))
+        supplier_name = str(q.get("supplierName", ""))
+        if supplier_id not in allowed_ids and supplier_name not in allowed_names:
+            continue
+
+        unit_price = q.get("unitPrice", None)
+        if unit_price is None:
+            continue
+
+        score = score_by_id.get(supplier_id, None)
+        if score is None:
+            score = score_by_name.get(supplier_name, None)
+        if score is None:
+            continue
+
+        data.append({
+            "SupplierID": supplier_id,
+            "Supplier": supplier_name,
+            "ProductID": product_id,
+            "AvgPrice": round(float(unit_price), 2),
+            "PerformanceScore": float(score),
+        })
+
+    if not data:
+        return pd.DataFrame()
+
+    df = pd.DataFrame(data)
+    return df.drop_duplicates(subset=["SupplierID", "Supplier", "ProductID"], keep="last").reset_index(drop=True)
+
+
 def optimize_allocation(
     supplier_product_data: pd.DataFrame,
     demands: Dict[str, float],
-    objective: str = 'cost'
+    objective: str = "cost",
+    *,
+    cost_weight: float = 1.0,
+    performance_weight: float = 0.0,
+    min_suppliers: Optional[int] = None,
+    max_suppliers: Optional[int] = None,
+    max_suppliers_per_product: Optional[int] = None,
+    min_order_qty: Optional[float] = None,
 ) -> Tuple[pd.DataFrame, float, float]:
     products = list(demands.keys())
     suppliers = supplier_product_data['Supplier'].unique().tolist()
@@ -85,8 +157,20 @@ def optimize_allocation(
         for p in products for s in suppliers
         if get_data(s, p) is not None
     ])
-    
-    prob += total_cost
+
+    total_perf = lpSum([
+        get_data(s, p)["PerformanceScore"] * qty[p, s]
+        for p in products for s in suppliers
+        if get_data(s, p) is not None
+    ])
+
+    # Objective:
+    # - "cost": minimise total cost only
+    # - "balanced": minimise cost while preferring higher performance (ccScore)
+    if objective == "balanced":
+        prob += (cost_weight * total_cost) - (performance_weight * total_perf)
+    else:
+        prob += total_cost
     
     for p in products:
         prob += lpSum([qty[p, s] for s in suppliers]) == demands[p], f"Demand_{p}"
@@ -104,7 +188,8 @@ def optimize_allocation(
     
     for p in products:
         for s in suppliers:
-            prob += qty[p, s] >= config.MIN_ORDER_QTY * select[p, s], f"MinQty_{p}_{s}"
+            min_q = config.MIN_ORDER_QTY if min_order_qty is None else float(min_order_qty)
+            prob += qty[p, s] >= min_q * select[p, s], f"MinQty_{p}_{s}"
     
     for s in suppliers:
         for p in products:
@@ -112,12 +197,15 @@ def optimize_allocation(
         prob += supplier_used[s] <= lpSum([select[p, s] for p in products]), f"Used_{s}"
     
     total_used = lpSum([supplier_used[s] for s in suppliers])
-    prob += total_used >= config.MIN_SUPPLIERS, "MinSuppliers"
-    prob += total_used <= config.MAX_SUPPLIERS, "MaxSuppliers"
+    min_s = config.MIN_SUPPLIERS if min_suppliers is None else int(min_suppliers)
+    max_s = config.MAX_SUPPLIERS if max_suppliers is None else int(max_suppliers)
+    prob += total_used >= min_s, "MinSuppliers"
+    prob += total_used <= max_s, "MaxSuppliers"
     
     for p in products:
         suppliers_for_product = lpSum([select[p, s] for s in suppliers])
-        prob += suppliers_for_product <= config.MAX_SUPPLIERS_PER_PRODUCT, f"MaxSuppliersPerProduct_{p}"
+        max_sp = config.MAX_SUPPLIERS_PER_PRODUCT if max_suppliers_per_product is None else int(max_suppliers_per_product)
+        prob += suppliers_for_product <= max_sp, f"MaxSuppliersPerProduct_{p}"
     
     prob.solve(PULP_CBC_CMD(msg=0))
     

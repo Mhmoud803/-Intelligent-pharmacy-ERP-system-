@@ -21,6 +21,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.security.MessageDigest;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
@@ -37,7 +39,8 @@ public class RFQPDFService {
     private static final Logger logger = LoggerFactory.getLogger(RFQPDFService.class);
     
     // Track processing status to prevent duplicate submissions
-    private final Map<String, ProcessingStatus> processingStatus = new ConcurrentHashMap<>();
+    private final Map<String, Instant> processingStatus = new ConcurrentHashMap<>();
+    private static final Duration PROCESSING_STALE_TIMEOUT = Duration.ofMinutes(2);
 
     private final RFQRepository rfqRepository;
     private final RFQQuotationRepository quotationRepository;
@@ -45,10 +48,6 @@ public class RFQPDFService {
     private final PDFExtractionService pdfExtractionService;
     private final LLaMAService llamaService;
     
-    private enum ProcessingStatus {
-        IN_PROGRESS, COMPLETED, FAILED
-    }
-
     /**
      * Extracts RFQ data from uploaded PDF with idempotency protection
      *
@@ -61,14 +60,18 @@ public class RFQPDFService {
         // Generate idempotency key based on RFQ ID and file hash
         String idempotencyKey = generateIdempotencyKey(rfqId, file);
         
-        // Check if already processing
-        ProcessingStatus status = processingStatus.get(idempotencyKey);
-        if (status == ProcessingStatus.IN_PROGRESS) {
-            throw new IllegalStateException("هذا الملف قيد المعالجة بالفعل - This file is already being processed");
+        // Check if already processing, but allow recovery from stale locks
+        Instant existing = processingStatus.putIfAbsent(idempotencyKey, Instant.now());
+        if (existing != null) {
+            Duration runningFor = Duration.between(existing, Instant.now());
+            if (runningFor.compareTo(PROCESSING_STALE_TIMEOUT) < 0) {
+                throw new IllegalStateException("هذا الملف قيد المعالجة بالفعل - This file is already being processed");
+            }
+
+            logger.warn("Detected stale PDF processing lock for key {} (age: {}s). Replacing stale lock.",
+                    idempotencyKey, runningFor.getSeconds());
+            processingStatus.put(idempotencyKey, Instant.now());
         }
-        
-        // Mark as in progress
-        processingStatus.put(idempotencyKey, ProcessingStatus.IN_PROGRESS);
         
         try {
         // Validate RFQ exists
@@ -99,18 +102,15 @@ public class RFQPDFService {
             // extractedData.setRawExtractedText(extractedText.substring(0, Math.min(1000, extractedText.length())));
             // extractedData.setRawAIResponse(llamaService.getLastRawResponse());
             
-            // Mark as completed
-            processingStatus.put(idempotencyKey, ProcessingStatus.COMPLETED);
-            
             logger.info("Successfully extracted RFQ data for RFQ {}: supplier={}, items={}", 
                     rfqId, extractedData.getSupplierName(), extractedData.getItems().size());
             return extractedData;
             
         } catch (Exception e) {
-            // Mark as failed and allow retry
-            processingStatus.put(idempotencyKey, ProcessingStatus.FAILED);
             logger.error("Error extracting RFQ data from PDF for RFQ {}: {}", rfqId, e.getMessage());
             throw new RuntimeException("Failed to extract RFQ data from PDF: " + e.getMessage(), e);
+        } finally {
+            processingStatus.remove(idempotencyKey);
         }
     }
     
