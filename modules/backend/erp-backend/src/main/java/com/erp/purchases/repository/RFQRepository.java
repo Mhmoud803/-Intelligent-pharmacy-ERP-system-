@@ -34,10 +34,23 @@ public interface RFQRepository extends JpaRepository<RFQ, Long> {
     /**
      * Synchronizes the sequence with the current max ID in the table.
      * Uses DO block to avoid returning a result.
+     *
+     * Edge case: when the table is empty, MAX(rfq_id) is NULL. We must not call
+     * setval(seq, 0, true) because PostgreSQL rejects values below MINVALUE (1).
+     * Instead we call setval(seq, 1, false) so the next nextval() returns 1.
      */
     @Modifying
     @Transactional
-    @Query(value = "DO $$ BEGIN PERFORM setval('request_for_quotation_rfq_id_seq', COALESCE((SELECT MAX(rfq_id) FROM request_for_quotation), 0), true); END $$", 
+    @Query(value = "DO $$ " +
+                   "DECLARE max_id BIGINT; " +
+                   "BEGIN " +
+                   "  SELECT MAX(rfq_id) INTO max_id FROM request_for_quotation; " +
+                   "  IF max_id IS NULL THEN " +
+                   "    PERFORM setval('request_for_quotation_rfq_id_seq', 1, false); " +
+                   "  ELSE " +
+                   "    PERFORM setval('request_for_quotation_rfq_id_seq', max_id, true); " +
+                   "  END IF; " +
+                   "END $$",
            nativeQuery = true)
     void syncSequence();
     

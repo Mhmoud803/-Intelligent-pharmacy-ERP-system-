@@ -49,16 +49,26 @@ def _get_connection():
 
 
 def _load_real_suppliers(conn) -> pd.DataFrame:
-    """Load the supplier master list from the Supplier table."""
+    """Load the supplier master list from the Supplier table.
+
+    Returns an empty DataFrame (not an exception) when the table is missing
+    or the read fails, so callers can fall back to synthetic data cleanly.
+    """
     query = """
         SELECT
             supplier_id::text          AS "SupplierID",
             COALESCE(supplier_name, 'Supplier_' || supplier_id::text) AS "SupplierName"
         FROM supplier
-        WHERE active_status = 'active'
+        WHERE UPPER(active_status::text) = 'ACTIVE'
         ORDER BY supplier_id
     """
-    return pd.read_sql(query, conn)
+    try:
+        return pd.read_sql(query, conn)
+    except Exception as exc:
+        conn.rollback()
+        print(f"  ⚠ Could not read supplier table ({exc.__class__.__name__}: {exc}). "
+              "Proceeding without real supplier list.")
+        return pd.DataFrame(columns=["SupplierID", "SupplierName"])
 
 
 def _load_order_log(conn) -> pd.DataFrame:
@@ -95,7 +105,13 @@ def _load_order_log(conn) -> pd.DataFrame:
         JOIN public.supplier s ON s.supplier_id = aol.supplier_id
         ORDER BY aol.supplier_id, aol.order_date
     """
-    df = pd.read_sql(query, conn)
+    try:
+        df = pd.read_sql(query, conn)
+    except Exception as exc:
+        conn.rollback()
+        print(f"  ⚠ Could not read ai_supplier_order_log ({exc.__class__.__name__}: {exc}). "
+              "Will use synthetic order data.")
+        return pd.DataFrame()
     if not df.empty:
         df["OrderDate"]   = pd.to_datetime(df["OrderDate"])
         df["ReceiptDate"] = pd.to_datetime(df["ReceiptDate"])
