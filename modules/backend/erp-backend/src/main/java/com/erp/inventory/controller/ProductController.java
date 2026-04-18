@@ -15,7 +15,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -32,7 +31,6 @@ public class ProductController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('INVENTORY_VIEW','INVENTORY_MANAGER')")
     public Page<ProductDto> searchProducts(
             @RequestParam(value = "filter", required = false) String filter,
             @RequestParam(value = "categoryId", required = false) Integer categoryId,
@@ -54,31 +52,26 @@ public class ProductController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('INVENTORY_MANAGER')")
     public ProductDto createProduct(@Valid @RequestBody CreateProductRequest request) {
         return productService.createProduct(request);
     }
 
     @GetMapping("/by-name")
-    @PreAuthorize("hasAnyRole('INVENTORY_VIEW','INVENTORY_MANAGER')")
     public ProductDto getProductByName(@RequestParam String name) {
         return productService.getProductByName(name);
     }
 
     @GetMapping("/{productId}")
-    @PreAuthorize("hasAnyRole('INVENTORY_VIEW','INVENTORY_MANAGER')")
     public ProductDto getProduct(@PathVariable Integer productId) {
         return productService.getProduct(productId);
     }
 
     @GetMapping("/{productId}/detail")
-    @PreAuthorize("hasAnyRole('INVENTORY_VIEW','INVENTORY_MANAGER')")
     public ProductDetailDto getProductDetail(@PathVariable Integer productId) {
         return productService.getProductDetail(productId);
     }
 
     @PatchMapping("/{productId}")
-    @PreAuthorize("hasRole('INVENTORY_MANAGER')")
     public ProductDto updateProduct(@PathVariable Integer productId,
             @Valid @RequestBody UpdateProductRequest request) {
         return productService.updateProduct(productId, request);
@@ -86,20 +79,17 @@ public class ProductController {
 
     @DeleteMapping("/{productId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasRole('INVENTORY_MANAGER')")
     public void deleteProduct(@PathVariable Integer productId) {
         productService.deleteProduct(productId);
     }
 
     @GetMapping("/{productId}/categories")
-    @PreAuthorize("hasAnyRole('INVENTORY_VIEW','INVENTORY_MANAGER')")
     public List<CategorySummaryDto> getProductCategories(@PathVariable Integer productId) {
         return productService.getCategories(productId);
     }
 
     @PostMapping("/{productId}/categories")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasRole('INVENTORY_MANAGER')")
     public void addProductCategory(@PathVariable Integer productId,
             @Valid @RequestBody AttachCategoryRequest request) {
         productService.addCategory(productId, request.categoryId());
@@ -107,21 +97,18 @@ public class ProductController {
 
     @DeleteMapping("/{productId}/categories/{catId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasRole('INVENTORY_MANAGER')")
     public void removeProductCategory(@PathVariable Integer productId,
             @PathVariable Integer catId) {
         productService.removeCategory(productId, catId);
     }
 
     @GetMapping("/{productId}/ingredients")
-    @PreAuthorize("hasAnyRole('INVENTORY_VIEW','INVENTORY_MANAGER')")
     public List<ProductIngredientDto> getProductIngredients(@PathVariable Integer productId) {
         return productService.getIngredients(productId);
     }
 
     @PostMapping("/{productId}/ingredients")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasRole('INVENTORY_MANAGER')")
     public void addOrUpdateProductIngredient(@PathVariable Integer productId,
             @Valid @RequestBody UpsertProductIngredientRequest request) {
         productService.addOrUpdateIngredient(productId, request.ingredientId(), request.amount());
@@ -129,7 +116,6 @@ public class ProductController {
 
     @PatchMapping("/{productId}/ingredients/{ingredientId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasRole('INVENTORY_MANAGER')")
     public void updateProductIngredient(@PathVariable Integer productId,
             @PathVariable Integer ingredientId,
             @Valid @RequestBody UpsertProductIngredientRequest request) {
@@ -138,7 +124,6 @@ public class ProductController {
 
     @DeleteMapping("/{productId}/ingredients/{ingredientId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasRole('INVENTORY_MANAGER')")
     public void deleteProductIngredient(@PathVariable Integer productId,
             @PathVariable Integer ingredientId) {
         productService.removeIngredient(productId, ingredientId);

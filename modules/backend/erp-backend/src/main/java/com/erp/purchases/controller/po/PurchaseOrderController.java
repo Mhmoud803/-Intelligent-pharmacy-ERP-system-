@@ -16,7 +16,6 @@ public class PurchaseOrderController {
     private final PurchaseOrderService purchaseOrderService;
 
     @GetMapping
-    // @PreAuthorize("hasRole('SUPPLIER_MANAGER')") // Temporarily disabled
     public ResponseEntity<List<PurchaseOrderDTO>> getAllPurchaseOrders() {
         List<PurchaseOrderDTO> pos = purchaseOrderService.getAllPurchaseOrders();
         return ResponseEntity.ok(pos);
@@ -29,21 +28,18 @@ public class PurchaseOrderController {
     }
 
     @GetMapping("/{id}")
-    // @PreAuthorize("hasRole('SUPPLIER_MANAGER')") // Temporarily disabled
     public ResponseEntity<PurchaseOrderDTO> getPurchaseOrderById(@PathVariable Long id) {
         PurchaseOrderDTO po = purchaseOrderService.getPurchaseOrderById(id);
         return ResponseEntity.ok(po);
     }
 
     @PostMapping("/{id}/approve")
-    // @PreAuthorize("hasRole('SUPPLIER_MANAGER')") // Temporarily disabled
     public ResponseEntity<PurchaseOrderDTO> approvePurchaseOrder(@PathVariable Long id) {
         PurchaseOrderDTO po = purchaseOrderService.approvePurchaseOrder(id);
         return ResponseEntity.ok(po);
     }
 
     @PostMapping("/{id}/cancel")
-    // @PreAuthorize("hasRole('SUPPLIER_MANAGER')") // Temporarily disabled
     public ResponseEntity<PurchaseOrderDTO> cancelPurchaseOrder(@PathVariable Long id) {
         PurchaseOrderDTO po = purchaseOrderService.cancelPurchaseOrder(id);
         return ResponseEntity.ok(po);

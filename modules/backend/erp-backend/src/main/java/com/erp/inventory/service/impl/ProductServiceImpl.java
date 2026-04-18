@@ -178,12 +178,8 @@ public class ProductServiceImpl implements ProductService {
     }
 
     private static String currentUserIdentifier() {
-        try {
-            var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
-            if (auth != null && auth.isAuthenticated() && !"anonymousUser".equals(auth.getPrincipal())) {
-                return auth.getName();
-            }
-        } catch (Exception ignored) { }
+        // Authentication removed from this project — every audit row is
+        // attributed to the synthetic "system" user.
         return "system";
     }
 

@@ -5,7 +5,6 @@ import com.erp.purchases.service.rfq.RFQService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,28 +20,24 @@ public class RFQController {
     }
 
     @PostMapping
-    // @PreAuthorize("hasRole('SUPPLIER_MANAGER')") // TODO: Re-enable after implementing authentication
     public ResponseEntity<RFQDTO> createRFQ(@Valid @RequestBody CreateRFQRequest request) {
         RFQDTO rfq = rfqService.createRFQ(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(rfq);
     }
 
     @GetMapping
-    // @PreAuthorize("hasRole('SUPPLIER_MANAGER')") // TODO: Re-enable after implementing authentication
     public ResponseEntity<List<RFQDTO>> getAllRFQs() {
         List<RFQDTO> rfqs = rfqService.getAllRFQs();
         return ResponseEntity.ok(rfqs);
     }
 
     @GetMapping("/{id}")
-    // @PreAuthorize("hasRole('SUPPLIER_MANAGER')") // TODO: Re-enable after implementing authentication
     public ResponseEntity<RFQDTO> getRFQById(@PathVariable Long id) {
         RFQDTO rfq = rfqService.getRFQById(id);
         return ResponseEntity.ok(rfq);
     }
 
     @PostMapping("/{id}/items")
-    // @PreAuthorize("hasRole('SUPPLIER_MANAGER')") // TODO: Re-enable after implementing authentication
     public ResponseEntity<RFQItemDTO> addItemToRFQ(
             @PathVariable Long id,
             @Valid @RequestBody RFQItemCreateRequest request) {
@@ -51,7 +46,6 @@ public class RFQController {
     }
 
     @PutMapping("/items/{itemId}")
-    // @PreAuthorize("hasRole('SUPPLIER_MANAGER')") // TODO: Re-enable after implementing authentication
     public ResponseEntity<RFQItemDTO> updateRFQItem(
             @PathVariable Long itemId,
             @Valid @RequestBody RFQItemUpdateRequest request) {
@@ -60,14 +54,12 @@ public class RFQController {
     }
 
     @DeleteMapping("/items/{itemId}")
-    // @PreAuthorize("hasRole('SUPPLIER_MANAGER')") // TODO: Re-enable after implementing authentication
     public ResponseEntity<Void> deleteRFQItem(@PathVariable Long itemId) {
         rfqService.deleteRFQItem(itemId);
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{id}/convert-to-po")
-    // @PreAuthorize("hasRole('SUPPLIER_MANAGER')") // TODO: Re-enable after implementing authentication
     public ResponseEntity<PODTO> convertRFQToPO(@PathVariable Long id) {
         PODTO po = rfqService.convertRFQToPO(id);
         return ResponseEntity.status(HttpStatus.CREATED).body(po);

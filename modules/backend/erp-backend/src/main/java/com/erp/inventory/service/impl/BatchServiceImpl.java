@@ -222,12 +222,6 @@ public class BatchServiceImpl implements BatchService {
     }
 
     private static String currentUserIdentifier() {
-        try {
-            var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
-            if (auth != null && auth.isAuthenticated() && !"anonymousUser".equals(auth.getPrincipal())) {
-                return auth.getName();
-            }
-        } catch (Exception ignored) { }
         return "system";
     }
 }

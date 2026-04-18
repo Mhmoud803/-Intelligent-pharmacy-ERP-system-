@@ -12,7 +12,6 @@ import com.erp.inventory.service.LowStockService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -44,7 +43,6 @@ public class LowStockController {
      * @return List of low-stock products
      */
     @GetMapping("/low-stock")
-    @PreAuthorize("hasAnyRole('INVENTORY_VIEW','INVENTORY_MANAGER')")
     public ResponseEntity<List<LowStockProductDto>> getLowStockProducts(
             @RequestParam(value = "search", required = false) String search,
             @RequestParam(value = "categoryId", required = false) Integer categoryId,
@@ -62,7 +60,6 @@ public class LowStockController {
      */
     @PostMapping("/replenishment-requests")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('INVENTORY_MANAGER')")
     public ResponseEntity<ReplenishmentRequestDto> createReplenishmentRequest(
             @Valid @RequestBody CreateReplenishmentRequest request) {
         
@@ -78,7 +75,6 @@ public class LowStockController {
      * @return Object with hasOpenRequest boolean
      */
     @GetMapping("/replenishment-requests/check")
-    @PreAuthorize("hasAnyRole('INVENTORY_VIEW','INVENTORY_MANAGER')")
     public ResponseEntity<Map<String, Boolean>> checkOpenRequest(
             @RequestParam("productId") Integer productId,
             @RequestParam(value = "locationId", required = false) Integer locationId) {
@@ -92,7 +88,6 @@ public class LowStockController {
      * DRAFT/OPEN -> APPROVED | REJECTED | CLOSED | CANCELLED; APPROVED -> SENT; SENT -> RECEIVED.
      */
     @PatchMapping("/replenishment-requests/{id}/status")
-    @PreAuthorize("hasRole('INVENTORY_MANAGER')")
     public ResponseEntity<ReplenishmentRequestDto> updateReplenishmentStatus(
             @PathVariable Long id,
             @Valid @RequestBody UpdateReplenishmentStatusRequest request) {
@@ -101,14 +96,12 @@ public class LowStockController {
     }
 
     @GetMapping("/deficiency-report")
-    @PreAuthorize("hasAnyRole('INVENTORY_VIEW','INVENTORY_MANAGER')")
     public DeficiencyReportDto getDeficiencyReport(
             @RequestParam(value = "nearExpiryDays", defaultValue = "90") int nearExpiryDays) {
         return deficiencyReportService.generateReport(nearExpiryDays);
     }
 
     @GetMapping("/alerts")
-    @PreAuthorize("hasAnyRole('INVENTORY_VIEW','INVENTORY_MANAGER')")
     public List<InventoryAlertDto> getAlerts(
             @RequestParam(value = "unreadOnly", required = false) Boolean unreadOnly) {
         return inventoryAlertService.getAlerts(unreadOnly);
@@ -116,14 +109,12 @@ public class LowStockController {
 
     @PostMapping("/alerts/refresh")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasRole('INVENTORY_MANAGER')")
     public void refreshAlerts(@RequestParam(value = "nearExpiryDays", defaultValue = "90") int nearExpiryDays) {
         inventoryAlertService.refreshAlerts(nearExpiryDays);
     }
 
     @PatchMapping("/alerts/{id}/read")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasRole('INVENTORY_MANAGER')")
     public void markAlertAsRead(@PathVariable Long id) {
         inventoryAlertService.markAsRead(id);
     }

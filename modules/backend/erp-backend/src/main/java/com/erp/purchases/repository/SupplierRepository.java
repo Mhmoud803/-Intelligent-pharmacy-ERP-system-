@@ -17,9 +17,11 @@ public interface SupplierRepository extends JpaRepository<Supplier, Long> {
     
     boolean existsBySupplierEmail(String email);
     
+    // CAST(... AS string) forces PostgreSQL to bind nullable string params as
+    // varchar rather than bytea, which otherwise breaks LIKE/LOWER with nulls.
     @Query("SELECT s FROM Supplier s WHERE " +
-           "(:name IS NULL OR LOWER(s.supplierName) LIKE LOWER(CONCAT('%', :name, '%'))) AND " +
-           "(:phone IS NULL OR s.supplierPhone LIKE CONCAT('%', :phone, '%'))")
+           "(CAST(:name AS string) IS NULL OR LOWER(s.supplierName) LIKE LOWER(CONCAT('%', CAST(:name AS string), '%'))) AND " +
+           "(CAST(:phone AS string) IS NULL OR s.supplierPhone LIKE CONCAT('%', CAST(:phone AS string), '%'))")
     List<Supplier> searchSuppliers(@Param("name") String name, @Param("phone") String phone);
     
     List<Supplier> findByActiveStatus(SupplierStatus status);

@@ -12,7 +12,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -30,7 +29,6 @@ public class BatchController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('INVENTORY_VIEW','INVENTORY_MANAGER')")
     public Page<BatchDto> searchBatches(
             @RequestParam(value = "productId", required = false) Integer productId,
             @RequestParam(value = "locationId", required = false) Integer locationId,
@@ -52,7 +50,6 @@ public class BatchController {
     }
 
     @GetMapping("/available-fefo")
-    @PreAuthorize("hasAnyRole('INVENTORY_VIEW','INVENTORY_MANAGER')")
     public List<BatchDto> getAvailableBatchesFefo(
             @RequestParam("productId") Integer productId,
             @RequestParam("locationId") Integer locationId) {
@@ -61,33 +58,28 @@ public class BatchController {
 
     @GetMapping("/{batchId}/validate-for-sale")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasAnyRole('INVENTORY_VIEW','INVENTORY_MANAGER')")
     public void validateBatchForSale(@PathVariable Integer batchId) {
         batchService.validateBatchAvailableForSale(batchId);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('INVENTORY_MANAGER')")
     public BatchDto createBatch(@Valid @RequestBody UpsertBatchRequest request) {
         return batchService.create(request);
     }
 
     @GetMapping("/{batchId}")
-    @PreAuthorize("hasAnyRole('INVENTORY_VIEW','INVENTORY_MANAGER')")
     public BatchDto getBatch(@PathVariable Integer batchId) {
         return batchService.getBatch(batchId);
     }
 
     @PatchMapping("/{batchId}")
-    @PreAuthorize("hasRole('INVENTORY_MANAGER')")
     public BatchDto updateBatch(@PathVariable Integer batchId,
             @Valid @RequestBody UpsertBatchRequest request) {
         return batchService.update(batchId, request);
     }
 
     @PostMapping("/{batchId}/clear")
-    @PreAuthorize("hasRole('INVENTORY_MANAGER')")
     public BatchDto clearBatch(@PathVariable Integer batchId,
                               @Valid @RequestBody BatchClearanceRequest request) {
         return batchService.clearBatch(batchId, request);
@@ -95,7 +87,6 @@ public class BatchController {
 
     @DeleteMapping("/{batchId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasRole('INVENTORY_MANAGER')")
     public void deleteBatch(@PathVariable Integer batchId) {
         batchService.delete(batchId);
     }

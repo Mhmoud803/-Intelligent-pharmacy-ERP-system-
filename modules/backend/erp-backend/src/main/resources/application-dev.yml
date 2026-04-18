@@ -1,0 +1,23 @@
+# =====================================================================
+# application-dev.yml
+# =====================================================================
+# Activated when "dev" is in spring.profiles.active.
+#
+# This profile enables the MockDataSeeder bean (see
+# com.erp.config.MockDataSeeder), which runs the SQL scripts under
+# classpath:mock-data/*.sql once on startup, but only if the database
+# is empty.
+#
+# Start options:
+#   * default:                 mvn spring-boot:run          (dev is the default profile, see application.yml)
+#   * explicit CLI override:   mvn spring-boot:run -Dspring-boot.run.profiles=dev
+#   * environment variable:    SPRING_PROFILES_ACTIVE=dev java -jar target/erp-backend.jar
+#
+# To disable seeding for a single run, launch with a different profile,
+# e.g. -Dspring-boot.run.profiles=prod or SPRING_PROFILES_ACTIVE=prod.
+# =====================================================================
+
+logging:
+  level:
+    com.erp.config.MockDataSeeder: INFO
+    org.springframework.jdbc.datasource.init: INFO
