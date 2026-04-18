@@ -57,19 +57,27 @@ def build_supplier_product_data_from_quotes(
       - productId (str)
       - unitPrice (float)
 
-    Notes:
-      - We attach TOPSIS ccScore (PerformanceScore) by supplierName.
-      - This avoids relying on config.RFQ_PRICES (which is demo/synthetic data).
+    Scoring & gating policy:
+      - Suppliers inside the top-N ranking get their TOPSIS ccScore.
+      - Suppliers OUTSIDE the top-N (or unranked entirely) are *still allowed* —
+        they get a neutral score equal to the mean CC_Score of the full ranking.
+        This keeps a real, priced quote from being silently discarded just because
+        the supplier hasn't climbed into the top-N yet (which is especially
+        important when the AI is running on synthetic / sparse history).
+      - Neutral fallback keeps ranking informative (top-N suppliers still have
+        higher PerformanceScore, so a 'balanced' objective still prefers them),
+        but never zero, so avgPerformanceScore is never 0 just from filtering.
     """
     if ranking_df.empty:
         return pd.DataFrame()
 
     products = set(demands.keys())
-    # Prefer matching by supplierId (stable), fall back to supplierName.
     score_by_id = dict(zip(ranking_df["SupplierID"].astype(str), ranking_df["CC_Score"]))
     score_by_name = dict(zip(ranking_df["Supplier"], ranking_df["CC_Score"]))
-    allowed_ids = set(ranking_df.head(top_n)["SupplierID"].astype(str).tolist())
-    allowed_names = set(ranking_df.head(top_n)["Supplier"].tolist())
+
+    neutral_score = float(ranking_df["CC_Score"].mean()) if not ranking_df.empty else 0.5
+    if pd.isna(neutral_score):
+        neutral_score = 0.5
 
     data = []
     for q in quotes:
@@ -79,8 +87,6 @@ def build_supplier_product_data_from_quotes(
 
         supplier_id = str(q.get("supplierId", ""))
         supplier_name = str(q.get("supplierName", ""))
-        if supplier_id not in allowed_ids and supplier_name not in allowed_names:
-            continue
 
         unit_price = q.get("unitPrice", None)
         if unit_price is None:
@@ -90,7 +96,7 @@ def build_supplier_product_data_from_quotes(
         if score is None:
             score = score_by_name.get(supplier_name, None)
         if score is None:
-            continue
+            score = neutral_score
 
         data.append({
             "SupplierID": supplier_id,

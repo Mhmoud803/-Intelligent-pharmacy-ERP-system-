@@ -406,6 +406,16 @@ export function PriceQuotations() {
                     <div className="flex items-center gap-2 text-indigo-900 font-medium mb-2">
                       <Sparkles className="w-4 h-4" />
                       توصية الذكاء الاصطناعي
+                      {quotation.recommendation.aiMode === 'fallback-heuristic' && (
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                          وضع احتياطي (الأقل سعراً)
+                        </span>
+                      )}
+                      {quotation.recommendation.aiMode === 'ai' && (
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                          نموذج الذكاء الاصطناعي
+                        </span>
+                      )}
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-sm">
                       <div className="text-indigo-800">
@@ -880,9 +890,19 @@ export function PriceQuotations() {
               {recommendations[selectedRFQ.rfqId] && (
                 <div className="border rounded-xl overflow-hidden">
                   <div className="bg-indigo-50 px-4 py-3 border-b">
-                    <h3 className="font-semibold text-indigo-900 flex items-center gap-2">
+                    <h3 className="font-semibold text-indigo-900 flex items-center gap-2 flex-wrap">
                       <Sparkles className="w-5 h-5" />
                       نتيجة توصية الذكاء الاصطناعي
+                      {recommendations[selectedRFQ.rfqId].aiMode === 'fallback-heuristic' && (
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                          وضع احتياطي (الأقل سعراً)
+                        </span>
+                      )}
+                      {recommendations[selectedRFQ.rfqId].aiMode === 'ai' && (
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                          نموذج الذكاء الاصطناعي
+                        </span>
+                      )}
                     </h3>
                   </div>
                   <div className="p-4 space-y-3">

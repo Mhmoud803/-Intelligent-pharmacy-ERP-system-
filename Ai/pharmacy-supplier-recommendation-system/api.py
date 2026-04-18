@@ -35,7 +35,7 @@ sys.path.insert(0, SCRIPT_DIR)
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from src.db_loader          import load_supplier_data
 from src.feature_engineering import compute_supplier_features, normalize_features
@@ -215,13 +215,46 @@ class RecommendationConstraints(BaseModel):
 
 
 class SupplierRecommendationRequest(BaseModel):
+    """
+    Recommendation request.
+
+    Robust to missing / null fields so that callers (Spring Boot) can safely
+    omit any optional option and we substitute safe defaults instead of
+    failing Pydantic validation with an unhelpful 422 — that was a real
+    footgun because Jackson serialises absent fields as `null`.
+    """
     demands: Dict[str, float] = Field(..., min_length=1)
     quotes: List[SupplierQuote] = Field(..., min_length=1)
-    topNSuppliersFromRanking: int = Field(default=5, ge=1, le=50)
-    objective: Literal["cost", "balanced"] = "balanced"
-    costWeight: float = Field(default=1.0, gt=0)
-    performanceWeight: float = Field(default=1.0, ge=0)
-    constraints: RecommendationConstraints = Field(default_factory=RecommendationConstraints)
+    topNSuppliersFromRanking: Optional[int] = Field(default=20, ge=1, le=50)
+    objective: Optional[Literal["cost", "balanced"]] = "balanced"
+    costWeight: Optional[float] = Field(default=1.0, gt=0)
+    performanceWeight: Optional[float] = Field(default=1.0, ge=0)
+    constraints: Optional[RecommendationConstraints] = Field(default_factory=RecommendationConstraints)
+
+    @field_validator("topNSuppliersFromRanking", mode="before")
+    @classmethod
+    def _default_top_n(cls, v):
+        return 20 if v is None else v
+
+    @field_validator("objective", mode="before")
+    @classmethod
+    def _default_objective(cls, v):
+        return "balanced" if v is None or v == "" else v
+
+    @field_validator("costWeight", mode="before")
+    @classmethod
+    def _default_cost_weight(cls, v):
+        return 1.0 if v is None else v
+
+    @field_validator("performanceWeight", mode="before")
+    @classmethod
+    def _default_perf_weight(cls, v):
+        return 1.0 if v is None else v
+
+    @field_validator("constraints", mode="before")
+    @classmethod
+    def _default_constraints(cls, v):
+        return {} if v is None else v
 
 
 @app.get("/health")
@@ -300,6 +333,13 @@ def recommend_suppliers(req: SupplierRecommendationRequest):
         )
 
         if supplier_product_data.empty:
+            print(
+                f"[WARN] 422 'No usable quote lines' for request: "
+                f"demand_products={list(req.demands.keys())[:10]}, "
+                f"quote_count={len(req.quotes)}, "
+                f"first_quotes={[ (q.supplierId, q.productId, q.unitPrice) for q in req.quotes[:5] ]}, "
+                f"ranking_ids={ranking_df['SupplierID'].astype(str).head(10).tolist()}"
+            )
             return JSONResponse(
                 status_code=422,
                 content={
@@ -322,6 +362,12 @@ def recommend_suppliers(req: SupplierRecommendationRequest):
         )
 
         if alloc_df.empty:
+            print(
+                f"[WARN] 422 'No feasible allocation' for request: "
+                f"demand_products={list(req.demands.keys())[:10]}, "
+                f"supplier_product_data_rows={len(supplier_product_data)}, "
+                f"constraints={req.constraints.model_dump()}"
+            )
             return JSONResponse(
                 status_code=422,
                 content={"status": "error", "message": "No feasible allocation found given constraints and quotes."},
@@ -334,13 +380,28 @@ def recommend_suppliers(req: SupplierRecommendationRequest):
             s["name"]: {"supplierId": s["supplierId"], "ccScore": s["ccScore"], "rating": s["rating"]}
             for s in (analytics.get("suppliers") or [])
         }
-        recommended_suppliers = [{"name": n, **(supplier_scores.get(n) or {})} for n in used_suppliers]
+        # For suppliers the optimizer selected that aren't in the ranking (e.g. new
+        # suppliers given a neutral score), fall back to the PerformanceScore the
+        # optimizer actually used so the UI never shows ccScore=0 for a used supplier.
+        perf_by_supplier = (
+            supplier_product_data.groupby("Supplier")["PerformanceScore"].mean().to_dict()
+        )
+        recommended_suppliers = []
+        for n in used_suppliers:
+            entry = {"name": n, **(supplier_scores.get(n) or {})}
+            if entry.get("ccScore") is None and n in perf_by_supplier:
+                fallback_cc = float(perf_by_supplier[n])
+                entry["ccScore"] = round(fallback_cc, 4)
+                entry["rating"] = round(1.0 + 4.0 * fallback_cc, 2)  # 1..5 star scale
+            recommended_suppliers.append(entry)
 
         total_qty = sum(float(v) for v in req.demands.values())
         avg_perf = (float(total_reliability) / total_qty) if total_qty > 0 else 0.0
 
         return {
             "status": "success",
+            "aiMode": "ai",
+            "dataSource": analytics.get("dataSource"),
             "generatedAt": datetime.now().isoformat(timespec="seconds"),
             "objective": req.objective,
             "constraints": req.constraints.model_dump(),

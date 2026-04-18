@@ -374,19 +374,53 @@ public class RFQService {
         }
 
         try {
-            return supplierAnalyticsService.recommendSuppliers(request);
+            SupplierRecommendationResponseDTO aiResponse = supplierAnalyticsService.recommendSuppliers(request);
+            // FastAPI already sets aiMode="ai"; defend against older/refreshed clients.
+            if (aiResponse != null && (aiResponse.getAiMode() == null || aiResponse.getAiMode().isBlank())) {
+                aiResponse.setAiMode("ai");
+            }
+            return aiResponse;
         } catch (RuntimeException ex) {
             String message = ex.getMessage() != null ? ex.getMessage() : "";
             if (message.contains("HTTP 422")) {
-                logger.warn("AI recommendation returned 422 for RFQ {}. Falling back to local heuristic recommendation.", rfqId);
+                logger.warn("AI recommendation returned 422 for RFQ {}: {}. Falling back to local heuristic recommendation.",
+                        rfqId, message);
                 return buildLocalFallbackRecommendation(request);
             }
             if (message.contains("Cannot reach AI recommendation service")) {
-                logger.warn("AI recommendation service unreachable for RFQ {}. Falling back to local heuristic recommendation.", rfqId);
+                logger.warn("AI recommendation service unreachable for RFQ {}: {}. Falling back to local heuristic recommendation.",
+                        rfqId, message);
                 return buildLocalFallbackRecommendation(request);
             }
             throw ex;
         }
+    }
+
+    /**
+     * Load the (supplierId → ccScore) and (name → ccScore) maps from the AI analytics
+     * endpoint. Never throws: if the AI is unreachable we just return empty maps, and
+     * the caller falls back to a neutral default.
+     *
+     * Key 0 of the returned array = by supplierId, key 1 = by supplier name.
+     */
+    @SuppressWarnings("unchecked")
+    private Map<String, Double>[] fetchCcScoreMaps() {
+        Map<String, Double> byId = new HashMap<>();
+        Map<String, Double> byName = new HashMap<>();
+        try {
+            com.erp.purchases.dto.supplier.SupplierAnalyticsResponseDTO analytics =
+                    supplierAnalyticsService.getSupplierAnalytics();
+            if (analytics != null && analytics.getSuppliers() != null) {
+                for (com.erp.purchases.dto.supplier.SupplierRankingItemDTO item : analytics.getSuppliers()) {
+                    if (item == null || item.getCcScore() == null) continue;
+                    if (item.getSupplierId() != null) byId.put(item.getSupplierId(), item.getCcScore());
+                    if (item.getName() != null)       byName.put(item.getName(), item.getCcScore());
+                }
+            }
+        } catch (Exception ex) {
+            logger.warn("Could not fetch analytics ccScores for fallback (will use neutral 0.5): {}", ex.getMessage());
+        }
+        return new Map[]{ byId, byName };
     }
 
     private SupplierRecommendationResponseDTO buildLocalFallbackRecommendation(SupplierRecommendationRequestDTO request) {
@@ -398,10 +432,20 @@ public class RFQService {
             quotesByProduct.computeIfAbsent(quote.getProductId(), key -> new ArrayList<>()).add(quote);
         }
 
+        // Enrich with real AI analytics ccScores when available; fall back to a neutral
+        // 0.5 (meaning "no evidence") so that the UI never shows a misleading 0.0.
+        Map<String, Double>[] ccMaps = fetchCcScoreMaps();
+        Map<String, Double> ccById   = ccMaps[0];
+        Map<String, Double> ccByName = ccMaps[1];
+        final double NEUTRAL_CC = 0.5;
+
         List<com.erp.purchases.dto.supplier.SupplierRecommendationAllocationDTO> allocations = new ArrayList<>();
         Map<String, com.erp.purchases.dto.supplier.SupplierRecommendationSupplierDTO> suppliersMap = new LinkedHashMap<>();
 
         double totalCost = 0.0;
+        double weightedPerfSum = 0.0;
+        double totalQty = 0.0;
+
         for (Map.Entry<String, Double> demandEntry : request.getDemands().entrySet()) {
             String productId = demandEntry.getKey();
             Double qty = demandEntry.getValue();
@@ -421,6 +465,11 @@ public class RFQService {
             double cost = qty * bestQuote.getUnitPrice();
             totalCost += cost;
 
+            double ccScore = ccById.getOrDefault(bestQuote.getSupplierId(),
+                             ccByName.getOrDefault(bestQuote.getSupplierName(), NEUTRAL_CC));
+            weightedPerfSum += ccScore * qty;
+            totalQty += qty;
+
             com.erp.purchases.dto.supplier.SupplierRecommendationAllocationDTO allocation =
                     new com.erp.purchases.dto.supplier.SupplierRecommendationAllocationDTO();
             allocation.setProductId(productId);
@@ -428,16 +477,18 @@ public class RFQService {
             allocation.setQuantity(qty);
             allocation.setUnitPrice(bestQuote.getUnitPrice());
             allocation.setCost(cost);
-            allocation.setPerformanceScore(0.0);
+            allocation.setPerformanceScore(ccScore);
             allocations.add(allocation);
 
+            final double finalCc = ccScore;
             suppliersMap.computeIfAbsent(bestQuote.getSupplierId(), ignored -> {
                 com.erp.purchases.dto.supplier.SupplierRecommendationSupplierDTO supplier =
                         new com.erp.purchases.dto.supplier.SupplierRecommendationSupplierDTO();
                 supplier.setSupplierId(bestQuote.getSupplierId());
                 supplier.setName(bestQuote.getSupplierName() != null ? bestQuote.getSupplierName() : bestQuote.getSupplierId());
-                supplier.setCcScore(0.0);
-                supplier.setRating(0.0);
+                supplier.setCcScore(Math.round(finalCc * 10000.0) / 10000.0);
+                // 1..5 star scale, matching how the AI derives rating from ccScore.
+                supplier.setRating(Math.round((1.0 + 4.0 * finalCc) * 100.0) / 100.0);
                 return supplier;
             });
         }
@@ -446,14 +497,17 @@ public class RFQService {
             throw new BusinessException("لا يمكن توليد توصية لهذه البيانات. تحقق من اكتمال عروض الأسعار والقيود المختارة");
         }
 
+        double avgPerf = (totalQty > 0.0) ? (weightedPerfSum / totalQty) : 0.0;
+
         com.erp.purchases.dto.supplier.SupplierRecommendationSummaryDTO summary =
                 new com.erp.purchases.dto.supplier.SupplierRecommendationSummaryDTO();
         summary.setTotalCost(totalCost);
-        summary.setAvgPerformanceScore(0.0);
+        summary.setAvgPerformanceScore(Math.round(avgPerf * 10000.0) / 10000.0);
         summary.setUsedSuppliersCount(new LinkedHashSet<>(suppliersMap.keySet()).size());
 
         SupplierRecommendationResponseDTO response = new SupplierRecommendationResponseDTO();
         response.setStatus("success");
+        response.setAiMode("fallback-heuristic");
         response.setGeneratedAt(LocalDateTime.now().toString());
         response.setObjective(request.getObjective() != null ? request.getObjective() : "cost");
         response.setConstraints(request.getConstraints());

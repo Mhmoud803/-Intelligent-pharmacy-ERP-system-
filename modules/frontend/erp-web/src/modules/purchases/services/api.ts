@@ -341,6 +341,13 @@ export interface RFQRecommendationResponse {
   summary: RFQRecommendationSummary;
   recommendedSuppliers: RFQRecommendedSupplier[];
   allocations: RFQRecommendationAllocation[];
+  /**
+   * "ai"                 → produced by the Python pipeline (TOPSIS + PuLP).
+   * "fallback-heuristic" → produced by the Java local min-price fallback
+   *                        (AI service down or rejected the input).
+   * May be absent on older responses.
+   */
+  aiMode?: 'ai' | 'fallback-heuristic';
 }
 
 export const rfqAPI = {

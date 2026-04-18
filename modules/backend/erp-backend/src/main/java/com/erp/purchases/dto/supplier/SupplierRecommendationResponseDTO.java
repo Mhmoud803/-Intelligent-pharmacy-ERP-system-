@@ -17,4 +17,11 @@ public class SupplierRecommendationResponseDTO {
     private SupplierRecommendationSummaryDTO summary;
     private List<SupplierRecommendationSupplierDTO> recommendedSuppliers;
     private List<SupplierRecommendationAllocationDTO> allocations;
+
+    /**
+     * Identifies the engine that produced this recommendation:
+     *   "ai"               — full Python pipeline (TOPSIS + PuLP) succeeded.
+     *   "fallback-heuristic" — local Java min-price heuristic (AI unavailable or rejected input).
+     */
+    private String aiMode;
 }
