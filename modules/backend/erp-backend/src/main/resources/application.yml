@@ -14,7 +14,7 @@ spring:
   datasource:
     # Database "pharmacy" must exist. Create it once: psql -U postgres -c "CREATE DATABASE pharmacy;"
     # Or use another DB: export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/yourdb
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/pharmacy}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/pharmacy?preferQueryMode=simple}
     username: ${SPRING_DATASOURCE_USERNAME:postgres}
     # Override if your PostgreSQL password differs: export SPRING_DATASOURCE_PASSWORD=yourpassword
     password: ${SPRING_DATASOURCE_PASSWORD:Mo17112003}

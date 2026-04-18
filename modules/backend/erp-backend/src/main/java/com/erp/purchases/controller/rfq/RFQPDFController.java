@@ -61,6 +61,9 @@ public class RFQPDFController {
         } catch (IllegalArgumentException e) {
             logger.warn("Validation error for RFQ {}: {}", rfqId, e.getMessage());
             return errorResponse(HttpStatus.BAD_REQUEST, e.getMessage());
+        } catch (IllegalStateException e) {
+            logger.warn("Concurrent processing conflict for RFQ {}: {}", rfqId, e.getMessage());
+            return errorResponse(HttpStatus.CONFLICT, e.getMessage());
         } catch (Exception e) {
             logger.error("Error processing PDF for RFQ {}: {}", rfqId, e.getMessage(), e);
             String userMessage = extractUserFriendlyMessage(e);
