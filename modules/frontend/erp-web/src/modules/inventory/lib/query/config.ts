@@ -113,10 +113,4 @@ export const queryKeys = {
     lists: () => [...queryKeys.replenishmentRequests.all, 'list'] as const,
     list: (filters?: unknown) => [...queryKeys.replenishmentRequests.lists(), filters] as const,
   },
-
-  // Inventory Dashboard
-  dashboard: {
-    all: ['inventory-dashboard'] as const,
-    stats: (nearExpiryDays?: number) => [...queryKeys.dashboard.all, 'stats', nearExpiryDays] as const,
-  },
 };

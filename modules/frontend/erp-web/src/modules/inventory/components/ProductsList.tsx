@@ -74,10 +74,7 @@ export function ProductsList({ onNavigate }: ProductsListProps) {
   const { data: controlledData } = useProducts({ page: 0, pageSize: 1, controlledSubstance: true });
   const { data: drugsData } = useProducts({ page: 0, pageSize: 1, isDrug: true });
 
-  const categoryOptions = [
-    { value: '', label: 'كل التصنيفات' },
-    ...(categoriesData?.map(c => ({ value: c.id, label: c.name })) || []),
-  ];
+  const categories = ['كل التصنيفات', ...(categoriesData?.map(c => c.name) || [])];
 
   const handleSort = (field: string) => {
     if (sortBy === field) {
@@ -197,9 +194,9 @@ export function ProductsList({ onNavigate }: ProductsListProps) {
                   onChange={(e) => setSelectedCategory(e.target.value)}
                   className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  {categoryOptions.map((cat) => (
-                    <option key={cat.value || 'all'} value={cat.value}>
-                      {cat.label}
+                  {categories.map((cat) => (
+                    <option key={cat} value={cat === 'كل التصنيفات' ? '' : cat}>
+                      {cat}
                     </option>
                   ))}
                 </select>

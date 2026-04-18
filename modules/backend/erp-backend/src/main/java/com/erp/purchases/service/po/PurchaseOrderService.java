@@ -47,6 +47,15 @@ public class PurchaseOrderService {
     }
 
     @Transactional(readOnly = true)
+    public List<PurchaseOrderDTO> getReceivablePurchaseOrders() {
+        return purchaseOrderRepository.findAll().stream()
+                .filter(po -> po.getStatus() == PurchaseOrderStatus.APPROVED
+                        || po.getStatus() == PurchaseOrderStatus.COMPLETED)
+                .map(this::mapToDTO)
+                .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
     public PurchaseOrderDTO getPurchaseOrderById(Long id) {
         PurchaseOrder po = purchaseOrderRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Purchase Order not found with id: " + id));

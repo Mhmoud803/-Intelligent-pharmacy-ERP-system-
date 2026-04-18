@@ -1,95 +1,100 @@
-import { useState } from 'react';
-import { FileText, Download, Calendar, Filter, TrendingUp, Package, DollarSign, Clock, CheckCircle } from 'lucide-react';
-import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { useEffect, useState } from 'react';
+import {
+  FileText,
+  Download,
+  Package,
+  DollarSign,
+  Clock,
+  CheckCircle,
+  Loader2,
+  AlertCircle,
+  Info,
+} from 'lucide-react';
+import {
+  supplierAPI,
+  rfqAPI,
+  purchaseOrderAPI,
+  warehouseRequestAPI,
+  type PO,
+  type RFQ,
+  type Supplier,
+  type WarehouseRequest,
+} from '../services/api';
+
+interface ReportSnapshot {
+  totalSuppliers: number;
+  activeSuppliers: number;
+  totalRFQs: number;
+  activeRFQs: number;
+  totalPurchaseOrders: number;
+  totalPOValue: number;
+  pendingWarehouseRequests: number;
+  totalWarehouseRequests: number;
+  poStatusCounts: Record<string, number>;
+}
+
+function getErrorMessage(err: any): string {
+  if (typeof err === 'string') return err;
+  return err?.message || err?.error || 'حدث خطأ غير متوقع';
+}
+
+function buildSnapshot(
+  suppliers: Supplier[],
+  rfqs: RFQ[],
+  pos: PO[],
+  requests: WarehouseRequest[]
+): ReportSnapshot {
+  const poStatusCounts: Record<string, number> = {};
+  let totalPOValue = 0;
+  for (const po of pos) {
+    const key = po.status ?? 'UNKNOWN';
+    poStatusCounts[key] = (poStatusCounts[key] ?? 0) + 1;
+    totalPOValue += po.grandTotal ?? po.totalAmount ?? 0;
+  }
+
+  const activeRFQStatuses = new Set(['DRAFT', 'PENDING_APPROVAL', 'QUOTED']);
+
+  return {
+    totalSuppliers: suppliers.length,
+    activeSuppliers: suppliers.filter((s) => s.activeStatus === 'ACTIVE').length,
+    totalRFQs: rfqs.length,
+    activeRFQs: rfqs.filter((r) => activeRFQStatuses.has(r.status)).length,
+    totalPurchaseOrders: pos.length,
+    totalPOValue,
+    pendingWarehouseRequests: requests.filter((r) => r.status === 'pending').length,
+    totalWarehouseRequests: requests.length,
+    poStatusCounts,
+  };
+}
 
 export function SupplyChainReports() {
-  const [selectedPeriod, setSelectedPeriod] = useState('month');
-  const [selectedNode, setSelectedNode] = useState('all');
+  const [snapshot, setSnapshot] = useState<ReportSnapshot | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const summaryData = {
-    totalReplenishments: 156,
-    totalTransfers: 142,
-    totalPurchaseOrders: 48,
-    totalValue: 8450000,
-    avgLeadTime: 3.2,
-    onTimeDelivery: 91,
-    qualityAcceptance: 94,
-    returnRate: 2.8
-  };
-
-  const nodePerformance = [
-    {
-      node: 'العقدة الشمالية',
-      branches: 12,
-      replenishments: 45,
-      transfers: 42,
-      purchaseOrders: 15,
-      totalValue: 2850000,
-      efficiency: 94
-    },
-    {
-      node: 'العقدة الشرقية',
-      branches: 10,
-      replenishments: 38,
-      transfers: 35,
-      purchaseOrders: 12,
-      totalValue: 2320000,
-      efficiency: 91
-    },
-    {
-      node: 'العقدة الغربية',
-      branches: 8,
-      replenishments: 42,
-      transfers: 38,
-      purchaseOrders: 13,
-      totalValue: 2180000,
-      efficiency: 89
-    },
-    {
-      node: 'العقدة الجنوبية',
-      branches: 6,
-      replenishments: 31,
-      transfers: 27,
-      purchaseOrders: 8,
-      totalValue: 1100000,
-      efficiency: 87
-    },
-  ];
-
-  const monthlyTrends = [
-    { month: 'يناير', replenishments: 125, transfers: 118, orders: 42, value: 1250000 },
-    { month: 'فبراير', replenishments: 132, transfers: 125, orders: 45, value: 1320000 },
-    { month: 'مارس', replenishments: 145, transfers: 138, orders: 48, value: 1450000 },
-    { month: 'أبريل', replenishments: 138, transfers: 132, orders: 46, value: 1380000 },
-    { month: 'مايو', replenishments: 152, transfers: 145, orders: 51, value: 1520000 },
-    { month: 'يونيو', replenishments: 156, transfers: 142, orders: 48, value: 1530000 },
-  ];
-
-  const categoryBreakdown = [
-    { category: 'أدوية البرد والإنفلونزا', value: 2450000, percentage: 29, color: '#3b82f6' },
-    { category: 'أدوية مزمنة', value: 2120000, percentage: 25, color: '#8b5cf6' },
-    { category: 'فيتامينات ومكملات', value: 1690000, percentage: 20, color: '#10b981' },
-    { category: 'المضادات الحيوية', value: 1350000, percentage: 16, color: '#f59e0b' },
-    { category: 'أخرى', value: 840000, percentage: 10, color: '#6b7280' },
-  ];
-
-  const complianceMetrics = [
-    { metric: 'مطابقة درجة الحرارة', score: 98, status: 'excellent' },
-    { metric: 'صحة الدفعات', score: 96, status: 'excellent' },
-    { metric: 'سلامة التعبئة', score: 93, status: 'good' },
-    { metric: 'توثيق كامل', score: 91, status: 'good' },
-    { metric: 'تتبع الشحنات', score: 89, status: 'good' },
-  ];
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'excellent': return 'bg-green-100 text-green-800';
-      case 'good': return 'bg-blue-100 text-blue-800';
-      case 'fair': return 'bg-yellow-100 text-yellow-800';
-      case 'poor': return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
-    }
-  };
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const [suppliers, rfqs, pos, requests] = await Promise.all([
+          supplierAPI.getAll().catch(() => [] as Supplier[]),
+          rfqAPI.getAll().catch(() => [] as RFQ[]),
+          purchaseOrderAPI.getAll().catch(() => [] as PO[]),
+          warehouseRequestAPI.getAll().catch(() => [] as WarehouseRequest[]),
+        ]);
+        if (!cancelled) setSnapshot(buildSnapshot(suppliers, rfqs, pos, requests));
+      } catch (err: any) {
+        if (!cancelled) setError(getErrorMessage(err));
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <div className="space-y-6">
@@ -98,7 +103,11 @@ export function SupplyChainReports() {
           <h1 className="text-gray-900 mb-2">تقارير سلسلة الإمداد</h1>
           <p className="text-gray-600">تقرير شامل لجميع العمليات والأنشطة</p>
         </div>
-        <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors shadow-lg">
+        <button
+          disabled
+          title="ميزة التصدير غير متاحة بعد"
+          className="flex items-center gap-2 px-4 py-2 bg-gray-300 text-white rounded-lg cursor-not-allowed shadow-lg"
+        >
           <Download className="w-5 h-5" />
           <span>تصدير التقرير الكامل</span>
         </button>
@@ -109,290 +118,170 @@ export function SupplyChainReports() {
         <div className="flex items-start gap-3">
           <FileText className="w-5 h-5 text-teal-600 flex-shrink-0 mt-0.5" />
           <div>
-            <p className="text-teal-900 font-medium mb-1">التقرير الشامل التلقائي</p>
+            <p className="text-teal-900 font-medium mb-1">ملخّص العمليات</p>
             <p className="text-teal-700 text-sm">
-              بعد اكتمال جميع عمليات النقل والمشتريات والدفعات، يقوم النظام تلقائياً بإنشاء تقرير شامل يلخص جميع الأنشطة: 
-              طلبات التجديد من الفروع، عمليات النقل الداخلي، أوامر الشراء، الاستلام، المدفوعات، ونتائج مراقبة الجودة. 
-              يتم مراجعة التقرير من قبل مدير الصيدلية لتقييم الكفاءة التشغيلية، ومن قبل مسؤول الامتثال للتحقق من مطابقة اللوائح.
+              يعرض هذا القسم ملخّصًا حيًّا للعمليات الجارية: الموردين، طلبات الشراء، أوامر
+              الشراء، وطلبات المستودع. ستتوفر المقاييس التفصيلية (الاتجاهات الشهرية،
+              الامتثال، زمن التسليم) عند إضافة خدمة التحليلات إلى الواجهة الخلفية.
             </p>
           </div>
         </div>
       </div>
 
-      {/* Filters */}
-      <div className="bg-white rounded-xl p-4 shadow-lg">
-        <div className="flex flex-col md:flex-row gap-4">
-          <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-700 mb-2">الفترة الزمنية</label>
-            <select
-              value={selectedPeriod}
-              onChange={(e) => setSelectedPeriod(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="week">آخر أسبوع</option>
-              <option value="month">آخر شهر</option>
-              <option value="quarter">آخر ربع سنة</option>
-              <option value="year">آخر سنة</option>
-            </select>
-          </div>
-          <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-700 mb-2">العقدة</label>
-            <select
-              value={selectedNode}
-              onChange={(e) => setSelectedNode(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="all">جميع العقد</option>
-              <option value="north">العقدة الشمالية</option>
-              <option value="east">العقدة الشرقية</option>
-              <option value="west">العقدة الغربية</option>
-              <option value="south">العقدة الجنوبية</option>
-            </select>
-          </div>
-          <div className="flex items-end">
-            <button className="w-full px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2">
-              <Filter className="w-5 h-5" />
-              <span>تطبيق الفلاتر</span>
-            </button>
-          </div>
+      {loading ? (
+        <div className="flex flex-col items-center justify-center py-16 text-gray-400">
+          <Loader2 className="w-10 h-10 animate-spin mb-3" />
+          <p className="text-lg">جاري التحميل...</p>
         </div>
-      </div>
-
-      {/* Summary KPIs */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-white rounded-2xl p-6 shadow-lg">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="p-3 bg-blue-100 rounded-xl">
-              <Package className="w-6 h-6 text-blue-600" />
-            </div>
-            <div>
-              <div className="text-sm text-gray-600">طلبات التجديد</div>
-              <div className="text-2xl font-bold text-gray-900">{summaryData.totalReplenishments}</div>
-            </div>
+      ) : error ? (
+        <div className="bg-white rounded-2xl shadow-lg p-10 text-center">
+          <AlertCircle className="w-10 h-10 text-red-500 mx-auto mb-3" />
+          <p className="text-lg font-medium text-gray-900">تعذّر تحميل التقارير</p>
+          <p className="text-sm text-gray-500 mt-1">{error}</p>
+        </div>
+      ) : snapshot ? (
+        <>
+          {/* KPI cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <SummaryCard
+              icon={<Package className="w-6 h-6 text-blue-600" />}
+              iconBg="bg-blue-100"
+              label="إجمالي الموردين"
+              value={snapshot.totalSuppliers.toString()}
+              hint={`${snapshot.activeSuppliers} نشط`}
+            />
+            <SummaryCard
+              icon={<FileText className="w-6 h-6 text-purple-600" />}
+              iconBg="bg-purple-100"
+              label="طلبات عروض الأسعار (RFQ)"
+              value={snapshot.totalRFQs.toString()}
+              hint={`${snapshot.activeRFQs} قيد المعالجة`}
+            />
+            <SummaryCard
+              icon={<CheckCircle className="w-6 h-6 text-green-600" />}
+              iconBg="bg-green-100"
+              label="أوامر الشراء"
+              value={snapshot.totalPurchaseOrders.toString()}
+              hint={`${Object.keys(snapshot.poStatusCounts).length} حالات مختلفة`}
+            />
+            <SummaryCard
+              icon={<DollarSign className="w-6 h-6 text-amber-600" />}
+              iconBg="bg-amber-100"
+              label="إجمالي قيمة أوامر الشراء"
+              value={`${snapshot.totalPOValue.toLocaleString()} ج.م`}
+            />
           </div>
-          <div className="text-xs text-gray-500">عمليات نقل داخلي: {summaryData.totalTransfers}</div>
-        </div>
 
-        <div className="bg-white rounded-2xl p-6 shadow-lg">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="p-3 bg-green-100 rounded-xl">
-              <DollarSign className="w-6 h-6 text-green-600" />
+          {/* PO status breakdown */}
+          <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
+            <div className="p-6 border-b border-gray-200">
+              <h3 className="text-gray-900">توزيع أوامر الشراء حسب الحالة</h3>
             </div>
-            <div>
-              <div className="text-sm text-gray-600">القيمة الإجمالية</div>
-              <div className="text-2xl font-bold text-gray-900">{(summaryData.totalValue / 1000000).toFixed(1)}M</div>
-            </div>
+            {Object.keys(snapshot.poStatusCounts).length === 0 ? (
+              <div className="p-10 text-center text-gray-400">
+                <Package className="w-12 h-12 mx-auto mb-2" />
+                <p>لا توجد أوامر شراء مسجّلة حتى الآن</p>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-6 py-3 text-right text-gray-700">الحالة</th>
+                      <th className="px-6 py-3 text-right text-gray-700">العدد</th>
+                      <th className="px-6 py-3 text-right text-gray-700">النسبة</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200">
+                    {Object.entries(snapshot.poStatusCounts).map(([status, count]) => {
+                      const pct =
+                        snapshot.totalPurchaseOrders === 0
+                          ? 0
+                          : (count / snapshot.totalPurchaseOrders) * 100;
+                      return (
+                        <tr key={status} className="hover:bg-gray-50 transition-colors">
+                          <td className="px-6 py-4 font-medium text-gray-900">{status}</td>
+                          <td className="px-6 py-4 text-gray-600">{count}</td>
+                          <td className="px-6 py-4">
+                            <div className="flex items-center gap-2">
+                              <div className="h-2 w-40 bg-gray-200 rounded-full overflow-hidden">
+                                <div
+                                  className="h-full bg-blue-500 rounded-full"
+                                  style={{ width: `${pct}%` }}
+                                />
+                              </div>
+                              <span className="text-sm text-gray-700 font-medium">
+                                {pct.toFixed(1)}%
+                              </span>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
-          <div className="text-xs text-gray-500">أوامر شراء: {summaryData.totalPurchaseOrders}</div>
-        </div>
 
-        <div className="bg-white rounded-2xl p-6 shadow-lg">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="p-3 bg-purple-100 rounded-xl">
-              <Clock className="w-6 h-6 text-purple-600" />
-            </div>
-            <div>
-              <div className="text-sm text-gray-600">متوسط وقت التسليم</div>
-              <div className="text-2xl font-bold text-gray-900">{summaryData.avgLeadTime} يوم</div>
-            </div>
-          </div>
-          <div className="text-xs text-gray-500">التسليم في الموعد: {summaryData.onTimeDelivery}%</div>
-        </div>
-
-        <div className="bg-white rounded-2xl p-6 shadow-lg">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="p-3 bg-yellow-100 rounded-xl">
-              <CheckCircle className="w-6 h-6 text-yellow-600" />
-            </div>
-            <div>
-              <div className="text-sm text-gray-600">قبول الجودة</div>
-              <div className="text-2xl font-bold text-gray-900">{summaryData.qualityAcceptance}%</div>
-            </div>
-          </div>
-          <div className="text-xs text-gray-500">معدل الإرجاع: {summaryData.returnRate}%</div>
-        </div>
-      </div>
-
-      {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Monthly Trends */}
-        <div className="lg:col-span-2 bg-white rounded-2xl p-6 shadow-lg">
-          <h3 className="text-gray-900 mb-4">الاتجاهات الشهرية</h3>
-          <ResponsiveContainer width="100%" height={300}>
-            <LineChart data={monthlyTrends}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-              <XAxis dataKey="month" stroke="#6b7280" />
-              <YAxis stroke="#6b7280" />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: '#fff',
-                  border: '1px solid #e5e7eb',
-                  borderRadius: '8px',
-                  direction: 'rtl'
-                }}
-              />
-              <Legend />
-              <Line type="monotone" dataKey="replenishments" stroke="#3b82f6" strokeWidth={2} name="طلبات التجديد" />
-              <Line type="monotone" dataKey="transfers" stroke="#8b5cf6" strokeWidth={2} name="عمليات النقل" />
-              <Line type="monotone" dataKey="orders" stroke="#10b981" strokeWidth={2} name="أوامر الشراء" />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-
-        {/* Category Breakdown */}
-        <div className="bg-white rounded-2xl p-6 shadow-lg">
-          <h3 className="text-gray-900 mb-4">توزيع الفئات</h3>
-          <ResponsiveContainer width="100%" height={300}>
-            <PieChart>
-              <Pie
-                data={categoryBreakdown}
-                cx="50%"
-                cy="50%"
-                outerRadius={80}
-                paddingAngle={2}
-                dataKey="value"
-              >
-                {categoryBreakdown.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.color} />
-                ))}
-              </Pie>
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: '#fff',
-                  border: '1px solid #e5e7eb',
-                  borderRadius: '8px',
-                  direction: 'rtl'
-                }}
-              />
-            </PieChart>
-          </ResponsiveContainer>
-          <div className="mt-4 space-y-2">
-            {categoryBreakdown.map((item, index) => (
-              <div key={index} className="flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }}></div>
-                  <span className="text-gray-600">{item.category}</span>
+          {/* Warehouse requests summary */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-white rounded-2xl p-6 shadow-lg">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="p-3 bg-yellow-100 rounded-xl">
+                  <Clock className="w-6 h-6 text-yellow-600" />
                 </div>
-                <span className="font-medium text-gray-900">{item.percentage}%</span>
+                <div>
+                  <div className="text-sm text-gray-600">طلبات المستودع المعلّقة</div>
+                  <div className="text-2xl font-bold text-gray-900">
+                    {snapshot.pendingWarehouseRequests}
+                  </div>
+                </div>
               </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Node Performance */}
-      <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
-        <div className="p-6 border-b border-gray-200">
-          <h3 className="text-gray-900">أداء العقد</h3>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-6 py-3 text-right text-gray-700">العقدة</th>
-                <th className="px-6 py-3 text-right text-gray-700">عدد الفروع</th>
-                <th className="px-6 py-3 text-right text-gray-700">طلبات التجديد</th>
-                <th className="px-6 py-3 text-right text-gray-700">عمليات النقل</th>
-                <th className="px-6 py-3 text-right text-gray-700">أوامر الشراء</th>
-                <th className="px-6 py-3 text-right text-gray-700">القيمة الإجمالية</th>
-                <th className="px-6 py-3 text-right text-gray-700">الكفاءة</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200">
-              {nodePerformance.map((node, index) => (
-                <tr key={index} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-6 py-4 font-medium text-gray-900">{node.node}</td>
-                  <td className="px-6 py-4 text-gray-600">{node.branches}</td>
-                  <td className="px-6 py-4 text-gray-600">{node.replenishments}</td>
-                  <td className="px-6 py-4 text-gray-600">{node.transfers}</td>
-                  <td className="px-6 py-4 text-gray-600">{node.purchaseOrders}</td>
-                  <td className="px-6 py-4 font-medium text-green-600">
-                    {node.totalValue.toLocaleString()} ج.م
-                  </td>
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-2">
-                      <div className="flex-1 max-w-[80px] h-2 bg-gray-200 rounded-full overflow-hidden">
-                        <div
-                          className={`h-full rounded-full ${
-                            node.efficiency >= 90 ? 'bg-green-500' :
-                            node.efficiency >= 80 ? 'bg-blue-500' : 'bg-yellow-500'
-                          }`}
-                          style={{ width: `${node.efficiency}%` }}
-                        ></div>
-                      </div>
-                      <span className="text-sm font-medium text-gray-900">{node.efficiency}%</span>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Compliance Metrics */}
-      <div className="bg-white rounded-2xl p-6 shadow-lg">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-gray-900">مقاييس الامتثال والجودة</h3>
-          <span className="text-sm text-gray-600">مراجعة مسؤول الامتثال</span>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-          {complianceMetrics.map((metric, index) => (
-            <div key={index} className="bg-gray-50 rounded-xl p-4">
-              <div className="text-sm text-gray-600 mb-2">{metric.metric}</div>
-              <div className="flex items-end gap-2 mb-2">
-                <div className="text-3xl font-bold text-gray-900">{metric.score}</div>
-                <div className="text-sm text-gray-500 mb-1">%</div>
-              </div>
-              <span className={`inline-flex px-2 py-1 rounded-full text-xs ${getStatusColor(metric.status)}`}>
-                {metric.status === 'excellent' ? 'ممتاز' :
-                 metric.status === 'good' ? 'جيد جداً' :
-                 metric.status === 'fair' ? 'جيد' : 'يحتاج تحسين'}
-              </span>
+              <p className="text-sm text-gray-600">
+                من أصل {snapshot.totalWarehouseRequests} طلب مستودع إجمالاً.
+              </p>
             </div>
-          ))}
-        </div>
-      </div>
 
-      {/* Export Options */}
-      <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-6 border border-blue-200">
-        <h3 className="text-gray-900 mb-4">خيارات التصدير</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <button className="flex items-center justify-center gap-2 px-4 py-3 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
-            <FileText className="w-5 h-5 text-blue-600" />
-            <span className="text-gray-900">تقرير PDF مفصل</span>
-          </button>
-          <button className="flex items-center justify-center gap-2 px-4 py-3 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
-            <Download className="w-5 h-5 text-green-600" />
-            <span className="text-gray-900">جدول Excel</span>
-          </button>
-          <button className="flex items-center justify-center gap-2 px-4 py-3 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
-            <TrendingUp className="w-5 h-5 text-purple-600" />
-            <span className="text-gray-900">تقرير تحليلي</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Approval Section */}
-      <div className="bg-white rounded-xl p-6 shadow-lg border-2 border-green-200">
-        <div className="flex items-start justify-between">
-          <div>
-            <h3 className="text-gray-900 mb-2">الموافقة والمراجعة</h3>
-            <p className="text-gray-600 mb-4">
-              بعد مراجعة التقرير الشامل، يمكن للمسؤولين الموافقة على خطط المشتريات المستقبلية والتأكد من الامتثال للوائح.
-            </p>
-            <div className="flex gap-3">
-              <button className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
-                الموافقة على التقرير - مدير الصيدلية
-              </button>
-              <button className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-                تأكيد الامتثال - مسؤول الامتثال
-              </button>
+            <div className="bg-gray-50 border border-gray-200 rounded-2xl p-6 text-center flex flex-col items-center justify-center">
+              <Info className="w-8 h-8 text-gray-400 mb-2" />
+              <p className="text-gray-700 font-medium mb-1">
+                الاتجاهات الشهرية قريبًا
+              </p>
+              <p className="text-sm text-gray-500">
+                سيتم عرض الرسوم البيانية الزمنية عند إضافة خدمة التحليلات.
+              </p>
             </div>
           </div>
-          <CheckCircle className="w-12 h-12 text-green-600" />
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+function SummaryCard({
+  icon,
+  iconBg,
+  label,
+  value,
+  hint,
+}: {
+  icon: React.ReactNode;
+  iconBg: string;
+  label: string;
+  value: string;
+  hint?: string;
+}) {
+  return (
+    <div className="bg-white rounded-2xl p-6 shadow-lg">
+      <div className="flex items-center gap-3 mb-3">
+        <div className={`p-3 rounded-xl ${iconBg}`}>{icon}</div>
+        <div>
+          <div className="text-sm text-gray-600">{label}</div>
+          <div className="text-2xl font-bold text-gray-900">{value}</div>
         </div>
       </div>
+      {hint && <p className="text-xs text-gray-500">{hint}</p>}
     </div>
   );
 }
