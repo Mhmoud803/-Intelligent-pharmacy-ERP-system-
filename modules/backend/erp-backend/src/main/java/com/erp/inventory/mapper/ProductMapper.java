@@ -1,5 +1,6 @@
 package com.erp.inventory.mapper;
 
+import com.erp.inventory.dto.AtcCodeDto;
 import com.erp.inventory.dto.CategorySummaryDto;
 import com.erp.inventory.dto.ProductDto;
 import com.erp.inventory.dto.ProductIngredientDto;
@@ -22,6 +23,9 @@ public class ProductMapper {
                 .toList();
         Integer muId = entity.getMeasurementUnit() != null ? entity.getMeasurementUnit().getId() : null;
         String muName = entity.getMeasurementUnit() != null ? entity.getMeasurementUnit().getName() : null;
+        AtcCodeDto atcCodeDto = entity.getAtcCode() != null ? 
+                new AtcCodeDto(entity.getAtcCode().getId(), entity.getAtcCode().getCode(), entity.getAtcCode().getName(), entity.getAtcCode().getDescription()) 
+                : null;
         return new ProductDto(
                 entity.getId(),
                 entity.getName(),
@@ -39,6 +43,7 @@ public class ProductMapper {
                 entity.getReorderQuantity(),
                 entity.getPreferredSupplierId(),
                 null, // preferredSupplierName: resolve via supplier service if needed
+                atcCodeDto,
                 categories,
                 ingredients
         );

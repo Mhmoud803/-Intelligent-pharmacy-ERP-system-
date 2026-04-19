@@ -65,6 +65,10 @@ public class Product {
     @JoinColumn(name = "measurement_unit_id")
     private MeasurementUnit measurementUnit;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "atc_id")
+    private AtcCode atcCode;
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
         name = "product_category",
