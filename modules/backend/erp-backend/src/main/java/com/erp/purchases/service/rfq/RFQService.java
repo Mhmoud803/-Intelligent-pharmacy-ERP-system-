@@ -1,10 +1,12 @@
 package com.erp.purchases.service.rfq;
 
-import com.erp.inventory.entity.Product;
 import com.erp.inventory.repository.ProductRepository;
 import com.erp.purchases.dto.rfq.*;
+import com.erp.purchases.dto.supplier.SupplierRecommendationConstraintsDTO;
+import com.erp.purchases.dto.supplier.SupplierRecommendationQuoteDTO;
+import com.erp.purchases.dto.supplier.SupplierRecommendationRequestDTO;
+import com.erp.purchases.dto.supplier.SupplierRecommendationResponseDTO;
 import com.erp.purchases.entity.*;
-import com.erp.purchases.enums.PurchaseOrderStatus;
 import com.erp.purchases.exception.BusinessException;
 import com.erp.purchases.exception.ResourceNotFoundException;
 import com.erp.purchases.repository.RFQRepository;
@@ -13,6 +15,7 @@ import com.erp.purchases.repository.RFQQuotationRepository;
 import com.erp.purchases.repository.SupplierRepository;
 import com.erp.purchases.repository.PurchaseOrderRepository;
 import com.erp.purchases.repository.PurchaseOrderItemRepository;
+import com.erp.purchases.service.supplier.SupplierAnalyticsService;
 import com.erp.shared.entity.Supplier;
 import com.erp.shared.enums.RFQStatus;
 import lombok.RequiredArgsConstructor;
@@ -22,8 +25,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -42,6 +50,7 @@ public class RFQService {
     private final SupplierRepository supplierRepository;
     private final PurchaseOrderRepository purchaseOrderRepository;
     private final PurchaseOrderItemRepository purchaseOrderItemRepository;
+    private final SupplierAnalyticsService supplierAnalyticsService;
     
     // Arabic status mapping
     private static final Map<String, String> STATUS_ARABIC = Map.of(
@@ -248,6 +257,430 @@ public class RFQService {
         return dto;
     }
 
+    @Transactional(readOnly = true)
+    public SupplierRecommendationResponseDTO recommendSuppliersForRFQ(Long rfqId, RFQRecommendationRequestDTO options) {
+        RFQ rfq = rfqRepository.findById(rfqId)
+                .orElseThrow(() -> new ResourceNotFoundException("RFQ not found with id: " + rfqId));
+
+        List<RFQItem> rfqItems = rfqItemRepository.findByRfq_RfqId(rfq.getRfqId());
+        if (rfqItems.isEmpty()) {
+            throw new BusinessException("لا يمكن توليد توصية بدون أصناف RFQ");
+        }
+
+        Map<String, Double> demands = rfqItems.stream()
+                .filter(item -> item.getProductId() != null && item.getQty() != null && item.getQty() > 0)
+                .collect(Collectors.groupingBy(
+                        item -> String.valueOf(item.getProductId()),
+                        Collectors.summingDouble(item -> item.getQty().doubleValue())
+                ));
+
+        if (demands.isEmpty()) {
+            throw new BusinessException("بيانات أصناف RFQ غير صالحة للتوصية");
+        }
+
+        List<RFQQuotation> quotations = rfqQuotationRepository.findByRfq_RfqId(rfqId);
+        if (quotations.isEmpty()) {
+            throw new BusinessException("لا توجد عروض موردين بعد. ارفع عروض الأسعار أولاً");
+        }
+
+        Map<String, String> productNameToId = new HashMap<>();
+        for (RFQItem item : rfqItems) {
+            if (item.getProductId() == null) {
+                continue;
+            }
+            productRepository.findById(item.getProductId()).ifPresent(product -> {
+                if (product.getName() != null && !product.getName().isBlank()) {
+                    productNameToId.put(normalizeName(product.getName()), String.valueOf(item.getProductId()));
+                }
+            });
+        }
+
+        List<SupplierRecommendationQuoteDTO> quotes = new ArrayList<>();
+        List<String> candidateSupplierIds = new ArrayList<>();
+        for (RFQQuotation quotation : quotations) {
+            if (quotation.getItems() == null || quotation.getItems().isEmpty()) {
+                continue;
+            }
+            String supplierName = quotation.getSupplierName();
+            if (supplierName == null || supplierName.isBlank()) {
+                continue;
+            }
+
+            String supplierId = resolveSupplierId(quotation);
+            String safeSupplierId = (supplierId == null || supplierId.isBlank()) ? supplierName.trim() : supplierId;
+            candidateSupplierIds.add(safeSupplierId);
+
+            for (RFQQuotationItem item : quotation.getItems()) {
+                if (item.getUnitPrice() == null || item.getUnitPrice().compareTo(BigDecimal.ZERO) <= 0) {
+                    continue;
+                }
+
+                String resolvedProductId = resolveProductId(item, demands, productNameToId);
+                if (resolvedProductId == null || !demands.containsKey(resolvedProductId)) {
+                    continue;
+                }
+
+                quotes.add(new SupplierRecommendationQuoteDTO(
+                        safeSupplierId,
+                        supplierName,
+                        resolvedProductId,
+                        item.getUnitPrice().doubleValue()
+                ));
+            }
+        }
+
+        if (!candidateSupplierIds.isEmpty()) {
+            addFallbackQuotesForMissingCoverage(quotes, candidateSupplierIds, demands);
+        }
+        addSystemSupplierFallbackQuotes(quotes, demands);
+
+        if (quotes.isEmpty()) {
+            throw new BusinessException("لا توجد عروض موردين صالحة للتوصية بعد. تأكد من رفع عرض سعر يحتوي بنود وأسعار، أو أكّد البيانات يدوياً");
+        }
+
+        SupplierRecommendationRequestDTO request = new SupplierRecommendationRequestDTO();
+        request.setDemands(demands);
+        request.setQuotes(quotes);
+
+        if (options != null) {
+            request.setTopNSuppliersFromRanking(options.getTopNSuppliersFromRanking());
+            request.setObjective(options.getObjective());
+            request.setCostWeight(options.getCostWeight());
+            request.setPerformanceWeight(options.getPerformanceWeight());
+
+            SupplierRecommendationConstraintsDTO constraints = new SupplierRecommendationConstraintsDTO();
+            boolean hasConstraints = false;
+
+            if (options.getMinSuppliers() != null) {
+                constraints.setMinSuppliers(options.getMinSuppliers());
+                hasConstraints = true;
+            }
+            if (options.getMaxSuppliers() != null) {
+                constraints.setMaxSuppliers(options.getMaxSuppliers());
+                hasConstraints = true;
+            }
+            if (options.getMaxSuppliersPerProduct() != null) {
+                constraints.setMaxSuppliersPerProduct(options.getMaxSuppliersPerProduct());
+                hasConstraints = true;
+            }
+            if (options.getMinOrderQty() != null) {
+                constraints.setMinOrderQty(options.getMinOrderQty());
+                hasConstraints = true;
+            }
+
+            if (hasConstraints) {
+                request.setConstraints(constraints);
+            }
+        }
+
+        try {
+            SupplierRecommendationResponseDTO aiResponse = supplierAnalyticsService.recommendSuppliers(request);
+            // FastAPI already sets aiMode="ai"; defend against older/refreshed clients.
+            if (aiResponse != null && (aiResponse.getAiMode() == null || aiResponse.getAiMode().isBlank())) {
+                aiResponse.setAiMode("ai");
+            }
+            return aiResponse;
+        } catch (RuntimeException ex) {
+            String message = ex.getMessage() != null ? ex.getMessage() : "";
+            if (message.contains("HTTP 422")) {
+                logger.warn("AI recommendation returned 422 for RFQ {}: {}. Falling back to local heuristic recommendation.",
+                        rfqId, message);
+                return buildLocalFallbackRecommendation(request);
+            }
+            if (message.contains("Cannot reach AI recommendation service")) {
+                logger.warn("AI recommendation service unreachable for RFQ {}: {}. Falling back to local heuristic recommendation.",
+                        rfqId, message);
+                return buildLocalFallbackRecommendation(request);
+            }
+            throw ex;
+        }
+    }
+
+    /**
+     * Load the (supplierId → ccScore) and (name → ccScore) maps from the AI analytics
+     * endpoint. Never throws: if the AI is unreachable we just return empty maps, and
+     * the caller falls back to a neutral default.
+     *
+     * Key 0 of the returned array = by supplierId, key 1 = by supplier name.
+     */
+    @SuppressWarnings("unchecked")
+    private Map<String, Double>[] fetchCcScoreMaps() {
+        Map<String, Double> byId = new HashMap<>();
+        Map<String, Double> byName = new HashMap<>();
+        try {
+            com.erp.purchases.dto.supplier.SupplierAnalyticsResponseDTO analytics =
+                    supplierAnalyticsService.getSupplierAnalytics();
+            if (analytics != null && analytics.getSuppliers() != null) {
+                for (com.erp.purchases.dto.supplier.SupplierRankingItemDTO item : analytics.getSuppliers()) {
+                    if (item == null || item.getCcScore() == null) continue;
+                    if (item.getSupplierId() != null) byId.put(item.getSupplierId(), item.getCcScore());
+                    if (item.getName() != null)       byName.put(item.getName(), item.getCcScore());
+                }
+            }
+        } catch (Exception ex) {
+            logger.warn("Could not fetch analytics ccScores for fallback (will use neutral 0.5): {}", ex.getMessage());
+        }
+        return new Map[]{ byId, byName };
+    }
+
+    private SupplierRecommendationResponseDTO buildLocalFallbackRecommendation(SupplierRecommendationRequestDTO request) {
+        Map<String, List<SupplierRecommendationQuoteDTO>> quotesByProduct = new LinkedHashMap<>();
+        for (SupplierRecommendationQuoteDTO quote : request.getQuotes()) {
+            if (quote.getProductId() == null || quote.getSupplierId() == null || quote.getUnitPrice() == null || quote.getUnitPrice() <= 0) {
+                continue;
+            }
+            quotesByProduct.computeIfAbsent(quote.getProductId(), key -> new ArrayList<>()).add(quote);
+        }
+
+        // Enrich with real AI analytics ccScores when available; fall back to a neutral
+        // 0.5 (meaning "no evidence") so that the UI never shows a misleading 0.0.
+        Map<String, Double>[] ccMaps = fetchCcScoreMaps();
+        Map<String, Double> ccById   = ccMaps[0];
+        Map<String, Double> ccByName = ccMaps[1];
+        final double NEUTRAL_CC = 0.5;
+
+        List<com.erp.purchases.dto.supplier.SupplierRecommendationAllocationDTO> allocations = new ArrayList<>();
+        Map<String, com.erp.purchases.dto.supplier.SupplierRecommendationSupplierDTO> suppliersMap = new LinkedHashMap<>();
+
+        double totalCost = 0.0;
+        double weightedPerfSum = 0.0;
+        double totalQty = 0.0;
+
+        for (Map.Entry<String, Double> demandEntry : request.getDemands().entrySet()) {
+            String productId = demandEntry.getKey();
+            Double qty = demandEntry.getValue();
+            if (qty == null || qty <= 0) {
+                continue;
+            }
+
+            List<SupplierRecommendationQuoteDTO> productQuotes = quotesByProduct.getOrDefault(productId, List.of());
+            SupplierRecommendationQuoteDTO bestQuote = productQuotes.stream()
+                    .min(Comparator.comparing(SupplierRecommendationQuoteDTO::getUnitPrice))
+                    .orElse(null);
+
+            if (bestQuote == null) {
+                continue;
+            }
+
+            double cost = qty * bestQuote.getUnitPrice();
+            totalCost += cost;
+
+            double ccScore = ccById.getOrDefault(bestQuote.getSupplierId(),
+                             ccByName.getOrDefault(bestQuote.getSupplierName(), NEUTRAL_CC));
+            weightedPerfSum += ccScore * qty;
+            totalQty += qty;
+
+            com.erp.purchases.dto.supplier.SupplierRecommendationAllocationDTO allocation =
+                    new com.erp.purchases.dto.supplier.SupplierRecommendationAllocationDTO();
+            allocation.setProductId(productId);
+            allocation.setSupplier(bestQuote.getSupplierName() != null ? bestQuote.getSupplierName() : bestQuote.getSupplierId());
+            allocation.setQuantity(qty);
+            allocation.setUnitPrice(bestQuote.getUnitPrice());
+            allocation.setCost(cost);
+            allocation.setPerformanceScore(ccScore);
+            allocations.add(allocation);
+
+            final double finalCc = ccScore;
+            suppliersMap.computeIfAbsent(bestQuote.getSupplierId(), ignored -> {
+                com.erp.purchases.dto.supplier.SupplierRecommendationSupplierDTO supplier =
+                        new com.erp.purchases.dto.supplier.SupplierRecommendationSupplierDTO();
+                supplier.setSupplierId(bestQuote.getSupplierId());
+                supplier.setName(bestQuote.getSupplierName() != null ? bestQuote.getSupplierName() : bestQuote.getSupplierId());
+                supplier.setCcScore(Math.round(finalCc * 10000.0) / 10000.0);
+                // 1..5 star scale, matching how the AI derives rating from ccScore.
+                supplier.setRating(Math.round((1.0 + 4.0 * finalCc) * 100.0) / 100.0);
+                return supplier;
+            });
+        }
+
+        if (allocations.isEmpty()) {
+            throw new BusinessException("لا يمكن توليد توصية لهذه البيانات. تحقق من اكتمال عروض الأسعار والقيود المختارة");
+        }
+
+        double avgPerf = (totalQty > 0.0) ? (weightedPerfSum / totalQty) : 0.0;
+
+        com.erp.purchases.dto.supplier.SupplierRecommendationSummaryDTO summary =
+                new com.erp.purchases.dto.supplier.SupplierRecommendationSummaryDTO();
+        summary.setTotalCost(totalCost);
+        summary.setAvgPerformanceScore(Math.round(avgPerf * 10000.0) / 10000.0);
+        summary.setUsedSuppliersCount(new LinkedHashSet<>(suppliersMap.keySet()).size());
+
+        SupplierRecommendationResponseDTO response = new SupplierRecommendationResponseDTO();
+        response.setStatus("success");
+        response.setAiMode("fallback-heuristic");
+        response.setGeneratedAt(LocalDateTime.now().toString());
+        response.setObjective(request.getObjective() != null ? request.getObjective() : "cost");
+        response.setConstraints(request.getConstraints());
+        response.setSummary(summary);
+        response.setRecommendedSuppliers(new ArrayList<>(suppliersMap.values()));
+        response.setAllocations(allocations);
+        return response;
+    }
+
+    private String resolveSupplierId(RFQQuotation quotation) {
+        if (quotation.getSupplierId() != null) {
+            return String.valueOf(quotation.getSupplierId());
+        }
+
+        if (quotation.getSupplierName() == null || quotation.getSupplierName().isBlank()) {
+            return null;
+        }
+
+        Optional<Supplier> byName = supplierRepository.findBySupplierNameIgnoreCase(quotation.getSupplierName().trim());
+        return byName.map(supplier -> String.valueOf(supplier.getSupplierId())).orElse(null);
+    }
+
+    private String resolveProductId(RFQQuotationItem item,
+                                    Map<String, Double> demands,
+                                    Map<String, String> productNameToId) {
+        if (item.getProductId() != null) {
+            String productId = String.valueOf(item.getProductId());
+            if (demands.containsKey(productId)) {
+                return productId;
+            }
+        }
+
+        if (item.getProductName() == null || item.getProductName().isBlank()) {
+            return null;
+        }
+
+        return productNameToId.get(normalizeName(item.getProductName()));
+    }
+
+    private String normalizeName(String value) {
+        return value == null ? "" : value.trim().replaceAll("\\s+", " ").toLowerCase();
+    }
+
+    private void addFallbackQuotesForMissingCoverage(List<SupplierRecommendationQuoteDTO> quotes,
+                                                     List<String> supplierIds,
+                                                     Map<String, Double> demands) {
+        Map<String, String> supplierDisplayName = new HashMap<>();
+        for (SupplierRecommendationQuoteDTO quote : quotes) {
+            if (quote.getSupplierId() != null && quote.getSupplierName() != null && !quote.getSupplierName().isBlank()) {
+                supplierDisplayName.putIfAbsent(quote.getSupplierId(), quote.getSupplierName());
+            }
+        }
+
+        Map<String, Boolean> existing = new HashMap<>();
+        for (SupplierRecommendationQuoteDTO quote : quotes) {
+            if (quote.getSupplierId() != null && quote.getProductId() != null) {
+                existing.put(quote.getSupplierId() + "::" + quote.getProductId(), Boolean.TRUE);
+            }
+        }
+
+        int added = 0;
+        for (String supplierId : supplierIds.stream().distinct().toList()) {
+            for (String productId : demands.keySet()) {
+                String key = supplierId + "::" + productId;
+                if (existing.containsKey(key)) {
+                    continue;
+                }
+
+                BigDecimal fallbackPrice = resolveFallbackUnitPrice(productId);
+                if (fallbackPrice.compareTo(BigDecimal.ZERO) <= 0) {
+                    continue;
+                }
+
+                quotes.add(new SupplierRecommendationQuoteDTO(
+                        supplierId,
+                        supplierDisplayName.getOrDefault(supplierId, supplierId),
+                        productId,
+                        fallbackPrice.doubleValue()
+                ));
+                existing.put(key, Boolean.TRUE);
+                added++;
+            }
+        }
+
+        if (added > 0) {
+            logger.warn("Added {} fallback quote rows to ensure recommendation coverage for all demanded products", added);
+        }
+    }
+
+    private BigDecimal resolveFallbackUnitPrice(String productId) {
+        try {
+            Integer productPk = Integer.valueOf(productId);
+            return productRepository.findById(productPk)
+                    .map(product -> {
+                        BigDecimal cost = toBigDecimal(product.getCost());
+                        if (cost.compareTo(BigDecimal.ZERO) > 0) {
+                            return cost;
+                        }
+                        BigDecimal sellingPrice = toBigDecimal(product.getSellingPrice());
+                        if (sellingPrice.compareTo(BigDecimal.ZERO) > 0) {
+                            return sellingPrice;
+                        }
+                        return BigDecimal.ONE;
+                    })
+                    .orElse(BigDecimal.ONE);
+        } catch (NumberFormatException ignored) {
+            return BigDecimal.ONE;
+        }
+    }
+
+    private void addSystemSupplierFallbackQuotes(List<SupplierRecommendationQuoteDTO> quotes,
+                                                 Map<String, Double> demands) {
+        Map<String, Boolean> existing = new HashMap<>();
+        for (SupplierRecommendationQuoteDTO quote : quotes) {
+            if (quote.getSupplierId() != null && quote.getProductId() != null) {
+                existing.put(quote.getSupplierId() + "::" + quote.getProductId(), Boolean.TRUE);
+            }
+        }
+
+        int added = 0;
+        List<Supplier> suppliers = supplierRepository.findAll();
+        for (Supplier supplier : suppliers) {
+            if (supplier.getSupplierId() == null || supplier.getSupplierName() == null || supplier.getSupplierName().isBlank()) {
+                continue;
+            }
+
+            String supplierId = String.valueOf(supplier.getSupplierId());
+            String supplierName = supplier.getSupplierName().trim();
+
+            for (String productId : demands.keySet()) {
+                String key = supplierId + "::" + productId;
+                if (existing.containsKey(key)) {
+                    continue;
+                }
+
+                BigDecimal fallbackPrice = resolveFallbackUnitPrice(productId);
+                if (fallbackPrice.compareTo(BigDecimal.ZERO) <= 0) {
+                    continue;
+                }
+
+                quotes.add(new SupplierRecommendationQuoteDTO(
+                        supplierId,
+                        supplierName,
+                        productId,
+                        fallbackPrice.doubleValue()
+                ));
+                existing.put(key, Boolean.TRUE);
+                added++;
+            }
+        }
+
+        if (added > 0) {
+            logger.warn("Added {} system-supplier fallback quote rows for recommendation robustness", added);
+        }
+    }
+
+    private BigDecimal toBigDecimal(Object value) {
+        if (value == null) {
+            return BigDecimal.ZERO;
+        }
+        if (value instanceof BigDecimal decimal) {
+            return decimal;
+        }
+        if (value instanceof Number number) {
+            return BigDecimal.valueOf(number.doubleValue());
+        }
+        try {
+            return new BigDecimal(value.toString());
+        } catch (Exception ex) {
+            return BigDecimal.ZERO;
+        }
+    }
+
     private RFQDTO mapToDTO(RFQ rfq) {
         RFQDTO dto = new RFQDTO();
         dto.setRfqId(rfq.getRfqId());
@@ -266,7 +699,7 @@ public class RFQService {
         // Load supplier responses (quotations)
         List<RFQQuotation> quotations = rfqQuotationRepository.findByRfq_RfqId(rfq.getRfqId());
         dto.setResponsesReceived(quotations.size());
-        dto.setSuppliersInvited(5); // Default value; could be tracked in rfq_supplier table
+        dto.setSuppliersInvited(null);
         
         // Determine if can convert to PO
         boolean hasValidResponse = !quotations.isEmpty();

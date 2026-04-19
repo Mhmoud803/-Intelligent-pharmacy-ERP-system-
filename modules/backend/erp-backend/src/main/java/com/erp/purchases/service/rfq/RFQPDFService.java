@@ -1,6 +1,7 @@
 package com.erp.purchases.service.rfq;
 
 import com.erp.purchases.dto.rfq.ExtractedRFQDTO;
+import com.erp.purchases.dto.rfq.ExtractedRFQItemDTO;
 import com.erp.purchases.entity.RFQ;
 import com.erp.purchases.entity.RFQItem;
 import com.erp.purchases.entity.RFQQuotation;
@@ -21,10 +22,15 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.security.MessageDigest;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -37,7 +43,8 @@ public class RFQPDFService {
     private static final Logger logger = LoggerFactory.getLogger(RFQPDFService.class);
     
     // Track processing status to prevent duplicate submissions
-    private final Map<String, ProcessingStatus> processingStatus = new ConcurrentHashMap<>();
+    private final Map<String, Instant> processingStatus = new ConcurrentHashMap<>();
+    private static final Duration PROCESSING_STALE_TIMEOUT = Duration.ofMinutes(2);
 
     private final RFQRepository rfqRepository;
     private final RFQQuotationRepository quotationRepository;
@@ -45,10 +52,6 @@ public class RFQPDFService {
     private final PDFExtractionService pdfExtractionService;
     private final LLaMAService llamaService;
     
-    private enum ProcessingStatus {
-        IN_PROGRESS, COMPLETED, FAILED
-    }
-
     /**
      * Extracts RFQ data from uploaded PDF with idempotency protection
      *
@@ -58,22 +61,28 @@ public class RFQPDFService {
      */
     @Transactional(readOnly = true)
     public ExtractedRFQDTO extractFromPDF(Long rfqId, MultipartFile file) {
+        Objects.requireNonNull(rfqId, "rfqId must not be null");
+
         // Generate idempotency key based on RFQ ID and file hash
         String idempotencyKey = generateIdempotencyKey(rfqId, file);
         
-        // Check if already processing
-        ProcessingStatus status = processingStatus.get(idempotencyKey);
-        if (status == ProcessingStatus.IN_PROGRESS) {
-            throw new IllegalStateException("هذا الملف قيد المعالجة بالفعل - This file is already being processed");
+        // Check if already processing, but allow recovery from stale locks
+        Instant existing = processingStatus.putIfAbsent(idempotencyKey, Instant.now());
+        if (existing != null) {
+            Duration runningFor = Duration.between(existing, Instant.now());
+            if (runningFor.compareTo(PROCESSING_STALE_TIMEOUT) < 0) {
+                throw new IllegalStateException("هذا الملف قيد المعالجة بالفعل - This file is already being processed");
+            }
+
+            logger.warn("Detected stale PDF processing lock for key {} (age: {}s). Replacing stale lock.",
+                    idempotencyKey, runningFor.getSeconds());
+            processingStatus.put(idempotencyKey, Instant.now());
         }
         
-        // Mark as in progress
-        processingStatus.put(idempotencyKey, ProcessingStatus.IN_PROGRESS);
-        
-        try {
-        // Validate RFQ exists
         RFQ rfq = rfqRepository.findById(rfqId)
-                .orElseThrow(() -> new ResourceNotFoundException("RFQ not found with id: " + rfqId));
+            .orElseThrow(() -> new ResourceNotFoundException("RFQ not found with id: " + rfqId));
+
+        try {
 
             // Step 1: Extract text from PDF
             logger.info("Extracting text from PDF for RFQ {} (file: {}, size: {} bytes)", 
@@ -99,19 +108,74 @@ public class RFQPDFService {
             // extractedData.setRawExtractedText(extractedText.substring(0, Math.min(1000, extractedText.length())));
             // extractedData.setRawAIResponse(llamaService.getLastRawResponse());
             
-            // Mark as completed
-            processingStatus.put(idempotencyKey, ProcessingStatus.COMPLETED);
-            
             logger.info("Successfully extracted RFQ data for RFQ {}: supplier={}, items={}", 
                     rfqId, extractedData.getSupplierName(), extractedData.getItems().size());
             return extractedData;
             
+        } catch (ResourceNotFoundException e) {
+            throw e;
         } catch (Exception e) {
-            // Mark as failed and allow retry
-            processingStatus.put(idempotencyKey, ProcessingStatus.FAILED);
             logger.error("Error extracting RFQ data from PDF for RFQ {}: {}", rfqId, e.getMessage());
-            throw new RuntimeException("Failed to extract RFQ data from PDF: " + e.getMessage(), e);
+            return buildFallbackExtraction(rfq, file, e.getMessage());
+        } finally {
+            processingStatus.remove(idempotencyKey);
         }
+    }
+
+    private ExtractedRFQDTO buildFallbackExtraction(RFQ rfq, MultipartFile file, String failureReason) {
+        ExtractedRFQDTO fallback = new ExtractedRFQDTO();
+        fallback.setSupplierName("Unknown Supplier");
+        fallback.setQuotationDate(LocalDate.now());
+        fallback.setCurrency(null);
+        fallback.setSubtotal(BigDecimal.ZERO);
+        fallback.setTax(BigDecimal.ZERO);
+        fallback.setGrandTotal(BigDecimal.ZERO);
+        fallback.setDeliveryLeadTimeDays(null);
+        fallback.setExtractedAt(LocalDateTime.now());
+        fallback.setPdfFileName(file.getOriginalFilename());
+        fallback.setPdfFileSize(file.getSize());
+        fallback.setExtractionStatus("PARTIAL_FALLBACK");
+
+        List<ExtractedRFQItemDTO> items = rfq.getItems() == null
+                ? List.of()
+                : rfq.getItems().stream()
+                .map(this::toFallbackItem)
+                .toList();
+
+        if (items.isEmpty()) {
+            ExtractedRFQItemDTO unknownItem = new ExtractedRFQItemDTO();
+            unknownItem.setProductName("Unknown Product");
+            unknownItem.setQuantity(1);
+            unknownItem.setUnitPrice(BigDecimal.ZERO);
+            unknownItem.setTotalPrice(BigDecimal.ZERO);
+            items = List.of(unknownItem);
+        }
+
+        fallback.setItems(items);
+        fallback.setValidationNotes(
+                "⚠️ تم إرجاع نتيجة احتياطية بسبب فشل الاستخراج بالذكاء الاصطناعي - " +
+                "Fallback response returned because AI extraction failed: " + failureReason
+        );
+
+        logger.warn("Returning fallback extraction for RFQ {} due to AI/PDF extraction failure: {}",
+                rfq.getRfqId(), failureReason);
+        return fallback;
+    }
+
+    private ExtractedRFQItemDTO toFallbackItem(RFQItem rfqItem) {
+        ExtractedRFQItemDTO fallbackItem = new ExtractedRFQItemDTO();
+        String productName = "Unknown Product";
+        if (rfqItem.getProductId() != null) {
+            productName = "Product #" + rfqItem.getProductId();
+        }
+
+        Integer quantity = rfqItem.getQty() != null && rfqItem.getQty() > 0 ? rfqItem.getQty() : 1;
+
+        fallbackItem.setProductName(productName);
+        fallbackItem.setQuantity(quantity);
+        fallbackItem.setUnitPrice(BigDecimal.ZERO);
+        fallbackItem.setTotalPrice(BigDecimal.ZERO);
+        return fallbackItem;
     }
     
     /**
@@ -147,6 +211,8 @@ public class RFQPDFService {
      */
     @Transactional
     public RFQQuotation confirmAndSave(Long rfqId, ExtractedRFQDTO extractedData) {
+        Objects.requireNonNull(rfqId, "rfqId must not be null");
+
         // Validate RFQ exists
         RFQ rfq = rfqRepository.findById(rfqId)
                 .orElseThrow(() -> new ResourceNotFoundException("RFQ not found with id: " + rfqId));

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { FileText, TrendingDown, Star, Clock, CheckCircle, Send, Filter, Plus, X, Loader2, AlertCircle, User, Calendar, Package, Trash2, Upload, ChevronDown, ChevronUp, DollarSign, Truck, FileCheck, FileX } from 'lucide-react';
-import { rfqAPI, RFQ, SupplierResponse } from '../services/api';
+import { FileText, CheckCircle, Send, Plus, X, Loader2, AlertCircle, Package, Upload, ChevronDown, ChevronUp, Truck, FileCheck, FileX, Brain, Sparkles } from 'lucide-react';
+import { rfqAPI, RFQ, RFQRecommendationResponse } from '../services/api';
 import { toast } from 'sonner';
 import { RFQPDFUploadModal } from './RFQPDFUploadModal';
 
@@ -14,6 +14,9 @@ export function PriceQuotations() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [uploadingRFQId, setUploadingRFQId] = useState<number | null>(null);
+  const [recommendingRFQId, setRecommendingRFQId] = useState<number | null>(null);
+  const [recommendations, setRecommendations] = useState<Record<number, RFQRecommendationResponse>>({});
+  const [recommendationErrors, setRecommendationErrors] = useState<Record<number, string>>({});
   const [newRFQ, setNewRFQ] = useState({
     userId: 1, // Default user ID
     supplierId: undefined as number | undefined,
@@ -125,25 +128,40 @@ export function PriceQuotations() {
     setNewRFQ({ ...newRFQ, items: newItems });
   };
 
-  const handleAddItem = async (rfqId: number, item: { productId: number; qty: number; unitPrice?: number }) => {
-    try {
-      await rfqAPI.addItem(rfqId, item);
-      toast.success("Item added to RFQ");
-      fetchRFQs();
-    } catch (err: any) {
-      toast.error(err?.error || "Failed to add item");
-      console.error("Error adding item:", err);
-    }
-  };
-
   const handleConvertToPO = async (rfqId: number) => {
     try {
-      const po = await rfqAPI.convertToPO(rfqId);
+      await rfqAPI.convertToPO(rfqId);
       toast.success("RFQ converted to Purchase Order successfully");
       fetchRFQs();
     } catch (err: any) {
       toast.error(err?.error || "Failed to convert RFQ to PO");
       console.error("Error converting RFQ:", err);
+    }
+  };
+
+  const handleRunRecommendation = async (rfqId: number) => {
+    try {
+      setRecommendingRFQId(rfqId);
+      setRecommendationErrors(prev => {
+        const next = { ...prev };
+        delete next[rfqId];
+        return next;
+      });
+
+      const result = await rfqAPI.recommendSuppliers(rfqId, {
+        objective: 'balanced',
+        costWeight: 1,
+        performanceWeight: 1,
+      });
+
+      setRecommendations(prev => ({ ...prev, [rfqId]: result }));
+      toast.success('تم توليد توصية الموردين بنجاح');
+    } catch (err: any) {
+      const message = err?.error || err?.message || 'فشل في توليد التوصية';
+      setRecommendationErrors(prev => ({ ...prev, [rfqId]: message }));
+      toast.error(message);
+    } finally {
+      setRecommendingRFQId(null);
     }
   };
 
@@ -168,35 +186,22 @@ export function PriceQuotations() {
         quantity: item.qty,
         unit: 'وحدة'
       })),
-      suppliers: rfq.supplierName ? [{
-        name: rfq.supplierName,
-        rating: 4.5,
-        offers: rfq.items.map(item => ({
-          medicine: item.productName || 'منتج غير معروف',
-          unitPrice: item.unitPrice || 0,
-          total: (item.unitPrice || 0) * item.qty,
-          leadTime: rfq.bestQuoteLeadTimeDays ? `${rfq.bestQuoteLeadTimeDays} يوم` : 'غير محدد',
-          discount: '٥٪'
-        })),
-        totalPrice: rfq.bestQuoteTotal || rfq.items.reduce((sum, item) => sum + ((item.unitPrice || 0) * item.qty), 0),
-        discountedPrice: (rfq.bestQuoteTotal || rfq.items.reduce((sum, item) => sum + ((item.unitPrice || 0) * item.qty), 0)) * 0.95,
-        reliability: 'ممتاز',
-        responseTime: '٢ ساعة'
-      }] : [],
       status: mapped.status,
       statusText: rfq.statusArabic || mapped.statusText,
       sentDate: new Date(rfq.createdDate).toLocaleString('ar-EG'),
       deadline: new Date(new Date(rfq.createdDate).getTime() + 24 * 60 * 60 * 1000).toLocaleString('ar-EG'),
-      node: 'العقدة الشمالية',
+      node: '—',
       procurementOfficer: rfq.userName || `مستخدم ${rfq.userId}`,
       // Use real response counts from backend
       responsesReceived: rfq.responsesReceived || 0,
-      totalSent: rfq.suppliersInvited || 5,
-      recommendedSupplier: rfq.bestQuoteSupplier || rfq.supplierName || undefined,
+      totalSent: rfq.suppliersInvited,
+      recommendedSupplier: recommendations[rfq.rfqId]?.recommendedSuppliers?.[0]?.name || rfq.bestQuoteSupplier || rfq.supplierName || undefined,
       // Conversion control from backend
       canConvertToPO: rfq.canConvertToPO ?? false,
       conversionBlockReason: rfq.conversionBlockReason,
-      bestQuoteTotal: rfq.bestQuoteTotal
+      bestQuoteTotal: rfq.bestQuoteTotal,
+      recommendation: recommendations[rfq.rfqId],
+      recommendationError: recommendationErrors[rfq.rfqId],
     };
   };
 
@@ -282,12 +287,12 @@ export function PriceQuotations() {
       {/* Info Banner */}
       <div className="bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-xl p-4">
         <div className="flex items-start gap-3">
-          <FileText className="w-5 h-5 text-purple-600 flex-shrink-0 mt-0.5" />
+          <Brain className="w-5 h-5 text-purple-600 flex-shrink-0 mt-0.5" />
           <div>
             <p className="text-purple-900 font-medium mb-1">نظام ترسية العروض الذكي</p>
             <p className="text-purple-700 text-sm">
               عندما ينخفض مخزون المستودع عن الحد الأدنى، يقوم النظام تلقائياً بإرسال طلبات عروض أسعار للموردين المعتمدين. 
-              بعد استلام العروض، يقوم النظام بترتيبها تلقائياً حسب: (٢) موثوقية التسليم، (٣) تاريخ أداء المورد.
+              بعد استلام عروض الموردين ورفع ملفات PDF، يتم توليد توصية AI باستخدام الأسعار الفعلية وبيانات الأداء.
             </p>
           </div>
         </div>
@@ -349,7 +354,11 @@ export function PriceQuotations() {
                   </div>
                   <div className="text-left">
                     <div className="text-sm text-gray-600 mb-1">الردود المستلمة</div>
-                    <div className="text-2xl font-bold text-blue-600">{quotation.responsesReceived}/{quotation.totalSent}</div>
+                    <div className="text-2xl font-bold text-blue-600">
+                      {quotation.totalSent != null
+                        ? `${quotation.responsesReceived}/${quotation.totalSent}`
+                        : quotation.responsesReceived}
+                    </div>
                   </div>
                 </div>
 
@@ -391,6 +400,43 @@ export function PriceQuotations() {
                   </div>
                 )}
 
+                {/* AI Recommendation Result */}
+                {quotation.recommendation && (
+                  <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-3 mb-4">
+                    <div className="flex items-center gap-2 text-indigo-900 font-medium mb-2">
+                      <Sparkles className="w-4 h-4" />
+                      توصية الذكاء الاصطناعي
+                      {quotation.recommendation.aiMode === 'fallback-heuristic' && (
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                          وضع احتياطي (الأقل سعراً)
+                        </span>
+                      )}
+                      {quotation.recommendation.aiMode === 'ai' && (
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                          نموذج الذكاء الاصطناعي
+                        </span>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-sm">
+                      <div className="text-indigo-800">
+                        الموردون الموصى بهم: {quotation.recommendation.recommendedSuppliers?.map((s: any) => s.name).join('، ') || '—'}
+                      </div>
+                      <div className="text-indigo-800">
+                        التكلفة الإجمالية: {quotation.recommendation.summary?.totalCost?.toLocaleString('ar-EG') || '—'}
+                      </div>
+                      <div className="text-indigo-800">
+                        متوسط الأداء: {quotation.recommendation.summary?.avgPerformanceScore?.toFixed?.(4) || '—'}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {quotation.recommendationError && (
+                  <div className="mb-4 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
+                    {quotation.recommendationError}
+                  </div>
+                )}
+
                 {/* Actions */}
                 <div className="flex gap-2 flex-wrap">
                   <button
@@ -407,6 +453,25 @@ export function PriceQuotations() {
                     >
                       <Upload className="w-4 h-4" />
                       رفع PDF
+                    </button>
+                  )}
+                  {quotation.rfqId && (
+                    <button
+                      onClick={() => handleRunRecommendation(quotation.rfqId)}
+                      disabled={recommendingRFQId === quotation.rfqId || quotation.responsesReceived <= 0}
+                      title={quotation.responsesReceived <= 0 ? 'ارفع عروض الموردين أولاً' : 'تشغيل التوصية'}
+                      className={`px-4 py-2 rounded-lg transition-colors flex items-center gap-2 ${
+                        quotation.responsesReceived > 0
+                          ? 'bg-indigo-600 text-white hover:bg-indigo-700'
+                          : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                      }`}
+                    >
+                      {recommendingRFQId === quotation.rfqId ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Brain className="w-4 h-4" />
+                      )}
+                      توصية AI
                     </button>
                   )}
                   {quotation.status !== 'awarded' && quotation.rfqId && (
@@ -611,7 +676,11 @@ export function PriceQuotations() {
                 </div>
                 <div className="bg-gray-50 rounded-lg p-4">
                   <div className="text-sm text-gray-500 mb-1">الردود المستلمة</div>
-                  <div className="font-medium text-blue-600">{selectedRFQ.responsesReceived || 0} / {selectedRFQ.suppliersInvited || 5}</div>
+                  <div className="font-medium text-blue-600">
+                    {selectedRFQ.suppliersInvited != null
+                      ? `${selectedRFQ.responsesReceived || 0} / ${selectedRFQ.suppliersInvited}`
+                      : (selectedRFQ.responsesReceived || 0)}
+                  </div>
                 </div>
               </div>
 
@@ -794,6 +863,18 @@ export function PriceQuotations() {
                   <Upload className="w-5 h-5" />
                   رفع عرض سعر جديد
                 </button>
+                <button
+                  onClick={() => handleRunRecommendation(selectedRFQ.rfqId)}
+                  disabled={recommendingRFQId === selectedRFQ.rfqId || (selectedRFQ.responsesReceived || 0) <= 0}
+                  className="flex-1 px-4 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
+                >
+                  {recommendingRFQId === selectedRFQ.rfqId ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <Brain className="w-5 h-5" />
+                  )}
+                  تشغيل التوصية
+                </button>
                 {selectedRFQ.canConvertToPO && (
                   <button
                     onClick={() => { handleConvertToPO(selectedRFQ.rfqId); setSelectedQuotation(null); setSelectedRFQ(null); }}
@@ -804,6 +885,88 @@ export function PriceQuotations() {
                   </button>
                 )}
               </div>
+
+              {/* Recommendation details */}
+              {recommendations[selectedRFQ.rfqId] && (
+                <div className="border rounded-xl overflow-hidden">
+                  <div className="bg-indigo-50 px-4 py-3 border-b">
+                    <h3 className="font-semibold text-indigo-900 flex items-center gap-2 flex-wrap">
+                      <Sparkles className="w-5 h-5" />
+                      نتيجة توصية الذكاء الاصطناعي
+                      {recommendations[selectedRFQ.rfqId].aiMode === 'fallback-heuristic' && (
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                          وضع احتياطي (الأقل سعراً)
+                        </span>
+                      )}
+                      {recommendations[selectedRFQ.rfqId].aiMode === 'ai' && (
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                          نموذج الذكاء الاصطناعي
+                        </span>
+                      )}
+                    </h3>
+                  </div>
+                  <div className="p-4 space-y-3">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+                      <div className="bg-gray-50 rounded-lg p-3">
+                        <div className="text-gray-500">التكلفة الإجمالية</div>
+                        <div className="font-semibold text-gray-900">
+                          {recommendations[selectedRFQ.rfqId].summary?.totalCost?.toLocaleString('ar-EG') || '—'}
+                        </div>
+                      </div>
+                      <div className="bg-gray-50 rounded-lg p-3">
+                        <div className="text-gray-500">متوسط الأداء</div>
+                        <div className="font-semibold text-gray-900">
+                          {recommendations[selectedRFQ.rfqId].summary?.avgPerformanceScore?.toFixed?.(4) || '—'}
+                        </div>
+                      </div>
+                      <div className="bg-gray-50 rounded-lg p-3">
+                        <div className="text-gray-500">عدد الموردين المستخدمين</div>
+                        <div className="font-semibold text-gray-900">
+                          {recommendations[selectedRFQ.rfqId].summary?.usedSuppliersCount ?? '—'}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="text-sm text-gray-700">
+                      <span className="font-medium">الموردون الموصى بهم:</span>{' '}
+                      {recommendations[selectedRFQ.rfqId].recommendedSuppliers?.map((supplier) => supplier.name).join('، ') || '—'}
+                    </div>
+
+                    {recommendations[selectedRFQ.rfqId].allocations?.length > 0 && (
+                      <div className="bg-white rounded-lg border overflow-hidden">
+                        <table className="w-full text-sm">
+                          <thead className="bg-gray-100">
+                            <tr>
+                              <th className="text-right px-3 py-2">المنتج</th>
+                              <th className="text-right px-3 py-2">المورد</th>
+                              <th className="text-right px-3 py-2">الكمية</th>
+                              <th className="text-right px-3 py-2">سعر الوحدة</th>
+                              <th className="text-right px-3 py-2">التكلفة</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y">
+                            {recommendations[selectedRFQ.rfqId].allocations.map((allocation, index) => (
+                              <tr key={`${allocation.productId}-${allocation.supplier}-${index}`}>
+                                <td className="px-3 py-2">{allocation.productId}</td>
+                                <td className="px-3 py-2">{allocation.supplier}</td>
+                                <td className="px-3 py-2">{allocation.quantity}</td>
+                                <td className="px-3 py-2">{allocation.unitPrice?.toLocaleString('ar-EG')}</td>
+                                <td className="px-3 py-2 font-medium">{allocation.cost?.toLocaleString('ar-EG')}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {recommendationErrors[selectedRFQ.rfqId] && (
+                <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
+                  {recommendationErrors[selectedRFQ.rfqId]}
+                </div>
+              )}
             </div>
           </div>
         </div>

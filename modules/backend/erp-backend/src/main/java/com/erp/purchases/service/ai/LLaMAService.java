@@ -93,6 +93,7 @@ public class LLaMAService {
 
             // Parse JSON response with repair attempts
             ExtractedRFQDTO extractedData = parseJSONResponse(jsonResponse);
+            normalizeExtractedData(extractedData);
             
             // Validate extracted data
             validateExtractedData(extractedData);
@@ -399,6 +400,59 @@ public class LLaMAService {
     }
 
     /**
+     * Normalizes partially extracted data to keep the flow usable for manual confirmation.
+     */
+    private void normalizeExtractedData(ExtractedRFQDTO data) {
+        if (data.getSupplierName() == null || data.getSupplierName().trim().isEmpty() ||
+                "string (required)".equalsIgnoreCase(data.getSupplierName().trim())) {
+            data.setSupplierName("Unknown Supplier");
+        }
+
+        if (data.getItems() == null) {
+            data.setItems(new ArrayList<>());
+            return;
+        }
+
+        for (ExtractedRFQItemDTO item : data.getItems()) {
+            if (item.getProductName() == null || item.getProductName().trim().isEmpty() ||
+                    "string (required)".equalsIgnoreCase(item.getProductName().trim())) {
+                item.setProductName("Unknown Product");
+            }
+
+            if (item.getQuantity() == null || item.getQuantity() <= 0) {
+                item.setQuantity(1);
+            }
+
+            if (item.getUnitPrice() == null || item.getUnitPrice().compareTo(BigDecimal.ZERO) < 0) {
+                item.setUnitPrice(BigDecimal.ZERO);
+            }
+
+            if (item.getTotalPrice() == null || item.getTotalPrice().compareTo(BigDecimal.ZERO) < 0) {
+                item.setTotalPrice(item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
+            }
+        }
+
+        BigDecimal subtotal = data.getItems().stream()
+                .map(ExtractedRFQItemDTO::getTotalPrice)
+                .filter(value -> value != null)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        if (data.getSubtotal() == null || data.getSubtotal().compareTo(BigDecimal.ZERO) < 0) {
+            data.setSubtotal(subtotal);
+        }
+
+        BigDecimal tax = data.getTax() == null || data.getTax().compareTo(BigDecimal.ZERO) < 0
+                ? BigDecimal.ZERO : data.getTax();
+        if (data.getTax() == null) {
+            data.setTax(BigDecimal.ZERO);
+        }
+
+        if (data.getGrandTotal() == null || data.getGrandTotal().compareTo(BigDecimal.ZERO) <= 0) {
+            data.setGrandTotal(data.getSubtotal().add(tax));
+        }
+    }
+
+    /**
      * Validates extracted data
      */
     private void validateExtractedData(ExtractedRFQDTO data) throws Exception {
@@ -408,20 +462,11 @@ public class LLaMAService {
         if (data.getItems() == null || data.getItems().isEmpty()) {
             throw new Exception("At least one item is required");
         }
-        if (data.getGrandTotal() == null || data.getGrandTotal().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new Exception("Grand total must be greater than zero");
-        }
         
         // Validate items
         for (ExtractedRFQItemDTO item : data.getItems()) {
             if (item.getProductName() == null || item.getProductName().trim().isEmpty()) {
                 throw new Exception("Product name is required for all items");
-            }
-            if (item.getQuantity() == null || item.getQuantity() <= 0) {
-                throw new Exception("Quantity must be greater than zero for all items");
-            }
-            if (item.getUnitPrice() == null || item.getUnitPrice().compareTo(BigDecimal.ZERO) <= 0) {
-                throw new Exception("Unit price must be greater than zero for all items");
             }
         }
     }

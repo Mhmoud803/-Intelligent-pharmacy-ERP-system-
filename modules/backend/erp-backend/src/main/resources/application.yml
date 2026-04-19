@@ -14,11 +14,16 @@ spring:
   datasource:
     # Database "pharmacy" must exist. Create it once: psql -U postgres -c "CREATE DATABASE pharmacy;"
     # Or use another DB: export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/yourdb
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/pharmacy}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/pharmacy?preferQueryMode=simple}
     username: ${SPRING_DATASOURCE_USERNAME:postgres}
     # Override if your PostgreSQL password differs: export SPRING_DATASOURCE_PASSWORD=yourpassword
     password: ${SPRING_DATASOURCE_PASSWORD:&avalon_851}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      data-source-properties:
+        preferQueryMode: simple
+        prepareThreshold: 0
+        autosave: conservative
   jpa:
     hibernate:
       ddl-auto: update
@@ -64,9 +69,9 @@ ai:
 # Available models (by memory requirement):
 #   - tinyllama (1GB) - fastest, good for testing
 #   - llama2 (2.5GB) - better accuracy
-#   - llama3.2:1b (1.5GB) - newer, balanced
+#   - llama3.2:1b (1.5GB) - newer, balanced (recommended for local CPU)
 llama:
   api:
     url: ${LLAMA_API_URL:http://localhost:11434/api/generate}
     key: ${LLAMA_API_KEY:}
-    model: ${LLAMA_MODEL:llama3.2}
+    model: ${LLAMA_MODEL:llama3.2:1b}

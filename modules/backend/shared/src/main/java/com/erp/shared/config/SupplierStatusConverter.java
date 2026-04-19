@@ -12,13 +12,13 @@ public class SupplierStatusConverter implements AttributeConverter<SupplierStatu
         if (attribute == null) {
             return null;
         }
-        return attribute.name();
+        return attribute.name().toLowerCase();
     }
 
     @Override
     public SupplierStatus convertToEntityAttribute(String dbData) {
         if (dbData == null || dbData.trim().isEmpty()) {
-            return null;
+            return SupplierStatus.ACTIVE;
         }
         return SupplierStatus.valueOf(dbData.trim().toUpperCase());
     }

@@ -134,7 +134,10 @@ public class SupplierService {
         dto.setCountry(supplier.getCountry());
         dto.setRating(supplier.getRating());
         dto.setCurrency(supplier.getCurrency());
-        dto.setActiveStatus(supplier.getActiveStatus().name());
+        SupplierStatus activeStatus = supplier.getActiveStatus() != null
+            ? supplier.getActiveStatus()
+            : SupplierStatus.ACTIVE;
+        dto.setActiveStatus(activeStatus.name());
         return dto;
     }
 }
