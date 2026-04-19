@@ -1,6 +1,7 @@
 package com.erp.inventory.service.impl;
 
 import com.erp.inventory.dto.*;
+import com.erp.inventory.entity.AtcCode;
 import com.erp.inventory.entity.Category;
 import com.erp.inventory.entity.Ingredient;
 import com.erp.inventory.entity.MeasurementUnit;
@@ -16,6 +17,7 @@ import com.erp.inventory.repository.MeasurementUnitRepository;
 import com.erp.inventory.repository.ProductAuditLogRepository;
 import com.erp.inventory.repository.ProductIngredientRepository;
 import com.erp.inventory.repository.ProductRepository;
+import com.erp.inventory.repository.AtcCodeRepository;
 import com.erp.inventory.service.BatchService;
 import com.erp.inventory.service.ProductService;
 import com.erp.inventory.service.StockLevelService;
@@ -43,6 +45,7 @@ public class ProductServiceImpl implements ProductService {
     private final BatchService batchService;
     private final StockLevelService stockLevelService;
     private final ProductMapper productMapper;
+    private final AtcCodeRepository atcCodeRepository;
 
     public ProductServiceImpl(ProductRepository productRepository,
                               ProductAuditLogRepository productAuditLogRepository,
@@ -53,7 +56,8 @@ public class ProductServiceImpl implements ProductService {
                               BatchRepository batchRepository,
                               BatchService batchService,
                               StockLevelService stockLevelService,
-                              ProductMapper productMapper) {
+                              ProductMapper productMapper,
+                              AtcCodeRepository atcCodeRepository) {
         this.productRepository = productRepository;
         this.productAuditLogRepository = productAuditLogRepository;
         this.categoryRepository = categoryRepository;
@@ -64,6 +68,7 @@ public class ProductServiceImpl implements ProductService {
         this.batchService = batchService;
         this.stockLevelService = stockLevelService;
         this.productMapper = productMapper;
+        this.atcCodeRepository = atcCodeRepository;
     }
 
     @Override
@@ -97,6 +102,11 @@ public class ProductServiceImpl implements ProductService {
         if (request.safetyStockMin() != null) product.setSafetyStockMin(request.safetyStockMin());
         if (request.reorderQuantity() != null) product.setReorderQuantity(request.reorderQuantity());
         if (request.preferredSupplierId() != null) product.setPreferredSupplierId(request.preferredSupplierId());
+        if (request.atcId() != null) {
+            AtcCode atc = atcCodeRepository.findById(request.atcId())
+                    .orElseThrow(() -> new NotFoundException("ATC code not found: " + request.atcId()));
+            product.setAtcCode(atc);
+        }
         Product saved = productRepository.save(product);
         return productMapper.toDto(saved);
     }
@@ -159,6 +169,11 @@ public class ProductServiceImpl implements ProductService {
         if (request.safetyStockMin() != null) product.setSafetyStockMin(request.safetyStockMin());
         if (request.reorderQuantity() != null) product.setReorderQuantity(request.reorderQuantity());
         if (request.preferredSupplierId() != null) product.setPreferredSupplierId(request.preferredSupplierId());
+        if (request.atcId() != null) {
+            AtcCode atc = atcCodeRepository.findById(request.atcId())
+                    .orElseThrow(() -> new NotFoundException("ATC code not found: " + request.atcId()));
+            product.setAtcCode(atc);
+        }
         productRepository.flush();
         String newValues = auditValues(product);
         ProductDto dto = productMapper.toDto(product);
