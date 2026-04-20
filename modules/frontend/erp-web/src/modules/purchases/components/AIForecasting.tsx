@@ -1,21 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Brain,
-  TrendingUp,
   AlertCircle,
-  Package,
   Loader2,
-  Info,
-  Building2,
-  FileText,
+  Activity,
+  ShoppingCart,
+  Boxes,
 } from 'lucide-react';
 import {
-  supplierAPI,
-  rfqAPI,
-  purchaseOrderAPI,
-  type Supplier,
-  type RFQ,
-  type PO,
+  forecastAPI,
+  type ForecastHealthResponse,
+  type ForecastProductItem,
+  type ForecastResponse,
 } from '../services/api';
 
 function getErrorMessage(err: any): string {
@@ -24,30 +20,40 @@ function getErrorMessage(err: any): string {
 }
 
 export function AIForecasting() {
-  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
-  const [rfqs, setRfqs] = useState<RFQ[]>([]);
-  const [pos, setPos] = useState<PO[]>([]);
+  const [health, setHealth] = useState<ForecastHealthResponse | null>(null);
+  const [products, setProducts] = useState<ForecastProductItem[]>([]);
+  const [selectedProductCode, setSelectedProductCode] = useState('');
+  const [weeksAhead, setWeeksAhead] = useState(4);
+  const [currentStock, setCurrentStock] = useState(0);
+  const [safetyStockWeeks, setSafetyStockWeeks] = useState(1);
+  const [forecastResult, setForecastResult] = useState<ForecastResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [forecasting, setForecasting] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [forecastError, setForecastError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
         setLoading(true);
-        setError(null);
-        const [s, r, p] = await Promise.all([
-          supplierAPI.getAll().catch(() => [] as Supplier[]),
-          rfqAPI.getAll().catch(() => [] as RFQ[]),
-          purchaseOrderAPI.getAll().catch(() => [] as PO[]),
+        setLoadError(null);
+        const [healthResponse, productsResponse] = await Promise.all([
+          forecastAPI.health(),
+          forecastAPI.getProducts(),
         ]);
+
         if (!cancelled) {
-          setSuppliers(s);
-          setRfqs(r);
-          setPos(p);
+          setHealth(healthResponse);
+          setProducts(productsResponse.products || []);
+          if (productsResponse.products?.length > 0) {
+            setSelectedProductCode(productsResponse.products[0].product_code);
+          } else {
+            setSelectedProductCode('');
+          }
         }
       } catch (err: any) {
-        if (!cancelled) setError(getErrorMessage(err));
+        if (!cancelled) setLoadError(getErrorMessage(err));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -57,7 +63,29 @@ export function AIForecasting() {
     };
   }, []);
 
-  const hasData = suppliers.length > 0 || rfqs.length > 0 || pos.length > 0;
+  const selectedProductName = useMemo(
+    () => products.find((p) => p.product_code === selectedProductCode)?.item_name || '',
+    [products, selectedProductCode]
+  );
+
+  const runForecast = async () => {
+    if (!selectedProductCode) return;
+    try {
+      setForecasting(true);
+      setForecastError(null);
+      const result = await forecastAPI.forecast({
+        product_code: selectedProductCode,
+        weeks_ahead: weeksAhead,
+        current_stock: currentStock,
+        safety_stock_weeks: safetyStockWeeks,
+      });
+      setForecastResult(result);
+    } catch (err: any) {
+      setForecastError(getErrorMessage(err));
+    } finally {
+      setForecasting(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -71,70 +99,157 @@ export function AIForecasting() {
         </p>
       </div>
 
-      {/* Honest status banner */}
-      <div className="bg-gradient-to-r from-purple-50 to-indigo-50 border border-purple-200 rounded-xl p-4">
-        <div className="flex items-start gap-3">
-          <Info className="w-5 h-5 text-purple-600 flex-shrink-0 mt-0.5" />
-          <div>
-            <p className="text-purple-900 font-medium mb-1">الخدمة قيد التطوير</p>
-            <p className="text-purple-800 text-sm">
-              خدمة التنبّؤ بالذكاء الاصطناعي غير مفعّلة حاليًا في الواجهة الخلفية. عند
-              تجهيزها، ستعرض هذه الصفحة توقّعات استهلاك حقيقية مبنيّة على أوامر الشراء
-              والمبيعات التاريخية. البيانات أدناه هي إحصاءات مباشرة من قاعدة البيانات فقط.
-            </p>
-          </div>
-        </div>
-      </div>
-
       {loading ? (
         <div className="flex flex-col items-center justify-center py-16 text-gray-400">
           <Loader2 className="w-10 h-10 animate-spin mb-3" />
           <p className="text-lg">جاري التحميل...</p>
         </div>
-      ) : error ? (
+      ) : loadError ? (
         <div className="bg-white rounded-2xl shadow-lg p-10 text-center">
           <AlertCircle className="w-10 h-10 text-red-500 mx-auto mb-3" />
-          <p className="text-lg font-medium text-gray-900">تعذّر تحميل البيانات</p>
-          <p className="text-sm text-gray-500 mt-1">{error}</p>
+          <p className="text-lg font-medium text-gray-900">تعذّر تحميل بيانات خدمة التنبؤ</p>
+          <p className="text-sm text-gray-500 mt-1">{loadError}</p>
         </div>
       ) : (
         <>
-          {/* Real baseline stats */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <BaselineCard
-              icon={<Building2 className="w-6 h-6 text-blue-600" />}
+              icon={<Activity className="w-6 h-6 text-blue-600" />}
               bg="bg-blue-100"
-              label="الموردون المتاحون للتنبّؤ"
-              value={suppliers.length}
+              label="حالة الخدمة"
+              value={health?.status === 'ok' ? 'جاهزة' : 'غير متاحة'}
             />
             <BaselineCard
-              icon={<FileText className="w-6 h-6 text-purple-600" />}
+              icon={<Boxes className="w-6 h-6 text-purple-600" />}
               bg="bg-purple-100"
-              label="طلبات RFQ في السجل"
-              value={rfqs.length}
+              label="عدد المنتجات المتاحة"
+              value={health?.products ?? products.length}
             />
             <BaselineCard
-              icon={<Package className="w-6 h-6 text-green-600" />}
+              icon={<ShoppingCart className="w-6 h-6 text-green-600" />}
               bg="bg-green-100"
-              label="أوامر شراء في السجل"
-              value={pos.length}
+              label="النموذج"
+              value={health?.model || '-'}
             />
           </div>
 
-          {/* Placeholder for forecast charts */}
-          <div className="bg-white rounded-2xl shadow-lg p-10 text-center">
-            <div className="w-16 h-16 rounded-full bg-purple-100 mx-auto mb-4 flex items-center justify-center">
-              <TrendingUp className="w-8 h-8 text-purple-600" />
+          <div className="bg-white rounded-2xl shadow-lg p-6 space-y-4">
+            <h3 className="text-lg font-semibold text-gray-900">تشغيل تنبؤ جديد</h3>
+            {forecastError && (
+              <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                تعذّر تنفيذ التنبؤ: {forecastError}
+              </div>
+            )}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm text-gray-600 mb-1">المنتج</label>
+                <select
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  value={selectedProductCode}
+                  onChange={(e) => setSelectedProductCode(e.target.value)}
+                  disabled={products.length === 0}
+                >
+                  <option value="">
+                    {products.length === 0 ? 'لا توجد منتجات متاحة للتنبؤ' : 'اختر المنتج'}
+                  </option>
+                  {products.map((product) => (
+                    <option key={product.product_code} value={product.product_code}>
+                      {product.item_name} ({product.product_code})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm text-gray-600 mb-1">الأسابيع القادمة</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={26}
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  value={weeksAhead}
+                  onChange={(e) => setWeeksAhead(Number(e.target.value))}
+                />
+              </div>
+              <div>
+                <label className="block text-sm text-gray-600 mb-1">المخزون الحالي</label>
+                <input
+                  type="number"
+                  min={0}
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  value={currentStock}
+                  onChange={(e) => setCurrentStock(Number(e.target.value))}
+                />
+              </div>
+              <div>
+                <label className="block text-sm text-gray-600 mb-1">أسابيع مخزون الأمان</label>
+                <input
+                  type="number"
+                  min={0}
+                  max={8}
+                  step={0.1}
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  value={safetyStockWeeks}
+                  onChange={(e) => setSafetyStockWeeks(Number(e.target.value))}
+                />
+              </div>
             </div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
-              الرسوم البيانية للتنبّؤ ستظهر هنا
-            </h3>
-            <p className="text-sm text-gray-600 max-w-xl mx-auto">
-              {hasData
-                ? 'البيانات الحالية كافية لبناء نموذج تنبّؤ بسيط. سيتم تفعيل هذا القسم بمجرد نشر خدمة التنبّؤ على الواجهة الخلفية.'
-                : 'لا توجد بيانات تاريخية كافية بعد. أنشئ أوامر شراء و RFQs لتمكين التنبّؤ لاحقًا.'}
-            </p>
+            <button
+              className="px-4 py-2 rounded-lg bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-50"
+              onClick={runForecast}
+              disabled={forecasting || !selectedProductCode}
+            >
+              {forecasting ? 'جاري التنبؤ...' : 'تشغيل التنبؤ'}
+            </button>
           </div>
+
+          {forecastResult && (
+            <div className="bg-white rounded-2xl shadow-lg p-6 space-y-4">
+              <h3 className="text-lg font-semibold text-gray-900">
+                النتيجة: {forecastResult.item_name} ({forecastResult.product_code})
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <Metric title="إجمالي التنبؤ" value={forecastResult.total_forecast} />
+                <Metric title="مخزون الأمان" value={forecastResult.safety_stock} />
+                <Metric title="المخزون الحالي" value={forecastResult.current_stock} />
+                <Metric title="الكمية المقترحة للطلب" value={forecastResult.recommended_order} />
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-right border-b">
+                      <th className="py-2">الأسبوع</th>
+                      <th className="py-2">التنبؤ</th>
+                      <th className="py-2">النطاق 80%</th>
+                      <th className="py-2">النطاق 95%</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {forecastResult.weeks_forecast.map((week) => (
+                      <tr key={week.week} className="border-b">
+                        <td className="py-2">{week.week}</td>
+                        <td className="py-2">{week.forecast}</td>
+                        <td className="py-2">
+                          {week.lower_80} - {week.upper_80}
+                        </td>
+                        <td className="py-2">
+                          {week.lower_95} - {week.upper_95}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-xs text-gray-500">
+                المنتج المحدد: {selectedProductName || forecastResult.item_name}
+              </p>
+            </div>
+          )}
+          {!forecastResult && !forecastError && (
+            <div className="text-sm text-gray-500">
+              اختر منتجًا واضغط "تشغيل التنبؤ" لعرض الكمية المقترحة للطلب.
+            </div>
+          )}
         </>
       )}
     </div>
@@ -150,7 +265,7 @@ function BaselineCard({
   icon: React.ReactNode;
   bg: string;
   label: string;
-  value: number;
+  value: number | string;
 }) {
   return (
     <div className="bg-white rounded-2xl p-6 shadow-lg">
@@ -161,6 +276,15 @@ function BaselineCard({
           <div className="text-2xl font-bold text-gray-900">{value}</div>
         </div>
       </div>
+    </div>
+  );
+}
+
+function Metric({ title, value }: { title: string; value: number }) {
+  return (
+    <div className="border rounded-xl p-4">
+      <div className="text-sm text-gray-600">{title}</div>
+      <div className="text-xl font-bold text-gray-900">{value}</div>
     </div>
   );
 }
