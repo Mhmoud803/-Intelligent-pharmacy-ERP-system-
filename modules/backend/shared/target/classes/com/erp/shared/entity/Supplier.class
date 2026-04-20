@@ -1,0 +1,295 @@
+// Source code is decompiled from a .class file using FernFlower decompiler (from Intellij IDEA).
+package com.erp.shared.entity;
+
+import com.erp.shared.config.SupplierStatusConverter;
+import com.erp.shared.enums.SupplierStatus;
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.math.BigDecimal;
+import lombok.Generated;
+
+@Entity
+@Table(
+   name = "Supplier"
+)
+public class Supplier {
+   @Id
+   @GeneratedValue(
+      strategy = GenerationType.IDENTITY
+   )
+   @Column(
+      name = "supplier_id"
+   )
+   private Long supplierId;
+   @Column(
+      name = "supplier_name",
+      nullable = false,
+      length = 30
+   )
+   private String supplierName;
+   @Column(
+      name = "supplier_phone",
+      length = 30
+   )
+   private String supplierPhone;
+   @Column(
+      name = "supplier_email",
+      length = 30
+   )
+   private String supplierEmail;
+   @Column(
+      name = "country",
+      length = 30
+   )
+   private String country;
+   @Column(
+      name = "rating"
+   )
+   private BigDecimal rating;
+   @Column(
+      name = "Currency",
+      length = 30
+   )
+   private String currency;
+   @Convert(
+      converter = SupplierStatusConverter.class
+   )
+   @Column(
+      name = "active_status",
+      columnDefinition = "supplier_active_status_t"
+   )
+   private SupplierStatus activeStatus;
+
+   @Generated
+   public Long getSupplierId() {
+      return this.supplierId;
+   }
+
+   @Generated
+   public String getSupplierName() {
+      return this.supplierName;
+   }
+
+   @Generated
+   public String getSupplierPhone() {
+      return this.supplierPhone;
+   }
+
+   @Generated
+   public String getSupplierEmail() {
+      return this.supplierEmail;
+   }
+
+   @Generated
+   public String getCountry() {
+      return this.country;
+   }
+
+   @Generated
+   public BigDecimal getRating() {
+      return this.rating;
+   }
+
+   @Generated
+   public String getCurrency() {
+      return this.currency;
+   }
+
+   @Generated
+   public SupplierStatus getActiveStatus() {
+      return this.activeStatus;
+   }
+
+   @Generated
+   public void setSupplierId(final Long supplierId) {
+      this.supplierId = supplierId;
+   }
+
+   @Generated
+   public void setSupplierName(final String supplierName) {
+      this.supplierName = supplierName;
+   }
+
+   @Generated
+   public void setSupplierPhone(final String supplierPhone) {
+      this.supplierPhone = supplierPhone;
+   }
+
+   @Generated
+   public void setSupplierEmail(final String supplierEmail) {
+      this.supplierEmail = supplierEmail;
+   }
+
+   @Generated
+   public void setCountry(final String country) {
+      this.country = country;
+   }
+
+   @Generated
+   public void setRating(final BigDecimal rating) {
+      this.rating = rating;
+   }
+
+   @Generated
+   public void setCurrency(final String currency) {
+      this.currency = currency;
+   }
+
+   @Generated
+   public void setActiveStatus(final SupplierStatus activeStatus) {
+      this.activeStatus = activeStatus;
+   }
+
+   @Generated
+   public boolean equals(final Object o) {
+      if (o == this) {
+         return true;
+      } else if (!(o instanceof Supplier)) {
+         return false;
+      } else {
+         Supplier other = (Supplier)o;
+         if (!other.canEqual(this)) {
+            return false;
+         } else {
+            Object this$supplierId = this.getSupplierId();
+            Object other$supplierId = other.getSupplierId();
+            if (this$supplierId == null) {
+               if (other$supplierId != null) {
+                  return false;
+               }
+            } else if (!this$supplierId.equals(other$supplierId)) {
+               return false;
+            }
+
+            Object this$supplierName = this.getSupplierName();
+            Object other$supplierName = other.getSupplierName();
+            if (this$supplierName == null) {
+               if (other$supplierName != null) {
+                  return false;
+               }
+            } else if (!this$supplierName.equals(other$supplierName)) {
+               return false;
+            }
+
+            Object this$supplierPhone = this.getSupplierPhone();
+            Object other$supplierPhone = other.getSupplierPhone();
+            if (this$supplierPhone == null) {
+               if (other$supplierPhone != null) {
+                  return false;
+               }
+            } else if (!this$supplierPhone.equals(other$supplierPhone)) {
+               return false;
+            }
+
+            Object this$supplierEmail = this.getSupplierEmail();
+            Object other$supplierEmail = other.getSupplierEmail();
+            if (this$supplierEmail == null) {
+               if (other$supplierEmail != null) {
+                  return false;
+               }
+            } else if (!this$supplierEmail.equals(other$supplierEmail)) {
+               return false;
+            }
+
+            Object this$country = this.getCountry();
+            Object other$country = other.getCountry();
+            if (this$country == null) {
+               if (other$country != null) {
+                  return false;
+               }
+            } else if (!this$country.equals(other$country)) {
+               return false;
+            }
+
+            Object this$rating = this.getRating();
+            Object other$rating = other.getRating();
+            if (this$rating == null) {
+               if (other$rating != null) {
+                  return false;
+               }
+            } else if (!this$rating.equals(other$rating)) {
+               return false;
+            }
+
+            Object this$currency = this.getCurrency();
+            Object other$currency = other.getCurrency();
+            if (this$currency == null) {
+               if (other$currency != null) {
+                  return false;
+               }
+            } else if (!this$currency.equals(other$currency)) {
+               return false;
+            }
+
+            Object this$activeStatus = this.getActiveStatus();
+            Object other$activeStatus = other.getActiveStatus();
+            if (this$activeStatus == null) {
+               if (other$activeStatus != null) {
+                  return false;
+               }
+            } else if (!this$activeStatus.equals(other$activeStatus)) {
+               return false;
+            }
+
+            return true;
+         }
+      }
+   }
+
+   @Generated
+   protected boolean canEqual(final Object other) {
+      return other instanceof Supplier;
+   }
+
+   @Generated
+   public int hashCode() {
+      int PRIME = 59;
+      int result = 1;
+      Object $supplierId = this.getSupplierId();
+      result = result * 59 + ($supplierId == null ? 43 : $supplierId.hashCode());
+      Object $supplierName = this.getSupplierName();
+      result = result * 59 + ($supplierName == null ? 43 : $supplierName.hashCode());
+      Object $supplierPhone = this.getSupplierPhone();
+      result = result * 59 + ($supplierPhone == null ? 43 : $supplierPhone.hashCode());
+      Object $supplierEmail = this.getSupplierEmail();
+      result = result * 59 + ($supplierEmail == null ? 43 : $supplierEmail.hashCode());
+      Object $country = this.getCountry();
+      result = result * 59 + ($country == null ? 43 : $country.hashCode());
+      Object $rating = this.getRating();
+      result = result * 59 + ($rating == null ? 43 : $rating.hashCode());
+      Object $currency = this.getCurrency();
+      result = result * 59 + ($currency == null ? 43 : $currency.hashCode());
+      Object $activeStatus = this.getActiveStatus();
+      result = result * 59 + ($activeStatus == null ? 43 : $activeStatus.hashCode());
+      return result;
+   }
+
+   @Generated
+   public String toString() {
+      String var10000 = String.valueOf(this.getSupplierId());
+      return "Supplier(supplierId=" + var10000 + ", supplierName=" + this.getSupplierName() + ", supplierPhone=" + this.getSupplierPhone() + ", supplierEmail=" + this.getSupplierEmail() + ", country=" + this.getCountry() + ", rating=" + String.valueOf(this.getRating()) + ", currency=" + this.getCurrency() + ", activeStatus=" + String.valueOf(this.getActiveStatus()) + ")";
+   }
+
+   @Generated
+   public Supplier() {
+      this.activeStatus = SupplierStatus.ACTIVE;
+   }
+
+   @Generated
+   public Supplier(final Long supplierId, final String supplierName, final String supplierPhone, final String supplierEmail, final String country, final BigDecimal rating, final String currency, final SupplierStatus activeStatus) {
+      this.activeStatus = SupplierStatus.ACTIVE;
+      this.supplierId = supplierId;
+      this.supplierName = supplierName;
+      this.supplierPhone = supplierPhone;
+      this.supplierEmail = supplierEmail;
+      this.country = country;
+      this.rating = rating;
+      this.currency = currency;
+      this.activeStatus = activeStatus;
+   }
+}

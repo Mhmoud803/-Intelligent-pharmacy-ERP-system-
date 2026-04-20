@@ -19,6 +19,7 @@ public record ProductDto(
         Integer reorderQuantity,
         Integer preferredSupplierId,
         String preferredSupplierName,
+        AtcCodeDto atcCode,
         List<CategorySummaryDto> categories,
         List<ProductIngredientDto> ingredients
 ) {
