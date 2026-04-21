@@ -63,18 +63,12 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
 
 # ── Step 3 – Weekly aggregation ───────────────────────────────────────────────
 def aggregate_weekly(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Sum qty per (product_code, item_id, ISO week).
-    Returns long-format with columns:
-        product_code | item_id | week_start | qty_sold
-    """
     df = df.copy()
-    # Anchor every date to the Monday of its ISO week
     df["week_start"] = df["date"] - pd.to_timedelta(df["date"].dt.weekday, unit="D")
-    df["week_start"] = df["week_start"].dt.normalize()   # strip time component
+    df["week_start"] = df["week_start"].dt.normalize()
 
     weekly = (
-        df.groupby(["product_code", "item_id", "week_start"], as_index=False)["qty"]
+        df.groupby(["product_code", "week_start"], as_index=False)["qty"]
         .sum()
         .rename(columns={"qty": "qty_sold"})
     )
@@ -82,26 +76,28 @@ def aggregate_weekly(df: pd.DataFrame) -> pd.DataFrame:
 
 
 # ── Step 4 – Fill gaps ────────────────────────────────────────────────────────
-def build_full_weekly_series(weekly: pd.DataFrame) -> pd.DataFrame:
-    """
-    For each product, fill missing weeks with 0 so the series is contiguous.
-    Chronos-2 requires no gaps.
-    """
-    all_weeks  = pd.date_range(
+def build_full_weekly_series(weekly: pd.DataFrame, df_raw: pd.DataFrame) -> pd.DataFrame:
+    all_weeks = pd.date_range(
         start=weekly["week_start"].min(),
         end=weekly["week_start"].max(),
         freq="W-MON",
     )
-    products   = weekly[["product_code", "item_id"]].drop_duplicates()
-    full_index = products.merge(
-        pd.DataFrame({"week_start": all_weeks}), how="cross"
+
+    # الاسم من الداتا الأصلية — أول اسم لكل product_code
+    names = (
+        df_raw[["product_code", "item_id"]]
+        .drop_duplicates(subset=["product_code"])
+        .rename(columns={"item_id": "item_name"})
     )
-    full = full_index.merge(
-        weekly, on=["product_code", "item_id", "week_start"], how="left"
-    )
+
+    products   = weekly[["product_code"]].drop_duplicates()
+    full_index = products.merge(pd.DataFrame({"week_start": all_weeks}), how="cross")
+
+    full = full_index.merge(weekly, on=["product_code", "week_start"], how="left")
+    full = full.merge(names, on="product_code", how="left")
+
     full["qty_sold"] = full["qty_sold"].fillna(0.0)
     full = full.sort_values(["product_code", "week_start"]).reset_index(drop=True)
-    logger.info("Full weekly matrix: %d rows", len(full))
     return full
 
 
@@ -124,7 +120,7 @@ def get_product_info(product_code: str, full: pd.DataFrame) -> dict:
     s = sub["qty_sold"]
     return {
         "product_code":    product_code,
-        "item_name":       sub["item_id"].iloc[0],
+        "item_name":       sub["item_name"].iloc[0],
         "total_weeks":     int(len(s)),
         "avg_weekly_qty":  round(float(s.mean()), 2),
         "max_weekly_qty":  round(float(s.max()),  2),
@@ -136,9 +132,8 @@ def get_product_info(product_code: str, full: pd.DataFrame) -> dict:
 
 def get_all_products(full: pd.DataFrame) -> list[dict]:
     return (
-        full[["product_code", "item_id"]]
+        full[["product_code", "item_name"]]
         .drop_duplicates()
-        .rename(columns={"item_id": "item_name"})
         .sort_values("product_code")
         .to_dict(orient="records")
     )
@@ -153,5 +148,5 @@ def get_preprocessed() -> pd.DataFrame:
         raw    = load_raw()
         clean_ = clean(raw)
         weekly = aggregate_weekly(clean_)
-        _cache["full"] = build_full_weekly_series(weekly)
+        _cache["full"] = build_full_weekly_series(weekly, raw)
     return _cache["full"]
