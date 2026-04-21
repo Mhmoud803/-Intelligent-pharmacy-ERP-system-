@@ -12,6 +12,8 @@ load_raw()  →  clean()  →  aggregate_weekly()  →  build_full_weekly_series
 """
 
 import logging
+import os
+import time
 from pathlib import Path
 
 import numpy as np
@@ -146,12 +148,30 @@ def get_all_products(full: pd.DataFrame) -> list[dict]:
 
 # ── Module-level cache (loaded once at startup) ────────────────────────────────
 _cache: dict = {}
+_cache_loaded_at: float | None = None
+_cache_ttl_seconds = int(os.getenv("PREPROCESS_CACHE_TTL_SECONDS", "900"))
 
 
 def get_preprocessed() -> pd.DataFrame:
-    if "full" not in _cache:
+    global _cache_loaded_at
+    cache_expired = (
+        _cache_loaded_at is not None
+        and _cache_ttl_seconds > 0
+        and (time.time() - _cache_loaded_at) > _cache_ttl_seconds
+    )
+
+    if "full" not in _cache or cache_expired:
+        if cache_expired:
+            logger.info("Preprocess cache expired after %s seconds; rebuilding.", _cache_ttl_seconds)
         raw    = load_raw()
         clean_ = clean(raw)
         weekly = aggregate_weekly(clean_)
         _cache["full"] = build_full_weekly_series(weekly)
+        _cache_loaded_at = time.time()
     return _cache["full"]
+
+
+def clear_preprocessed_cache() -> None:
+    global _cache_loaded_at
+    _cache.clear()
+    _cache_loaded_at = None

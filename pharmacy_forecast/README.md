@@ -109,6 +109,7 @@ http://<server>:8000
 | `GET`  | `/api/v1/products` | List all product codes and names |
 | `GET`  | `/api/v1/products/{product_code}` | Historical stats for one product |
 | `POST` | `/api/v1/forecast` | **Main endpoint** — run forecast + order recommendation |
+| `POST` | `/api/v1/cache/refresh` | Clear preprocessed sales cache (forces reload on next request) |
 | `GET`  | `/docs` | Swagger UI (interactive) |
 | `GET`  | `/redoc` | ReDoc documentation |
 | `GET`  | `/openapi.json` | Raw OpenAPI 3.1 schema |
@@ -213,7 +214,7 @@ Display weeks_forecast chart with confidence bands (lower_80 / upper_80)
 4. Run requests directly from Postman
 
 ### CORS
-The API allows all origins by default (`ALLOWED_ORIGINS=*`).  
+The API defaults to local frontend origins only (`http://localhost:5173,http://localhost:3000`).  
 For production, set `ALLOWED_ORIGINS=https://your-erp-domain.com` in `.env`.
 
 ### Content-Type
@@ -231,8 +232,10 @@ Copy `.env.example` to `.env` and edit:
 ```env
 HOST=0.0.0.0
 PORT=8000
-ALLOWED_ORIGINS=*        # Restrict in production
+ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000
 LOG_LEVEL=INFO
+CHRONOS_MODEL_REVISION=6f7f9a7f40f36cc7b0ddfce0a6f5166d536c4ed7
+PREPROCESS_CACHE_TTL_SECONDS=900
 ```
 
 ---
@@ -264,6 +267,7 @@ forecast_product()  → run Chronos-2 on product history
 ## Notes for Production
 
 - **Model caching**: Chronos-2 is downloaded from HuggingFace on first run and cached in `~/.cache/huggingface/`. In Docker, mount a volume there to avoid re-downloading on each restart.
+- **Model pinning**: Model downloads are pinned by commit via `CHRONOS_MODEL_REVISION` for deterministic builds.
 - **GPU**: Remove the `torch==2.5.1+cpu` lines from `requirements.txt` and install the CUDA-enabled torch wheel to enable GPU acceleration.
-- **Updating data**: Replace `data/sales.xlsx` and restart the server. The preprocessing cache resets on startup.
+- **Updating data**: Replace `data/sales.xlsx`, then either wait for TTL expiry (`PREPROCESS_CACHE_TTL_SECONDS`) or call `POST /api/v1/cache/refresh`.
 - **Workers**: Keep `--workers 1` in the Dockerfile CMD. Multiple workers each load a separate Chronos-2 model copy which exhausts RAM quickly.

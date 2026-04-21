@@ -15,6 +15,7 @@ Reorder formula
 """
 
 import logging
+import os
 
 import numpy as np
 import torch
@@ -23,6 +24,9 @@ logger = logging.getLogger(__name__)
 
 # ── Model singleton ────────────────────────────────────────────────────────────
 _pipeline = None
+MODEL_NAME = "amazon/chronos-2"
+# Pinned HuggingFace snapshot revision (override via env if needed).
+MODEL_REVISION = os.getenv("CHRONOS_MODEL_REVISION", "6f7f9a7f40f36cc7b0ddfce0a6f5166d536c4ed7")
 
 
 def get_pipeline():
@@ -34,7 +38,8 @@ def get_pipeline():
         logger.info("Loading Chronos-2 on %s …", device)
 
         _pipeline = BaseChronosPipeline.from_pretrained(
-            "amazon/chronos-2",
+            MODEL_NAME,
+            revision=MODEL_REVISION,
             device_map=device,
             torch_dtype=torch.float32,   # float32 is safer / required on CPU
         )
@@ -91,6 +96,8 @@ def forecast_product(
 
     # quantiles[0]: (variates=1, prediction_length, n_quantiles)
     q = quantiles[0].squeeze(0).cpu().numpy()   # (T, 5)
+    if not np.isfinite(q).all():
+        raise ValueError("Forecast output contains NaN/Inf values; refusing to continue.")
     q = np.clip(q, 0, None)                     # demand cannot be negative
 
     idx = {v: i for i, v in enumerate(quantile_levels)}

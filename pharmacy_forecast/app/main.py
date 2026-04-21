@@ -16,6 +16,7 @@ GET  /openapi.json              → raw OpenAPI schema
 
 import logging
 import os
+import asyncio
 from contextlib import asynccontextmanager
 
 import numpy as np
@@ -24,6 +25,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.forecaster import forecast_product, get_pipeline
 from app.preprocess import (
+    clear_preprocessed_cache,
     get_all_products,
     get_preprocessed,
     get_product_info,
@@ -82,7 +84,7 @@ app = FastAPI(
 )
 
 # ── CORS — allow web team's domain ────────────────────────────────────────────
-ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "*").split(",")
+ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:3000").split(",")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
@@ -101,7 +103,7 @@ app.add_middleware(
     description="Returns 200 when the model and data are loaded and ready.",
 )
 async def health():
-    full = get_preprocessed()
+    full = await asyncio.to_thread(get_preprocessed)
     return HealthResponse(
         status="ok",
         model="amazon/chronos-2",
@@ -121,7 +123,7 @@ async def health():
     ),
 )
 async def list_products():
-    full     = get_preprocessed()
+    full     = await asyncio.to_thread(get_preprocessed)
     products = get_all_products(full)
     return ProductListResponse(
         total=len(products),
@@ -138,7 +140,7 @@ async def list_products():
     responses={404: {"description": "Product not found"}},
 )
 async def product_detail(product_code: str):
-    full = get_preprocessed()
+    full = await asyncio.to_thread(get_preprocessed)
     try:
         info = get_product_info(product_code, full)
     except ValueError as exc:
@@ -165,7 +167,7 @@ async def product_detail(product_code: str):
     },
 )
 async def forecast(req: ForecastRequest):
-    full = get_preprocessed()
+    full = await asyncio.to_thread(get_preprocessed)
 
     # ── Fetch history ──────────────────────────────────────────────────────────
     try:
@@ -175,6 +177,11 @@ async def forecast(req: ForecastRequest):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
 
     history = series.values.astype(np.float32)
+    if not np.isfinite(history).all():
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Product '{req.product_code}' contains invalid numeric history (NaN/Inf).",
+        )
 
     if len(history) < 4:
         raise HTTPException(
@@ -186,7 +193,8 @@ async def forecast(req: ForecastRequest):
         )
 
     # ── Run Chronos-2 ─────────────────────────────────────────────────────────
-    result = forecast_product(
+    result = await asyncio.to_thread(
+        forecast_product,
         history=history,
         prediction_length=req.weeks_ahead,
         safety_stock_weeks=req.safety_stock_weeks,
@@ -224,3 +232,14 @@ async def forecast(req: ForecastRequest):
         history_weeks=info["total_weeks"],
         avg_weekly_demand=info["avg_weekly_qty"],
     )
+
+
+@app.post(
+    "/api/v1/cache/refresh",
+    tags=["System"],
+    summary="Refresh preprocessed sales cache",
+    description="Clears cached preprocessed sales data so the next request reloads from source data.",
+)
+async def refresh_cache():
+    await asyncio.to_thread(clear_preprocessed_cache)
+    return {"status": "ok", "message": "Preprocessed cache cleared."}
