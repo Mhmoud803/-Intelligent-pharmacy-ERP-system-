@@ -457,6 +457,70 @@ export interface APIError {
   status?: string;
 }
 
+// ==================== Demand Forecast APIs ====================
+
+export interface ForecastProductItem {
+  product_code: string;
+  item_name: string;
+}
+
+export interface ForecastProductsResponse {
+  total: number;
+  products: ForecastProductItem[];
+}
+
+export interface ForecastWeek {
+  week: number;
+  forecast: number;
+  lower_80: number;
+  upper_80: number;
+  lower_95: number;
+  upper_95: number;
+}
+
+export interface ForecastRequest {
+  product_code: string;
+  weeks_ahead?: number;
+  current_stock?: number;
+  safety_stock_weeks?: number;
+}
+
+export interface ForecastResponse {
+  product_code: string;
+  item_name: string;
+  weeks_forecast: ForecastWeek[];
+  total_forecast: number;
+  safety_stock: number;
+  current_stock: number;
+  recommended_order: number;
+  history_weeks: number;
+  avg_weekly_demand: number;
+}
+
+export interface ForecastHealthResponse {
+  status: string;
+  model: string;
+  data_rows: number;
+  products: number;
+}
+
+export const forecastAPI = {
+  health: async (): Promise<ForecastHealthResponse> => {
+    const response = await apiClient.get<ForecastHealthResponse>('/inventory/forecast/health');
+    return response.data;
+  },
+
+  getProducts: async (): Promise<ForecastProductsResponse> => {
+    const response = await apiClient.get<ForecastProductsResponse>('/inventory/forecast/products');
+    return response.data;
+  },
+
+  forecast: async (payload: ForecastRequest): Promise<ForecastResponse> => {
+    const response = await apiClient.post<ForecastResponse>('/inventory/forecast', payload);
+    return response.data;
+  },
+};
+
 // ==================== Purchase Order APIs ====================
 
 export const purchaseOrderAPI = {

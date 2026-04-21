@@ -64,6 +64,9 @@ ai:
   supplier-analytics:
     url: ${AI_ANALYTICS_URL:http://localhost:5001}
     timeout-seconds: ${AI_ANALYTICS_TIMEOUT:60}
+  demand-forecast:
+    url: ${AI_DEMAND_FORECAST_URL:http://localhost:8000}
+    timeout-seconds: ${AI_DEMAND_FORECAST_TIMEOUT:120}
 
 # LLaMA API Configuration
 # Available models (by memory requirement):
