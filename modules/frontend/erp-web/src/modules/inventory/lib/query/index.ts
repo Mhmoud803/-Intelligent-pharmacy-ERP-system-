@@ -3,6 +3,7 @@ export * from './config';
 export * from './products';
 export * from './categories';
 export * from './batches';
+export * from './demand-forecast';
 
 // Re-export ingredients, suppliers, locations, and stock-levels hooks
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';

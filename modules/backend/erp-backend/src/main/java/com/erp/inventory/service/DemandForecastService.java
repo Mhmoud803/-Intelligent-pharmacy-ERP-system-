@@ -9,6 +9,7 @@ import com.erp.inventory.entity.Product;
 import com.erp.inventory.exception.ForecastServiceException;
 import com.erp.inventory.exception.NotFoundException;
 import com.erp.inventory.repository.ProductRepository;
+import com.erp.warehouse.service.WarehouseInventoryService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;

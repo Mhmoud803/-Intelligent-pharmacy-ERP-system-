@@ -5,6 +5,7 @@ import com.erp.inventory.dto.forecast.ForecastResponseDTO;
 import com.erp.inventory.entity.Product;
 import com.erp.inventory.exception.NotFoundException;
 import com.erp.inventory.repository.ProductRepository;
+import com.erp.warehouse.service.WarehouseInventoryService;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.RecordedRequest;

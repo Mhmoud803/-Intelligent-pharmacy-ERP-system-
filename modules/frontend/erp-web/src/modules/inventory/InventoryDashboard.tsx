@@ -6,7 +6,8 @@ import {
   Archive,
   Menu,
   X,
-  AlertTriangle
+  AlertTriangle,
+  Sparkles
 } from 'lucide-react';
 import { ProductsList } from './components/ProductsList';
 import { ProductDetail } from './components/ProductDetail';
@@ -15,6 +16,7 @@ import { UnitsSuppliers } from './components/UnitsSuppliersDynamic';
 import { StockManagementDynamic as StockManagement } from './components/StockManagementDynamic';
 import { BatchDetailDynamic as BatchDetail } from './components/BatchDetailDynamic';
 import { LowStockAlerts } from './components/LowStockAlerts';
+import { DemandForecast } from './components/DemandForecast';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
 type Page = 
@@ -24,7 +26,8 @@ type Page =
   | 'units-suppliers'
   | 'stock-management'
   | 'batch-detail'
-  | 'low-stock-alerts';
+  | 'low-stock-alerts'
+  | 'demand-forecast';
 
 export default function InventoryDashboard() {
   const [currentPage, setCurrentPage] = useState<Page>('products');
@@ -41,6 +44,7 @@ export default function InventoryDashboard() {
   const stockMenu = [
     { id: 'stock-management', label: 'إدارة المخزون', icon: Archive },
     { id: 'low-stock-alerts', label: 'تنبيهات نقص المخزون', icon: AlertTriangle },
+    { id: 'demand-forecast', label: 'التنبؤ الذكي بالطلب', icon: Sparkles },
   ];
 
   const handleNavigate = (page: Page, id?: string) => {
@@ -100,6 +104,12 @@ export default function InventoryDashboard() {
         return (
           <ErrorBoundary fallbackMessage="خطأ في تحميل تنبيهات نقص المخزون">
             <LowStockAlerts />
+          </ErrorBoundary>
+        );
+      case 'demand-forecast':
+        return (
+          <ErrorBoundary fallbackMessage="خطأ في تحميل صفحة التنبؤ بالطلب">
+            <DemandForecast />
           </ErrorBoundary>
         );
       default:
