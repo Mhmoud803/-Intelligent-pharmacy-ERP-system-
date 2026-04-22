@@ -1,13 +1,12 @@
-import { 
-  LayoutDashboard, 
-  ShoppingCart, 
-  Package, 
-  FileText, 
-  TrendingUp, 
+import {
+  LayoutDashboard,
+  ShoppingCart,
+  Package,
+  FileText,
   Users,
   Settings,
   Warehouse,
-  FileBarChart
+  FileBarChart,
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -23,7 +22,6 @@ export function Sidebar({ activePage, setActivePage }: SidebarProps) {
     { id: 'purchase-orders', label: 'أوامر الشراء', icon: ShoppingCart },
     { id: 'suppliers', label: 'تحليل الموردين', icon: Users },
     { id: 'reports', label: 'التقارير', icon: FileBarChart },
-    { id: 'ai-forecasting', label: 'التنبؤ بالذكاء', icon: TrendingUp },
   ];
 
   return (

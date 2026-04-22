@@ -8,7 +8,6 @@ import { PurchaseOrders } from './components/PurchaseOrders';
 import { WarehouseRequests } from './components/WarehouseRequests';
 import { SupplierAnalytics } from './components/SupplierAnalytics';
 import { SupplyChainReports } from './components/SupplyChainReports';
-import { AIForecasting } from './components/AIForecasting';
 
 export default function PurchasesDashboard() {
   const [activePage, setActivePage] = useState('dashboard');
@@ -27,8 +26,6 @@ export default function PurchasesDashboard() {
         return <SupplierAnalytics />;
       case 'reports':
         return <SupplyChainReports />;
-      case 'ai-forecasting':
-        return <AIForecasting />;
       default:
         return <PurchasesDashboardComponent setActivePage={setActivePage} />;
     }

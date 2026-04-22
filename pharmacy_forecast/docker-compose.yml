@@ -1,5 +1,10 @@
 version: "3.9"
 
+# Named volume for the HuggingFace cache so weight downloads survive
+# container restarts.
+volumes:
+  hf_cache:
+
 services:
   forecast-api:
     build: .
@@ -10,6 +15,8 @@ services:
     volumes:
       # Mount data folder so you can swap the Excel file without rebuilding
       - ./data:/app/data:ro
+      # Persist the HF model cache across restarts (weights are ~456 MB).
+      - hf_cache:/root/.cache/huggingface
     env_file:
       - .env.example          # rename to .env for production
     restart: unless-stopped
