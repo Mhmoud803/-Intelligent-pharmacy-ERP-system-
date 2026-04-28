@@ -19,12 +19,13 @@ import os
 
 import numpy as np
 import torch
+from dotenv import load_dotenv
 
 logger = logging.getLogger(__name__)
+load_dotenv()
 
 # ── Model singleton ────────────────────────────────────────────────────────────
 _pipeline = None
-MODEL_NAME = "amazon/chronos-2"
 # Pinned HuggingFace snapshot revision (override via env if needed).
 MODEL_REVISION = os.getenv("CHRONOS_MODEL_REVISION", "6f7f9a7f40f36cc7b0ddfce0a6f5166d536c4ed7")
 
@@ -34,12 +35,14 @@ def get_pipeline():
     if _pipeline is None:
         from chronos import BaseChronosPipeline   # lazy import – only at runtime
 
+        model_name = os.getenv("CHRONOS_MODEL_SOURCE", "amazon/chronos-2")
         device = "cuda" if torch.cuda.is_available() else "cpu"
-        logger.info("Loading Chronos-2 on %s …", device)
+        logger.info("Loading Chronos-2 from %s on %s …", model_name, device)
 
         _pipeline = BaseChronosPipeline.from_pretrained(
-            MODEL_NAME,
+            model_name,
             revision=MODEL_REVISION,
+            trust_remote_code=True,
             device_map=device,
             torch_dtype=torch.float32,   # float32 is safer / required on CPU
         )

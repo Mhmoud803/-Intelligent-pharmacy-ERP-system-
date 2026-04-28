@@ -22,6 +22,7 @@ from contextlib import asynccontextmanager
 import numpy as np
 from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
+from dotenv import load_dotenv
 
 from app.forecaster import forecast_product, get_pipeline
 from app.preprocess import (
@@ -41,6 +42,8 @@ from app.schemas import (
     WeekForecast,
 )
 
+load_dotenv()
+
 # ── Logging ────────────────────────────────────────────────────────────────────
 logging.basicConfig(
     level=logging.INFO,
@@ -56,7 +59,10 @@ async def lifespan(app: FastAPI):
     get_preprocessed()
 
     logger.info("── Startup: loading Chronos-2 model …")
-    get_pipeline()
+    try:
+        get_pipeline()
+    except Exception as exc:
+        logger.warning("Chronos-2 preload failed; API will stay up and retry on forecast requests: %s", exc)
 
     logger.info("── Startup complete. API is ready.")
     yield
@@ -104,9 +110,10 @@ app.add_middleware(
 )
 async def health():
     full = await asyncio.to_thread(get_preprocessed)
+    model_source = os.getenv("CHRONOS_MODEL_SOURCE", "amazon/chronos-2")
     return HealthResponse(
         status="ok",
-        model="amazon/chronos-2",
+        model=model_source,
         data_rows=len(full),
         products=full["product_code"].nunique(),
     )
