@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/stock-levels")
+@RequestMapping("/api/inventory/stock-levels")
 @org.springframework.web.bind.annotation.CrossOrigin(origins = "*")
 public class StockLevelController {
 

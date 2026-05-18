@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/categories")
+@RequestMapping("/api/inventory/categories")
 @org.springframework.web.bind.annotation.CrossOrigin(origins = "*")
 public class CategoryController {
 

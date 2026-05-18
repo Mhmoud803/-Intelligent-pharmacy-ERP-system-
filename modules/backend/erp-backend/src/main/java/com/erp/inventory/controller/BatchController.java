@@ -18,7 +18,7 @@ import java.util.List;
 import java.time.LocalDate;
 
 @RestController
-@RequestMapping("/api/batches")
+@RequestMapping("/api/inventory/batches")
 @org.springframework.web.bind.annotation.CrossOrigin(origins = "*")
 public class BatchController {
 
@@ -49,14 +49,14 @@ public class BatchController {
         return batchService.searchBatches(productId, locationId, stockType, expiryBefore, batchNumber, pageable);
     }
 
-    @GetMapping("/available-fefo")
+    @GetMapping("/fefo-available")
     public List<BatchDto> getAvailableBatchesFefo(
             @RequestParam("productId") Integer productId,
             @RequestParam("locationId") Integer locationId) {
         return batchService.getAvailableBatchesFefo(productId, locationId);
     }
 
-    @GetMapping("/{batchId}/validate-for-sale")
+    @GetMapping("/{batchId}/sale-validations")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void validateBatchForSale(@PathVariable Integer batchId) {
         batchService.validateBatchAvailableForSale(batchId);
@@ -79,7 +79,7 @@ public class BatchController {
         return batchService.update(batchId, request);
     }
 
-    @PostMapping("/{batchId}/clear")
+    @PostMapping("/{batchId}/clearance")
     public BatchDto clearBatch(@PathVariable Integer batchId,
                               @Valid @RequestBody BatchClearanceRequest request) {
         return batchService.clearBatch(batchId, request);

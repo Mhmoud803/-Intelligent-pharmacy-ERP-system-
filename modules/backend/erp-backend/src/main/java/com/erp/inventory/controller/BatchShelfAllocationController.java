@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/batches/{batchId}/shelves")
+@RequestMapping("/api/inventory/batches/{batchId}/shelves")
 @org.springframework.web.bind.annotation.CrossOrigin(origins = "*")
 public class BatchShelfAllocationController {
 

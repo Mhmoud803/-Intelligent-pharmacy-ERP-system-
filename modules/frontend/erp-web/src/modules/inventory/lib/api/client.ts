@@ -1,4 +1,5 @@
 import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'axios';
+import { setupAuthInterceptor } from '../../../auth/authInterceptor';
 
 // Base API URL - Updated to point to monolithic backend
 const BASE_URL = (import.meta as any).env?.VITE_API_BASE_URL || 'http://localhost:8080/api';
@@ -12,16 +13,7 @@ const apiClient: AxiosInstance = axios.create({
   timeout: 30000, // 30 seconds
 });
 
-// Request interceptor - no authentication required
-apiClient.interceptors.request.use(
-  (config: InternalAxiosRequestConfig) => {
-    // No authentication headers added
-    return config;
-  },
-  (error: AxiosError) => {
-    return Promise.reject(error);
-  }
-);
+setupAuthInterceptor(apiClient);
 
 // Response interceptor for error handling
 apiClient.interceptors.response.use(

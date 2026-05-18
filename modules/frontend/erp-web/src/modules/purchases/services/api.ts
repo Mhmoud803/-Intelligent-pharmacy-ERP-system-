@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { setupAuthInterceptor } from '../../auth/authInterceptor';
 
 // Base API configuration
 const API_BASE_URL = 'http://localhost:8080/api';
@@ -11,6 +12,8 @@ const apiClient = axios.create({
   },
   timeout: 60000, // 60 seconds timeout (increased for PDF upload and AI processing)
 });
+
+setupAuthInterceptor(apiClient);
 
 // Request interceptor for error handling
 apiClient.interceptors.response.use(
@@ -121,50 +124,50 @@ export interface SupplierUpdateRequest {
 export const supplierAPI = {
   // Get all suppliers
   getAll: async (): Promise<Supplier[]> => {
-    const response = await apiClient.get<Supplier[]>('/suppliers');
+    const response = await apiClient.get<Supplier[]>('/purchases/suppliers');
     return response.data;
   },
 
   // Get supplier by ID
   getById: async (id: number): Promise<Supplier> => {
-    const response = await apiClient.get<Supplier>(`/suppliers/${id}`);
+    const response = await apiClient.get<Supplier>(`/purchases/suppliers/${id}`);
     return response.data;
   },
 
   // Create supplier
   create: async (data: SupplierCreateRequest): Promise<Supplier> => {
-    const response = await apiClient.post<Supplier>('/suppliers', data);
+    const response = await apiClient.post<Supplier>('/purchases/suppliers', data);
     return response.data;
   },
 
   // Update supplier
   update: async (id: number, data: SupplierUpdateRequest): Promise<Supplier> => {
-    const response = await apiClient.put<Supplier>(`/suppliers/${id}`, data);
+    const response = await apiClient.put<Supplier>(`/purchases/suppliers/${id}`, data);
     return response.data;
   },
 
   // Change supplier status
   changeStatus: async (id: number, active: boolean): Promise<void> => {
-    await apiClient.patch(`/suppliers/${id}/status`, null, {
+    await apiClient.patch(`/purchases/suppliers/${id}/status`, null, {
       params: { active }
     });
   },
 
   // Search suppliers
   search: async (name?: string, phone?: string): Promise<Supplier[]> => {
-    const response = await apiClient.get<Supplier[]>('/suppliers/search', {
+    const response = await apiClient.get<Supplier[]>('/purchases/suppliers/search', {
       params: { name, phone }
     });
     return response.data;
   },
 
   getAnalytics: async (): Promise<SupplierAnalyticsResponse> => {
-    const response = await apiClient.get<SupplierAnalyticsResponse>('/suppliers/analytics');
+    const response = await apiClient.get<SupplierAnalyticsResponse>('/purchases/suppliers/analytics');
     return response.data;
   },
 
   refreshAnalytics: async (): Promise<SupplierAnalyticsResponse> => {
-    const response = await apiClient.post<SupplierAnalyticsResponse>('/suppliers/analytics/refresh');
+    const response = await apiClient.post<SupplierAnalyticsResponse>('/purchases/suppliers/analytics/sync');
     return response.data;
   }
 };
@@ -353,42 +356,42 @@ export interface RFQRecommendationResponse {
 export const rfqAPI = {
   // Get all RFQs
   getAll: async (): Promise<RFQ[]> => {
-    const response = await apiClient.get<RFQ[]>('/rfq');
+    const response = await apiClient.get<RFQ[]>('/purchases/rfqs');
     return response.data;
   },
 
   // Get RFQ by ID
   getById: async (id: number): Promise<RFQ> => {
-    const response = await apiClient.get<RFQ>(`/rfq/${id}`);
+    const response = await apiClient.get<RFQ>(`/purchases/rfqs/${id}`);
     return response.data;
   },
 
   // Create RFQ
   create: async (data: CreateRFQRequest): Promise<RFQ> => {
-    const response = await apiClient.post<RFQ>('/rfq', data);
+    const response = await apiClient.post<RFQ>('/purchases/rfqs', data);
     return response.data;
   },
 
   // Add item to RFQ
   addItem: async (rfqId: number, item: RFQItemCreateRequest): Promise<RFQItem> => {
-    const response = await apiClient.post<RFQItem>(`/rfq/${rfqId}/items`, item);
+    const response = await apiClient.post<RFQItem>(`/purchases/rfqs/${rfqId}/items`, item);
     return response.data;
   },
 
   // Update RFQ item
   updateItem: async (itemId: number, item: RFQItemUpdateRequest): Promise<RFQItem> => {
-    const response = await apiClient.put<RFQItem>(`/rfq/items/${itemId}`, item);
+    const response = await apiClient.put<RFQItem>(`/purchases/rfqs/items/${itemId}`, item);
     return response.data;
   },
 
   // Delete RFQ item
   deleteItem: async (itemId: number): Promise<void> => {
-    await apiClient.delete(`/rfq/items/${itemId}`);
+    await apiClient.delete(`/purchases/rfqs/items/${itemId}`);
   },
 
   // Convert RFQ to PO
   convertToPO: async (rfqId: number): Promise<PO> => {
-    const response = await apiClient.post<PO>(`/rfq/${rfqId}/convert-to-po`);
+    const response = await apiClient.post<PO>(`/purchases/rfqs/${rfqId}/purchase-orders`);
     return response.data;
   },
 
@@ -396,7 +399,7 @@ export const rfqAPI = {
   uploadPDF: async (rfqId: number, file: File): Promise<ExtractedRFQ> => {
     const formData = new FormData();
     formData.append('file', file);
-    const response = await apiClient.post<ExtractedRFQ>(`/rfq/${rfqId}/upload-pdf`, formData, {
+    const response = await apiClient.post<ExtractedRFQ>(`/purchases/rfqs/${rfqId}/upload-pdf`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
@@ -406,7 +409,7 @@ export const rfqAPI = {
 
   // Confirm and save extracted RFQ data
   confirmExtraction: async (rfqId: number, data: ExtractedRFQ): Promise<any> => {
-    const response = await apiClient.post(`/rfq/${rfqId}/confirm-extraction`, data);
+    const response = await apiClient.post(`/purchases/rfqs/${rfqId}/confirm-extraction`, data);
     return response.data;
   },
 
@@ -415,7 +418,7 @@ export const rfqAPI = {
     data: RFQRecommendationRequest = {}
   ): Promise<RFQRecommendationResponse> => {
     const response = await apiClient.post<RFQRecommendationResponse>(
-      `/rfq/${rfqId}/recommend-suppliers`,
+      `/purchases/rfqs/${rfqId}/supplier-recommendations`,
       data
     );
     return response.data;

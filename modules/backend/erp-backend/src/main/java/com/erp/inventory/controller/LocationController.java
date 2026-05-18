@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/locations")
+@RequestMapping("/api/inventory/locations")
 @org.springframework.web.bind.annotation.CrossOrigin(origins = "*")
 public class LocationController {
 

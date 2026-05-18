@@ -16,7 +16,7 @@ public class ReorderController {
         this.reorderService = reorderService;
     }
 
-    @GetMapping("/check/{productId}")
+    @GetMapping("/{productId}/checks")
     public ResponseEntity<ReorderCheckResponse> checkReorder(
             @PathVariable Integer productId,
             @RequestParam(value = "warehouseId") Long warehouseId) {

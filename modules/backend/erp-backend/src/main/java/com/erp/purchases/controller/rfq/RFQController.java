@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/rfq")
+@RequestMapping("/api/purchases/rfqs")
 public class RFQController {
 
     private final RFQService rfqService;
@@ -60,13 +60,13 @@ public class RFQController {
         return ResponseEntity.noContent().build();
     }
 
-    @PostMapping("/{id}/convert-to-po")
+    @PostMapping("/{id}/purchase-orders")
     public ResponseEntity<PODTO> convertRFQToPO(@PathVariable Long id) {
         PODTO po = rfqService.convertRFQToPO(id);
         return ResponseEntity.status(HttpStatus.CREATED).body(po);
     }
 
-    @PostMapping("/{id}/recommend-suppliers")
+    @PostMapping("/{id}/supplier-recommendations")
     public ResponseEntity<SupplierRecommendationResponseDTO> recommendSuppliers(
             @PathVariable Long id,
             @RequestBody(required = false) RFQRecommendationRequestDTO request) {

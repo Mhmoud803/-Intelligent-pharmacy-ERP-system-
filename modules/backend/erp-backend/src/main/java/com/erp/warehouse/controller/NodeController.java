@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/nodes")
+@RequestMapping("/api/warehouse/nodes")
 @CrossOrigin(origins = "*")
 public class NodeController {
 
@@ -61,7 +61,7 @@ public class NodeController {
         return ResponseEntity.ok(response);
     }
 
-    @PostMapping("/{id}/check-low-stock/{productId}")
+    @PostMapping("/{id}/low-stock-checks/{productId}")
     public ResponseEntity<StockRequestResponse> checkLowStock(
             @PathVariable Long id, @PathVariable Integer productId) {
         StockRequest request = nodeService.checkAndRequestStock(id, productId);

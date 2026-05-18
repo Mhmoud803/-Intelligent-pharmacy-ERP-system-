@@ -9,7 +9,7 @@ import type {
 export const ingredientsApi = {
   // Get all ingredients with optional filters
   getAll: async (filters?: IngredientFilters): Promise<Ingredient[]> => {
-    const { data } = await apiClient.get<Ingredient[]>('/ingredients', {
+    const { data } = await apiClient.get<Ingredient[]>('/inventory/ingredients', {
       params: filters,
     });
     return data;
@@ -17,24 +17,24 @@ export const ingredientsApi = {
 
   // Get single ingredient by ID
   getById: async (ingredientId: string): Promise<Ingredient> => {
-    const { data } = await apiClient.get<Ingredient>(`/ingredients/${ingredientId}`);
+    const { data } = await apiClient.get<Ingredient>(`/inventory/ingredients/${ingredientId}`);
     return data;
   },
 
   // Create new ingredient
   create: async (ingredient: UpsertIngredientRequest): Promise<Ingredient> => {
-    const { data } = await apiClient.post<Ingredient>('/ingredients', ingredient);
+    const { data } = await apiClient.post<Ingredient>('/inventory/ingredients', ingredient);
     return data;
   },
 
   // Update existing ingredient
   update: async (ingredientId: string, ingredient: UpsertIngredientRequest): Promise<Ingredient> => {
-    const { data } = await apiClient.patch<Ingredient>(`/ingredients/${ingredientId}`, ingredient);
+    const { data } = await apiClient.patch<Ingredient>(`/inventory/ingredients/${ingredientId}`, ingredient);
     return data;
   },
 
   // Delete ingredient
   delete: async (ingredientId: string): Promise<void> => {
-    await apiClient.delete(`/ingredients/${ingredientId}`);
+    await apiClient.delete(`/inventory/ingredients/${ingredientId}`);
   },
 };

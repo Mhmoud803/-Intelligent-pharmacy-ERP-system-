@@ -1,9 +1,17 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
-import LandingPage from './components/LandingPage';
+
+import { AuthProvider } from './modules/auth/AuthContext';
+import LoginPage from './modules/auth/pages/LoginPage';
+import UnauthorizedPage from './modules/auth/pages/UnauthorizedPage';
+import ProtectedRoute from './modules/auth/components/ProtectedRoute';
+import RootRedirect from './modules/auth/components/RootRedirect';
+import ModuleHub from './modules/auth/pages/ModuleHub';
+
 import InventoryDashboard from './modules/inventory/InventoryDashboard';
 import PurchasesDashboard from './modules/purchases/PurchasesDashboard';
+
 import WarehouseLayout from './modules/warehouse/WarehouseLayout';
 import WarehouseDashboard from './modules/warehouse/pages/WarehouseDashboard';
 import ReceiptsPage from './modules/warehouse/pages/ReceiptsPage';
@@ -12,31 +20,62 @@ import ReorderPage from './modules/warehouse/pages/ReorderPage';
 import NodesPage from './modules/warehouse/pages/NodesPage';
 import NodeStockPage from './modules/warehouse/pages/NodeStockPage';
 import StockRequestsPage from './modules/warehouse/pages/StockRequestsPage';
+
 import { queryClient } from './lib/query/config';
 
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/inventory/dashboard" element={<InventoryDashboard />} />
-          <Route path="/purchases/dashboard" element={<PurchasesDashboard />} />
-          <Route path="/warehouse" element={<WarehouseLayout />}>
-            <Route index element={<WarehouseDashboard />} />
-            <Route path="receipts" element={<ReceiptsPage />} />
-            <Route path="transfers" element={<TransfersPage />} />
-            <Route path="reorder" element={<ReorderPage />} />
-            <Route path="nodes" element={<NodesPage />} />
-            <Route path="nodes/:nodeId/stock" element={<NodeStockPage />} />
-            <Route path="requests" element={<StockRequestsPage />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-      <Toaster position="top-center" richColors />
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/unauthorized" element={<UnauthorizedPage />} />
+
+            <Route path="/" element={<RootRedirect />} />
+
+            <Route
+              element={
+                <ProtectedRoute
+                  allowedRoles={[
+                    'GENERAL_MANAGER',
+                    'WAREHOUSE_CLERK',
+                    'INVENTORY_MANAGER',
+                    'PURCHASES_OFFICER',
+                  ]}
+                />
+              }
+            >
+              <Route path="/hub" element={<ModuleHub />} />
+            </Route>
+
+            <Route element={<ProtectedRoute allowedRoles={['INVENTORY_MANAGER', 'GENERAL_MANAGER']} />}>
+              <Route path="/inventory" element={<InventoryDashboard />} />
+              <Route path="/inventory/dashboard" element={<Navigate to="/inventory" replace />} />
+            </Route>
+
+            <Route element={<ProtectedRoute allowedRoles={['PURCHASES_OFFICER', 'GENERAL_MANAGER']} />}>
+              <Route path="/purchases" element={<PurchasesDashboard />} />
+              <Route path="/purchases/dashboard" element={<Navigate to="/purchases" replace />} />
+            </Route>
+
+            <Route element={<ProtectedRoute allowedRoles={['WAREHOUSE_CLERK', 'GENERAL_MANAGER']} />}>
+              <Route path="/warehouse" element={<WarehouseLayout />}>
+                <Route index element={<WarehouseDashboard />} />
+                <Route path="receipts" element={<ReceiptsPage />} />
+                <Route path="transfers" element={<TransfersPage />} />
+                <Route path="reorder" element={<ReorderPage />} />
+                <Route path="nodes" element={<NodesPage />} />
+                <Route path="nodes/:nodeId/stock" element={<NodeStockPage />} />
+                <Route path="requests" element={<StockRequestsPage />} />
+              </Route>
+            </Route>
+          </Routes>
+        </BrowserRouter>
+        <Toaster position="top-center" richColors />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
 
 export default App;
-

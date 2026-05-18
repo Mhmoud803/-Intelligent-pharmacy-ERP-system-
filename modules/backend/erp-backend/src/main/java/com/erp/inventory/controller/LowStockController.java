@@ -107,13 +107,13 @@ public class LowStockController {
         return inventoryAlertService.getAlerts(unreadOnly);
     }
 
-    @PostMapping("/alerts/refresh")
+    @PostMapping("/alerts/sync")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void refreshAlerts(@RequestParam(value = "nearExpiryDays", defaultValue = "90") int nearExpiryDays) {
         inventoryAlertService.refreshAlerts(nearExpiryDays);
     }
 
-    @PatchMapping("/alerts/{id}/read")
+    @PatchMapping("/alerts/{id}/read-status")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void markAlertAsRead(@PathVariable Long id) {
         inventoryAlertService.markAsRead(id);

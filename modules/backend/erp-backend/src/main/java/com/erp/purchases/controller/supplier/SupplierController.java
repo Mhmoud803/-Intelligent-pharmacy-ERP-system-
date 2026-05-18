@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/suppliers")
+@RequestMapping("/api/purchases/suppliers")
 @org.springframework.web.bind.annotation.CrossOrigin(origins = "*")
 public class SupplierController {
 
@@ -80,7 +80,7 @@ public class SupplierController {
         return ResponseEntity.ok(supplierAnalyticsService.getSupplierAnalytics());
     }
 
-    @PostMapping("/analytics/refresh")
+    @PostMapping("/analytics/sync")
     public ResponseEntity<SupplierAnalyticsResponseDTO> refreshSupplierAnalytics() {
         return ResponseEntity.ok(supplierAnalyticsService.refreshSupplierAnalytics());
     }

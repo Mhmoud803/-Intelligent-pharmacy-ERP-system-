@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { setupAuthInterceptor } from '../../auth/authInterceptor';
 
 const API_BASE_URL = 'http://localhost:8080/api';
 
@@ -7,6 +8,8 @@ const apiClient = axios.create({
   headers: { 'Content-Type': 'application/json' },
   timeout: 30000,
 });
+
+setupAuthInterceptor(apiClient);
 
 apiClient.interceptors.response.use(
   (response) => response,
@@ -273,7 +276,7 @@ export const productsApi = {
   search: async (filter?: string): Promise<{ content: ProductDTO[] }> => {
     const params: Record<string, string | number> = { size: 200 };
     if (filter) params.filter = filter;
-    const { data } = await apiClient.get<{ content: ProductDTO[] }>('/products', { params });
+    const { data } = await apiClient.get<{ content: ProductDTO[] }>('/inventory/products', { params });
     return data;
   },
 };
@@ -320,34 +323,34 @@ export interface CreateNodeRequest {
 
 export const nodesApi = {
   getAll: async (): Promise<NodeResponse[]> => {
-    const { data } = await apiClient.get<NodeResponse[]>('/nodes');
+    const { data } = await apiClient.get<NodeResponse[]>('/warehouse/nodes');
     return data;
   },
 
   getById: async (id: number): Promise<NodeResponse> => {
-    const { data } = await apiClient.get<NodeResponse>(`/nodes/${id}`);
+    const { data } = await apiClient.get<NodeResponse>(`/warehouse/nodes/${id}`);
     return data;
   },
 
   create: async (request: CreateNodeRequest): Promise<NodeResponse> => {
-    const { data } = await apiClient.post<NodeResponse>('/nodes', request);
+    const { data } = await apiClient.post<NodeResponse>('/warehouse/nodes', request);
     return data;
   },
 
   getStock: async (nodeId: number): Promise<NodeStockResponse[]> => {
-    const { data } = await apiClient.get<NodeStockResponse[]>(`/nodes/${nodeId}/stock`);
+    const { data } = await apiClient.get<NodeStockResponse[]>(`/warehouse/nodes/${nodeId}/stock`);
     return data;
   },
 
   checkLowStock: async (nodeId: number, productId: number): Promise<StockRequestResponse | null> => {
     const { data } = await apiClient.post<StockRequestResponse | null>(
-      `/nodes/${nodeId}/check-low-stock/${productId}`
+      `/warehouse/nodes/${nodeId}/low-stock-checks/${productId}`
     );
     return data;
   },
 
   getRequests: async (): Promise<StockRequestResponse[]> => {
-    const { data } = await apiClient.get<StockRequestResponse[]>('/nodes/requests');
+    const { data } = await apiClient.get<StockRequestResponse[]>('/warehouse/nodes/requests');
     return data;
   },
 };

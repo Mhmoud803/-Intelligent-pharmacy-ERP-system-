@@ -8,7 +8,7 @@ import type {
 export const categoriesApi = {
   // Get all categories with optional name filter
   getAll: async (filters?: CategoryFilters): Promise<Category[]> => {
-    const { data } = await apiClient.get<Category[]>('/categories', {
+    const { data } = await apiClient.get<Category[]>('/inventory/categories', {
       params: filters,
     });
     return data;
@@ -16,24 +16,24 @@ export const categoriesApi = {
 
   // Get single category by ID
   getById: async (categoryId: string): Promise<Category> => {
-    const { data } = await apiClient.get<Category>(`/categories/${categoryId}`);
+    const { data } = await apiClient.get<Category>(`/inventory/categories/${categoryId}`);
     return data;
   },
 
   // Create new category
   create: async (category: UpsertCategoryRequest): Promise<Category> => {
-    const { data } = await apiClient.post<Category>('/categories', category);
+    const { data } = await apiClient.post<Category>('/inventory/categories', category);
     return data;
   },
 
   // Update existing category
   update: async (categoryId: string, category: UpsertCategoryRequest): Promise<Category> => {
-    const { data } = await apiClient.patch<Category>(`/categories/${categoryId}`, category);
+    const { data } = await apiClient.patch<Category>(`/inventory/categories/${categoryId}`, category);
     return data;
   },
 
   // Delete category
   delete: async (categoryId: string): Promise<void> => {
-    await apiClient.delete(`/categories/${categoryId}`);
+    await apiClient.delete(`/inventory/categories/${categoryId}`);
   },
 };
