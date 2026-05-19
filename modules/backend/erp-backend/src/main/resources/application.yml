@@ -78,3 +78,11 @@ llama:
     url: ${LLAMA_API_URL:http://localhost:11434/api/generate}
     key: ${LLAMA_API_KEY:}
     model: ${LLAMA_MODEL:llama3.2:1b}
+
+# Odoo ERP (XML-RPC) — POS order sync
+odoo:
+  url: ${ODOO_URL:http://localhost:8069}
+  db: ${ODOO_DB:odoo}
+  username: ${ODOO_USERNAME:admin}
+  password: ${ODOO_PASSWORD:admin}
+  default-pos-session-id: ${ODOO_DEFAULT_POS_SESSION_ID:1}

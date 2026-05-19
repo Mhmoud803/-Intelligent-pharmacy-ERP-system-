@@ -30,6 +30,10 @@ public class Product {
     @Column(name = "barcode", length = 130)
     private String barcode;
 
+    /** Odoo {@code product.product} id when linked via product sync. */
+    @Column(name = "odoo_product_id")
+    private Integer odooProductId;
+
     @Column(name = "sku", length = 64)
     private String sku;
 

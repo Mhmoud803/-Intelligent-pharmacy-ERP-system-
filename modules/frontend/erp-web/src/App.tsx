@@ -11,6 +11,7 @@ import ModuleHub from './modules/auth/pages/ModuleHub';
 
 import InventoryDashboard from './modules/inventory/InventoryDashboard';
 import PurchasesDashboard from './modules/purchases/PurchasesDashboard';
+import PosScreen from './modules/pos/PosScreen';
 
 import WarehouseLayout from './modules/warehouse/WarehouseLayout';
 import WarehouseDashboard from './modules/warehouse/pages/WarehouseDashboard';
@@ -47,6 +48,10 @@ function App() {
               }
             >
               <Route path="/hub" element={<ModuleHub />} />
+            </Route>
+
+            <Route element={<ProtectedRoute allowedRoles={['PHARMACIST', 'GENERAL_MANAGER']} />}>
+              <Route path="/pos" element={<PosScreen />} />
             </Route>
 
             <Route element={<ProtectedRoute allowedRoles={['INVENTORY_MANAGER', 'GENERAL_MANAGER']} />}>

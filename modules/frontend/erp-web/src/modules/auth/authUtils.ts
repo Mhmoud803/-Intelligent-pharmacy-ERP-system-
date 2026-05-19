@@ -35,6 +35,8 @@ export function getPathForRole(role: string): string {
       return '/inventory';
     case 'ROLE_PURCHASES_OFFICER':
       return '/purchases';
+    case 'ROLE_PHARMACIST':
+      return '/pos';
     case 'ROLE_GENERAL_MANAGER':
       return '/hub';
     default:
