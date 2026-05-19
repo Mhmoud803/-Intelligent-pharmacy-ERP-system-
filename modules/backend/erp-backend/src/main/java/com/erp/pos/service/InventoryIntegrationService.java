@@ -15,4 +15,9 @@ public interface InventoryIntegrationService {
      * @throws com.erp.warehouse.exception.InsufficientStockException when stock is insufficient
      */
     List<CheckoutDeduction> deductForCheckout(List<CartItemDTO> items, Integer locationId);
+
+    /**
+     * Adds incoming stock to inventory from a PO receipt.
+     */
+    void addBatchesFromReceipt(List<com.erp.purchases.dto.po.POReceiptItemDTO> items, Integer locationId);
 }

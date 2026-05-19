@@ -66,4 +66,33 @@ public class InventoryIntegrationServiceImpl implements InventoryIntegrationServ
 
         return primaryBatchId;
     }
+
+    @Override
+    public void addBatchesFromReceipt(List<com.erp.purchases.dto.po.POReceiptItemDTO> items, Integer locationId) {
+        if (items == null) return;
+        
+        // Load the location reference to avoid fetching it if we only need the ID, 
+        // but we must use EntityManager or repository. Since we don't have locationRepository injected,
+        // let's create a proxy or fetch it. Actually, we can just instantiate a Location object with the ID.
+        // But let's check if Location has an ID setter.
+        
+        for (com.erp.purchases.dto.po.POReceiptItemDTO item : items) {
+            Product product = productRepository.findById(item.getProductId())
+                    .orElseThrow(() -> new NotFoundException("Product not found: " + item.getProductId()));
+                    
+            Batch batch = new Batch();
+            batch.setProduct(product);
+            
+            // Temporary workaround to set location without repository
+            com.erp.inventory.entity.Location loc = new com.erp.inventory.entity.Location();
+            loc.setId(locationId);
+            batch.setLocation(loc);
+            
+            batch.setQuantity(item.getReceivedQuantity());
+            batch.setExpiryDate(item.getExpiryDate());
+            batch.setBatchNumber(item.getBatchNumber());
+            
+            batchRepository.save(batch);
+        }
+    }
 }

@@ -37,4 +37,7 @@ public class PurchaseOrderItem {
 
     @Column(name = "discount")
     private BigDecimal discount;
+
+    @Transient
+    private java.util.List<Integer> odooTaxIds;
 }

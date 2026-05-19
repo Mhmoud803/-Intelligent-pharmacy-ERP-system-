@@ -45,4 +45,10 @@ public class Supplier {
     @Convert(converter = SupplierStatusConverter.class)
     @Column(name = "active_status", columnDefinition = "supplier_active_status_t")
     private SupplierStatus activeStatus = SupplierStatus.ACTIVE;
+
+    @Column(name = "odoo_supplier_id")
+    private Long odooSupplierId;
+
+    @Column(name = "tax_id")
+    private String taxId;
 }

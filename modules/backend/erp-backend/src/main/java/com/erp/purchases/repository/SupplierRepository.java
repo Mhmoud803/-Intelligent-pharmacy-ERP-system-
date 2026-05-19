@@ -37,5 +37,7 @@ public interface SupplierRepository extends JpaRepository<Supplier, Long> {
      */
     @Query("SELECT s FROM Supplier s WHERE LOWER(s.supplierName) LIKE LOWER(CONCAT('%', :name, '%'))")
     List<Supplier> findBySupplierNameContainingIgnoreCase(@Param("name") String name);
+
+    List<Supplier> findByOdooSupplierIdIsNull();
 }
 

@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useAuth } from '../AuthContext';
 import { useNavigate } from 'react-router-dom';
-import { PackageSearch, Warehouse, ShoppingCart, LogOut, LayoutDashboard } from 'lucide-react';
+import { PackageSearch, Warehouse, ShoppingCart, LogOut, LayoutDashboard, Store, Landmark } from 'lucide-react';
 
 interface ModuleCardProps {
   title: string;
@@ -115,6 +115,26 @@ export default function ModuleHub() {
               icon={<ShoppingCart className="h-6 w-6" />}
               colorClass="from-emerald-400 to-teal-600"
               onClick={() => navigate('/purchases')}
+            />
+          )}
+
+          {(hasRole('PHARMACIST') || hasRole('GENERAL_MANAGER')) && (
+            <ModuleCard
+              title="نقاط البيع (POS)"
+              description="إدارة واجهة المبيعات السريعة للصيدلية، إتمام عمليات الدفع، ومزامنة الفواتير فوراً."
+              icon={<Store className="h-6 w-6" />}
+              colorClass="from-purple-400 to-purple-600"
+              onClick={() => navigate('/pos')}
+            />
+          )}
+
+          {(hasRole('ACCOUNTANT') || hasRole('GENERAL_MANAGER')) && (
+            <ModuleCard
+              title="المالية والحسابات"
+              description="إدارة المدفوعات، فواتير الموردين، والقيود المحاسبية بالتكامل الآلي مع نظام Odoo."
+              icon={<Landmark className="h-6 w-6" />}
+              colorClass="from-amber-400 to-amber-600"
+              onClick={() => navigate('/financial')}
             />
           )}
         </div>

@@ -1,16 +1,20 @@
 package com.erp.purchases.controller.po;
 
+import com.erp.purchases.dto.po.POReceiptDTO;
 import com.erp.purchases.dto.po.PurchaseOrderDTO;
+import com.erp.purchases.dto.po.PurchaseOrderRequestDTO;
 import com.erp.purchases.service.po.PurchaseOrderService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/purchase-orders")
+@RequestMapping("/api/purchases/orders")
 @RequiredArgsConstructor
+@PreAuthorize("hasAnyRole('PURCHASES_OFFICER', 'GENERAL_MANAGER')")
 public class PurchaseOrderController {
 
     private final PurchaseOrderService purchaseOrderService;
@@ -33,6 +37,18 @@ public class PurchaseOrderController {
         return ResponseEntity.ok(po);
     }
 
+    @PostMapping
+    public ResponseEntity<PurchaseOrderDTO> createDraftPO(@RequestBody PurchaseOrderRequestDTO request) {
+        PurchaseOrderDTO po = purchaseOrderService.createDraftPO(request);
+        return ResponseEntity.ok(po);
+    }
+
+    @PostMapping("/{id}/receive")
+    public ResponseEntity<PurchaseOrderDTO> receivePO(@PathVariable Long id, @RequestBody POReceiptDTO receipt) {
+        PurchaseOrderDTO po = purchaseOrderService.receivePO(id, receipt);
+        return ResponseEntity.ok(po);
+    }
+
     @PostMapping("/{id}/approve")
     public ResponseEntity<PurchaseOrderDTO> approvePurchaseOrder(@PathVariable Long id) {
         PurchaseOrderDTO po = purchaseOrderService.approvePurchaseOrder(id);
@@ -45,3 +61,4 @@ public class PurchaseOrderController {
         return ResponseEntity.ok(po);
     }
 }
+

@@ -12,6 +12,11 @@ import com.erp.purchases.repository.PurchaseOrderRepository;
 import com.erp.purchases.repository.PurchaseOrderItemRepository;
 import com.erp.purchases.repository.RFQQuotationRepository;
 import com.erp.shared.entity.Supplier;
+import com.erp.purchases.dto.po.POReceiptDTO;
+import com.erp.purchases.dto.po.PurchaseOrderRequestDTO;
+import com.erp.purchases.dto.po.PurchaseOrderItemRequestDTO;
+import com.erp.pos.service.InventoryIntegrationService;
+import com.erp.odoo.service.VendorBillSyncService;
 import com.erp.purchases.repository.SupplierRepository;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -37,6 +42,68 @@ public class PurchaseOrderService {
     private final ProductRepository productRepository;
     private final SupplierRepository supplierRepository;
     private final RFQQuotationRepository rfqQuotationRepository;
+    private final InventoryIntegrationService inventoryIntegrationService;
+    private final VendorBillSyncService vendorBillSyncService;
+
+    @Transactional
+    public PurchaseOrderDTO createDraftPO(PurchaseOrderRequestDTO request) {
+        PurchaseOrder po = new PurchaseOrder();
+        po.setSupplierId(request.getSupplierId());
+        po.setRfqId(request.getRfqId());
+        po.setStatus(PurchaseOrderStatus.PENDING);
+        po.setOrderDate(LocalDate.now());
+        
+        PurchaseOrder savedPo = purchaseOrderRepository.save(po);
+        
+        int totalAmount = 0;
+        List<PurchaseOrderItem> savedItems = new ArrayList<>();
+        if (request.getItems() != null) {
+            for (PurchaseOrderItemRequestDTO itemDto : request.getItems()) {
+                PurchaseOrderItem item = new PurchaseOrderItem();
+                item.setPoId(savedPo.getPoId());
+                item.setProductId(itemDto.getProductId());
+                item.setQuantity(itemDto.getQuantity());
+                item.setUnitPrice(itemDto.getUnitPrice());
+                item.setDiscount(itemDto.getDiscount());
+                item.setOdooTaxIds(itemDto.getOdooTaxIds());
+                
+                if (itemDto.getUnitPrice() != null && itemDto.getQuantity() != null) {
+                    totalAmount += (itemDto.getUnitPrice() * itemDto.getQuantity());
+                }
+                
+                savedItems.add(purchaseOrderItemRepository.save(item));
+            }
+        }
+        
+        savedPo.setTotalAmount(totalAmount);
+        savedPo.setLines(savedItems); // Transient lines for sync if needed
+        
+        return mapToDTO(purchaseOrderRepository.save(savedPo));
+    }
+
+    @Transactional
+    public PurchaseOrderDTO receivePO(Long id, POReceiptDTO receipt) {
+        PurchaseOrder po = purchaseOrderRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Purchase Order not found with id: " + id));
+        
+        if (po.getStatus() != PurchaseOrderStatus.APPROVED) {
+            throw new IllegalStateException("Only APPROVED purchase orders can be received");
+        }
+        
+        // 1. Update Inventory
+        inventoryIntegrationService.addBatchesFromReceipt(receipt.getItems(), receipt.getLocationId());
+        
+        // 2. Update PO status
+        purchaseOrderRepository.updateStatusById(id, "COMPLETED");
+        
+        // 3. Sync with Odoo asynchronously
+        po.setStatus(PurchaseOrderStatus.COMPLETED);
+        po.setLines(purchaseOrderItemRepository.findByPoId(po.getPoId())); // Ensure lines are loaded
+        vendorBillSyncService.createVendorBillInOdoo(po);
+        
+        return mapToDTO(purchaseOrderRepository.findById(id).orElseThrow());
+    }
+
 
     @Transactional(readOnly = true)
     public List<PurchaseOrderDTO> getAllPurchaseOrders() {

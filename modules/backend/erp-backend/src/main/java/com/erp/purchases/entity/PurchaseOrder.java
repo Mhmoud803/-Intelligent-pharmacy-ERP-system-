@@ -45,5 +45,8 @@ public class PurchaseOrder {
 
     @Column(name = "rfq_id")
     private Long rfqId; // Link to RFQ that generated this PO
+
+    @Transient
+    private java.util.List<PurchaseOrderItem> lines;
 }
 
