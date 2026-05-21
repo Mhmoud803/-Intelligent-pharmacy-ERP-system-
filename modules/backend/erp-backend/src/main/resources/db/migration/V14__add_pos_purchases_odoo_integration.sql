@@ -13,8 +13,8 @@ ALTER TABLE products
 ADD COLUMN IF NOT EXISTS odoo_product_id INTEGER,
 ADD COLUMN IF NOT EXISTS gs1_code VARCHAR(50);
 
--- Add Odoo mapping and Egyptian Tax Authority fields to suppliers
-ALTER TABLE suppliers 
+-- Add Odoo mapping and Egyptian Tax Authority fields to supplier
+ALTER TABLE supplier 
 ADD COLUMN IF NOT EXISTS odoo_supplier_id INTEGER,
 ADD COLUMN IF NOT EXISTS tax_id VARCHAR(50);
 
@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS batches (
     expiry_date DATE NOT NULL,
     receiving_date DATE DEFAULT CURRENT_DATE,
     CONSTRAINT fk_batch_product FOREIGN KEY (product_id) REFERENCES products(product_id) ON DELETE CASCADE,
-    CONSTRAINT fk_batch_supplier FOREIGN KEY (supplier_id) REFERENCES suppliers(supplier_id) ON DELETE SET NULL
+    CONSTRAINT fk_batch_supplier FOREIGN KEY (supplier_id) REFERENCES supplier(supplier_id) ON DELETE SET NULL
 );
 
 -- Index for fast FEFO lookups
@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS purchase_orders (
     status VARCHAR(50) DEFAULT 'DRAFT',
     total_amount NUMERIC(15, 2) DEFAULT 0.0,
     created_by VARCHAR(100),
-    CONSTRAINT fk_po_supplier FOREIGN KEY (supplier_id) REFERENCES suppliers(supplier_id) ON DELETE RESTRICT
+    CONSTRAINT fk_po_supplier FOREIGN KEY (supplier_id) REFERENCES supplier(supplier_id) ON DELETE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS purchase_order_lines (
@@ -96,9 +96,9 @@ CREATE TABLE IF NOT EXISTS receipt_lines (
 -- 1. Upgrade Admin User with new roles required for the dashboard
 UPDATE users 
 SET roles = 'GENERAL_MANAGER,PHARMACIST,ACCOUNTANT,PURCHASES_OFFICER,INVENTORY_MANAGER' 
-WHERE username = 'admin';
+WHERE user_name = 'admin';
 
--- 2. Seed Default Tax configurations for existing suppliers (Fallback for ETA Sync)
-UPDATE suppliers 
+-- 2. Seed Default Tax configurations for existing supplier (Fallback for ETA Sync)
+UPDATE supplier 
 SET tax_id = '000-000-000', odoo_supplier_id = 0 
 WHERE tax_id IS NULL;
