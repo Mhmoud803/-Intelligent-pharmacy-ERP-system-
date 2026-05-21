@@ -15,7 +15,7 @@ FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
 # Copy the compiled jar from the builder stage
-COPY --from=builder /app/erp-backend/target/*-SNAPSHOT.jar app.jar
+COPY --from=builder /app/erp-backend/target/erp-backend-1.0.0.jar app.jar
 
 # Expose the default Spring Boot port
 EXPOSE 8080

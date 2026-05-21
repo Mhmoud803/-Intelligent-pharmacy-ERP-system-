@@ -1,0 +1,28 @@
+version: "3.9"
+
+# Named volume for the HuggingFace cache so weight downloads survive
+# container restarts.
+volumes:
+  hf_cache:
+
+services:
+  ai-service:
+    build: .
+    image: pharmacy-ai-service:latest
+    container_name: pharmacy-ai-service
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount data folder so you can swap the Excel file without rebuilding
+      - ./app/data:/app/app/data:ro
+      # Persist the HF model cache across restarts (weights are ~456 MB).
+      - hf_cache:/root/.cache/huggingface
+    env_file:
+      - .env.example          # rename to .env for production
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s     # model loading takes ~60-90 s on first run

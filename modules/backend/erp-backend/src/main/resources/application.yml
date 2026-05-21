@@ -59,10 +59,10 @@ springdoc:
     tags-sorter: alpha
     operations-sorter: alpha
   show-actuator: false
-# AI Supplier Analytics Service (Python Flask, port 5001)
+# AI Supplier Analytics Service (Python consolidated AI service, port 8000)
 ai:
   supplier-analytics:
-    url: ${AI_ANALYTICS_URL:http://localhost:5001}
+    url: ${AI_ANALYTICS_URL:http://localhost:8000}
     timeout-seconds: ${AI_ANALYTICS_TIMEOUT:60}
   demand-forecast:
     url: ${AI_DEMAND_FORECAST_URL:http://localhost:8000}

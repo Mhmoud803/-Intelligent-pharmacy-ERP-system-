@@ -1,31 +1,88 @@
-### Backend (Spring Boot / Maven)
+# ==============================================================================
+# Smart Pharmacy ERP - Global Gitignore Configuration
+# ==============================================================================
+
+# --- IDE & Editor Metadata ---
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+.nbproject/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# --- OS Specific Junk ---
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# --- Secrets & Local Environments ---
+.env
+.env.local
+.env.production
+.env.development
+.env.staging
+*.env
+
+# --- Backend (Java / Spring / Maven) ---
 target/
-*.log
+**/target/
 *.class
 *.jar
 *.war
-*.iml
-.idea/
-.vscode/
+*.ear
+*.log
+backend.log
+dependency-reduced-pom.xml
 
-# Sometimes node_modules accidentally created inside backend
-modules/backend/**/node_modules/
-
-# Local configuration / secrets
-application-local.yml
-*.env
-
-### Frontend (React / Node)
+# --- Frontend (Node / React / Vite) ---
 node_modules/
+**/node_modules/
 dist/
+**/dist/
 build/
-coverage/
+**/build/
+.svelte-kit/
+.next/
+out/
+.nuxt/
+.expo/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+.eslintcache
 
-### OS / Editor junk
-.DS_Store
-Thumbs.db
-
-
+# --- AI Service (Python / FastAPI) ---
+.venv/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+**/.pytest_cache/
+.poetry/
+pip-log.txt
+pip-delete-this-directory.txt
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.mo
+*.pot
+*.log
+poetry.lock

@@ -529,13 +529,13 @@ export const forecastAPI = {
 export const purchaseOrderAPI = {
   // Get all purchase orders
   getAll: async (): Promise<PO[]> => {
-    const response = await apiClient.get<PO[]>('/purchase-orders');
+    const response = await apiClient.get<PO[]>('/purchases/orders');
     return response.data;
   },
 
   // Get purchase order by ID
   getById: async (id: number): Promise<PO> => {
-    const response = await apiClient.get<PO>(`/purchase-orders/${id}`);
+    const response = await apiClient.get<PO>(`/purchases/orders/${id}`);
     return response.data;
   }
 };

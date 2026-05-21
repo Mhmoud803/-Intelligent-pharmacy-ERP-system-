@@ -1,1 +1,0 @@
-SHELL_PATH='/bin/sh' TCL_PATH='tclsh' TCLTK_PATH='wish' gitexecdir='/root/libexec/git-core' gg_libdir='/root/share/git-gui/lib' GITGUI_MACOSXAPP= 

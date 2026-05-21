@@ -1,4 +1,3 @@
-version: '3.8'
 
 services:
   db:
@@ -9,7 +8,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-supersecretpassword}
       POSTGRES_DB: ${POSTGRES_DB:-pharmacy_db}
     ports:
-      - "5432:5432"
+      - "${DATABASE_EXTERNAL_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     restart: unless-stopped
@@ -19,18 +18,50 @@ services:
       timeout: 5s
       retries: 5
 
+  ai:
+    build:
+      context: ./ai
+      dockerfile: Dockerfile
+    container_name: smart_erp_ai
+    ports:
+      - "${AI_PORT:-8000}:8000"
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=${POSTGRES_DB:-pharmacy_db}
+      - DB_USER=${POSTGRES_USER:-admin}
+      - DB_PASSWORD=${POSTGRES_PASSWORD:-supersecretpassword}
+      - HOST=0.0.0.0
+      - PORT=8000
+      - LOG_LEVEL=${AI_LOG_LEVEL:-INFO}
+      - PREPROCESS_CACHE_TTL_SECONDS=${PREPROCESS_CACHE_TTL_SECONDS:-900}
+      - ANALYTICS_CACHE_TTL=${ANALYTICS_CACHE_TTL:-300}
+      - CHRONOS_MODEL_REVISION=${CHRONOS_MODEL_REVISION:-6f7f9a7f40f36cc7b0ddfce0a6f5166d536c4ed7}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
   backend:
     build:
       context: ./modules/backend
       dockerfile: Dockerfile
     container_name: smart_erp_backend
     ports:
-      - "8080:8080"
+      - "${BACKEND_PORT:-8080}:8080"
     environment:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/${POSTGRES_DB:-pharmacy_db}
       - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER:-admin}
       - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD:-supersecretpassword}
-      - JWT_SECRET=${JWT_SECRET}
+      - AI_ANALYTICS_URL=http://ai:8000
+      - AI_DEMAND_FORECAST_URL=http://ai:8000
+      - JWT_SECRET=${JWT_SECRET:-mycustomjwtsecretkeychangeinproduction912389123}
       - ODOO_URL=${ODOO_URL}
       - ODOO_DB=${ODOO_DB}
       - ODOO_USERNAME=${ODOO_USER}
@@ -38,6 +69,8 @@ services:
       - SPRING_PROFILES_ACTIVE=prod
     depends_on:
       db:
+        condition: service_healthy
+      ai:
         condition: service_healthy
     restart: unless-stopped
 
@@ -47,7 +80,7 @@ services:
       dockerfile: Dockerfile
     container_name: smart_erp_frontend
     ports:
-      - "3000:80"
+      - "${FRONTEND_PORT:-3000}:80"
     depends_on:
       - backend
     restart: unless-stopped

@@ -251,12 +251,12 @@ export const warehousesApi = {
 
 export const purchaseOrdersApi = {
   getReceivable: async (): Promise<PurchaseOrderDTO[]> => {
-    const { data } = await apiClient.get<PurchaseOrderDTO[]>('/purchase-orders/receivable');
+    const { data } = await apiClient.get<PurchaseOrderDTO[]>('/purchases/orders/receivable');
     return data;
   },
 
   getById: async (id: number): Promise<PurchaseOrderDTO> => {
-    const { data } = await apiClient.get<PurchaseOrderDTO>(`/purchase-orders/${id}`);
+    const { data } = await apiClient.get<PurchaseOrderDTO>(`/purchases/orders/${id}`);
     return data;
   },
 };
