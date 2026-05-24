@@ -74,6 +74,65 @@ public class FinancialService {
     }
 
     @Transactional(readOnly = true)
+    public PeriodKpiDto getPeriodKpi(String period) {
+        LocalDate from = switch (period == null ? "month" : period.toLowerCase()) {
+            case "day"  -> LocalDate.now();
+            case "week" -> LocalDate.now().minusDays(6);
+            default     -> LocalDate.now().withDayOfMonth(1);
+        };
+
+        // --- Sales & COGS ---
+        List<SaleTransaction> sales = saleTransactionRepository.findAll().stream()
+                .filter(s -> !s.getTransactionTimestamp().toLocalDate().isBefore(from))
+                .sorted(java.util.Comparator.comparing(SaleTransaction::getTransactionTimestamp).reversed())
+                .toList();
+
+        BigDecimal totalSales = sales.stream()
+                .map(SaleTransaction::getNetAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal totalCogs = sales.stream()
+                .flatMap(s -> s.getItems().stream())
+                .map(item -> item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantitySold())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        // --- Purchases (payable invoices in period) ---
+        BigDecimal totalPurchases = payableRepository.findAll().stream()
+                .filter(inv -> !inv.getIssueDate().isBefore(from))
+                .map(FinancePayableInvoice::getTotalAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal netIncome = totalSales.subtract(totalCogs).subtract(totalPurchases);
+
+        // --- Drill-down invoices list ---
+        List<SaleInvoiceSummaryDto> invoices = sales.stream()
+                .map(s -> {
+                    List<SaleInvoiceLineDto> lines = s.getItems().stream()
+                            .map(item -> new SaleInvoiceLineDto(
+                                    item.getProduct() != null ? item.getProduct().getName() : "—",
+                                    item.getQuantitySold(),
+                                    item.getUnitPrice(),
+                                    item.getLineTotal()
+                            ))
+                            .toList();
+                    return new SaleInvoiceSummaryDto(
+                            s.getId(),
+                            "POS-" + s.getId(),
+                            s.getTransactionTimestamp().toLocalDate(),
+                            s.getPaymentMethod() != null ? s.getPaymentMethod().name() : "CASH",
+                            s.getItems().size(),
+                            s.getTotalAmount(),
+                            s.getNetAmount(),
+                            lines
+                    );
+                })
+                .toList();
+
+        return new PeriodKpiDto(period == null ? "month" : period.toLowerCase(),
+                totalSales, totalCogs, totalPurchases, netIncome, invoices);
+    }
+
+    @Transactional(readOnly = true)
     public List<FinanceBankAccountDto> listBanks() {
         return bankAccountRepository.findAll().stream()
                 .sorted(Comparator.comparing(FinanceBankAccount::getBankName))
@@ -178,6 +237,7 @@ public class FinancialService {
     private void syncOperationalDocuments() {
         syncPayablesFromPurchaseOrders();
         syncReceivablesFromInsuranceSales();
+        syncReceivablesFromCashSales();
     }
 
     private void syncPayablesFromPurchaseOrders() {
@@ -245,6 +305,67 @@ public class FinancialService {
                         "1130",
                         "4110"
                 );
+                return saved;
+            });
+        }
+    }
+
+    private void syncReceivablesFromCashSales() {
+        List<SaleTransaction> cashSales = saleTransactionRepository.findAll().stream()
+                .filter(sale -> sale.getPaymentMethod() == PaymentMethod.CASH)
+                .toList();
+
+        for (SaleTransaction sale : cashSales) {
+            receivableRepository.findBySaleTransaction_Id(sale.getId()).orElseGet(() -> {
+                FinanceReceivableInvoice invoice = new FinanceReceivableInvoice();
+                invoice.setDocumentNumber("AR-POS-" + sale.getId());
+                invoice.setSaleTransaction(sale);
+                invoice.setCustomerName("POS Retail Cash Sale #" + sale.getId());
+                invoice.setIssueDate(sale.getTransactionTimestamp().toLocalDate());
+                invoice.setDueDate(sale.getTransactionTimestamp().toLocalDate());
+                invoice.setTotalAmount(sale.getNetAmount());
+                invoice.setCollectedAmount(sale.getNetAmount());
+                invoice.setBalanceDue(BigDecimal.ZERO);
+                invoice.setStatus("COLLECTED");
+                invoice.setPayerType("RETAIL_CASH");
+                
+                FinanceReceivableInvoice saved = receivableRepository.save(invoice);
+                
+                // 1. Post matching Journal Entry: Debit Cash/Treasury (1120), Credit Revenue (4110)
+                ensureOperationalJournal(
+                        "AR_CASH_INVOICE",
+                        saved.getId(),
+                        saved.getIssueDate(),
+                        "POS Cash sale #" + sale.getId(),
+                        sale.getNetAmount(),
+                        "1120", // Cash/Treasury
+                        "4110"  // Sales Revenue
+                );
+
+                // 2. Increment cash balance of the first active bank/treasury account
+                List<FinanceBankAccount> banks = bankAccountRepository.findAll();
+                if (!banks.isEmpty()) {
+                    FinanceBankAccount bank = banks.get(0);
+                    
+                    // Create finance payment record
+                    FinancePayment payment = new FinancePayment();
+                    payment.setPaymentType("RECEIVABLE");
+                    payment.setReceivableInvoice(saved);
+                    payment.setBankAccount(bank);
+                    payment.setPaymentDate(sale.getTransactionTimestamp().toLocalDate());
+                    payment.setAmount(sale.getNetAmount());
+                    payment.setPaymentMethod("CASH");
+                    payment.setReferenceNumber("POS-CASH-" + sale.getId());
+                    payment.setNotes("POS Cash Sale settled immediately");
+                    paymentRepository.save(payment);
+
+                    // Update bank balances
+                    bank.setCurrentBalance(bank.getCurrentBalance().add(sale.getNetAmount()));
+                    bank.setAvailableBalance(bank.getAvailableBalance().add(sale.getNetAmount()));
+                    bank.setLastReconciledAt(java.time.LocalDateTime.now());
+                    bankAccountRepository.save(bank);
+                }
+
                 return saved;
             });
         }

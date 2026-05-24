@@ -113,4 +113,48 @@ class PosCheckoutServiceTest {
         verify(odooPosSyncService, never()).syncReceiptToOdoo(any());
         verify(productRepository, never()).findById(any());
     }
+
+    @Test
+    @DisplayName("getAllInvoices returns mapped invoice list sorted by timestamp descending")
+    void getAllInvoices_returnsMappedList() {
+        SaleTransaction sale1 = new SaleTransaction();
+        sale1.setId(1L);
+        sale1.setTotalAmount(new BigDecimal("100.00"));
+        sale1.setDiscount(BigDecimal.ZERO);
+        sale1.setNetAmount(new BigDecimal("100.00"));
+        sale1.setTransactionTimestamp(LocalDateTime.of(2026, 5, 24, 10, 0));
+        sale1.setLocation(location);
+        sale1.setPaymentMethod(com.erp.inventory.enums.PaymentMethod.CASH);
+        sale1.setStatus(com.erp.inventory.enums.SaleStatus.COMPLETED);
+
+        com.erp.inventory.entity.SaleTransactionItem item1 = new com.erp.inventory.entity.SaleTransactionItem();
+        item1.setId(101L);
+        item1.setProduct(product);
+        item1.setQuantitySold(4);
+        item1.setUnitPrice(new BigDecimal("25.00"));
+        item1.setLineTotal(new BigDecimal("100.00"));
+        sale1.setItems(List.of(item1));
+
+        SaleTransaction sale2 = new SaleTransaction();
+        sale2.setId(2L);
+        sale2.setTotalAmount(new BigDecimal("50.00"));
+        sale2.setDiscount(BigDecimal.ZERO);
+        sale2.setNetAmount(new BigDecimal("50.00"));
+        sale2.setTransactionTimestamp(LocalDateTime.of(2026, 5, 24, 11, 0));
+        sale2.setLocation(location);
+        sale2.setPaymentMethod(com.erp.inventory.enums.PaymentMethod.CASH);
+        sale2.setStatus(com.erp.inventory.enums.SaleStatus.COMPLETED);
+        sale2.setItems(List.of());
+
+        when(saleTransactionRepository.findAll()).thenReturn(List.of(sale1, sale2));
+
+        List<com.erp.pos.dto.PosInvoiceDTO> result = posCheckoutService.getAllInvoices();
+
+        assertThat(result).hasSize(2);
+        // Verify sorting by timestamp descending (sale2 has 11:00, sale1 has 10:00, so sale2 comes first)
+        assertThat(result.get(0).saleId()).isEqualTo(2L);
+        assertThat(result.get(1).saleId()).isEqualTo(1L);
+        assertThat(result.get(1).items()).hasSize(1);
+        assertThat(result.get(1).items().get(0).productName()).isEqualTo("Paracetamol 500mg");
+    }
 }

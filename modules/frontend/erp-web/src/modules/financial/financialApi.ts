@@ -1,5 +1,7 @@
 import apiClient from '../inventory/lib/api/client';
 
+// ── Core workspace types ────────────────────────────────────────────────────
+
 export interface FinancialDashboard {
   totalBankBalance: number;
   openPayables: number;
@@ -77,6 +79,8 @@ export interface FinancialWorkspace {
   journalEntries: JournalEntry[];
 }
 
+// ── Payment payloads ────────────────────────────────────────────────────────
+
 export interface CreateBankAccountPayload {
   bankName: string;
   accountName: string;
@@ -95,9 +99,47 @@ export interface CreatePaymentPayload {
   notes?: string;
 }
 
+// ── Period KPI types ────────────────────────────────────────────────────────
+
+export interface SaleInvoiceLine {
+  productName: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+}
+
+export interface SaleInvoiceSummary {
+  id: number;
+  documentNumber: string;
+  date: string;
+  paymentMethod: string;
+  itemCount: number;
+  totalAmount: number;
+  netAmount: number;
+  lines: SaleInvoiceLine[];
+}
+
+export type Period = 'day' | 'week' | 'month';
+
+export interface PeriodKpi {
+  period: string;
+  totalSales: number;
+  totalCogs: number;
+  totalPurchases: number;
+  netIncome: number;
+  invoices: SaleInvoiceSummary[];
+}
+
+// ── API client ──────────────────────────────────────────────────────────────
+
 export const financialApi = {
   getWorkspace: async (): Promise<FinancialWorkspace> => {
     const { data } = await apiClient.get<FinancialWorkspace>('/financial/workspace');
+    return data;
+  },
+
+  getPeriodKpi: async (period: Period): Promise<PeriodKpi> => {
+    const { data } = await apiClient.get<PeriodKpi>(`/financial/kpi?period=${period}`);
     return data;
   },
 

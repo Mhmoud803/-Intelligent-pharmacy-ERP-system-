@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ArrowDownLeft, ArrowUpRight, Building2, Landmark, Loader2, Receipt, RefreshCw, Wallet } from 'lucide-react';
+import { AlertCircle, ArrowDownLeft, ArrowUpRight, Building2, ChevronDown, ChevronUp, Landmark, Loader2, Package, Receipt, RefreshCw, ShoppingCart, TrendingUp, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
-import { financialApi, type BankAccount, type FinanceInvoice, type FinancialWorkspace, type JournalEntry } from './financialApi';
+import { financialApi, type BankAccount, type FinanceInvoice, type FinancialWorkspace, type JournalEntry, type Period, type PeriodKpi } from './financialApi';
 
-type TabKey = 'overview' | 'banks' | 'payables' | 'receivables' | 'ledger';
+type TabKey = 'overview' | 'banks' | 'payables' | 'receivables' | 'pos_invoices' | 'ledger';
 
 const TRANSLATIONS = {
   ar: {
@@ -21,6 +21,9 @@ const TRANSLATIONS = {
     supplierInvoices: '{count} فواتير الموردين',
     accountsReceivable: 'الحسابات المدينة (العملاء)',
     receivableInvoices: '{count} فواتير عملاء مدينة',
+    posInvoices: 'فواتير نقاط البيع (النقدي)',
+    posInvoicesDesc: 'المبيعات النقدية المباشرة المسواة فورياً من أجهزة نقاط البيع والمسجلة في الخزينة والبنك.',
+    noPosInvoices: 'لا توجد فواتير مبيعات نقدية مسجلة بعد.',
     generalLedger: 'دفتر الأستاذ العام',
     noDataYet: 'لا توجد بيانات بعد',
     overdueSummary: '{ap} مستحق دائن / {ar} مستحق مدين',
@@ -31,6 +34,27 @@ const TRANSLATIONS = {
     ledgerTab: 'دفتر الأستاذ العام',
     perfSnapshot: 'ملخص الأداء المالي',
     perfDesc: 'الأرصدة المباشرة من الجداول المحاسبية الجديدة ونقاط المزامنة التشغيلية.',
+    periodDay: 'اليوم',
+    periodWeek: 'هذا الأسبوع',
+    periodMonth: 'هذا الشهر',
+    totalSales: 'إجمالي المبيعات',
+    totalCogs: 'تكلفة البضاعة المباعة',
+    totalPurchases: 'إجمالي المشتريات',
+    netIncome: 'صافي الربح التقديري',
+    invoiceTable: 'فواتير المبيعات التفصيلية',
+    invoiceTableDesc: 'جميع مبيعات الفترة المختارة مع تفاصيل كل سطر.',
+    noInvoices: 'لا توجد مبيعات في هذه الفترة.',
+    invoiceNum: 'رقم الفاتورة',
+    invoiceDate: 'التاريخ',
+    invoiceMethod: 'طريقة الدفع',
+    invoiceItems: 'المنتجات',
+    invoiceNet: 'صافي المبلغ',
+    lineProduct: 'المنتج',
+    lineQty: 'الكمية',
+    linePrice: 'سعر الوحدة',
+    lineTotal: 'الإجمالي',
+    expandRows: 'عرض التفاصيل',
+    collapseRows: 'إخفاء التفاصيل',
     monthSales: 'مبيعات هذا الشهر',
     monthPurchases: 'مشتريات هذا الشهر',
     netCashFlow: 'صافي الحركة النقدية',
@@ -104,7 +128,10 @@ const TRANSLATIONS = {
     accountsPayable: 'Accounts payable',
     supplierInvoices: '{count} supplier invoices',
     accountsReceivable: 'Accounts receivable',
-    receivableInvoices: '{count} receivable invoices',
+    receivableInvoices: 'Receivable invoices',
+    posInvoices: 'POS Cash Invoices',
+    posInvoicesDesc: 'Direct cash sales settled immediately from POS terminals and integrated into treasury.',
+    noPosInvoices: 'No POS cash invoices recorded yet.',
     generalLedger: 'General ledger',
     noDataYet: 'No data yet',
     overdueSummary: '{ap} AP overdue / {ar} AR overdue',
@@ -115,6 +142,27 @@ const TRANSLATIONS = {
     ledgerTab: 'General Ledger',
     perfSnapshot: 'Performance snapshot',
     perfDesc: 'Live balances from the new accounting tables and operational sync points.',
+    periodDay: 'Today',
+    periodWeek: 'This Week',
+    periodMonth: 'This Month',
+    totalSales: 'Total Sales',
+    totalCogs: 'Cost of Goods Sold',
+    totalPurchases: 'Total Procurements',
+    netIncome: 'Net Income (est.)',
+    invoiceTable: 'Sales Invoice Breakdown',
+    invoiceTableDesc: 'All sales in the selected period with full line-item detail.',
+    noInvoices: 'No sales found for this period.',
+    invoiceNum: 'Invoice',
+    invoiceDate: 'Date',
+    invoiceMethod: 'Payment',
+    invoiceItems: 'Items',
+    invoiceNet: 'Net Amount',
+    lineProduct: 'Product',
+    lineQty: 'Qty',
+    linePrice: 'Unit Price',
+    lineTotal: 'Total',
+    expandRows: 'Show details',
+    collapseRows: 'Hide details',
     monthSales: 'This month sales',
     monthPurchases: 'This month purchases',
     netCashFlow: 'Net cash movement',
@@ -335,6 +383,10 @@ export default function FinancialDashboard() {
   const [submittingBank, setSubmittingBank] = useState(false);
   const [expandedPayableId, setExpandedPayableId] = useState<number | null>(null);
   const [expandedReceivableId, setExpandedReceivableId] = useState<number | null>(null);
+  const [expandedInvoiceId, setExpandedInvoiceId] = useState<number | null>(null);
+  const [period, setPeriod] = useState<Period>('month');
+  const [periodKpi, setPeriodKpi] = useState<PeriodKpi | null>(null);
+  const [periodLoading, setPeriodLoading] = useState(false);
   const [bankForm, setBankForm] = useState({
     bankName: '',
     accountName: '',
@@ -363,12 +415,39 @@ export default function FinancialDashboard() {
     loadWorkspace();
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    async function loadKpi() {
+      setPeriodLoading(true);
+      try {
+        const kpi = await financialApi.getPeriodKpi(period);
+        if (!cancelled) setPeriodKpi(kpi);
+      } catch {
+        // silently ignore — workspace data still usable
+      } finally {
+        if (!cancelled) setPeriodLoading(false);
+      }
+    }
+    loadKpi();
+    return () => { cancelled = true; };
+  }, [period, workspace]);
+
   const overdueSummary = useMemo(() => {
     if (!workspace) return t.noDataYet;
     return t.overdueSummary
       .replace('{ap}', String(workspace.dashboard.overduePayablesCount))
       .replace('{ar}', String(workspace.dashboard.overdueReceivablesCount));
   }, [workspace, lang, t]);
+
+  const filterReceivables = useMemo(() => {
+    if (!workspace) return [];
+    return workspace.receivables.filter((i) => i.priorityOrPayer !== 'RETAIL_CASH');
+  }, [workspace]);
+
+  const filterPosInvoices = useMemo(() => {
+    if (!workspace) return [];
+    return workspace.receivables.filter((i) => i.priorityOrPayer === 'RETAIL_CASH');
+  }, [workspace]);
 
   async function handleCreateBank(e: React.FormEvent) {
     e.preventDefault();
@@ -464,12 +543,29 @@ export default function FinancialDashboard() {
               </button>
             </div>
           </div>
+          {/* Period switcher */}
+          <div className="mt-5 flex gap-2">
+            {(['day', 'week', 'month'] as Period[]).map((p) => (
+              <button
+                key={p}
+                type="button"
+                onClick={() => setPeriod(p)}
+                className={`rounded-full px-5 py-2 text-sm font-semibold transition ${
+                  period === p
+                    ? 'bg-slate-950 text-white shadow'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                {p === 'day' ? t.periodDay : p === 'week' ? t.periodWeek : t.periodMonth}
+              </button>
+            ))}
+          </div>
         </header>
 
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           <KpiCard title={t.bankLiquidity} value={formatCurrency(workspace.dashboard.totalBankBalance, lang)} subtitle={t.accountsTracked.replace('{count}', String(workspace.dashboard.bankAccountsCount))} icon={<Building2 className="h-5 w-5" />} accent="bg-gradient-to-br from-cyan-500 to-blue-600" lang={lang} />
           <KpiCard title={t.accountsPayable} value={formatCurrency(workspace.dashboard.openPayables, lang)} subtitle={t.supplierInvoices.replace('{count}', String(workspace.payables.length))} icon={<ArrowDownLeft className="h-5 w-5" />} accent="bg-gradient-to-br from-rose-500 to-orange-500" lang={lang} />
-          <KpiCard title={t.accountsReceivable} value={formatCurrency(workspace.dashboard.openReceivables, lang)} subtitle={t.receivableInvoices.replace('{count}', String(workspace.receivables.length))} icon={<ArrowUpRight className="h-5 w-5" />} accent="bg-gradient-to-br from-emerald-500 to-teal-600" lang={lang} />
+          <KpiCard title={t.accountsReceivable} value={formatCurrency(workspace.dashboard.openReceivables, lang)} subtitle={t.receivableInvoices.replace('{count}', String(filterReceivables.length))} icon={<ArrowUpRight className="h-5 w-5" />} accent="bg-gradient-to-br from-emerald-500 to-teal-600" lang={lang} />
           <KpiCard title={t.generalLedger} value={String(workspace.dashboard.journalEntriesCount)} subtitle={overdueSummary} icon={<Landmark className="h-5 w-5" />} accent="bg-gradient-to-br from-amber-500 to-yellow-600" lang={lang} />
         </div>
 
@@ -479,6 +575,7 @@ export default function FinancialDashboard() {
             ['banks', t.banks],
             ['payables', t.payables],
             ['receivables', t.receivables],
+            ['pos_invoices', t.posInvoices],
             ['ledger', t.ledgerTab],
           ] as [TabKey, string][]).map(([key, label]) => (
             <button key={key} type="button" onClick={() => setActiveTab(key)} className={`rounded-full px-5 py-2.5 text-sm font-medium transition ${activeTab === key ? 'bg-slate-950 text-white shadow-sm' : 'bg-white text-slate-600 shadow-sm hover:text-slate-950'}`}>
@@ -488,34 +585,126 @@ export default function FinancialDashboard() {
         </div>
 
         {activeTab === 'overview' && (
-          <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
-            <SectionCard title={t.perfSnapshot} description={t.perfDesc}>
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="rounded-2xl bg-slate-50 p-5">
-                  <p className="text-sm text-slate-500">{t.monthSales}</p>
-                  <p className="mt-2 text-2xl font-bold text-slate-950">{formatCurrency(workspace.dashboard.monthSales, lang)}</p>
+          <div className="space-y-6">
+            {/* Period KPI Cards */}
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+              {/* Total Sales */}
+              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 p-6 text-white shadow-lg">
+                <div className="absolute -end-4 -top-4 h-24 w-24 rounded-full bg-white/10" />
+                <div className="mb-3 flex items-center justify-between">
+                  <TrendingUp className="h-6 w-6" />
+                  {periodLoading && <Loader2 className="h-4 w-4 animate-spin opacity-70" />}
                 </div>
-                <div className="rounded-2xl bg-slate-50 p-5">
-                  <p className="text-sm text-slate-500">{t.monthPurchases}</p>
-                  <p className="mt-2 text-2xl font-bold text-slate-950">{formatCurrency(workspace.dashboard.monthPurchases, lang)}</p>
-                </div>
-                <div className="rounded-2xl bg-slate-50 p-5">
-                  <p className="text-sm text-slate-500">{t.netCashFlow}</p>
-                  <p className={`mt-2 text-2xl font-bold ${workspace.dashboard.monthNetFlow >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}>{formatCurrency(workspace.dashboard.monthNetFlow, lang)}</p>
-                </div>
-                <div className="rounded-2xl bg-slate-50 p-5">
-                  <p className="text-sm text-slate-500">{t.overdueExposure}</p>
-                  <p className="mt-2 text-2xl font-bold text-slate-950">{workspace.dashboard.overduePayablesCount + workspace.dashboard.overdueReceivablesCount}</p>
-                </div>
+                <p className="text-sm font-medium text-emerald-100">{t.totalSales}</p>
+                <p className="mt-1 text-3xl font-black">{periodKpi ? formatCurrency(periodKpi.totalSales, lang) : '—'}</p>
+                <p className="mt-2 text-xs text-emerald-200">{periodKpi ? `${periodKpi.invoices.length} ${lang === 'ar' ? 'فاتورة' : 'invoices'}` : ''}</p>
               </div>
-            </SectionCard>
+              {/* COGS */}
+              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-orange-500 to-rose-600 p-6 text-white shadow-lg">
+                <div className="absolute -end-4 -top-4 h-24 w-24 rounded-full bg-white/10" />
+                <div className="mb-3 flex items-center justify-between">
+                  <Package className="h-6 w-6" />
+                  {periodLoading && <Loader2 className="h-4 w-4 animate-spin opacity-70" />}
+                </div>
+                <p className="text-sm font-medium text-orange-100">{t.totalCogs}</p>
+                <p className="mt-1 text-3xl font-black">{periodKpi ? formatCurrency(periodKpi.totalCogs, lang) : '—'}</p>
+                <p className="mt-2 text-xs text-orange-200">{lang === 'ar' ? 'مجموع تكلفة الوحدات المباعة' : 'Sum of unit costs sold'}</p>
+              </div>
+              {/* Procurements */}
+              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-500 to-indigo-600 p-6 text-white shadow-lg">
+                <div className="absolute -end-4 -top-4 h-24 w-24 rounded-full bg-white/10" />
+                <div className="mb-3 flex items-center justify-between">
+                  <ShoppingCart className="h-6 w-6" />
+                  {periodLoading && <Loader2 className="h-4 w-4 animate-spin opacity-70" />}
+                </div>
+                <p className="text-sm font-medium text-blue-100">{t.totalPurchases}</p>
+                <p className="mt-1 text-3xl font-black">{periodKpi ? formatCurrency(periodKpi.totalPurchases, lang) : '—'}</p>
+                <p className="mt-2 text-xs text-blue-200">{lang === 'ar' ? 'فواتير الموردين في الفترة' : 'Supplier invoices in period'}</p>
+              </div>
+              {/* Net Income */}
+              <div className={`relative overflow-hidden rounded-3xl p-6 text-white shadow-lg ${
+                periodKpi && periodKpi.netIncome >= 0
+                  ? 'bg-gradient-to-br from-violet-600 to-purple-700'
+                  : 'bg-gradient-to-br from-slate-600 to-slate-800'
+              }`}>
+                <div className="absolute -end-4 -top-4 h-24 w-24 rounded-full bg-white/10" />
+                <div className="mb-3 flex items-center justify-between">
+                  <Wallet className="h-6 w-6" />
+                  {periodLoading && <Loader2 className="h-4 w-4 animate-spin opacity-70" />}
+                </div>
+                <p className="text-sm font-medium text-violet-200">{t.netIncome}</p>
+                <p className="mt-1 text-3xl font-black">{periodKpi ? formatCurrency(periodKpi.netIncome, lang) : '—'}</p>
+                <p className="mt-2 text-xs text-violet-300">{lang === 'ar' ? 'المبيعات − التكلفة − المشتريات' : 'Sales − COGS − Purchases'}</p>
+              </div>
+            </div>
 
-            <SectionCard title={t.syncCoverage} description={t.syncDesc}>
-              <div className="space-y-3 text-sm text-slate-600">
-                <div className="rounded-2xl border border-slate-200 p-4">{t.syncPO}</div>
-                <div className="rounded-2xl border border-slate-200 p-4">{t.syncPOS}</div>
-                <div className="rounded-2xl border border-slate-200 p-4">{t.syncBank}</div>
-              </div>
+            {/* Invoice breakdown table */}
+            <SectionCard title={t.invoiceTable} description={t.invoiceTableDesc}>
+              {periodLoading && !periodKpi && (
+                <div className="flex items-center gap-3 py-6 text-sm text-slate-500">
+                  <Loader2 className="h-4 w-4 animate-spin" /> {lang === 'ar' ? 'جاري تحميل الفواتير...' : 'Loading invoices...'}
+                </div>
+              )}
+              {periodKpi && periodKpi.invoices.length === 0 && (
+                <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-500">
+                  {t.noInvoices}
+                </div>
+              )}
+              {periodKpi && periodKpi.invoices.length > 0 && (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-slate-100">
+                        <th className="pb-3 text-start font-semibold text-slate-600">{t.invoiceNum}</th>
+                        <th className="pb-3 text-start font-semibold text-slate-600">{t.invoiceDate}</th>
+                        <th className="pb-3 text-start font-semibold text-slate-600">{t.invoiceMethod}</th>
+                        <th className="pb-3 text-start font-semibold text-slate-600">{t.invoiceItems}</th>
+                        <th className="pb-3 text-end font-semibold text-slate-600">{t.invoiceNet}</th>
+                        <th className="pb-3 text-end font-semibold text-slate-600"></th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {periodKpi.invoices.map((inv) => (
+                        <React.Fragment key={inv.id}>
+                          <tr className="hover:bg-slate-50/60 transition">
+                            <td className="py-3 font-mono text-xs text-slate-700">{inv.documentNumber}</td>
+                            <td className="py-3 text-slate-600">{inv.date}</td>
+                            <td className="py-3">
+                              <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                                {inv.paymentMethod === 'CASH' ? (lang === 'ar' ? 'نقدي' : 'Cash') : inv.paymentMethod}
+                              </span>
+                            </td>
+                            <td className="py-3 text-slate-600">{inv.itemCount} {lang === 'ar' ? 'صنف' : 'items'}</td>
+                            <td className="py-3 text-end font-bold text-slate-950">{formatCurrency(inv.netAmount, lang)}</td>
+                            <td className="py-3 text-end">
+                              {inv.lines.length > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() => setExpandedInvoiceId((cur) => cur === inv.id ? null : inv.id)}
+                                  className="flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-100 ms-auto"
+                                >
+                                  {expandedInvoiceId === inv.id
+                                    ? <><ChevronUp className="h-3 w-3" />{t.collapseRows}</>
+                                    : <><ChevronDown className="h-3 w-3" />{t.expandRows}</>}
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                          {expandedInvoiceId === inv.id && inv.lines.map((line, idx) => (
+                            <tr key={idx} className="bg-slate-50/80">
+                              <td colSpan={2} className="py-2 ps-8 text-slate-500 italic">{line.productName}</td>
+                              <td className="py-2 text-slate-500">{t.lineQty}: {line.quantity}</td>
+                              <td className="py-2 text-slate-500">{t.linePrice}: {formatCurrency(line.unitPrice, lang)}</td>
+                              <td className="py-2 text-end font-semibold text-slate-700">{formatCurrency(line.lineTotal, lang)}</td>
+                              <td />
+                            </tr>
+                          ))}
+                        </React.Fragment>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </SectionCard>
           </div>
         )}
@@ -596,12 +785,12 @@ export default function FinancialDashboard() {
         {activeTab === 'receivables' && (
           <SectionCard title={t.accountsReceivable} description={t.arDesc}>
             <div className="space-y-4">
-              {workspace.receivables.length === 0 && (
+              {filterReceivables.length === 0 && (
                 <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-500">
                   {t.noReceivables}
                 </div>
               )}
-              {workspace.receivables.map((invoice) => (
+              {filterReceivables.map((invoice) => (
                 <div key={invoice.id} className="rounded-2xl border border-slate-200 p-5">
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                     <div>
@@ -629,6 +818,44 @@ export default function FinancialDashboard() {
                       )}
                     </div>
                   )}
+                </div>
+              ))}
+            </div>
+          </SectionCard>
+        )}
+
+        {activeTab === 'pos_invoices' && (
+          <SectionCard title={t.posInvoices} description={t.posInvoicesDesc}>
+            <div className="space-y-4">
+              {filterPosInvoices.length === 0 && (
+                <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-500">
+                  {t.noPosInvoices}
+                </div>
+              )}
+              {filterPosInvoices.map((invoice) => (
+                <div key={invoice.id} className="rounded-2xl border border-slate-200 p-5 bg-emerald-50/10 border-emerald-100">
+                  <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-lg font-semibold text-slate-950">{invoice.documentNumber}</p>
+                        <span className="rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 px-2.5 py-1 text-xs font-semibold">
+                          {lang === 'ar' ? 'مسوى نقداً بالكامل' : 'FULLY CASH SETTLED'}
+                        </span>
+                      </div>
+                      <p className="mt-2 text-sm font-semibold text-slate-600">{invoice.counterpartyName}</p>
+                      <p className="text-sm text-slate-500">
+                        {lang === 'ar' 
+                          ? `رقم العملية: ${invoice.sourceReference} • التاريخ: ${invoice.issueDate}` 
+                          : `Ref: ${invoice.sourceReference} • Date: ${invoice.issueDate}`}
+                      </p>
+                    </div>
+                    <div className="text-end">
+                      <p className="text-2xl font-black text-emerald-700">{formatCurrency(invoice.totalAmount, lang)}</p>
+                      <p className="text-xs text-slate-400 mt-1">
+                        {lang === 'ar' ? 'تمت تسويته مباشرة في الخزينة والبنك' : 'Settled directly to bank treasury'}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>

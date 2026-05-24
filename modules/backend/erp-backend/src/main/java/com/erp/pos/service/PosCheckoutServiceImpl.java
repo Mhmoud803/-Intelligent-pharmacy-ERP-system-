@@ -16,6 +16,8 @@ import com.erp.odoo.service.OdooPosSyncService;
 import com.erp.pos.dto.CartDTO;
 import com.erp.pos.dto.CartItemDTO;
 import com.erp.pos.dto.ReceiptResponseDTO;
+import com.erp.pos.dto.PosInvoiceDTO;
+import com.erp.pos.dto.PosInvoiceItemDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -136,5 +138,37 @@ public class PosCheckoutServiceImpl implements PosCheckoutService {
             case "CARD" -> PaymentMethod.CREDIT_CARD;
             default -> throw new IllegalArgumentException("Unsupported payment method: " + paymentMethod);
         };
+    }
+
+    @Override
+    public List<PosInvoiceDTO> getAllInvoices() {
+        return saleTransactionRepository.findAll().stream()
+                .sorted((a, b) -> b.getTransactionTimestamp().compareTo(a.getTransactionTimestamp()))
+                .map(sale -> {
+                    List<PosInvoiceItemDTO> items = sale.getItems().stream()
+                            .map(item -> new PosInvoiceItemDTO(
+                                    item.getId(),
+                                    item.getProduct() != null ? item.getProduct().getId() : null,
+                                    item.getProduct() != null ? item.getProduct().getName() : "Unknown Product",
+                                    item.getQuantitySold(),
+                                    item.getUnitPrice(),
+                                    item.getDiscount(),
+                                    item.getLineTotal()
+                            ))
+                            .toList();
+
+                    return new PosInvoiceDTO(
+                            sale.getId(),
+                            sale.getLocation() != null ? sale.getLocation().getLocationName() : "Unknown Location",
+                            sale.getPaymentMethod() != null ? sale.getPaymentMethod().name() : "CASH",
+                            sale.getStatus() != null ? sale.getStatus().name() : "COMPLETED",
+                            sale.getTotalAmount(),
+                            sale.getDiscount(),
+                            sale.getNetAmount(),
+                            sale.getTransactionTimestamp(),
+                            items
+                    );
+                })
+                .toList();
     }
 }

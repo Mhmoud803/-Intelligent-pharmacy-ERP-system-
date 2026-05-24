@@ -29,6 +29,12 @@ public class FinancialController {
         return financialService.getDashboard();
     }
 
+    @GetMapping("/kpi")
+    public com.erp.financial.dto.PeriodKpiDto getKpi(
+            @RequestParam(name = "period", defaultValue = "month") String period) {
+        return financialService.getPeriodKpi(period);
+    }
+
     @GetMapping("/banks")
     public List<FinanceBankAccountDto> getBanks() {
         return financialService.listBanks();
