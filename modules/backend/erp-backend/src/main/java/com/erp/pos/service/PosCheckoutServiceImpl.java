@@ -124,6 +124,7 @@ public class PosCheckoutServiceImpl implements PosCheckoutService {
 
     private Location resolveCheckoutLocation() {
         return locationRepository.findAll().stream()
+                .sorted(java.util.Comparator.comparing(Location::getId))
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException(
                         "No inventory location configured for POS checkout"));

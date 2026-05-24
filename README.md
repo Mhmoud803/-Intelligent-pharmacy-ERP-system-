@@ -62,3 +62,4 @@ If you prefer running components locally for debugging:
 2. Backend: `cd modules/backend/erp-backend && mvn clean spring-boot:run`
 3. Frontend: `cd modules/frontend/erp-web && npm install && npm run dev`
 
+

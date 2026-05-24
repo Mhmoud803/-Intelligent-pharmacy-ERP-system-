@@ -12,8 +12,8 @@ com/erp/shared/enums/UserStatus.class
 com/erp/shared/entity/Product.class
 com/erp/shared/entity/Category.class
 com/erp/shared/enums/RFQStatus.class
-com/erp/shared/entity/Location.class
 com/erp/shared/entity/User.class
+com/erp/shared/entity/Location.class
 com/erp/shared/enums/RoleName.class
 com/erp/shared/config/SupplierStatusConverter.class
 com/erp/shared/enums/LocationType.class

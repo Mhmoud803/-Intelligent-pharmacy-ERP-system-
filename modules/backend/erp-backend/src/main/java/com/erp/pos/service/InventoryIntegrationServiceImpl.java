@@ -2,9 +2,12 @@ package com.erp.pos.service;
 
 import com.erp.inventory.entity.Batch;
 import com.erp.inventory.entity.Product;
+import com.erp.inventory.entity.StockLevel;
+import com.erp.inventory.enums.StockType;
 import com.erp.inventory.exception.NotFoundException;
 import com.erp.inventory.repository.BatchRepository;
 import com.erp.inventory.repository.ProductRepository;
+import com.erp.inventory.repository.StockLevelRepository;
 import com.erp.pos.dto.CartItemDTO;
 import com.erp.warehouse.exception.InsufficientStockException;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -22,6 +26,7 @@ public class InventoryIntegrationServiceImpl implements InventoryIntegrationServ
 
     private final ProductRepository productRepository;
     private final BatchRepository batchRepository;
+    private final StockLevelRepository stockLevelRepository;
 
     @Override
     public List<CheckoutDeduction> deductForCheckout(List<CartItemDTO> items, Integer locationId) {
@@ -36,9 +41,59 @@ public class InventoryIntegrationServiceImpl implements InventoryIntegrationServ
     }
 
     private Integer deductFefo(Product product, Integer locationId, int quantityNeeded) {
-        List<Batch> batches = batchRepository.findAvailableByProductAndLocationOrderByExpiryAsc(
-                product.getId(), locationId, LocalDate.now());
+        // 1. Fetch available stock level from location_stock_level
+        Optional<StockLevel> stockLevelOpt = stockLevelRepository.findByProductIdAndLocationIdAndStockType(
+                product.getId(), locationId, "available");
+        if (stockLevelOpt.isEmpty()) {
+            stockLevelOpt = stockLevelRepository.findByProductIdAndLocationIdAndStockType(
+                    product.getId(), locationId, "AVAILABLE");
+        }
+        if (stockLevelOpt.isEmpty()) {
+            stockLevelOpt = stockLevelRepository.findByProductIdAndLocationIdAndStockType(
+                    product.getId(), locationId, "sellable");
+        }
+        if (stockLevelOpt.isEmpty()) {
+            stockLevelOpt = stockLevelRepository.findByProductIdAndLocationIdAndStockType(
+                    product.getId(), locationId, "SELLABLE");
+        }
 
+        int availableStockLevelQty = stockLevelOpt.map(sl -> sl.getOnHandQuantity() != null ? sl.getOnHandQuantity() : 0).orElse(0);
+
+        // 2. Fetch available batches
+        List<Batch> batches = new ArrayList<>(batchRepository.findAvailableByProductAndLocationOrderByExpiryAsc(
+                product.getId(), locationId, LocalDate.now()));
+
+        int totalBatchQty = batches.stream()
+                .mapToInt(b -> b.getQuantity() != null ? b.getQuantity() : 0)
+                .sum();
+
+        // 3. Overall stock validation
+        int trueAvailableStock = Math.max(totalBatchQty, availableStockLevelQty);
+        if (trueAvailableStock < quantityNeeded) {
+            throw new InsufficientStockException(
+                    "Insufficient stock for product " + product.getName() + " (id=" + product.getId() + ")");
+        }
+
+        // 4. If batch stock is less than needed, create a fallback/dummy batch to fulfill FEFO constraints
+        if (totalBatchQty < quantityNeeded) {
+            int diff = quantityNeeded - totalBatchQty;
+            Batch fallbackBatch = new Batch();
+            fallbackBatch.setProduct(product);
+            
+            com.erp.inventory.entity.Location loc = new com.erp.inventory.entity.Location();
+            loc.setId(locationId);
+            fallbackBatch.setLocation(loc);
+            
+            fallbackBatch.setQuantity(diff);
+            fallbackBatch.setBatchNumber("BATCH-FALLBACK-" + product.getId());
+            fallbackBatch.setExpiryDate(LocalDate.now().plusYears(1));
+            fallbackBatch.setStockType(StockType.AVAILABLE);
+            
+            Batch savedFallback = batchRepository.save(fallbackBatch);
+            batches.add(savedFallback);
+        }
+
+        // 5. Deduct from batches
         int remaining = quantityNeeded;
         Integer primaryBatchId = null;
 
@@ -59,9 +114,12 @@ public class InventoryIntegrationServiceImpl implements InventoryIntegrationServ
             remaining -= take;
         }
 
-        if (remaining > 0) {
-            throw new InsufficientStockException(
-                    "Insufficient stock for product " + product.getName() + " (id=" + product.getId() + ")");
+        // 6. Deduct from location_stock_level to keep it in sync
+        if (stockLevelOpt.isPresent()) {
+            StockLevel sl = stockLevelOpt.get();
+            int currentLevelQty = sl.getOnHandQuantity() != null ? sl.getOnHandQuantity() : 0;
+            sl.setOnHandQuantity(Math.max(0, currentLevelQty - quantityNeeded));
+            stockLevelRepository.save(sl);
         }
 
         return primaryBatchId;

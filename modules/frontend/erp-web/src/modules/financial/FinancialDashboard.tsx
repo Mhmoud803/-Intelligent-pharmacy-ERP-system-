@@ -5,16 +5,218 @@ import { financialApi, type BankAccount, type FinanceInvoice, type FinancialWork
 
 type TabKey = 'overview' | 'banks' | 'payables' | 'receivables' | 'ledger';
 
-const currencyFormatter = new Intl.NumberFormat('en-EG', {
-  style: 'currency',
-  currency: 'EGP',
-  minimumFractionDigits: 2,
-});
+const TRANSLATIONS = {
+  ar: {
+    loading: 'جاري تحميل مساحة العمل المالية...',
+    errorTitle: 'مساحة العمل المالية غير متوفرة',
+    errorDesc: 'لم يقم النظام بإرجاع أي بيانات. يرجى محاولة التحديث بعد تشغيل الخادم الخلفي.',
+    commandCenter: 'مركز التحكم المالي',
+    title: 'البنوك، الحسابات الدائنة والمدينة، ودفتر الأستاذ في مساحة عمل واحدة',
+    subtitle: 'يقوم هذا القسم بمزامنة أوامر الشراء تلقائيًا إلى حسابات دائنة، ومبيعات نقاط البيع (بالتأمين) إلى حسابات مدينة، وترحيل قيود اليومية لإنشاء الفواتير وحركات النقدية.',
+    refresh: 'تحديث مساحة العمل',
+    refreshing: 'جاري التحديث...',
+    bankLiquidity: 'السيولة البنكية',
+    accountsTracked: '{count} حسابات متبعة',
+    accountsPayable: 'الحسابات الدائنة (الموردين)',
+    supplierInvoices: '{count} فواتير الموردين',
+    accountsReceivable: 'الحسابات المدينة (العملاء)',
+    receivableInvoices: '{count} فواتير عملاء مدينة',
+    generalLedger: 'دفتر الأستاذ العام',
+    noDataYet: 'لا توجد بيانات بعد',
+    overdueSummary: '{ap} مستحق دائن / {ar} مستحق مدين',
+    overview: 'نظرة عامة',
+    banks: 'البنوك',
+    payables: 'الحسابات الدائنة',
+    receivables: 'الحسابات المدينة',
+    ledgerTab: 'دفتر الأستاذ العام',
+    perfSnapshot: 'ملخص الأداء المالي',
+    perfDesc: 'الأرصدة المباشرة من الجداول المحاسبية الجديدة ونقاط المزامنة التشغيلية.',
+    monthSales: 'مبيعات هذا الشهر',
+    monthPurchases: 'مشتريات هذا الشهر',
+    netCashFlow: 'صافي الحركة النقدية',
+    overdueExposure: 'إجمالي المتأخرات المستحقة',
+    syncCoverage: 'نطاق المزامنة التلقائية',
+    syncDesc: 'البيانات التي تتدفق حاليًا بشكل تلقائي إلى قسم المالية.',
+    syncPO: 'أوامر الشراء المعتمدة والمكتملة تنشئ مستندات الحسابات الدائنة وقيود اليومية الخاصة بالمخزون والحسابات الدائنة.',
+    syncPOS: 'مبيعات نقاط البيع القائمة على التأمين تنشئ مستندات الحسابات المدينة وقيود اليومية الخاصة بالعملاء والإيرادات.',
+    syncBank: 'المدفوعات والتحصيلات البنكية تحدّث أرصدة الفواتير وتنشئ قيود نقدية مطابقة لها.',
+    bankAccounts: 'الحسابات البنكية',
+    bankDesc: 'أرصدة الخزينة المستخدمة في تسوية الحسابات الدائنة والمدينة.',
+    available: 'المتاح',
+    addBank: 'إضافة حساب بنكي',
+    addBankDesc: 'إنشاء حسابات خزينة يمكن للمحاسبين استخدامها للتحصيل والصرف.',
+    bankName: 'اسم البنك',
+    accountName: 'اسم الحساب',
+    accountNumber: 'رقم الحساب',
+    iban: 'رقم الآيبان IBAN (اختياري)',
+    openingBalance: 'الرصيد الافتتاحي',
+    createAccount: 'إنشاء الحساب',
+    creating: 'جاري الإنشاء...',
+    bankCreated: 'تم إنشاء الحساب البنكي بنجاح.',
+    bankCreateError: 'تعذر إنشاء الحساب البنكي.',
+    apDesc: 'التزامات الموردين المزامنة من أوامر الشراء.',
+    sourceDue: 'المصدر: {source} • تاريخ الاستحقاق {date}',
+    paidOf: 'تم سداد {settled} من أصل {total}',
+    hidePaymentForm: 'إخفاء نموذج السداد',
+    registerPayment: 'تسجيل سداد',
+    payablePaymentSuccess: 'تم تسجيل السداد للمورد بنجاح.',
+    payablePaymentError: 'تعذر تسجيل السداد للمورد.',
+    arDesc: 'التحصيلات المتبعة للمبيعات الآجلة والمبيعات القائمة على التأمين.',
+    noReceivables: 'لم يتم إنشاء أي حسابات مدينة بعد. ستظهر مبيعات نقاط البيع القائمة على التأمين هنا تلقائيًا.',
+    collectedOf: 'تم تحصيل {settled} من أصل {total}',
+    hideCollectionForm: 'إخفاء نموذج التحصيل',
+    registerCollection: 'تسجيل تحصيل',
+    receivableSuccess: 'تم تسجيل التحصيل من العميل بنجاح.',
+    receivableError: 'تعذر تسجيل التحصيل من العميل.',
+    amount: 'المبلغ',
+    selectBankError: 'يرجى اختيار حساب بنكي أولاً.',
+    posting: 'جاري الترحيل...',
+    postPayment: 'ترحيل السداد',
+    postCollection: 'ترحيل التحصيل',
+    chartOfAccounts: 'دليل الحسابات',
+    chartDesc: 'الحسابات التأسيسية المستخدمة في الترحيلات المالية التلقائية.',
+    active: 'نشط',
+    inactive: 'غير نشط',
+    journalEntries: 'قيود اليومية',
+    journalDesc: 'القيود المنشأة تلقائيًا بواسطة النظام لإنشاء الفواتير والحركات النقدية.',
+    noDescription: 'لا يوجد وصف',
+    account: 'الحساب',
+    debit: 'مدين',
+    credit: 'دائن',
+    treasuryReady: 'جاهزية الخزينة',
+    treasuryReadyDesc: 'حركات النقدية تقوم الآن بتحديث أرصدة البنوك مباشرةً بدلاً من بقائها كبيانات افتراضية.',
+    apArLinked: 'ربط الحسابات الدائنة والمدينة',
+    apArLinkedDesc: 'المستندات التشغيلية للمشتريات ونقاط البيع تتدفق الآن إلى المالية وتظل مرئية للمحاسبين.',
+    ledgerTrail: 'التتبع المحاسبي',
+    ledgerTrailDesc: 'كل فاتورة أو دفعة متزامنة تقوم بترحيل قيد يومية مطابق لدعم قابلية التدقيق المالي.',
+  },
+  en: {
+    loading: 'Loading finance workspace...',
+    errorTitle: 'Financial workspace unavailable',
+    errorDesc: 'The module did not return data. Try refreshing after the backend starts.',
+    commandCenter: 'Finance Command Center',
+    title: 'Banks, AP, AR, and ledger in one workspace',
+    subtitle: 'This module now syncs purchase orders into payables, insurance-style POS sales into receivables, and posts journal entries for invoice creation and cash movements.',
+    refresh: 'Refresh workspace',
+    refreshing: 'Refreshing...',
+    bankLiquidity: 'Bank liquidity',
+    accountsTracked: '{count} accounts tracked',
+    accountsPayable: 'Accounts payable',
+    supplierInvoices: '{count} supplier invoices',
+    accountsReceivable: 'Accounts receivable',
+    receivableInvoices: '{count} receivable invoices',
+    generalLedger: 'General ledger',
+    noDataYet: 'No data yet',
+    overdueSummary: '{ap} AP overdue / {ar} AR overdue',
+    overview: 'Overview',
+    banks: 'Banks',
+    payables: 'Payables',
+    receivables: 'Receivables',
+    ledgerTab: 'General Ledger',
+    perfSnapshot: 'Performance snapshot',
+    perfDesc: 'Live balances from the new accounting tables and operational sync points.',
+    monthSales: 'This month sales',
+    monthPurchases: 'This month purchases',
+    netCashFlow: 'Net cash movement',
+    overdueExposure: 'Overdue exposure',
+    syncCoverage: 'Sync coverage',
+    syncDesc: 'What is now flowing automatically into finance.',
+    syncPO: 'Approved and completed purchase orders create AP documents and inventory-to-AP journal entries.',
+    syncPOS: 'Insurance-based POS sales create AR documents and receivable-to-revenue journal entries.',
+    syncBank: 'Bank payments and collections update invoice balances and generate matching cash journals.',
+    bankAccounts: 'Bank accounts',
+    bankDesc: 'Treasury balances used by AP and AR settlements.',
+    available: 'Available',
+    addBank: 'Add bank account',
+    addBankDesc: 'Create treasury accounts that accountants can use for collections and disbursements.',
+    bankName: 'Bank name',
+    accountName: 'Account name',
+    accountNumber: 'Account number',
+    iban: 'IBAN (optional)',
+    openingBalance: 'Opening balance',
+    createAccount: 'Create account',
+    creating: 'Creating...',
+    bankCreated: 'Bank account created.',
+    bankCreateError: 'Unable to create bank account.',
+    apDesc: 'Supplier liabilities synced from purchase orders.',
+    sourceDue: 'Source: {source} • Due {date}',
+    paidOf: 'Paid {settled} of {total}',
+    hidePaymentForm: 'Hide payment form',
+    registerPayment: 'Register payment',
+    payablePaymentSuccess: 'Payable payment posted.',
+    payablePaymentError: 'Unable to post payable payment.',
+    arDesc: 'Collections tracked for delayed and insurance-based sales.',
+    noReceivables: 'No receivables have been created yet. Insurance-mode POS sales will appear here automatically.',
+    collectedOf: 'Collected {settled} of {total}',
+    hideCollectionForm: 'Hide collection form',
+    registerCollection: 'Register collection',
+    receivableSuccess: 'Receivable collection posted.',
+    receivableError: 'Unable to post receivable collection.',
+    amount: 'Amount',
+    selectBankError: 'Select a bank account first.',
+    posting: 'Posting...',
+    postPayment: 'Post Payment',
+    postCollection: 'Post Collection',
+    chartOfAccounts: 'Chart of accounts',
+    chartDesc: 'Seeded accounts used by automated finance postings.',
+    active: 'Active',
+    inactive: 'Inactive',
+    journalEntries: 'Journal entries',
+    journalDesc: 'System-generated entries for invoice creation and cash movements.',
+    noDescription: 'No description',
+    account: 'Account',
+    debit: 'Debit',
+    credit: 'Credit',
+    treasuryReady: 'Treasury ready',
+    treasuryReadyDesc: 'Cash movements now change bank balances instead of staying in a mock reconciliation widget.',
+    apArLinked: 'AP and AR linked',
+    apArLinkedDesc: 'Operational documents from purchases and POS now flow into finance and remain visible for accountants.',
+    ledgerTrail: 'Ledger trail',
+    ledgerTrailDesc: 'Every synced invoice and payment posts a matching journal entry to support auditability.',
+  }
+};
+
+const currencyFormatters = {
+  en: new Intl.NumberFormat('en-EG', {
+    style: 'currency',
+    currency: 'EGP',
+    minimumFractionDigits: 2,
+  }),
+  ar: new Intl.NumberFormat('ar-EG', {
+    style: 'currency',
+    currency: 'EGP',
+    minimumFractionDigits: 2,
+  }),
+};
 
 const today = new Date().toISOString().slice(0, 10);
 
-function formatCurrency(value: number) {
-  return currencyFormatter.format(value ?? 0);
+function formatCurrency(value: number, lang: 'en' | 'ar') {
+  return currencyFormatters[lang].format(value ?? 0);
+}
+
+function formatStatus(status: string, lang: 'en' | 'ar') {
+  if (lang === 'en') return status;
+  switch (status) {
+    case 'OVERDUE':
+    case 'AP OVERDUE':
+    case 'AR OVERDUE':
+      return 'متأخر';
+    case 'PAID':
+      return 'مدفوع';
+    case 'COLLECTED':
+      return 'محصّل';
+    case 'OPEN':
+      return 'مفتوح';
+    case 'PARTIALLY_PAID':
+      return 'مدفوع جزئيًا';
+    case 'PARTIALLY_COLLECTED':
+      return 'محصل جزئيًا';
+    case 'DRAFT':
+      return 'مسودة';
+    default:
+      return status;
+  }
 }
 
 function statusTone(status: string) {
@@ -29,18 +231,20 @@ function KpiCard({
   subtitle,
   icon,
   accent,
+  lang,
 }: {
   title: string;
   value: string;
   subtitle: string;
   icon: React.ReactNode;
   accent: string;
+  lang: 'en' | 'ar';
 }) {
   return (
     <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
       <div className="mb-4 flex items-start justify-between">
         <div>
-          <p className="text-sm uppercase tracking-[0.2em] text-slate-500">{title}</p>
+          <p className={`text-sm uppercase ${lang === 'ar' ? '' : 'tracking-[0.2em]'} text-slate-500`}>{title}</p>
           <p className="mt-3 text-3xl font-bold text-slate-950">{value}</p>
         </div>
         <div className={`rounded-2xl p-3 text-white shadow-sm ${accent}`}>{icon}</div>
@@ -69,13 +273,16 @@ function InvoicePaymentForm({
   invoice,
   banks,
   kind,
+  lang,
   onSubmit,
 }: {
   invoice: FinanceInvoice;
   banks: BankAccount[];
   kind: 'payable' | 'receivable';
+  lang: 'en' | 'ar';
   onSubmit: (invoiceId: number, payload: { amount: number; bankAccountId: number; paymentDate: string; paymentMethod: string; referenceNumber?: string }) => Promise<void>;
 }) {
+  const t = TRANSLATIONS[lang];
   const [amount, setAmount] = useState(String(invoice.balanceDue));
   const [bankAccountId, setBankAccountId] = useState(String(banks[0]?.id ?? ''));
   const [paymentDate, setPaymentDate] = useState(today);
@@ -84,7 +291,7 @@ function InvoicePaymentForm({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!bankAccountId) {
-      toast.error('Select a bank account first.');
+      toast.error(t.selectBankError);
       return;
     }
     setSubmitting(true);
@@ -103,7 +310,7 @@ function InvoicePaymentForm({
 
   return (
     <form onSubmit={handleSubmit} className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-4">
-      <input type="number" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm" placeholder="Amount" />
+      <input type="number" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm" placeholder={t.amount} />
       <select value={bankAccountId} onChange={(e) => setBankAccountId(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm">
         {banks.map((bank) => (
           <option key={bank.id} value={bank.id}>
@@ -113,13 +320,14 @@ function InvoicePaymentForm({
       </select>
       <input type="date" value={paymentDate} onChange={(e) => setPaymentDate(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm" />
       <button type="submit" disabled={submitting} className="rounded-xl bg-slate-950 px-4 py-3 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-60">
-        {submitting ? 'Posting...' : kind === 'payable' ? 'Post Payment' : 'Post Collection'}
+        {submitting ? t.posting : kind === 'payable' ? t.postPayment : t.postCollection}
       </button>
     </form>
   );
 }
 
 export default function FinancialDashboard() {
+  const [lang, setLang] = useState<'en' | 'ar'>('ar');
   const [workspace, setWorkspace] = useState<FinancialWorkspace | null>(null);
   const [activeTab, setActiveTab] = useState<TabKey>('overview');
   const [loading, setLoading] = useState(true);
@@ -135,6 +343,8 @@ export default function FinancialDashboard() {
     openingBalance: '0',
   });
 
+  const t = TRANSLATIONS[lang];
+
   async function loadWorkspace(showRefreshing = false) {
     if (showRefreshing) setRefreshing(true);
     else setLoading(true);
@@ -142,7 +352,7 @@ export default function FinancialDashboard() {
       const data = await financialApi.getWorkspace();
       setWorkspace(data);
     } catch (error: any) {
-      toast.error(error?.message ?? 'Unable to load the financial workspace.');
+      toast.error(error?.message ?? (lang === 'ar' ? 'عذرًا، تعذر تحميل مساحة العمل المالية.' : 'Unable to load the financial workspace.'));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -154,9 +364,11 @@ export default function FinancialDashboard() {
   }, []);
 
   const overdueSummary = useMemo(() => {
-    if (!workspace) return 'No data yet';
-    return `${workspace.dashboard.overduePayablesCount} AP overdue / ${workspace.dashboard.overdueReceivablesCount} AR overdue`;
-  }, [workspace]);
+    if (!workspace) return t.noDataYet;
+    return t.overdueSummary
+      .replace('{ap}', String(workspace.dashboard.overduePayablesCount))
+      .replace('{ar}', String(workspace.dashboard.overdueReceivablesCount));
+  }, [workspace, lang, t]);
 
   async function handleCreateBank(e: React.FormEvent) {
     e.preventDefault();
@@ -169,11 +381,11 @@ export default function FinancialDashboard() {
         iban: bankForm.iban || undefined,
         openingBalance: Number(bankForm.openingBalance),
       });
-      toast.success('Bank account created.');
+      toast.success(t.bankCreated);
       setBankForm({ bankName: '', accountName: '', accountNumber: '', iban: '', openingBalance: '0' });
       await loadWorkspace(true);
     } catch (error: any) {
-      toast.error(error?.message ?? 'Unable to create bank account.');
+      toast.error(error?.message ?? t.bankCreateError);
     } finally {
       setSubmittingBank(false);
     }
@@ -182,22 +394,22 @@ export default function FinancialDashboard() {
   async function handlePayablePayment(invoiceId: number, payload: { amount: number; bankAccountId: number; paymentDate: string; paymentMethod: string; referenceNumber?: string }) {
     try {
       await financialApi.registerPayablePayment(invoiceId, payload);
-      toast.success('Payable payment posted.');
+      toast.success(t.payablePaymentSuccess);
       setExpandedPayableId(null);
       await loadWorkspace(true);
     } catch (error: any) {
-      toast.error(error?.message ?? 'Unable to post payable payment.');
+      toast.error(error?.message ?? t.payablePaymentError);
     }
   }
 
   async function handleReceivableCollection(invoiceId: number, payload: { amount: number; bankAccountId: number; paymentDate: string; paymentMethod: string; referenceNumber?: string }) {
     try {
       await financialApi.registerReceivablePayment(invoiceId, payload);
-      toast.success('Receivable collection posted.');
+      toast.success(t.receivableSuccess);
       setExpandedReceivableId(null);
       await loadWorkspace(true);
     } catch (error: any) {
-      toast.error(error?.message ?? 'Unable to post receivable collection.');
+      toast.error(error?.message ?? t.receivableError);
     }
   }
 
@@ -206,7 +418,7 @@ export default function FinancialDashboard() {
       <div className="flex min-h-screen items-center justify-center bg-[#f6f7fb]">
         <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-6 py-4 text-slate-700 shadow-sm">
           <Loader2 className="h-5 w-5 animate-spin" />
-          Loading finance workspace...
+          {t.loading}
         </div>
       </div>
     );
@@ -217,48 +429,57 @@ export default function FinancialDashboard() {
       <div className="flex min-h-screen items-center justify-center bg-[#f6f7fb] p-6">
         <div className="max-w-md rounded-3xl border border-rose-200 bg-white p-8 text-center shadow-sm">
           <AlertCircle className="mx-auto mb-4 h-10 w-10 text-rose-500" />
-          <h1 className="text-xl font-semibold text-slate-950">Financial workspace unavailable</h1>
-          <p className="mt-2 text-sm text-slate-500">The module did not return data. Try refreshing after the backend starts.</p>
+          <h1 className="text-xl font-semibold text-slate-950">{t.errorTitle}</h1>
+          <p className="mt-2 text-sm text-slate-500">{t.errorDesc}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#fef3c7,_transparent_28%),linear-gradient(180deg,_#f8fafc_0%,_#eef2ff_100%)] px-4 py-6 text-slate-900 sm:px-6 lg:px-8">
+    <div dir={lang === 'ar' ? 'rtl' : 'ltr'} className="min-h-screen bg-[radial-gradient(circle_at_top,_#fef3c7,_transparent_28%),linear-gradient(180deg,_#f8fafc_0%,_#eef2ff_100%)] px-4 py-6 text-slate-900 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-6">
         <header className="rounded-[2rem] border border-slate-200 bg-white/90 p-8 shadow-sm backdrop-blur">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-amber-700">
-                Finance Command Center
+              <div className={`mb-4 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold uppercase ${lang === 'ar' ? '' : 'tracking-[0.22em]'} text-amber-700`}>
+                {t.commandCenter}
               </div>
-              <h1 className="text-4xl font-black tracking-tight text-slate-950">Banks, AP, AR, and ledger in one workspace</h1>
+              <h1 className="text-4xl font-black tracking-tight text-slate-950">{t.title}</h1>
               <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
-                This module now syncs purchase orders into payables, insurance-style POS sales into receivables, and posts journal entries for invoice creation and cash movements.
+                {t.subtitle}
               </p>
             </div>
-            <button type="button" onClick={() => loadWorkspace(true)} disabled={refreshing} className="inline-flex items-center gap-2 self-start rounded-2xl bg-slate-950 px-5 py-3 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-60">
-              <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
-              Refresh workspace
-            </button>
+            <div className="flex flex-wrap gap-3 self-start">
+              <button
+                type="button"
+                onClick={() => setLang((l) => (l === 'ar' ? 'en' : 'ar'))}
+                className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50"
+              >
+                🌐 {lang === 'ar' ? 'English' : 'العربية'}
+              </button>
+              <button type="button" onClick={() => loadWorkspace(true)} disabled={refreshing} className="inline-flex items-center gap-2 rounded-2xl bg-slate-950 px-5 py-3 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-60">
+                <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
+                {refreshing ? t.refreshing : t.refresh}
+              </button>
+            </div>
           </div>
         </header>
 
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <KpiCard title="Bank liquidity" value={formatCurrency(workspace.dashboard.totalBankBalance)} subtitle={`${workspace.dashboard.bankAccountsCount} accounts tracked`} icon={<Building2 className="h-5 w-5" />} accent="bg-gradient-to-br from-cyan-500 to-blue-600" />
-          <KpiCard title="Accounts payable" value={formatCurrency(workspace.dashboard.openPayables)} subtitle={`${workspace.payables.length} supplier invoices`} icon={<ArrowDownLeft className="h-5 w-5" />} accent="bg-gradient-to-br from-rose-500 to-orange-500" />
-          <KpiCard title="Accounts receivable" value={formatCurrency(workspace.dashboard.openReceivables)} subtitle={`${workspace.receivables.length} receivable invoices`} icon={<ArrowUpRight className="h-5 w-5" />} accent="bg-gradient-to-br from-emerald-500 to-teal-600" />
-          <KpiCard title="General ledger" value={String(workspace.dashboard.journalEntriesCount)} subtitle={overdueSummary} icon={<Landmark className="h-5 w-5" />} accent="bg-gradient-to-br from-amber-500 to-yellow-600" />
+          <KpiCard title={t.bankLiquidity} value={formatCurrency(workspace.dashboard.totalBankBalance, lang)} subtitle={t.accountsTracked.replace('{count}', String(workspace.dashboard.bankAccountsCount))} icon={<Building2 className="h-5 w-5" />} accent="bg-gradient-to-br from-cyan-500 to-blue-600" lang={lang} />
+          <KpiCard title={t.accountsPayable} value={formatCurrency(workspace.dashboard.openPayables, lang)} subtitle={t.supplierInvoices.replace('{count}', String(workspace.payables.length))} icon={<ArrowDownLeft className="h-5 w-5" />} accent="bg-gradient-to-br from-rose-500 to-orange-500" lang={lang} />
+          <KpiCard title={t.accountsReceivable} value={formatCurrency(workspace.dashboard.openReceivables, lang)} subtitle={t.receivableInvoices.replace('{count}', String(workspace.receivables.length))} icon={<ArrowUpRight className="h-5 w-5" />} accent="bg-gradient-to-br from-emerald-500 to-teal-600" lang={lang} />
+          <KpiCard title={t.generalLedger} value={String(workspace.dashboard.journalEntriesCount)} subtitle={overdueSummary} icon={<Landmark className="h-5 w-5" />} accent="bg-gradient-to-br from-amber-500 to-yellow-600" lang={lang} />
         </div>
 
         <div className="flex flex-wrap gap-3">
           {([
-            ['overview', 'Overview'],
-            ['banks', 'Banks'],
-            ['payables', 'Payables'],
-            ['receivables', 'Receivables'],
-            ['ledger', 'General Ledger'],
+            ['overview', t.overview],
+            ['banks', t.banks],
+            ['payables', t.payables],
+            ['receivables', t.receivables],
+            ['ledger', t.ledgerTab],
           ] as [TabKey, string][]).map(([key, label]) => (
             <button key={key} type="button" onClick={() => setActiveTab(key)} className={`rounded-full px-5 py-2.5 text-sm font-medium transition ${activeTab === key ? 'bg-slate-950 text-white shadow-sm' : 'bg-white text-slate-600 shadow-sm hover:text-slate-950'}`}>
               {label}
@@ -268,32 +489,32 @@ export default function FinancialDashboard() {
 
         {activeTab === 'overview' && (
           <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
-            <SectionCard title="Performance snapshot" description="Live balances from the new accounting tables and operational sync points.">
+            <SectionCard title={t.perfSnapshot} description={t.perfDesc}>
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="rounded-2xl bg-slate-50 p-5">
-                  <p className="text-sm text-slate-500">This month sales</p>
-                  <p className="mt-2 text-2xl font-bold text-slate-950">{formatCurrency(workspace.dashboard.monthSales)}</p>
+                  <p className="text-sm text-slate-500">{t.monthSales}</p>
+                  <p className="mt-2 text-2xl font-bold text-slate-950">{formatCurrency(workspace.dashboard.monthSales, lang)}</p>
                 </div>
                 <div className="rounded-2xl bg-slate-50 p-5">
-                  <p className="text-sm text-slate-500">This month purchases</p>
-                  <p className="mt-2 text-2xl font-bold text-slate-950">{formatCurrency(workspace.dashboard.monthPurchases)}</p>
+                  <p className="text-sm text-slate-500">{t.monthPurchases}</p>
+                  <p className="mt-2 text-2xl font-bold text-slate-950">{formatCurrency(workspace.dashboard.monthPurchases, lang)}</p>
                 </div>
                 <div className="rounded-2xl bg-slate-50 p-5">
-                  <p className="text-sm text-slate-500">Net cash movement</p>
-                  <p className={`mt-2 text-2xl font-bold ${workspace.dashboard.monthNetFlow >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}>{formatCurrency(workspace.dashboard.monthNetFlow)}</p>
+                  <p className="text-sm text-slate-500">{t.netCashFlow}</p>
+                  <p className={`mt-2 text-2xl font-bold ${workspace.dashboard.monthNetFlow >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}>{formatCurrency(workspace.dashboard.monthNetFlow, lang)}</p>
                 </div>
                 <div className="rounded-2xl bg-slate-50 p-5">
-                  <p className="text-sm text-slate-500">Overdue exposure</p>
+                  <p className="text-sm text-slate-500">{t.overdueExposure}</p>
                   <p className="mt-2 text-2xl font-bold text-slate-950">{workspace.dashboard.overduePayablesCount + workspace.dashboard.overdueReceivablesCount}</p>
                 </div>
               </div>
             </SectionCard>
 
-            <SectionCard title="Sync coverage" description="What is now flowing automatically into finance.">
+            <SectionCard title={t.syncCoverage} description={t.syncDesc}>
               <div className="space-y-3 text-sm text-slate-600">
-                <div className="rounded-2xl border border-slate-200 p-4">Approved and completed purchase orders create AP documents and inventory-to-AP journal entries.</div>
-                <div className="rounded-2xl border border-slate-200 p-4">Insurance-based POS sales create AR documents and receivable-to-revenue journal entries.</div>
-                <div className="rounded-2xl border border-slate-200 p-4">Bank payments and collections update invoice balances and generate matching cash journals.</div>
+                <div className="rounded-2xl border border-slate-200 p-4">{t.syncPO}</div>
+                <div className="rounded-2xl border border-slate-200 p-4">{t.syncPOS}</div>
+                <div className="rounded-2xl border border-slate-200 p-4">{t.syncBank}</div>
               </div>
             </SectionCard>
           </div>
@@ -301,7 +522,7 @@ export default function FinancialDashboard() {
 
         {activeTab === 'banks' && (
           <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
-            <SectionCard title="Bank accounts" description="Treasury balances used by AP and AR settlements.">
+            <SectionCard title={t.bankAccounts} description={t.bankDesc}>
               <div className="space-y-4">
                 {workspace.banks.map((bank) => (
                   <div key={bank.id} className="rounded-2xl border border-slate-200 p-5">
@@ -310,9 +531,9 @@ export default function FinancialDashboard() {
                         <p className="text-lg font-semibold text-slate-950">{bank.bankName}</p>
                         <p className="text-sm text-slate-500">{bank.accountName} • {bank.accountNumber}</p>
                       </div>
-                      <div className="text-right">
-                        <p className="text-2xl font-bold text-slate-950">{formatCurrency(bank.currentBalance)}</p>
-                        <p className="text-sm text-slate-500">Available {formatCurrency(bank.availableBalance)}</p>
+                      <div className="text-end">
+                        <p className="text-2xl font-bold text-slate-950">{formatCurrency(bank.currentBalance, lang)}</p>
+                        <p className="text-sm text-slate-500">{t.available} {formatCurrency(bank.availableBalance, lang)}</p>
                       </div>
                     </div>
                   </div>
@@ -320,15 +541,15 @@ export default function FinancialDashboard() {
               </div>
             </SectionCard>
 
-            <SectionCard title="Add bank account" description="Create treasury accounts that accountants can use for collections and disbursements.">
+            <SectionCard title={t.addBank} description={t.addBankDesc}>
               <form onSubmit={handleCreateBank} className="space-y-4">
-                <input value={bankForm.bankName} onChange={(e) => setBankForm((s) => ({ ...s, bankName: e.target.value }))} placeholder="Bank name" className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" />
-                <input value={bankForm.accountName} onChange={(e) => setBankForm((s) => ({ ...s, accountName: e.target.value }))} placeholder="Account name" className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" />
-                <input value={bankForm.accountNumber} onChange={(e) => setBankForm((s) => ({ ...s, accountNumber: e.target.value }))} placeholder="Account number" className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" />
-                <input value={bankForm.iban} onChange={(e) => setBankForm((s) => ({ ...s, iban: e.target.value }))} placeholder="IBAN (optional)" className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" />
-                <input value={bankForm.openingBalance} onChange={(e) => setBankForm((s) => ({ ...s, openingBalance: e.target.value }))} type="number" step="0.01" placeholder="Opening balance" className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" />
+                <input value={bankForm.bankName} onChange={(e) => setBankForm((s) => ({ ...s, bankName: e.target.value }))} placeholder={t.bankName} className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" />
+                <input value={bankForm.accountName} onChange={(e) => setBankForm((s) => ({ ...s, accountName: e.target.value }))} placeholder={t.accountName} className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" />
+                <input value={bankForm.accountNumber} onChange={(e) => setBankForm((s) => ({ ...s, accountNumber: e.target.value }))} placeholder={t.accountNumber} className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" />
+                <input value={bankForm.iban} onChange={(e) => setBankForm((s) => ({ ...s, iban: e.target.value }))} placeholder={t.iban} className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" />
+                <input value={bankForm.openingBalance} onChange={(e) => setBankForm((s) => ({ ...s, openingBalance: e.target.value }))} type="number" step="0.01" placeholder={t.openingBalance} className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" />
                 <button type="submit" disabled={submittingBank} className="w-full rounded-2xl bg-slate-950 px-4 py-3 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-60">
-                  {submittingBank ? 'Creating...' : 'Create account'}
+                  {submittingBank ? t.creating : t.createAccount}
                 </button>
               </form>
             </SectionCard>
@@ -336,7 +557,7 @@ export default function FinancialDashboard() {
         )}
 
         {activeTab === 'payables' && (
-          <SectionCard title="Accounts payable" description="Supplier liabilities synced from purchase orders.">
+          <SectionCard title={t.accountsPayable} description={t.apDesc}>
             <div className="space-y-4">
               {workspace.payables.map((invoice) => (
                 <div key={invoice.id} className="rounded-2xl border border-slate-200 p-5">
@@ -344,24 +565,24 @@ export default function FinancialDashboard() {
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="text-lg font-semibold text-slate-950">{invoice.documentNumber}</p>
-                        <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${statusTone(invoice.status)}`}>{invoice.status}</span>
+                        <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${statusTone(invoice.status)}`}>{formatStatus(invoice.status, lang)}</span>
                       </div>
                       <p className="mt-2 text-sm text-slate-600">{invoice.counterpartyName}</p>
-                      <p className="text-sm text-slate-500">Source: {invoice.sourceReference} • Due {invoice.dueDate}</p>
+                      <p className="text-sm text-slate-500">{t.sourceDue.replace('{source}', invoice.sourceReference).replace('{date}', invoice.dueDate)}</p>
                     </div>
-                    <div className="text-right">
-                      <p className="text-xl font-bold text-slate-950">{formatCurrency(invoice.balanceDue)}</p>
-                      <p className="text-sm text-slate-500">Paid {formatCurrency(invoice.settledAmount)} of {formatCurrency(invoice.totalAmount)}</p>
+                    <div className="text-end">
+                      <p className="text-xl font-bold text-slate-950">{formatCurrency(invoice.balanceDue, lang)}</p>
+                      <p className="text-sm text-slate-500">{t.paidOf.replace('{settled}', formatCurrency(invoice.settledAmount, lang)).replace('{total}', formatCurrency(invoice.totalAmount, lang))}</p>
                     </div>
                   </div>
                   {invoice.balanceDue > 0 && workspace.banks.length > 0 && (
                     <div className="mt-4">
-                      <button type="button" onClick={() => setExpandedPayableId((current) => current === invoice.id ? null : invoice.id)} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
-                        {expandedPayableId === invoice.id ? 'Hide payment form' : 'Register payment'}
+                      <button type="button" onClick={() => setExpandedPayableId((current) => (current === invoice.id ? null : invoice.id))} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
+                        {expandedPayableId === invoice.id ? t.hidePaymentForm : t.registerPayment}
                       </button>
                       {expandedPayableId === invoice.id && (
                         <div className="mt-4">
-                          <InvoicePaymentForm invoice={invoice} banks={workspace.banks} kind="payable" onSubmit={handlePayablePayment} />
+                          <InvoicePaymentForm invoice={invoice} banks={workspace.banks} kind="payable" lang={lang} onSubmit={handlePayablePayment} />
                         </div>
                       )}
                     </div>
@@ -373,11 +594,11 @@ export default function FinancialDashboard() {
         )}
 
         {activeTab === 'receivables' && (
-          <SectionCard title="Accounts receivable" description="Collections tracked for delayed and insurance-based sales.">
+          <SectionCard title={t.accountsReceivable} description={t.arDesc}>
             <div className="space-y-4">
               {workspace.receivables.length === 0 && (
                 <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-500">
-                  No receivables have been created yet. Insurance-mode POS sales will appear here automatically.
+                  {t.noReceivables}
                 </div>
               )}
               {workspace.receivables.map((invoice) => (
@@ -386,24 +607,24 @@ export default function FinancialDashboard() {
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="text-lg font-semibold text-slate-950">{invoice.documentNumber}</p>
-                        <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${statusTone(invoice.status)}`}>{invoice.status}</span>
+                        <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${statusTone(invoice.status)}`}>{formatStatus(invoice.status, lang)}</span>
                       </div>
                       <p className="mt-2 text-sm text-slate-600">{invoice.counterpartyName}</p>
-                      <p className="text-sm text-slate-500">Source: {invoice.sourceReference} • Due {invoice.dueDate}</p>
+                      <p className="text-sm text-slate-500">{t.sourceDue.replace('{source}', invoice.sourceReference).replace('{date}', invoice.dueDate)}</p>
                     </div>
-                    <div className="text-right">
-                      <p className="text-xl font-bold text-slate-950">{formatCurrency(invoice.balanceDue)}</p>
-                      <p className="text-sm text-slate-500">Collected {formatCurrency(invoice.settledAmount)} of {formatCurrency(invoice.totalAmount)}</p>
+                    <div className="text-end">
+                      <p className="text-xl font-bold text-slate-950">{formatCurrency(invoice.balanceDue, lang)}</p>
+                      <p className="text-sm text-slate-500">{t.collectedOf.replace('{settled}', formatCurrency(invoice.settledAmount, lang)).replace('{total}', formatCurrency(invoice.totalAmount, lang))}</p>
                     </div>
                   </div>
                   {invoice.balanceDue > 0 && workspace.banks.length > 0 && (
                     <div className="mt-4">
-                      <button type="button" onClick={() => setExpandedReceivableId((current) => current === invoice.id ? null : invoice.id)} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
-                        {expandedReceivableId === invoice.id ? 'Hide collection form' : 'Register collection'}
+                      <button type="button" onClick={() => setExpandedReceivableId((current) => (current === invoice.id ? null : invoice.id))} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
+                        {expandedReceivableId === invoice.id ? t.hideCollectionForm : t.registerCollection}
                       </button>
                       {expandedReceivableId === invoice.id && (
                         <div className="mt-4">
-                          <InvoicePaymentForm invoice={invoice} banks={workspace.banks} kind="receivable" onSubmit={handleReceivableCollection} />
+                          <InvoicePaymentForm invoice={invoice} banks={workspace.banks} kind="receivable" lang={lang} onSubmit={handleReceivableCollection} />
                         </div>
                       )}
                     </div>
@@ -416,7 +637,7 @@ export default function FinancialDashboard() {
 
         {activeTab === 'ledger' && (
           <div className="grid gap-6 xl:grid-cols-[0.85fr_1.15fr]">
-            <SectionCard title="Chart of accounts" description="Seeded accounts used by automated finance postings.">
+            <SectionCard title={t.chartOfAccounts} description={t.chartDesc}>
               <div className="space-y-3">
                 {workspace.accounts.map((account) => (
                   <div key={account.id} className="flex items-center justify-between rounded-2xl border border-slate-200 px-4 py-3">
@@ -425,23 +646,23 @@ export default function FinancialDashboard() {
                       <p className="text-sm text-slate-500">{account.accountCategory}</p>
                     </div>
                     <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${account.active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
-                      {account.active ? 'Active' : 'Inactive'}
+                      {account.active ? t.active : t.inactive}
                     </span>
                   </div>
                 ))}
               </div>
             </SectionCard>
 
-            <SectionCard title="Journal entries" description="System-generated entries for invoice creation and cash movements.">
+            <SectionCard title={t.journalEntries} description={t.journalDesc}>
               <div className="space-y-4">
                 {workspace.journalEntries.map((entry: JournalEntry) => (
                   <div key={entry.id} className="rounded-2xl border border-slate-200 p-5">
                     <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                       <div>
                         <p className="text-lg font-semibold text-slate-950">{entry.entryNumber}</p>
-                        <p className="text-sm text-slate-500">{entry.description ?? 'No description'}</p>
+                        <p className="text-sm text-slate-500">{entry.description ?? t.noDescription}</p>
                       </div>
-                      <div className="text-right text-sm text-slate-500">
+                      <div className="text-end text-sm text-slate-500">
                         <p>{entry.entryDate}</p>
                         <p>{entry.referenceType ?? 'GENERAL'} #{entry.referenceId ?? '-'}</p>
                       </div>
@@ -449,18 +670,18 @@ export default function FinancialDashboard() {
                     <div className="mt-4 overflow-x-auto">
                       <table className="min-w-full text-sm">
                         <thead>
-                          <tr className="border-b border-slate-100 text-left text-slate-500">
-                            <th className="pb-2 pr-4 font-medium">Account</th>
-                            <th className="pb-2 pr-4 font-medium">Debit</th>
-                            <th className="pb-2 pr-4 font-medium">Credit</th>
+                          <tr className="border-b border-slate-100 text-start text-slate-500">
+                            <th className="pb-2 pe-4 font-medium">{t.account}</th>
+                            <th className="pb-2 pe-4 font-medium">{t.debit}</th>
+                            <th className="pb-2 pe-4 font-medium">{t.credit}</th>
                           </tr>
                         </thead>
                         <tbody>
                           {entry.lines.map((line, index) => (
                             <tr key={`${entry.id}-${index}`} className="border-b border-slate-50 last:border-b-0">
-                              <td className="py-2 pr-4 text-slate-700">{line.accountCode} - {line.accountName}</td>
-                              <td className="py-2 pr-4 text-slate-950">{formatCurrency(line.debitAmount)}</td>
-                              <td className="py-2 pr-4 text-slate-950">{formatCurrency(line.creditAmount)}</td>
+                              <td className="py-2 pe-4 text-slate-700">{line.accountCode} - {line.accountName}</td>
+                              <td className="py-2 pe-4 text-slate-950">{formatCurrency(line.debitAmount, lang)}</td>
+                              <td className="py-2 pe-4 text-slate-950">{formatCurrency(line.creditAmount, lang)}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -478,23 +699,23 @@ export default function FinancialDashboard() {
             <div className="rounded-2xl bg-slate-50 p-4">
               <div className="mb-2 flex items-center gap-2 text-slate-900">
                 <Wallet className="h-4 w-4" />
-                Treasury ready
+                {t.treasuryReady}
               </div>
-              <p className="text-sm text-slate-500">Cash movements now change bank balances instead of staying in a mock reconciliation widget.</p>
+              <p className="text-sm text-slate-500">{t.treasuryReadyDesc}</p>
             </div>
             <div className="rounded-2xl bg-slate-50 p-4">
               <div className="mb-2 flex items-center gap-2 text-slate-900">
                 <Receipt className="h-4 w-4" />
-                AP and AR linked
+                {t.apArLinked}
               </div>
-              <p className="text-sm text-slate-500">Operational documents from purchases and POS now flow into finance and remain visible for accountants.</p>
+              <p className="text-sm text-slate-500">{t.apArLinkedDesc}</p>
             </div>
             <div className="rounded-2xl bg-slate-50 p-4">
               <div className="mb-2 flex items-center gap-2 text-slate-900">
                 <Landmark className="h-4 w-4" />
-                Ledger trail
+                {t.ledgerTrail}
               </div>
-              <p className="text-sm text-slate-500">Every synced invoice and payment posts a matching journal entry to support auditability.</p>
+              <p className="text-sm text-slate-500">{t.ledgerTrailDesc}</p>
             </div>
           </div>
         </footer>
@@ -502,3 +723,4 @@ export default function FinancialDashboard() {
     </div>
   );
 }
+
