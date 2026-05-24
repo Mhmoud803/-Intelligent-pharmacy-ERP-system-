@@ -1,387 +1,503 @@
-import React, { useState, useMemo } from 'react';
-import { 
-  TrendingUp, 
-  ShoppingCart, 
-  PackageMinus, 
-  Wallet, 
-  CheckCircle2,
-  Clock,
-  Calculator,
-  FileText,
-  Loader2,
-  AlertCircle,
-  Filter
-} from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { AlertCircle, ArrowDownLeft, ArrowUpRight, Building2, Landmark, Loader2, Receipt, RefreshCw, Wallet } from 'lucide-react';
+import { toast } from 'sonner';
+import { financialApi, type BankAccount, type FinanceInvoice, type FinancialWorkspace, type JournalEntry } from './financialApi';
 
-// --- TYPES ---
-type TimeFilter = 'TODAY' | 'WEEK' | 'MONTH';
-type KpiCategory = 'REVENUE' | 'COGS' | 'PURCHASE' | 'PROFIT' | null;
-type TaxType = 'ALL' | '0' | '14';
+type TabKey = 'overview' | 'banks' | 'payables' | 'receivables' | 'ledger';
 
-interface Transaction {
-  id: string;
-  date: string;
-  category: 'REVENUE' | 'COGS' | 'PURCHASE';
-  type: string;
-  amount: number;
-  status: string;
-  taxType: '0' | '14';
+const currencyFormatter = new Intl.NumberFormat('en-EG', {
+  style: 'currency',
+  currency: 'EGP',
+  minimumFractionDigits: 2,
+});
+
+const today = new Date().toISOString().slice(0, 10);
+
+function formatCurrency(value: number) {
+  return currencyFormatter.format(value ?? 0);
 }
 
-// --- MOCK DATA ---
-const MOCK_TRANSACTIONS: Transaction[] = [
-  // Today's Data
-  { id: 'INV-1001', date: new Date().toISOString(), category: 'REVENUE', type: 'فاتورة مبيعات (POS)', amount: 1500.00, status: 'مُرحل إلى Odoo', taxType: '14' },
-  { id: 'INV-1002', date: new Date().toISOString(), category: 'REVENUE', type: 'فاتورة مبيعات (POS)', amount: 450.00, status: 'مُرحل إلى Odoo', taxType: '0' },
-  { id: 'COG-1001', date: new Date().toISOString(), category: 'COGS', type: 'تكلفة بضاعة مباعة', amount: 800.00, status: 'داخلي', taxType: '0' },
-  { id: 'BILL-1001', date: new Date().toISOString(), category: 'PURCHASE', type: 'فاتورة مورد', amount: 5000.00, status: 'قيد المراجعة', taxType: '14' },
-  
-  // This Week's Data
-  { id: 'INV-0990', date: new Date(Date.now() - 2 * 86400000).toISOString(), category: 'REVENUE', type: 'فاتورة مبيعات (POS)', amount: 3200.00, status: 'مُرحل إلى Odoo', taxType: '14' },
-  { id: 'COG-0990', date: new Date(Date.now() - 2 * 86400000).toISOString(), category: 'COGS', type: 'تكلفة بضاعة مباعة', amount: 1600.00, status: 'داخلي', taxType: '0' },
-  
-  // This Month's Data
-  { id: 'BILL-0980', date: new Date(Date.now() - 10 * 86400000).toISOString(), category: 'PURCHASE', type: 'فاتورة مورد', amount: 12000.00, status: 'مُرحل إلى Odoo', taxType: '0' },
-  { id: 'INV-0980', date: new Date(Date.now() - 15 * 86400000).toISOString(), category: 'REVENUE', type: 'فاتورة مبيعات (POS)', amount: 8500.00, status: 'مُرحل إلى Odoo', taxType: '14' },
-  { id: 'COG-0980', date: new Date(Date.now() - 15 * 86400000).toISOString(), category: 'COGS', type: 'تكلفة بضاعة مباعة', amount: 4200.00, status: 'داخلي', taxType: '0' },
-];
+function statusTone(status: string) {
+  if (status.includes('OVERDUE')) return 'bg-rose-50 text-rose-700 border-rose-100';
+  if (status.includes('PAID') || status.includes('COLLECTED')) return 'bg-emerald-50 text-emerald-700 border-emerald-100';
+  return 'bg-amber-50 text-amber-700 border-amber-100';
+}
 
-const formatCurrency = (value: number) => {
-  return new Intl.NumberFormat('ar-EG', { style: 'currency', currency: 'EGP', minimumFractionDigits: 2 }).format(value);
-};
+function KpiCard({
+  title,
+  value,
+  subtitle,
+  icon,
+  accent,
+}: {
+  title: string;
+  value: string;
+  subtitle: string;
+  icon: React.ReactNode;
+  accent: string;
+}) {
+  return (
+    <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="mb-4 flex items-start justify-between">
+        <div>
+          <p className="text-sm uppercase tracking-[0.2em] text-slate-500">{title}</p>
+          <p className="mt-3 text-3xl font-bold text-slate-950">{value}</p>
+        </div>
+        <div className={`rounded-2xl p-3 text-white shadow-sm ${accent}`}>{icon}</div>
+      </div>
+      <p className="text-sm text-slate-500">{subtitle}</p>
+    </div>
+  );
+}
 
-export default function FinancialDashboard() {
-  // --- STATE ---
-  const [timeFilter, setTimeFilter] = useState<TimeFilter>('TODAY');
-  const [selectedKpi, setSelectedKpi] = useState<KpiCategory>(null);
-  
-  const [actualCash, setActualCash] = useState<string>('');
-  const [isReconciliationPosted, setIsReconciliationPosted] = useState(false);
+function SectionCard({ title, description, action, children }: { title: string; description: string; action?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <section className="rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <div className="flex flex-col gap-3 border-b border-slate-100 px-6 py-5 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h2 className="text-xl font-semibold text-slate-950">{title}</h2>
+          <p className="mt-1 text-sm text-slate-500">{description}</p>
+        </div>
+        {action}
+      </div>
+      <div className="p-6">{children}</div>
+    </section>
+  );
+}
 
-  const [taxFilter, setTaxFilter] = useState<TaxType>('ALL');
-  const [isEInvoiceLoading, setIsEInvoiceLoading] = useState(false);
-  const [isEInvoiceSuccess, setIsEInvoiceSuccess] = useState(false);
+function InvoicePaymentForm({
+  invoice,
+  banks,
+  kind,
+  onSubmit,
+}: {
+  invoice: FinanceInvoice;
+  banks: BankAccount[];
+  kind: 'payable' | 'receivable';
+  onSubmit: (invoiceId: number, payload: { amount: number; bankAccountId: number; paymentDate: string; paymentMethod: string; referenceNumber?: string }) => Promise<void>;
+}) {
+  const [amount, setAmount] = useState(String(invoice.balanceDue));
+  const [bankAccountId, setBankAccountId] = useState(String(banks[0]?.id ?? ''));
+  const [paymentDate, setPaymentDate] = useState(today);
+  const [submitting, setSubmitting] = useState(false);
 
-  // --- DERIVED DATA ---
-  const filteredData = useMemo(() => {
-    const now = new Date();
-    return MOCK_TRANSACTIONS.filter(t => {
-      const tDate = new Date(t.date);
-      if (timeFilter === 'TODAY') {
-        return tDate.toDateString() === now.toDateString();
-      }
-      if (timeFilter === 'WEEK') {
-        const diff = (now.getTime() - tDate.getTime()) / (1000 * 3600 * 24);
-        return diff <= 7;
-      }
-      if (timeFilter === 'MONTH') {
-        return tDate.getMonth() === now.getMonth() && tDate.getFullYear() === now.getFullYear();
-      }
-      return true;
-    });
-  }, [timeFilter]);
-
-  const kpis = useMemo(() => {
-    let revenue = 0, cogs = 0, purchases = 0;
-    filteredData.forEach(t => {
-      if (t.category === 'REVENUE') revenue += t.amount;
-      if (t.category === 'COGS') cogs += t.amount;
-      if (t.category === 'PURCHASE') purchases += t.amount;
-    });
-    return { revenue, cogs, purchases, profit: revenue - cogs };
-  }, [filteredData]);
-
-  const tableData = useMemo(() => {
-    return filteredData.filter(t => {
-      if (selectedKpi === 'PROFIT' && t.category !== 'REVENUE' && t.category !== 'COGS') return false;
-      if (selectedKpi && selectedKpi !== 'PROFIT' && t.category !== selectedKpi) return false;
-      if (taxFilter !== 'ALL' && t.taxType !== taxFilter) return false;
-      return true;
-    });
-  }, [filteredData, selectedKpi, taxFilter]);
-
-  // --- HANDLERS ---
-  const expectedCash = kpis.revenue;
-  const variance = actualCash !== '' ? parseFloat(actualCash) - expectedCash : 0;
-
-  const handlePostReconciliation = () => {
-    if (!actualCash) return;
-    setIsReconciliationPosted(true);
-    setTimeout(() => setIsReconciliationPosted(false), 3000);
-  };
-
-  const handleEInvoice = () => {
-    setIsEInvoiceLoading(true);
-    setTimeout(() => {
-      setIsEInvoiceLoading(false);
-      setIsEInvoiceSuccess(true);
-      setTimeout(() => setIsEInvoiceSuccess(false), 4000);
-    }, 1500);
-  };
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!bankAccountId) {
+      toast.error('Select a bank account first.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await onSubmit(invoice.id, {
+        amount: Number(amount),
+        bankAccountId: Number(bankAccountId),
+        paymentDate,
+        paymentMethod: kind === 'payable' ? 'BANK_TRANSFER' : 'DEPOSIT',
+        referenceNumber: `${kind.toUpperCase()}-${invoice.documentNumber}`,
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
-    <div dir="rtl" className="min-h-screen bg-gray-50 p-6 font-sans text-gray-900 pb-20">
-      
-      {/* HEADER & GLOBAL TIME FILTER */}
-      <div className="mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-extrabold text-gray-800 flex items-center gap-3">
-            <Calculator className="text-teal-600 h-8 w-8" />
-            مركز السيطرة المالي التفاعلي
-          </h1>
-          <p className="text-gray-500 mt-2">
-            انقر على المؤشرات للتصفية، وقم بإجراء تسويات نقدية فورية.
-          </p>
+    <form onSubmit={handleSubmit} className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 md:grid-cols-4">
+      <input type="number" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm" placeholder="Amount" />
+      <select value={bankAccountId} onChange={(e) => setBankAccountId(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm">
+        {banks.map((bank) => (
+          <option key={bank.id} value={bank.id}>
+            {bank.bankName} - {bank.accountName}
+          </option>
+        ))}
+      </select>
+      <input type="date" value={paymentDate} onChange={(e) => setPaymentDate(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm" />
+      <button type="submit" disabled={submitting} className="rounded-xl bg-slate-950 px-4 py-3 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-60">
+        {submitting ? 'Posting...' : kind === 'payable' ? 'Post Payment' : 'Post Collection'}
+      </button>
+    </form>
+  );
+}
+
+export default function FinancialDashboard() {
+  const [workspace, setWorkspace] = useState<FinancialWorkspace | null>(null);
+  const [activeTab, setActiveTab] = useState<TabKey>('overview');
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [submittingBank, setSubmittingBank] = useState(false);
+  const [expandedPayableId, setExpandedPayableId] = useState<number | null>(null);
+  const [expandedReceivableId, setExpandedReceivableId] = useState<number | null>(null);
+  const [bankForm, setBankForm] = useState({
+    bankName: '',
+    accountName: '',
+    accountNumber: '',
+    iban: '',
+    openingBalance: '0',
+  });
+
+  async function loadWorkspace(showRefreshing = false) {
+    if (showRefreshing) setRefreshing(true);
+    else setLoading(true);
+    try {
+      const data = await financialApi.getWorkspace();
+      setWorkspace(data);
+    } catch (error: any) {
+      toast.error(error?.message ?? 'Unable to load the financial workspace.');
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }
+
+  useEffect(() => {
+    loadWorkspace();
+  }, []);
+
+  const overdueSummary = useMemo(() => {
+    if (!workspace) return 'No data yet';
+    return `${workspace.dashboard.overduePayablesCount} AP overdue / ${workspace.dashboard.overdueReceivablesCount} AR overdue`;
+  }, [workspace]);
+
+  async function handleCreateBank(e: React.FormEvent) {
+    e.preventDefault();
+    setSubmittingBank(true);
+    try {
+      await financialApi.createBankAccount({
+        bankName: bankForm.bankName,
+        accountName: bankForm.accountName,
+        accountNumber: bankForm.accountNumber,
+        iban: bankForm.iban || undefined,
+        openingBalance: Number(bankForm.openingBalance),
+      });
+      toast.success('Bank account created.');
+      setBankForm({ bankName: '', accountName: '', accountNumber: '', iban: '', openingBalance: '0' });
+      await loadWorkspace(true);
+    } catch (error: any) {
+      toast.error(error?.message ?? 'Unable to create bank account.');
+    } finally {
+      setSubmittingBank(false);
+    }
+  }
+
+  async function handlePayablePayment(invoiceId: number, payload: { amount: number; bankAccountId: number; paymentDate: string; paymentMethod: string; referenceNumber?: string }) {
+    try {
+      await financialApi.registerPayablePayment(invoiceId, payload);
+      toast.success('Payable payment posted.');
+      setExpandedPayableId(null);
+      await loadWorkspace(true);
+    } catch (error: any) {
+      toast.error(error?.message ?? 'Unable to post payable payment.');
+    }
+  }
+
+  async function handleReceivableCollection(invoiceId: number, payload: { amount: number; bankAccountId: number; paymentDate: string; paymentMethod: string; referenceNumber?: string }) {
+    try {
+      await financialApi.registerReceivablePayment(invoiceId, payload);
+      toast.success('Receivable collection posted.');
+      setExpandedReceivableId(null);
+      await loadWorkspace(true);
+    } catch (error: any) {
+      toast.error(error?.message ?? 'Unable to post receivable collection.');
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#f6f7fb]">
+        <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-6 py-4 text-slate-700 shadow-sm">
+          <Loader2 className="h-5 w-5 animate-spin" />
+          Loading finance workspace...
         </div>
-        
-        <div className="flex bg-white p-1 rounded-xl shadow-sm border border-gray-200">
-          {(['TODAY', 'WEEK', 'MONTH'] as TimeFilter[]).map(filter => (
-            <button
-              key={filter}
-              onClick={() => setTimeFilter(filter)}
-              className={`px-6 py-2 rounded-lg text-sm font-medium transition-all ${
-                timeFilter === filter 
-                  ? 'bg-teal-50 text-teal-700 shadow-sm' 
-                  : 'text-gray-500 hover:bg-gray-50'
-              }`}
-            >
-              {filter === 'TODAY' ? 'اليوم' : filter === 'WEEK' ? 'هذا الأسبوع' : 'هذا الشهر'}
+      </div>
+    );
+  }
+
+  if (!workspace) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#f6f7fb] p-6">
+        <div className="max-w-md rounded-3xl border border-rose-200 bg-white p-8 text-center shadow-sm">
+          <AlertCircle className="mx-auto mb-4 h-10 w-10 text-rose-500" />
+          <h1 className="text-xl font-semibold text-slate-950">Financial workspace unavailable</h1>
+          <p className="mt-2 text-sm text-slate-500">The module did not return data. Try refreshing after the backend starts.</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#fef3c7,_transparent_28%),linear-gradient(180deg,_#f8fafc_0%,_#eef2ff_100%)] px-4 py-6 text-slate-900 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl space-y-6">
+        <header className="rounded-[2rem] border border-slate-200 bg-white/90 p-8 shadow-sm backdrop-blur">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-amber-700">
+                Finance Command Center
+              </div>
+              <h1 className="text-4xl font-black tracking-tight text-slate-950">Banks, AP, AR, and ledger in one workspace</h1>
+              <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
+                This module now syncs purchase orders into payables, insurance-style POS sales into receivables, and posts journal entries for invoice creation and cash movements.
+              </p>
+            </div>
+            <button type="button" onClick={() => loadWorkspace(true)} disabled={refreshing} className="inline-flex items-center gap-2 self-start rounded-2xl bg-slate-950 px-5 py-3 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-60">
+              <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
+              Refresh workspace
+            </button>
+          </div>
+        </header>
+
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <KpiCard title="Bank liquidity" value={formatCurrency(workspace.dashboard.totalBankBalance)} subtitle={`${workspace.dashboard.bankAccountsCount} accounts tracked`} icon={<Building2 className="h-5 w-5" />} accent="bg-gradient-to-br from-cyan-500 to-blue-600" />
+          <KpiCard title="Accounts payable" value={formatCurrency(workspace.dashboard.openPayables)} subtitle={`${workspace.payables.length} supplier invoices`} icon={<ArrowDownLeft className="h-5 w-5" />} accent="bg-gradient-to-br from-rose-500 to-orange-500" />
+          <KpiCard title="Accounts receivable" value={formatCurrency(workspace.dashboard.openReceivables)} subtitle={`${workspace.receivables.length} receivable invoices`} icon={<ArrowUpRight className="h-5 w-5" />} accent="bg-gradient-to-br from-emerald-500 to-teal-600" />
+          <KpiCard title="General ledger" value={String(workspace.dashboard.journalEntriesCount)} subtitle={overdueSummary} icon={<Landmark className="h-5 w-5" />} accent="bg-gradient-to-br from-amber-500 to-yellow-600" />
+        </div>
+
+        <div className="flex flex-wrap gap-3">
+          {([
+            ['overview', 'Overview'],
+            ['banks', 'Banks'],
+            ['payables', 'Payables'],
+            ['receivables', 'Receivables'],
+            ['ledger', 'General Ledger'],
+          ] as [TabKey, string][]).map(([key, label]) => (
+            <button key={key} type="button" onClick={() => setActiveTab(key)} className={`rounded-full px-5 py-2.5 text-sm font-medium transition ${activeTab === key ? 'bg-slate-950 text-white shadow-sm' : 'bg-white text-slate-600 shadow-sm hover:text-slate-950'}`}>
+              {label}
             </button>
           ))}
         </div>
-      </div>
 
-      {/* PHASE 1: INTERACTIVE KPIs */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        
-        {/* Revenue */}
-        <div 
-          onClick={() => setSelectedKpi(selectedKpi === 'REVENUE' ? null : 'REVENUE')}
-          className={`bg-white rounded-xl p-6 shadow-sm border-2 transition-all cursor-pointer hover:-translate-y-1 ${
-            selectedKpi === 'REVENUE' ? 'border-teal-500 ring-4 ring-teal-50' : 'border-transparent hover:border-gray-200'
-          }`}
-        >
-          <div className="flex justify-between items-start">
-            <div>
-              <p className="text-sm font-medium text-gray-500 mb-1">إجمالي المبيعات</p>
-              <h3 className="text-2xl font-bold text-gray-800">{formatCurrency(kpis.revenue)}</h3>
-            </div>
-            <div className={`p-3 rounded-lg ${selectedKpi === 'REVENUE' ? 'bg-teal-50 text-teal-600' : 'bg-blue-50 text-blue-600'}`}>
-              <TrendingUp size={24} />
-            </div>
-          </div>
-        </div>
-
-        {/* COGS */}
-        <div 
-          onClick={() => setSelectedKpi(selectedKpi === 'COGS' ? null : 'COGS')}
-          className={`bg-white rounded-xl p-6 shadow-sm border-2 transition-all cursor-pointer hover:-translate-y-1 ${
-            selectedKpi === 'COGS' ? 'border-teal-500 ring-4 ring-teal-50' : 'border-transparent hover:border-gray-200'
-          }`}
-        >
-          <div className="flex justify-between items-start">
-            <div>
-              <p className="text-sm font-medium text-gray-500 mb-1">تكلفة البضاعة المباعة</p>
-              <h3 className="text-2xl font-bold text-gray-800">{formatCurrency(kpis.cogs)}</h3>
-            </div>
-            <div className={`p-3 rounded-lg ${selectedKpi === 'COGS' ? 'bg-teal-50 text-teal-600' : 'bg-rose-50 text-rose-600'}`}>
-              <PackageMinus size={24} />
-            </div>
-          </div>
-        </div>
-
-        {/* Purchases */}
-        <div 
-          onClick={() => setSelectedKpi(selectedKpi === 'PURCHASE' ? null : 'PURCHASE')}
-          className={`bg-white rounded-xl p-6 shadow-sm border-2 transition-all cursor-pointer hover:-translate-y-1 ${
-            selectedKpi === 'PURCHASE' ? 'border-teal-500 ring-4 ring-teal-50' : 'border-transparent hover:border-gray-200'
-          }`}
-        >
-          <div className="flex justify-between items-start">
-            <div>
-              <p className="text-sm font-medium text-gray-500 mb-1">إجمالي المشتريات</p>
-              <h3 className="text-2xl font-bold text-gray-800">{formatCurrency(kpis.purchases)}</h3>
-            </div>
-            <div className={`p-3 rounded-lg ${selectedKpi === 'PURCHASE' ? 'bg-teal-50 text-teal-600' : 'bg-amber-50 text-amber-600'}`}>
-              <ShoppingCart size={24} />
-            </div>
-          </div>
-        </div>
-
-        {/* Net Profit */}
-        <div 
-          onClick={() => setSelectedKpi(selectedKpi === 'PROFIT' ? null : 'PROFIT')}
-          className={`rounded-xl p-6 shadow-md border-2 transition-all cursor-pointer hover:-translate-y-1 relative overflow-hidden ${
-            selectedKpi === 'PROFIT' 
-              ? 'border-teal-600 bg-teal-50 ring-4 ring-teal-100' 
-              : 'border-teal-200 bg-gradient-to-br from-teal-50 to-white'
-          }`}
-        >
-          <div className="flex justify-between items-start relative z-10">
-            <div>
-              <p className="text-sm font-bold text-teal-800 mb-1">صافي الربح التقديري</p>
-              <h3 className="text-3xl font-extrabold text-teal-900">{formatCurrency(kpis.profit)}</h3>
-            </div>
-            <div className="p-3 bg-teal-600 text-white rounded-lg shadow-sm">
-              <Wallet size={24} />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
-        {/* PHASE 2: SHIFT CASH RECONCILIATION */}
-        <div className="lg:col-span-1 bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex flex-col">
-          <h3 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
-            <Calculator className="text-blue-500" size={20} />
-            تسوية درج النقدية
-          </h3>
-          
-          <div className="space-y-4 flex-1">
-            <div className="bg-gray-50 p-4 rounded-lg border border-gray-100">
-              <p className="text-sm text-gray-500 mb-1">النقدية المتوقعة (مبيعات POS)</p>
-              <p className="text-xl font-bold text-gray-800">{formatCurrency(expectedCash)}</p>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">النقدية الفعلية بالدرج</label>
-              <div className="relative">
-                <input 
-                  type="number" 
-                  value={actualCash}
-                  onChange={(e) => setActualCash(e.target.value)}
-                  placeholder="أدخل المبلغ..."
-                  className="w-full pl-10 pr-4 py-3 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-colors"
-                />
-                <span className="absolute left-3 top-3.5 text-gray-400 font-medium text-sm">ج.م</span>
-              </div>
-            </div>
-
-            {actualCash !== '' && (
-              <div className={`p-4 rounded-lg border flex items-center justify-between ${
-                variance === 0 
-                  ? 'bg-emerald-50 border-emerald-200' 
-                  : variance > 0 
-                    ? 'bg-blue-50 border-blue-200' 
-                    : 'bg-rose-50 border-rose-200'
-              }`}>
-                <span className="font-medium text-sm">العجز أو الزيادة:</span>
-                <span className={`font-bold text-lg ${
-                  variance === 0 ? 'text-emerald-700' : variance > 0 ? 'text-blue-700' : 'text-rose-700'
-                }`}>
-                  {variance > 0 ? '+' : ''}{formatCurrency(variance)}
-                </span>
-              </div>
-            )}
-          </div>
-
-          <button 
-            onClick={handlePostReconciliation}
-            disabled={actualCash === ''}
-            className="w-full mt-6 bg-teal-600 hover:bg-teal-700 disabled:bg-gray-300 text-white font-medium py-3 rounded-lg transition-colors flex justify-center items-center gap-2"
-          >
-            {isReconciliationPosted ? (
-              <><CheckCircle2 size={18} /> تم إنشاء قيد التسوية بنجاح</>
-            ) : (
-              'اعتماد وترحيل إلى Odoo'
-            )}
-          </button>
-        </div>
-
-        {/* PHASE 3: TAX COMPLIANCE & TRANSACTION TABLE */}
-        <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100 p-0 overflow-hidden flex flex-col">
-          <div className="p-6 border-b border-gray-100 bg-gray-50/50">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2">
-                <FileText className="text-teal-600" size={20} />
-                التحليل الضريبي وسجل الحركات
-                {selectedKpi && <span className="text-xs bg-teal-100 text-teal-800 px-2 py-1 rounded-full font-medium ml-2">مفلتر</span>}
-              </h3>
-
-              <div className="flex items-center gap-3 w-full sm:w-auto">
-                <div className="relative">
-                  <Filter className="absolute right-3 top-2.5 text-gray-400" size={16} />
-                  <select 
-                    value={taxFilter}
-                    onChange={(e) => setTaxFilter(e.target.value as TaxType)}
-                    className="pl-4 pr-9 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 appearance-none"
-                  >
-                    <option value="ALL">كل الضرائب</option>
-                    <option value="0">أدوية معفاة 0%</option>
-                    <option value="14">خاضع للقيمة المضافة 14%</option>
-                  </select>
+        {activeTab === 'overview' && (
+          <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
+            <SectionCard title="Performance snapshot" description="Live balances from the new accounting tables and operational sync points.">
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="rounded-2xl bg-slate-50 p-5">
+                  <p className="text-sm text-slate-500">This month sales</p>
+                  <p className="mt-2 text-2xl font-bold text-slate-950">{formatCurrency(workspace.dashboard.monthSales)}</p>
                 </div>
-                
-                <button 
-                  onClick={handleEInvoice}
-                  disabled={isEInvoiceLoading}
-                  className="bg-gray-900 hover:bg-black text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 min-w-[200px] justify-center"
-                >
-                  {isEInvoiceLoading ? (
-                    <><Loader2 className="animate-spin" size={16} /> جاري التجهيز...</>
-                  ) : isEInvoiceSuccess ? (
-                    <><CheckCircle2 className="text-emerald-400" size={16} /> جاهز للإرسال (ETA)</>
-                  ) : (
-                    'تجهيز ملف الفاتورة الإلكترونية'
-                  )}
-                </button>
+                <div className="rounded-2xl bg-slate-50 p-5">
+                  <p className="text-sm text-slate-500">This month purchases</p>
+                  <p className="mt-2 text-2xl font-bold text-slate-950">{formatCurrency(workspace.dashboard.monthPurchases)}</p>
+                </div>
+                <div className="rounded-2xl bg-slate-50 p-5">
+                  <p className="text-sm text-slate-500">Net cash movement</p>
+                  <p className={`mt-2 text-2xl font-bold ${workspace.dashboard.monthNetFlow >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}>{formatCurrency(workspace.dashboard.monthNetFlow)}</p>
+                </div>
+                <div className="rounded-2xl bg-slate-50 p-5">
+                  <p className="text-sm text-slate-500">Overdue exposure</p>
+                  <p className="mt-2 text-2xl font-bold text-slate-950">{workspace.dashboard.overduePayablesCount + workspace.dashboard.overdueReceivablesCount}</p>
+                </div>
               </div>
+            </SectionCard>
+
+            <SectionCard title="Sync coverage" description="What is now flowing automatically into finance.">
+              <div className="space-y-3 text-sm text-slate-600">
+                <div className="rounded-2xl border border-slate-200 p-4">Approved and completed purchase orders create AP documents and inventory-to-AP journal entries.</div>
+                <div className="rounded-2xl border border-slate-200 p-4">Insurance-based POS sales create AR documents and receivable-to-revenue journal entries.</div>
+                <div className="rounded-2xl border border-slate-200 p-4">Bank payments and collections update invoice balances and generate matching cash journals.</div>
+              </div>
+            </SectionCard>
+          </div>
+        )}
+
+        {activeTab === 'banks' && (
+          <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
+            <SectionCard title="Bank accounts" description="Treasury balances used by AP and AR settlements.">
+              <div className="space-y-4">
+                {workspace.banks.map((bank) => (
+                  <div key={bank.id} className="rounded-2xl border border-slate-200 p-5">
+                    <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                      <div>
+                        <p className="text-lg font-semibold text-slate-950">{bank.bankName}</p>
+                        <p className="text-sm text-slate-500">{bank.accountName} • {bank.accountNumber}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-2xl font-bold text-slate-950">{formatCurrency(bank.currentBalance)}</p>
+                        <p className="text-sm text-slate-500">Available {formatCurrency(bank.availableBalance)}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </SectionCard>
+
+            <SectionCard title="Add bank account" description="Create treasury accounts that accountants can use for collections and disbursements.">
+              <form onSubmit={handleCreateBank} className="space-y-4">
+                <input value={bankForm.bankName} onChange={(e) => setBankForm((s) => ({ ...s, bankName: e.target.value }))} placeholder="Bank name" className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" />
+                <input value={bankForm.accountName} onChange={(e) => setBankForm((s) => ({ ...s, accountName: e.target.value }))} placeholder="Account name" className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" />
+                <input value={bankForm.accountNumber} onChange={(e) => setBankForm((s) => ({ ...s, accountNumber: e.target.value }))} placeholder="Account number" className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" />
+                <input value={bankForm.iban} onChange={(e) => setBankForm((s) => ({ ...s, iban: e.target.value }))} placeholder="IBAN (optional)" className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" />
+                <input value={bankForm.openingBalance} onChange={(e) => setBankForm((s) => ({ ...s, openingBalance: e.target.value }))} type="number" step="0.01" placeholder="Opening balance" className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm" />
+                <button type="submit" disabled={submittingBank} className="w-full rounded-2xl bg-slate-950 px-4 py-3 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-60">
+                  {submittingBank ? 'Creating...' : 'Create account'}
+                </button>
+              </form>
+            </SectionCard>
+          </div>
+        )}
+
+        {activeTab === 'payables' && (
+          <SectionCard title="Accounts payable" description="Supplier liabilities synced from purchase orders.">
+            <div className="space-y-4">
+              {workspace.payables.map((invoice) => (
+                <div key={invoice.id} className="rounded-2xl border border-slate-200 p-5">
+                  <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-lg font-semibold text-slate-950">{invoice.documentNumber}</p>
+                        <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${statusTone(invoice.status)}`}>{invoice.status}</span>
+                      </div>
+                      <p className="mt-2 text-sm text-slate-600">{invoice.counterpartyName}</p>
+                      <p className="text-sm text-slate-500">Source: {invoice.sourceReference} • Due {invoice.dueDate}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xl font-bold text-slate-950">{formatCurrency(invoice.balanceDue)}</p>
+                      <p className="text-sm text-slate-500">Paid {formatCurrency(invoice.settledAmount)} of {formatCurrency(invoice.totalAmount)}</p>
+                    </div>
+                  </div>
+                  {invoice.balanceDue > 0 && workspace.banks.length > 0 && (
+                    <div className="mt-4">
+                      <button type="button" onClick={() => setExpandedPayableId((current) => current === invoice.id ? null : invoice.id)} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
+                        {expandedPayableId === invoice.id ? 'Hide payment form' : 'Register payment'}
+                      </button>
+                      {expandedPayableId === invoice.id && (
+                        <div className="mt-4">
+                          <InvoicePaymentForm invoice={invoice} banks={workspace.banks} kind="payable" onSubmit={handlePayablePayment} />
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </SectionCard>
+        )}
+
+        {activeTab === 'receivables' && (
+          <SectionCard title="Accounts receivable" description="Collections tracked for delayed and insurance-based sales.">
+            <div className="space-y-4">
+              {workspace.receivables.length === 0 && (
+                <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-500">
+                  No receivables have been created yet. Insurance-mode POS sales will appear here automatically.
+                </div>
+              )}
+              {workspace.receivables.map((invoice) => (
+                <div key={invoice.id} className="rounded-2xl border border-slate-200 p-5">
+                  <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-lg font-semibold text-slate-950">{invoice.documentNumber}</p>
+                        <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${statusTone(invoice.status)}`}>{invoice.status}</span>
+                      </div>
+                      <p className="mt-2 text-sm text-slate-600">{invoice.counterpartyName}</p>
+                      <p className="text-sm text-slate-500">Source: {invoice.sourceReference} • Due {invoice.dueDate}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xl font-bold text-slate-950">{formatCurrency(invoice.balanceDue)}</p>
+                      <p className="text-sm text-slate-500">Collected {formatCurrency(invoice.settledAmount)} of {formatCurrency(invoice.totalAmount)}</p>
+                    </div>
+                  </div>
+                  {invoice.balanceDue > 0 && workspace.banks.length > 0 && (
+                    <div className="mt-4">
+                      <button type="button" onClick={() => setExpandedReceivableId((current) => current === invoice.id ? null : invoice.id)} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
+                        {expandedReceivableId === invoice.id ? 'Hide collection form' : 'Register collection'}
+                      </button>
+                      {expandedReceivableId === invoice.id && (
+                        <div className="mt-4">
+                          <InvoicePaymentForm invoice={invoice} banks={workspace.banks} kind="receivable" onSubmit={handleReceivableCollection} />
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </SectionCard>
+        )}
+
+        {activeTab === 'ledger' && (
+          <div className="grid gap-6 xl:grid-cols-[0.85fr_1.15fr]">
+            <SectionCard title="Chart of accounts" description="Seeded accounts used by automated finance postings.">
+              <div className="space-y-3">
+                {workspace.accounts.map((account) => (
+                  <div key={account.id} className="flex items-center justify-between rounded-2xl border border-slate-200 px-4 py-3">
+                    <div>
+                      <p className="font-medium text-slate-950">{account.accountCode} - {account.accountName}</p>
+                      <p className="text-sm text-slate-500">{account.accountCategory}</p>
+                    </div>
+                    <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${account.active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+                      {account.active ? 'Active' : 'Inactive'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </SectionCard>
+
+            <SectionCard title="Journal entries" description="System-generated entries for invoice creation and cash movements.">
+              <div className="space-y-4">
+                {workspace.journalEntries.map((entry: JournalEntry) => (
+                  <div key={entry.id} className="rounded-2xl border border-slate-200 p-5">
+                    <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+                      <div>
+                        <p className="text-lg font-semibold text-slate-950">{entry.entryNumber}</p>
+                        <p className="text-sm text-slate-500">{entry.description ?? 'No description'}</p>
+                      </div>
+                      <div className="text-right text-sm text-slate-500">
+                        <p>{entry.entryDate}</p>
+                        <p>{entry.referenceType ?? 'GENERAL'} #{entry.referenceId ?? '-'}</p>
+                      </div>
+                    </div>
+                    <div className="mt-4 overflow-x-auto">
+                      <table className="min-w-full text-sm">
+                        <thead>
+                          <tr className="border-b border-slate-100 text-left text-slate-500">
+                            <th className="pb-2 pr-4 font-medium">Account</th>
+                            <th className="pb-2 pr-4 font-medium">Debit</th>
+                            <th className="pb-2 pr-4 font-medium">Credit</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {entry.lines.map((line, index) => (
+                            <tr key={`${entry.id}-${index}`} className="border-b border-slate-50 last:border-b-0">
+                              <td className="py-2 pr-4 text-slate-700">{line.accountCode} - {line.accountName}</td>
+                              <td className="py-2 pr-4 text-slate-950">{formatCurrency(line.debitAmount)}</td>
+                              <td className="py-2 pr-4 text-slate-950">{formatCurrency(line.creditAmount)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </SectionCard>
+          </div>
+        )}
+
+        <footer className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="grid gap-4 md:grid-cols-3">
+            <div className="rounded-2xl bg-slate-50 p-4">
+              <div className="mb-2 flex items-center gap-2 text-slate-900">
+                <Wallet className="h-4 w-4" />
+                Treasury ready
+              </div>
+              <p className="text-sm text-slate-500">Cash movements now change bank balances instead of staying in a mock reconciliation widget.</p>
+            </div>
+            <div className="rounded-2xl bg-slate-50 p-4">
+              <div className="mb-2 flex items-center gap-2 text-slate-900">
+                <Receipt className="h-4 w-4" />
+                AP and AR linked
+              </div>
+              <p className="text-sm text-slate-500">Operational documents from purchases and POS now flow into finance and remain visible for accountants.</p>
+            </div>
+            <div className="rounded-2xl bg-slate-50 p-4">
+              <div className="mb-2 flex items-center gap-2 text-slate-900">
+                <Landmark className="h-4 w-4" />
+                Ledger trail
+              </div>
+              <p className="text-sm text-slate-500">Every synced invoice and payment posts a matching journal entry to support auditability.</p>
             </div>
           </div>
-
-          <div className="overflow-x-auto flex-1">
-            <table className="w-full text-right">
-              <thead className="bg-white border-b border-gray-100">
-                <tr>
-                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">التاريخ</th>
-                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">النوع</th>
-                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">الضريبة</th>
-                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">المبلغ</th>
-                  <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">الحالة</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-50 bg-white">
-                {tableData.length > 0 ? (
-                  tableData.map((trx, i) => (
-                    <tr key={i} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {new Date(trx.date).toLocaleDateString('ar-EG')}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap font-medium text-gray-800">{trx.type}</td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span className={`inline-flex px-2 py-1 rounded text-xs font-medium ${
-                          trx.taxType === '14' ? 'bg-purple-50 text-purple-700 border border-purple-100' : 'bg-gray-100 text-gray-600'
-                        }`}>
-                          {trx.taxType}%
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap font-bold">
-                        <span className={trx.category === 'COGS' || trx.category === 'PURCHASE' ? 'text-rose-600' : 'text-emerald-600'}>
-                          {trx.category === 'COGS' || trx.category === 'PURCHASE' ? '-' : '+'}{formatCurrency(trx.amount)}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${
-                          trx.status === 'مُرحل إلى Odoo' ? 'text-emerald-600' : 'text-amber-600'
-                        }`}>
-                          {trx.status === 'مُرحل إلى Odoo' ? <CheckCircle2 size={14} /> : <Clock size={14} />}
-                          {trx.status}
-                        </span>
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan={5} className="px-6 py-12 text-center text-gray-500">
-                      <AlertCircle className="mx-auto h-8 w-8 text-gray-300 mb-2" />
-                      لا توجد حركات مالية تطابق المعايير المحددة.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        </footer>
       </div>
     </div>
   );
