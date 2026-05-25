@@ -44,6 +44,19 @@ const TRANSLATIONS = {
     invoiceTable: 'فواتير المبيعات التفصيلية',
     invoiceTableDesc: 'جميع مبيعات الفترة المختارة مع تفاصيل كل سطر.',
     noInvoices: 'لا توجد مبيعات في هذه الفترة.',
+    cogsTable: 'تفاصيل تكلفة البضاعة المباعة',
+    cogsTableDesc: 'فواتير المبيعات مع تكاليف الوحدات المباعة بالسلبي.',
+    purchasesTable: 'سجلات المشتريات',
+    purchasesTableDesc: 'سجل المشتريات في الفترة المحددة.',
+    netIncomeTable: 'تفاصيل صافي الربح',
+    netIncomeTableDesc: 'المبيعات وتكلفة البضاعة المباعة مجتمعة لصافي الربح.',
+    noPurchases: 'لا توجد مشتريات في هذه الفترة.',
+    noCogs: 'لا توجد تكلفة بضاعة مباعة في هذه الفترة.',
+    noNetIncome: 'لا توجد سجلات صافي الربح في هذه الفترة.',
+    salesType: 'المبيعات',
+    cogsType: 'تكلفة البضاعة المباعة',
+    purchaseType: 'المشتريات',
+    amountType: 'المبلغ',
     invoiceNum: 'رقم الفاتورة',
     invoiceDate: 'التاريخ',
     invoiceMethod: 'طريقة الدفع',
@@ -152,6 +165,19 @@ const TRANSLATIONS = {
     invoiceTable: 'Sales Invoice Breakdown',
     invoiceTableDesc: 'All sales in the selected period with full line-item detail.',
     noInvoices: 'No sales found for this period.',
+    cogsTable: 'COGS Breakdown',
+    cogsTableDesc: 'Sales bills with negative cost values for sold goods.',
+    purchasesTable: 'Procurement Records',
+    purchasesTableDesc: 'Procurements for the selected period.',
+    netIncomeTable: 'Net Income Breakdown',
+    netIncomeTableDesc: 'Sales and COGS combined into a single record view.',
+    noPurchases: 'No procurements found for this period.',
+    noCogs: 'No cost-of-goods-sold records found for this period.',
+    noNetIncome: 'No net income records found for this period.',
+    salesType: 'Sales',
+    cogsType: 'COGS',
+    purchaseType: 'Purchase',
+    amountType: 'Amount',
     invoiceNum: 'Invoice',
     invoiceDate: 'Date',
     invoiceMethod: 'Payment',
@@ -267,6 +293,19 @@ function formatStatus(status: string, lang: 'en' | 'ar') {
   }
 }
 
+function getPeriodStartDate(period: Period) {
+  const today = new Date();
+  if (period === 'day') {
+    return new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  }
+  if (period === 'week') {
+    const start = new Date(today);
+    start.setDate(today.getDate() - 6);
+    return new Date(start.getFullYear(), start.getMonth(), start.getDate());
+  }
+  return new Date(today.getFullYear(), today.getMonth(), 1);
+}
+
 function statusTone(status: string) {
   if (status.includes('OVERDUE')) return 'bg-rose-50 text-rose-700 border-rose-100';
   if (status.includes('PAID') || status.includes('COLLECTED')) return 'bg-emerald-50 text-emerald-700 border-emerald-100';
@@ -280,6 +319,8 @@ function KpiCard({
   icon,
   accent,
   lang,
+  selected,
+  onClick,
 }: {
   title: string;
   value: string;
@@ -287,18 +328,26 @@ function KpiCard({
   icon: React.ReactNode;
   accent: string;
   lang: 'en' | 'ar';
+  selected?: boolean;
+  onClick?: () => void;
 }) {
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+    <button
+      type="button"
+      onClick={onClick}
+      className={`rounded-3xl border p-6 text-left shadow-sm transition ${
+        selected ? 'border-slate-900/10 bg-slate-950 text-white shadow-lg' : 'border-slate-200 bg-white hover:border-slate-300'
+      }`}
+    >
       <div className="mb-4 flex items-start justify-between">
         <div>
-          <p className={`text-sm uppercase ${lang === 'ar' ? '' : 'tracking-[0.2em]'} text-slate-500`}>{title}</p>
-          <p className="mt-3 text-3xl font-bold text-slate-950">{value}</p>
+          <p className={`text-sm uppercase ${lang === 'ar' ? '' : 'tracking-[0.2em]'} ${selected ? 'text-slate-200' : 'text-slate-500'}`}>{title}</p>
+          <p className={`mt-3 text-3xl font-bold ${selected ? 'text-white' : 'text-slate-950'}`}>{value}</p>
         </div>
-        <div className={`rounded-2xl p-3 text-white shadow-sm ${accent}`}>{icon}</div>
+        <div className={`rounded-2xl p-3 shadow-sm ${accent}`}>{icon}</div>
       </div>
-      <p className="text-sm text-slate-500">{subtitle}</p>
-    </div>
+      <p className={`text-sm ${selected ? 'text-slate-300' : 'text-slate-500'}`}>{subtitle}</p>
+    </button>
   );
 }
 
@@ -387,6 +436,7 @@ export default function FinancialDashboard() {
   const [period, setPeriod] = useState<Period>('month');
   const [periodKpi, setPeriodKpi] = useState<PeriodKpi | null>(null);
   const [periodLoading, setPeriodLoading] = useState(false);
+  const [selectedBreakdown, setSelectedBreakdown] = useState<'sales' | 'cogs' | 'purchases' | 'netIncome'>('sales');
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [bankForm, setBankForm] = useState({
     bankName: '',
@@ -449,6 +499,42 @@ export default function FinancialDashboard() {
     if (!workspace) return [];
     return workspace.receivables.filter((i) => i.priorityOrPayer === 'RETAIL_CASH');
   }, [workspace]);
+
+  const periodStartDate = useMemo(() => getPeriodStartDate(period), [period]);
+
+  const purchaseRecords = useMemo(() => {
+    if (!workspace) return [];
+    return workspace.payables.filter((invoice) => {
+      const issue = new Date(invoice.issueDate);
+      return issue >= periodStartDate;
+    });
+  }, [workspace, periodStartDate]);
+
+  const netIncomeRecords = useMemo(() => {
+    if (!periodKpi) return [] as Array<{ id: string; invoiceNumber: string; date: string; type: 'sale' | 'cogs'; description: string; amount: number }>;
+    const rows: Array<{ id: string; invoiceNumber: string; date: string; type: 'sale' | 'cogs'; description: string; amount: number }> = [];
+    periodKpi.invoices.forEach((invoice) => {
+      rows.push({
+        id: `sale-${invoice.id}`,
+        invoiceNumber: invoice.documentNumber,
+        date: invoice.date,
+        type: 'sale',
+        description: lang === 'ar' ? 'مبيعات' : 'Sales',
+        amount: invoice.netAmount,
+      });
+      invoice.lines.forEach((line, idx) => {
+        rows.push({
+          id: `cogs-${invoice.id}-${idx}`,
+          invoiceNumber: invoice.documentNumber,
+          date: invoice.date,
+          type: 'cogs',
+          description: line.productName,
+          amount: -line.lineTotal,
+        });
+      });
+    });
+    return rows;
+  }, [periodKpi, lang]);
 
   async function handleCreateBank(e: React.FormEvent) {
     e.preventDefault();
@@ -683,122 +769,244 @@ export default function FinancialDashboard() {
 
                 {/* Period KPI Cards */}
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                  {/* Total Sales */}
-                  <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 p-6 text-white shadow-lg">
-                    <div className="absolute -end-4 -top-4 h-24 w-24 rounded-full bg-white/10" />
-                    <div className="mb-3 flex items-center justify-between">
-                      <TrendingUp className="h-6 w-6" />
-                      {periodLoading && <Loader2 className="h-4 w-4 animate-spin opacity-70" />}
-                    </div>
-                    <p className="text-sm font-medium text-emerald-100">{t.totalSales}</p>
-                    <p className="mt-1 text-3xl font-black">{periodKpi ? formatCurrency(periodKpi.totalSales, lang) : '—'}</p>
-                    <p className="mt-2 text-xs text-emerald-200">{periodKpi ? `${periodKpi.invoices.length} ${lang === 'ar' ? 'فاتورة' : 'invoices'}` : ''}</p>
-                  </div>
-                  {/* COGS */}
-                  <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-orange-500 to-rose-600 p-6 text-white shadow-lg">
-                    <div className="absolute -end-4 -top-4 h-24 w-24 rounded-full bg-white/10" />
-                    <div className="mb-3 flex items-center justify-between">
-                      <Package className="h-6 w-6" />
-                      {periodLoading && <Loader2 className="h-4 w-4 animate-spin opacity-70" />}
-                    </div>
-                    <p className="text-sm font-medium text-orange-100">{t.totalCogs}</p>
-                    <p className="mt-1 text-3xl font-black">{periodKpi ? formatCurrency(periodKpi.totalCogs, lang) : '—'}</p>
-                    <p className="mt-2 text-xs text-orange-200">{lang === 'ar' ? 'مجموع تكلفة الوحدات المباعة' : 'Sum of unit costs sold'}</p>
-                  </div>
-                  {/* Procurements */}
-                  <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-500 to-indigo-600 p-6 text-white shadow-lg">
-                    <div className="absolute -end-4 -top-4 h-24 w-24 rounded-full bg-white/10" />
-                    <div className="mb-3 flex items-center justify-between">
-                      <ShoppingCart className="h-6 w-6" />
-                      {periodLoading && <Loader2 className="h-4 w-4 animate-spin opacity-70" />}
-                    </div>
-                    <p className="text-sm font-medium text-blue-100">{t.totalPurchases}</p>
-                    <p className="mt-1 text-3xl font-black">{periodKpi ? formatCurrency(periodKpi.totalPurchases, lang) : '—'}</p>
-                    <p className="mt-2 text-xs text-blue-200">{lang === 'ar' ? 'فواتير الموردين في الفترة' : 'Supplier invoices in period'}</p>
-                  </div>
-                  {/* Net Income */}
-                  <div className={`relative overflow-hidden rounded-3xl p-6 text-white shadow-lg ${
-                    periodKpi && periodKpi.netIncome >= 0
-                      ? 'bg-gradient-to-br from-violet-600 to-purple-700'
-                      : 'bg-gradient-to-br from-slate-600 to-slate-800'
-                  }`}>
-                    <div className="absolute -end-4 -top-4 h-24 w-24 rounded-full bg-white/10" />
-                    <div className="mb-3 flex items-center justify-between">
-                      <Wallet className="h-6 w-6" />
-                      {periodLoading && <Loader2 className="h-4 w-4 animate-spin opacity-70" />}
-                    </div>
-                    <p className="text-sm font-medium text-violet-200">{t.netIncome}</p>
-                    <p className="mt-1 text-3xl font-black">{periodKpi ? formatCurrency(periodKpi.netIncome, lang) : '—'}</p>
-                    <p className="mt-2 text-xs text-violet-300">{lang === 'ar' ? 'المبيعات − التكلفة − المشتريات' : 'Sales − COGS − Purchases'}</p>
-                  </div>
+                  <KpiCard
+                    title={t.totalSales}
+                    value={periodKpi ? formatCurrency(periodKpi.totalSales, lang) : '—'}
+                    subtitle={periodKpi ? `${periodKpi.invoices.length} ${lang === 'ar' ? 'فاتورة' : 'invoices'}` : ''}
+                    icon={<TrendingUp className="h-5 w-5" />}
+                    accent="bg-gradient-to-br from-emerald-500 to-teal-600"
+                    lang={lang}
+                    selected={selectedBreakdown === 'sales'}
+                    onClick={() => setSelectedBreakdown('sales')}
+                  />
+                  <KpiCard
+                    title={t.totalCogs}
+                    value={periodKpi ? formatCurrency(periodKpi.totalCogs, lang) : '—'}
+                    subtitle={lang === 'ar' ? 'مجموع تكلفة الوحدات المباعة' : 'Sum of unit costs sold'}
+                    icon={<Package className="h-5 w-5" />}
+                    accent="bg-gradient-to-br from-orange-500 to-rose-600"
+                    lang={lang}
+                    selected={selectedBreakdown === 'cogs'}
+                    onClick={() => setSelectedBreakdown('cogs')}
+                  />
+                  <KpiCard
+                    title={t.totalPurchases}
+                    value={periodKpi ? formatCurrency(periodKpi.totalPurchases, lang) : '—'}
+                    subtitle={lang === 'ar' ? 'فواتير الموردين في الفترة' : 'Supplier invoices in period'}
+                    icon={<ShoppingCart className="h-5 w-5" />}
+                    accent="bg-gradient-to-br from-blue-500 to-indigo-600"
+                    lang={lang}
+                    selected={selectedBreakdown === 'purchases'}
+                    onClick={() => setSelectedBreakdown('purchases')}
+                  />
+                  <KpiCard
+                    title={t.netIncome}
+                    value={periodKpi ? formatCurrency(periodKpi.netIncome, lang) : '—'}
+                    subtitle={lang === 'ar' ? 'المبيعات − التكلفة − المشتريات' : 'Sales − COGS − Purchases'}
+                    icon={<Wallet className="h-5 w-5" />}
+                    accent={periodKpi && periodKpi.netIncome >= 0 ? 'bg-gradient-to-br from-violet-600 to-purple-700' : 'bg-gradient-to-br from-slate-600 to-slate-800'}
+                    lang={lang}
+                    selected={selectedBreakdown === 'netIncome'}
+                    onClick={() => setSelectedBreakdown('netIncome')}
+                  />
                 </div>
 
                 {/* Invoice breakdown table */}
-                <SectionCard title={t.invoiceTable} description={t.invoiceTableDesc}>
+                <SectionCard
+                  title={
+                    selectedBreakdown === 'sales'
+                      ? t.invoiceTable
+                      : selectedBreakdown === 'cogs'
+                      ? t.cogsTable
+                      : selectedBreakdown === 'purchases'
+                      ? t.purchasesTable
+                      : t.netIncomeTable
+                  }
+                  description={
+                    selectedBreakdown === 'sales'
+                      ? t.invoiceTableDesc
+                      : selectedBreakdown === 'cogs'
+                      ? t.cogsTableDesc
+                      : selectedBreakdown === 'purchases'
+                      ? t.purchasesTableDesc
+                      : t.netIncomeTableDesc
+                  }
+                >
                   {periodLoading && !periodKpi && (
                     <div className="flex items-center gap-3 py-6 text-sm text-slate-500">
-                      <Loader2 className="h-4 w-4 animate-spin" /> {lang === 'ar' ? 'جاري تحميل الفواتير...' : 'Loading invoices...'}
+                      <Loader2 className="h-4 w-4 animate-spin" /> {lang === 'ar' ? 'جاري تحميل البيانات...' : 'Loading data...'}
                     </div>
                   )}
-                  {periodKpi && periodKpi.invoices.length === 0 && (
-                    <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-500">
-                      {t.noInvoices}
-                    </div>
-                  )}
-                  {periodKpi && periodKpi.invoices.length > 0 && (
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
-                        <thead>
-                          <tr className="border-b border-slate-100">
-                            <th className="pb-3 text-start font-semibold text-slate-600">{t.invoiceNum}</th>
-                            <th className="pb-3 text-start font-semibold text-slate-600">{t.invoiceDate}</th>
-                            <th className="pb-3 text-start font-semibold text-slate-600">{t.invoiceMethod}</th>
-                            <th className="pb-3 text-start font-semibold text-slate-600">{t.invoiceItems}</th>
-                            <th className="pb-3 text-end font-semibold text-slate-600">{t.invoiceNet}</th>
-                            <th className="pb-3 text-end font-semibold text-slate-600"></th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                          {periodKpi.invoices.map((inv) => (
-                            <React.Fragment key={inv.id}>
-                              <tr className="hover:bg-slate-50/60 transition">
-                                <td className="py-3 font-mono text-xs text-slate-700">{inv.documentNumber}</td>
-                                <td className="py-3 text-slate-600">{inv.date}</td>
-                                <td className="py-3">
-                                  <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-xs font-semibold text-emerald-700">
-                                    {inv.paymentMethod === 'CASH' ? (lang === 'ar' ? 'نقدي' : 'Cash') : inv.paymentMethod}
-                                  </span>
-                                </td>
-                                <td className="py-3 text-slate-600">{inv.itemCount} {lang === 'ar' ? 'صنف' : 'items'}</td>
-                                <td className="py-3 text-end font-bold text-slate-950">{formatCurrency(inv.netAmount, lang)}</td>
-                                <td className="py-3 text-end">
-                                  {inv.lines.length > 0 && (
-                                    <button
-                                      type="button"
-                                      onClick={() => setExpandedInvoiceId((cur) => cur === inv.id ? null : inv.id)}
-                                      className="flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-100 ms-auto"
-                                    >
-                                      {expandedInvoiceId === inv.id
-                                        ? <><ChevronUp className="h-3 w-3" />{t.collapseRows}</>
-                                        : <><ChevronDown className="h-3 w-3" />{t.expandRows}</>}
-                                    </button>
-                                  )}
-                                </td>
+
+                  {selectedBreakdown === 'sales' && (
+                    <>
+                      {periodKpi && periodKpi.invoices.length === 0 && (
+                        <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-500">
+                          {t.noInvoices}
+                        </div>
+                      )}
+                      {periodKpi && periodKpi.invoices.length > 0 && (
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-sm">
+                            <thead>
+                              <tr className="border-b border-slate-100">
+                                <th className="pb-3 text-start font-semibold text-slate-600">{t.invoiceNum}</th>
+                                <th className="pb-3 text-start font-semibold text-slate-600">{t.invoiceDate}</th>
+                                <th className="pb-3 text-start font-semibold text-slate-600">{t.invoiceMethod}</th>
+                                <th className="pb-3 text-start font-semibold text-slate-600">{t.invoiceItems}</th>
+                                <th className="pb-3 text-end font-semibold text-slate-600">{t.invoiceNet}</th>
+                                <th className="pb-3 text-end font-semibold text-slate-600"></th>
                               </tr>
-                              {expandedInvoiceId === inv.id && inv.lines.map((line, idx) => (
-                                <tr key={idx} className="bg-slate-50/80">
-                                  <td colSpan={2} className="py-2 ps-8 text-slate-500 italic">{line.productName}</td>
-                                  <td className="py-2 text-slate-500">{t.lineQty}: {line.quantity}</td>
-                                  <td className="py-2 text-slate-500">{t.linePrice}: {formatCurrency(line.unitPrice, lang)}</td>
-                                  <td className="py-2 text-end font-semibold text-slate-700">{formatCurrency(line.lineTotal, lang)}</td>
-                                  <td />
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                              {periodKpi.invoices.map((inv) => (
+                                <React.Fragment key={inv.id}>
+                                  <tr className="hover:bg-slate-50/60 transition">
+                                    <td className="py-3 font-mono text-xs text-slate-700">{inv.documentNumber}</td>
+                                    <td className="py-3 text-slate-600">{inv.date}</td>
+                                    <td className="py-3">
+                                      <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                                        {inv.paymentMethod === 'CASH' ? (lang === 'ar' ? 'نقدي' : 'Cash') : inv.paymentMethod}
+                                      </span>
+                                    </td>
+                                    <td className="py-3 text-slate-600">{inv.itemCount} {lang === 'ar' ? 'صنف' : 'items'}</td>
+                                    <td className="py-3 text-end font-bold text-slate-950">{formatCurrency(inv.netAmount, lang)}</td>
+                                    <td className="py-3 text-end">
+                                      {inv.lines.length > 0 && (
+                                        <button
+                                          type="button"
+                                          onClick={() => setExpandedInvoiceId((cur) => cur === inv.id ? null : inv.id)}
+                                          className="flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-100 ms-auto"
+                                        >
+                                          {expandedInvoiceId === inv.id ? <><ChevronUp className="h-3 w-3" />{t.collapseRows}</> : <><ChevronDown className="h-3 w-3" />{t.expandRows}</>}
+                                        </button>
+                                      )}
+                                    </td>
+                                  </tr>
+                                  {expandedInvoiceId === inv.id && inv.lines.map((line, idx) => (
+                                    <tr key={idx} className="bg-slate-50/80">
+                                      <td colSpan={2} className="py-2 ps-8 text-slate-500 italic">{line.productName}</td>
+                                      <td className="py-2 text-slate-500">{t.lineQty}: {line.quantity}</td>
+                                      <td className="py-2 text-slate-500">{t.linePrice}: {formatCurrency(line.unitPrice, lang)}</td>
+                                      <td className="py-2 text-end font-semibold text-slate-700">{formatCurrency(line.lineTotal, lang)}</td>
+                                      <td />
+                                    </tr>
+                                  ))}
+                                </React.Fragment>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </>
+                  )}
+
+                  {selectedBreakdown === 'cogs' && (
+                    <>
+                      {periodKpi && periodKpi.invoices.length === 0 && (
+                        <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-500">
+                          {t.noCogs}
+                        </div>
+                      )}
+                      {periodKpi && periodKpi.invoices.length > 0 && (
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-sm">
+                            <thead>
+                              <tr className="border-b border-slate-100">
+                                <th className="pb-3 text-start font-semibold text-slate-600">{t.invoiceNum}</th>
+                                <th className="pb-3 text-start font-semibold text-slate-600">{t.invoiceDate}</th>
+                                <th className="pb-3 text-start font-semibold text-slate-600">{t.lineProduct}</th>
+                                <th className="pb-3 text-start font-semibold text-slate-600">{t.lineQty}</th>
+                                <th className="pb-3 text-end font-semibold text-slate-600">{t.amountType}</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                              {periodKpi.invoices.flatMap((inv) => inv.lines.map((line, idx) => (
+                                <tr key={`${inv.id}-${idx}`} className="hover:bg-slate-50/60 transition">
+                                  <td className="py-3 font-mono text-xs text-slate-700">{inv.documentNumber}</td>
+                                  <td className="py-3 text-slate-600">{inv.date}</td>
+                                  <td className="py-3 text-slate-600">{line.productName}</td>
+                                  <td className="py-3 text-slate-600">{line.quantity}</td>
+                                  <td className="py-3 text-end font-semibold text-rose-700">{formatCurrency(-line.lineTotal, lang)}</td>
+                                </tr>
+                              )))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </>
+                  )}
+
+                  {selectedBreakdown === 'purchases' && (
+                    <>
+                      {purchaseRecords.length === 0 && (
+                        <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-500">
+                          {t.noPurchases}
+                        </div>
+                      )}
+                      {purchaseRecords.length > 0 && (
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-sm">
+                            <thead>
+                              <tr className="border-b border-slate-100">
+                                <th className="pb-3 text-start font-semibold text-slate-600">{t.invoiceNum}</th>
+                                <th className="pb-3 text-start font-semibold text-slate-600">{t.invoiceDate}</th>
+                                <th className="pb-3 text-start font-semibold text-slate-600">{lang === 'ar' ? 'المورد' : 'Supplier'}</th>
+                                <th className="pb-3 text-end font-semibold text-slate-600">{t.amountType}</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                              {purchaseRecords.map((invoice) => (
+                                <tr key={invoice.id} className="hover:bg-slate-50/60 transition">
+                                  <td className="py-3 font-mono text-xs text-slate-700">{invoice.documentNumber}</td>
+                                  <td className="py-3 text-slate-600">{invoice.issueDate}</td>
+                                  <td className="py-3 text-slate-600">{invoice.counterpartyName}</td>
+                                  <td className="py-3 text-end font-semibold text-slate-950">{formatCurrency(invoice.totalAmount, lang)}</td>
                                 </tr>
                               ))}
-                            </React.Fragment>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </>
+                  )}
+
+                  {selectedBreakdown === 'netIncome' && (
+                    <>
+                      {netIncomeRecords.length === 0 && (
+                        <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-500">
+                          {t.noNetIncome}
+                        </div>
+                      )}
+                      {netIncomeRecords.length > 0 && (
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-sm">
+                            <thead>
+                              <tr className="border-b border-slate-100">
+                                <th className="pb-3 text-start font-semibold text-slate-600">{t.invoiceNum}</th>
+                                <th className="pb-3 text-start font-semibold text-slate-600">{t.invoiceDate}</th>
+                                <th className="pb-3 text-start font-semibold text-slate-600">{lang === 'ar' ? 'النوع' : 'Type'}</th>
+                                <th className="pb-3 text-start font-semibold text-slate-600">{lang === 'ar' ? 'الوصف' : 'Description'}</th>
+                                <th className="pb-3 text-end font-semibold text-slate-600">{t.amountType}</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                              {netIncomeRecords.map((record) => (
+                                <tr key={record.id} className="hover:bg-slate-50/60 transition">
+                                  <td className="py-3 font-mono text-xs text-slate-700">{record.invoiceNumber}</td>
+                                  <td className="py-3 text-slate-600">{record.date}</td>
+                                  <td className="py-3 text-slate-600">{record.type === 'sale' ? t.salesType : t.cogsType}</td>
+                                  <td className="py-3 text-slate-600">{record.description}</td>
+                                  <td className={`py-3 text-end font-semibold ${record.amount < 0 ? 'text-rose-700' : 'text-slate-950'}`}>
+                                    {formatCurrency(record.amount, lang)}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </>
                   )}
                 </SectionCard>
               </div>
