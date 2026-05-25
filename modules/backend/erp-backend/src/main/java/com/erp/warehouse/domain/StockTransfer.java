@@ -22,17 +22,26 @@ public class StockTransfer {
     @Column(name = "id")
     private Long id;
 
+    @Column(name = "product_id")
+    private Integer productId;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "source_warehouse_id", nullable = false)
     private Warehouse sourceWarehouse;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "destination_warehouse_id", nullable = false)
+    @JoinColumn(name = "destination_warehouse_id")
     private Warehouse destinationWarehouse;
+
+    @Column(name = "destination_inventory_id")
+    private Integer destinationInventoryId;
 
     @Column(name = "transfer_date", nullable = false)
     private LocalDate transferDate = LocalDate.now();
 
     @Column(name = "quantity_transferred", nullable = false)
     private Integer quantityTransferred = 0;
+
+    @Column(name = "status", length = 30)
+    private String status = "IN_TRANSIT";
 }

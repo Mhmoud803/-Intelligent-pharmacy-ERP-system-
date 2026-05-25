@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "replenishment_request")
+@Table(name = "warehouse_purchase_order")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -17,11 +17,11 @@ public class WarehouseRequest {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "rep_id")
+    @Column(name = "id")
     private Long id;
 
-    @Column(name = "req_loc_id")
-    private Integer locationId;
+    @Column(name = "warehouse_id")
+    private Long warehouseId;
 
     @Column(name = "supplier_id")
     private Integer supplierId;

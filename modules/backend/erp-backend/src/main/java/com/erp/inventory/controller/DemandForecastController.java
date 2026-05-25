@@ -89,6 +89,20 @@ public class DemandForecastController {
         }
     }
 
+    @PostMapping("/replenish")
+    public ResponseEntity<?> createReplenishmentFromForecast(@Valid @RequestBody com.erp.inventory.dto.forecast.ForecastReplenishRequest request) {
+        try {
+            com.erp.inventory.dto.ReplenishmentRequestDto response = demandForecastService.createReplenishmentFromForecast(
+                    request.productId(), request.suggestedQty(), request.locationId()
+            );
+            return ResponseEntity.ok(response);
+        } catch (com.erp.inventory.exception.ConflictException | com.erp.inventory.exception.NotFoundException ex) {
+            return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));
+        } catch (ForecastServiceException ex) {
+            return upstreamError(ex);
+        }
+    }
+
     private ResponseEntity<Map<String, Object>> upstreamError(ForecastServiceException ex) {
         return ResponseEntity
                 .status(HttpStatusCode.valueOf(ex.getStatusCode()))

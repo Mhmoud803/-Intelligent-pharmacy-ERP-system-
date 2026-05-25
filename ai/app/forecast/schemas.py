@@ -69,7 +69,7 @@ class ForecastResponse(BaseModel):
     total_forecast:    float = Field(..., description="Sum of point forecasts over the whole horizon.")
     safety_stock:      float = Field(..., description="Computed safety stock buffer (units).")
     current_stock:     float = Field(..., description="Current stock echoed back.")
-    recommended_order: float = Field(
+    recommended_order: int = Field(
         ...,
         description=(
             "Units to order now.  "
@@ -95,7 +95,7 @@ class ForecastResponse(BaseModel):
                 "total_forecast":    117.5,
                 "safety_stock":      30.0,
                 "current_stock":     10.0,
-                "recommended_order": 137.5,
+                "recommended_order": 138,
                 "history_weeks":     26,
                 "avg_weekly_demand": 30.0,
             }

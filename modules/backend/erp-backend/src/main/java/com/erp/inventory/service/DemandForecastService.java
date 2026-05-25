@@ -25,11 +25,13 @@ public class DemandForecastService {
     private final int timeoutSeconds;
     private final ProductRepository productRepository;
     private final WarehouseInventoryService warehouseInventoryService;
+    private final LowStockService lowStockService;
 
     public DemandForecastService(
             WebClient.Builder webClientBuilder,
             ProductRepository productRepository,
             WarehouseInventoryService warehouseInventoryService,
+            LowStockService lowStockService,
             @Value("${ai.demand-forecast.url:http://localhost:8000}") String forecastApiUrl,
             @Value("${ai.demand-forecast.timeout-seconds:120}") int timeoutSeconds
     ) {
@@ -40,6 +42,7 @@ public class DemandForecastService {
         this.timeoutSeconds = timeoutSeconds;
         this.productRepository = productRepository;
         this.warehouseInventoryService = warehouseInventoryService;
+        this.lowStockService = lowStockService;
     }
 
     public ForecastHealthResponseDTO health() {
@@ -120,6 +123,16 @@ public class DemandForecastService {
                 safetyStockWeeks
         );
         return forecast(request);
+    }
+
+    public com.erp.inventory.dto.ReplenishmentRequestDto createReplenishmentFromForecast(Integer productId, Integer suggestedQty, Integer locationId) {
+        com.erp.inventory.dto.CreateReplenishmentRequest request = new com.erp.inventory.dto.CreateReplenishmentRequest(
+            productId,
+            suggestedQty,
+            locationId,
+            "AI Forecast Suggestion"
+        );
+        return lowStockService.createReplenishmentRequest(request);
     }
 
     private ForecastServiceException mapUpstreamError(WebClientResponseException ex) {

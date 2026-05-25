@@ -30,6 +30,7 @@ class DemandForecastServiceIntegrationTest {
 
     private ProductRepository productRepository;
     private WarehouseInventoryService warehouseInventoryService;
+    private LowStockService lowStockService;
     private DemandForecastService demandForecastService;
 
     @BeforeAll
@@ -47,10 +48,12 @@ class DemandForecastServiceIntegrationTest {
     void setUp() {
         productRepository = Mockito.mock(ProductRepository.class);
         warehouseInventoryService = Mockito.mock(WarehouseInventoryService.class);
+        lowStockService = Mockito.mock(LowStockService.class);
         demandForecastService = new DemandForecastService(
                 WebClient.builder(),
                 productRepository,
                 warehouseInventoryService,
+                lowStockService,
                 mockWebServer.url("/").toString(),
                 5
         );
@@ -69,7 +72,7 @@ class DemandForecastServiceIntegrationTest {
                           "total_forecast":10.0,
                           "safety_stock":2.0,
                           "current_stock":5.0,
-                          "recommended_order":7.0,
+                          "recommended_order":7,
                           "history_weeks":26,
                           "avg_weekly_demand":9.5
                         }
@@ -80,7 +83,7 @@ class DemandForecastServiceIntegrationTest {
         );
 
         assertEquals("SKU-123", response.productCode());
-        assertEquals(7.0, response.recommendedOrder());
+        assertEquals(7, response.recommendedOrder());
 
         RecordedRequest recorded = mockWebServer.takeRequest();
         assertEquals("/api/v1/forecast", recorded.getPath());
@@ -110,7 +113,7 @@ class DemandForecastServiceIntegrationTest {
                           "total_forecast":12.0,
                           "safety_stock":2.0,
                           "current_stock":9.0,
-                          "recommended_order":5.0,
+                          "recommended_order":5,
                           "history_weeks":10,
                           "avg_weekly_demand":3.0
                         }

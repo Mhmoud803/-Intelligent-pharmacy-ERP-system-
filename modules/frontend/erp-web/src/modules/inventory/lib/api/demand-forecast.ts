@@ -212,4 +212,21 @@ export const demandForecastApi = {
       );
     }
   },
+
+  /**
+   * Request warehouse replenishment based on forecast
+   */
+  requestForecastReplenishment: async (productId: number, suggestedQty: number, locationId: number): Promise<void> => {
+    try {
+      await apiClient.post('/inventory/forecast/replenish', {
+        productId,
+        suggestedQty,
+        locationId
+      });
+    } catch (err) {
+      throw new Error(
+        extractErrorMessage(err, 'تعذّر إرسال طلب التوريد للمستودع.'),
+      );
+    }
+  },
 };

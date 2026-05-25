@@ -12,4 +12,8 @@ public interface WarehouseRepository extends JpaRepository<Warehouse, Long> {
     Optional<Warehouse> findByName(String name);
 
     boolean existsByName(String name);
+
+    Optional<Warehouse> findByIsMainWarehouseTrue();
+
+    Optional<Warehouse> findByLocationId(Integer locationId);
 }

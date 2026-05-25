@@ -15,16 +15,16 @@ public interface WarehouseRequestRepository extends JpaRepository<WarehouseReque
     
     List<WarehouseRequest> findByStatus(WarehouseRequestStatus status);
     
-    List<WarehouseRequest> findByLocationId(Integer locationId);
+    List<WarehouseRequest> findByWarehouseId(Long warehouseId);
     
     @Modifying
-    @Query(value = "UPDATE replenishment_request SET status = CAST(:status AS generic_status_t) WHERE rep_id = :id", nativeQuery = true)
+    @Query(value = "UPDATE warehouse_purchase_order SET status = CAST(:status AS generic_status_t) WHERE id = :id", nativeQuery = true)
     void updateStatusById(@Param("id") Long id, @Param("status") String status);
     
     // Native query to fetch all requests - avoids enum type issues
-    @Query(value = "SELECT rep_id, req_loc_id, supplier_id, product_id, " +
+    @Query(value = "SELECT id, warehouse_id, supplier_id, product_id, " +
                    "CAST(status AS text) as status, requested_qty, requested_date " +
-                   "FROM replenishment_request ORDER BY rep_id DESC", nativeQuery = true)
+                   "FROM warehouse_purchase_order ORDER BY id DESC", nativeQuery = true)
     List<Object[]> findAllNative();
 }
 

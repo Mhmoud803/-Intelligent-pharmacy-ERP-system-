@@ -317,7 +317,12 @@ export function DemandForecast() {
       )}
 
       {/* ── Results ──────────────────────────────────────────────────── */}
-      {!isLoading && !error && result && <ForecastResult result={result} />}
+      {!isLoading && !error && result && (
+        <ForecastResult
+          result={result}
+          productId={erpProducts.find(p => p.sku === result.product_code)?.id}
+        />
+      )}
 
       {/* ── Empty placeholder ─────────────────────────────────────────── */}
       {!isLoading && !error && !result && (
@@ -335,12 +340,18 @@ export function DemandForecast() {
   );
 }
 
-// ── Result card + table ──────────────────────────────────────────────────────
+import { demandForecastApi } from '../lib/api/demand-forecast';
+import { toast } from 'sonner';
+
 interface ForecastResultProps {
   result: ForecastResponse;
+  productId?: number;
 }
 
-function ForecastResult({ result }: ForecastResultProps) {
+function ForecastResult({ result, productId }: ForecastResultProps) {
+  const [isRequesting, setIsRequesting] = useState(false);
+  const [isRequested, setIsRequested] = useState(false);
+
   const fmt = (v: number) =>
     new Intl.NumberFormat('ar-EG', {
       maximumFractionDigits: 2,
@@ -373,6 +384,21 @@ function ForecastResult({ result }: ForecastResultProps) {
     },
   ];
 
+  const handleRequestReplenishment = async () => {
+    if (!productId || result.recommended_order <= 0) return;
+    try {
+      setIsRequesting(true);
+      // Hardcoded locationId = 1 for Main Warehouse for now
+      await demandForecastApi.requestForecastReplenishment(productId, Math.ceil(result.recommended_order), 1);
+      toast.success('تم إرسال طلب التوريد للمخزن بنجاح');
+      setIsRequested(true);
+    } catch (err: any) {
+      toast.error(err.message || 'حدث خطأ أثناء إرسال الطلب');
+    } finally {
+      setIsRequesting(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Header card with product meta */}
@@ -387,19 +413,41 @@ function ForecastResult({ result }: ForecastResultProps) {
               {result.product_code}
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-6 text-sm">
-            <div>
-              <p className="text-gray-500 mb-1">عدد أسابيع التاريخ</p>
-              <p className="text-lg font-medium text-gray-900">
-                {fmt(result.history_weeks)} أسبوع
-              </p>
+          <div className="flex flex-col items-end gap-4">
+            <div className="grid grid-cols-2 gap-6 text-sm text-left">
+              <div>
+                <p className="text-gray-500 mb-1">متوسط الطلب الأسبوعي</p>
+                <p className="text-lg font-medium text-gray-900">
+                  {fmt(result.avg_weekly_demand)} وحدة
+                </p>
+              </div>
+              <div>
+                <p className="text-gray-500 mb-1">عدد أسابيع التاريخ</p>
+                <p className="text-lg font-medium text-gray-900">
+                  {fmt(result.history_weeks)} أسبوع
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-gray-500 mb-1">متوسط الطلب الأسبوعي</p>
-              <p className="text-lg font-medium text-gray-900">
-                {fmt(result.avg_weekly_demand)} وحدة
-              </p>
-            </div>
+            {result.recommended_order > 0 && (
+              <button
+                onClick={handleRequestReplenishment}
+                disabled={isRequesting || isRequested || !productId}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-sm ${
+                  isRequested
+                    ? 'bg-gray-100 text-gray-500 cursor-not-allowed'
+                    : 'bg-gradient-to-br from-amber-500 to-orange-600 text-white hover:opacity-95'
+                }`}
+              >
+                {isRequesting ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : isRequested ? (
+                  <Check className="w-4 h-4" />
+                ) : (
+                  <ShoppingCart className="w-4 h-4" />
+                )}
+                {isRequested ? 'تم الطلب' : 'طلب من المخزن'}
+              </button>
+            )}
           </div>
         </div>
       </div>

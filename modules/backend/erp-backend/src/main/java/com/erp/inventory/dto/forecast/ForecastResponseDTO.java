@@ -18,10 +18,17 @@ public record ForecastResponseDTO(
         @JsonProperty("current_stock")
         Double currentStock,
         @JsonProperty("recommended_order")
-        Double recommendedOrder,
+        @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = CeilIntegerDeserializer.class)
+        Integer recommendedOrder,
         @JsonProperty("history_weeks")
         Integer historyWeeks,
         @JsonProperty("avg_weekly_demand")
         Double avgWeeklyDemand
 ) {
+    public static class CeilIntegerDeserializer extends com.fasterxml.jackson.databind.JsonDeserializer<Integer> {
+        @Override
+        public Integer deserialize(com.fasterxml.jackson.core.JsonParser p, com.fasterxml.jackson.databind.DeserializationContext ctxt) throws java.io.IOException {
+            return (int) Math.ceil(p.getValueAsDouble());
+        }
+    }
 }

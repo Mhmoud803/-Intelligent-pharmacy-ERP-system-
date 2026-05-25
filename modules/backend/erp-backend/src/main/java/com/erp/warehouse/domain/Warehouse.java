@@ -31,4 +31,7 @@ public class Warehouse {
 
     @Column(name = "location_id")
     private Integer locationId;
+
+    @Column(name = "is_main_warehouse")
+    private Boolean isMainWarehouse;
 }

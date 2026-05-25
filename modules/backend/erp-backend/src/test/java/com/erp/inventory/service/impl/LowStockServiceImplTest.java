@@ -53,7 +53,7 @@ class LowStockServiceImplTest {
                 .thenReturn(0);
 
         assertThatThrownBy(() -> lowStockService.createReplenishmentRequest(
-                new CreateReplenishmentRequest(1, 50, null, null, null)))
+                new CreateReplenishmentRequest(1, 50, null, null)))
                 .isInstanceOf(NotFoundException.class)
                 .hasMessageContaining("1");
     }
@@ -65,7 +65,7 @@ class LowStockServiceImplTest {
         when(jdbcTemplate.queryForObject(anyString(), eq(Integer.class), eq(1), isNull(), isNull())).thenReturn(1);
 
         assertThatThrownBy(() -> lowStockService.createReplenishmentRequest(
-                new CreateReplenishmentRequest(1, 50, null, null, null)))
+                new CreateReplenishmentRequest(1, 50, null, null)))
                 .isInstanceOf(ConflictException.class)
                 .hasMessageContaining("open replenishment");
     }

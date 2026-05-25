@@ -27,25 +27,26 @@ load_dotenv()
 # ── Model singleton ────────────────────────────────────────────────────────────
 _pipeline = None
 # Pinned HuggingFace snapshot revision (override via env if needed).
-MODEL_REVISION = os.getenv("CHRONOS_MODEL_REVISION", "6f7f9a7f40f36cc7b0ddfce0a6f5166d536c4ed7")
-
+MODEL_REVISION = os.getenv("CHRONOS_MODEL_REVISION", None)
 
 def get_pipeline():
     global _pipeline
     if _pipeline is None:
         from chronos import BaseChronosPipeline   # lazy import – only at runtime
 
-        model_name = os.getenv("CHRONOS_MODEL_SOURCE", "amazon/chronos-2")
+        model_name = os.getenv("CHRONOS_MODEL_SOURCE", "amazon/chronos-t5-small")
         device = "cuda" if torch.cuda.is_available() else "cpu"
         logger.info("Loading Chronos-2 from %s on %s …", model_name, device)
 
-        _pipeline = BaseChronosPipeline.from_pretrained(
-            model_name,
-            revision=MODEL_REVISION,
-            trust_remote_code=True,
-            device_map=device,
-            torch_dtype=torch.float32,   # float32 is safer / required on CPU
-        )
+        kwargs = {
+            "trust_remote_code": True,
+            "device_map": device,
+            "torch_dtype": torch.float32,
+        }
+        if MODEL_REVISION:
+            kwargs["revision"] = MODEL_REVISION
+
+        _pipeline = BaseChronosPipeline.from_pretrained(model_name, **kwargs)
         logger.info("Chronos-2 ready.")
     return _pipeline
 
@@ -82,11 +83,10 @@ def forecast_product(
     """
     pipeline = get_pipeline()
 
-    # shape expected by predict_quantiles: (batch, variates, time)
+    # shape expected by predict_quantiles: (batch, time)
     context = (
         torch.tensor(history, dtype=torch.float32)
         .unsqueeze(0)   # batch dim
-        .unsqueeze(0)   # variate dim
     )
 
     quantile_levels = [0.025, 0.10, 0.50, 0.90, 0.975]
@@ -113,7 +113,8 @@ def forecast_product(
     total_forecast   = float(point.sum())
     trailing_avg     = float(history[-min(8, len(history)):].mean())
     safety_stock     = round(trailing_avg * safety_stock_weeks, 2)
-    recommended_order = max(0.0, total_forecast + safety_stock - current_stock)
+    import math
+    recommended_order = int(math.ceil(max(0.0, total_forecast + safety_stock - current_stock)))
 
     return {
         "weeks":              list(range(1, prediction_length + 1)),

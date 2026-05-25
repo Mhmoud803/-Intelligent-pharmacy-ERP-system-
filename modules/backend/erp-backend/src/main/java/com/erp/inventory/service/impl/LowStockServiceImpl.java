@@ -57,9 +57,11 @@ public class LowStockServiceImpl implements LowStockService {
         """;
 
     private final JdbcTemplate jdbcTemplate;
+    private final org.springframework.context.ApplicationEventPublisher eventPublisher;
 
-    public LowStockServiceImpl(JdbcTemplate jdbcTemplate) {
+    public LowStockServiceImpl(JdbcTemplate jdbcTemplate, org.springframework.context.ApplicationEventPublisher eventPublisher) {
         this.jdbcTemplate = jdbcTemplate;
+        this.eventPublisher = eventPublisher;
     }
 
     @Override
@@ -103,6 +105,7 @@ public class LowStockServiceImpl implements LowStockService {
     }
 
     @Override
+    @Transactional
     public ReplenishmentRequestDto createReplenishmentRequest(CreateReplenishmentRequest request) {
         Integer productCount = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM products WHERE product_id = ?",
@@ -138,19 +141,30 @@ public class LowStockServiceImpl implements LowStockService {
 
         jdbcTemplate.update(
                 """
-                INSERT INTO replenishment_request (product_id, req_loc_id, supplier_id, requested_qty, status, requested_date)
-                VALUES (?, ?, ?, ?, CAST('OPEN' AS generic_status_t), ?)
+                INSERT INTO replenishment_request (product_id, req_loc_id, requested_qty, status, requested_date)
+                VALUES (?, ?, ?, CAST('OPEN' AS generic_status_t), ?)
                 """,
-                request.productId(),
-                request.locationId(),
-                request.supplierId(),
-                request.requestedQty(),
-                LocalDate.now());
+                new Object[] {
+                        request.productId(),
+                        request.locationId(),
+                        request.requestedQty(),
+                        LocalDate.now()
+                },
+                new int[] {
+                        java.sql.Types.INTEGER,
+                        java.sql.Types.INTEGER,
+                        java.sql.Types.INTEGER,
+                        java.sql.Types.DATE
+                }
+        );
 
         Long id = jdbcTemplate.queryForObject(
                 "SELECT rep_id FROM replenishment_request WHERE product_id = ? ORDER BY rep_id DESC LIMIT 1",
                 Long.class,
                 request.productId());
+                
+        eventPublisher.publishEvent(new com.erp.inventory.event.ReplenishmentEvent(this, id));
+                
         return getReplenishmentRequest(id);
     }
 

@@ -1,4 +1,31 @@
-nohup: ignoring input
+[[1;34mINFO[m] Scanning for projects...
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m------------------------< [0;36mcom.erp:erp-backend[0;1m >-------------------------[m
+[[1;34mINFO[m] [1mBuilding ERP Monolithic Backend 1.0.0[m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m>>> [0;32mspring-boot-maven-plugin:3.2.0:run[m [1m(default-cli)[0;1m > [0;1mtest-compile[m @ [36merp-backend[0;1m >>>[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:3.3.1:resources[m [1m(default-resources)[m @ [36merp-backend[0;1m ---[m
+[[1;34mINFO[m] Copying 4 resources from src/main/resources to target/classes
+[[1;34mINFO[m] Copying 25 resources from src/main/resources to target/classes
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.11.0:compile[m [1m(default-compile)[m @ [36merp-backend[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:3.3.1:testResources[m [1m(default-testResources)[m @ [36merp-backend[0;1m ---[m
+[[1;34mINFO[m] Copying 2 resources from src/test/resources to target/test-classes
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.11.0:testCompile[m [1m(default-testCompile)[m @ [36merp-backend[0;1m ---[m
+[[1;34mINFO[m] Changes detected - recompiling the module! :input tree
+[[1;34mINFO[m] Compiling 60 source files with javac [debug release 21] to target/test-classes
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m<<< [0;32mspring-boot-maven-plugin:3.2.0:run[m [1m(default-cli)[0;1m < [0;1mtest-compile[m @ [36merp-backend[0;1m <<<[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mspring-boot-maven-plugin:3.2.0:run[m [1m(default-cli)[m @ [36merp-backend[0;1m ---[m
+[[1;34mINFO[m] Attaching agents: []
+Standard Commons Logging discovery in action with spring-jcl: please remove commons-logging.jar from classpath in order to avoid potential conflicts
 
   .   ____          _            __ _ _
  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
@@ -8,171 +35,1864 @@ nohup: ignoring input
  =========|_|==============|___/=/_/_/_/
  :: Spring Boot ::                (v3.2.0)
 
-2025-12-05T02:59:52.802+02:00  INFO 180295 --- [erp-backend] [           main] com.erp.ErpApplication                   : Starting ErpApplication v1.0.0 using Java 21.0.9 with PID 180295 (/home/mahmoud/-Intelligent-pharmacy-ERP-system-/modules/backend/erp-backend/target/erp-backend-1.0.0.jar started by mahmoud in /home/mahmoud/-Intelligent-pharmacy-ERP-system-/modules/backend/erp-backend)
-2025-12-05T02:59:52.804+02:00  INFO 180295 --- [erp-backend] [           main] com.erp.ErpApplication                   : No active profile set, falling back to 1 default profile: "default"
-2025-12-05T02:59:53.633+02:00  INFO 180295 --- [erp-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
-2025-12-05T02:59:53.692+02:00  INFO 180295 --- [erp-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 53 ms. Found 17 JPA repository interfaces.
-2025-12-05T02:59:54.192+02:00  INFO 180295 --- [erp-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
-2025-12-05T02:59:54.201+02:00  INFO 180295 --- [erp-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
-2025-12-05T02:59:54.202+02:00  INFO 180295 --- [erp-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.16]
-2025-12-05T02:59:54.237+02:00  INFO 180295 --- [erp-backend] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
-2025-12-05T02:59:54.239+02:00  INFO 180295 --- [erp-backend] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1367 ms
-2025-12-05T02:59:54.406+02:00  INFO 180295 --- [erp-backend] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
-2025-12-05T02:59:54.473+02:00  INFO 180295 --- [erp-backend] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.3.1.Final
-2025-12-05T02:59:54.499+02:00  INFO 180295 --- [erp-backend] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
-2025-12-05T02:59:54.670+02:00  INFO 180295 --- [erp-backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
-2025-12-05T02:59:54.692+02:00  INFO 180295 --- [erp-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2025-12-05T02:59:55.001+02:00  INFO 180295 --- [erp-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@68d8ae27
-2025-12-05T02:59:55.003+02:00  INFO 180295 --- [erp-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2025-12-05T02:59:55.032+02:00  WARN 180295 --- [erp-backend] [           main] org.hibernate.orm.deprecation            : HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
-2025-12-05T02:59:55.859+02:00  INFO 180295 --- [erp-backend] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
-2025-12-05T02:59:55.861+02:00  INFO 180295 --- [erp-backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
-2025-12-05T02:59:56.369+02:00  INFO 180295 --- [erp-backend] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
-2025-12-05T02:59:57.089+02:00  WARN 180295 --- [erp-backend] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
-2025-12-05T02:59:57.105+02:00  WARN 180295 --- [erp-backend] [           main] .s.s.UserDetailsServiceAutoConfiguration : 
-
-Using generated security password: 04b642a7-dcec-4130-9fb3-1af836a0538a
-
-This generated password is for development use only. Your security configuration must be updated before running your application in production.
-
-2025-12-05T02:59:57.188+02:00  INFO 180295 --- [erp-backend] [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@61e67cc1, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@118bace5, org.springframework.security.web.context.SecurityContextHolderFilter@3316aded, org.springframework.security.web.header.HeaderWriterFilter@27e7953b, org.springframework.web.filter.CorsFilter@55002de6, org.springframework.security.web.authentication.logout.LogoutFilter@2d29b8d3, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@7bfb46b2, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@aa16802, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@10990a32, org.springframework.security.web.session.SessionManagementFilter@abadf5b, org.springframework.security.web.access.ExceptionTranslationFilter@384abf00, org.springframework.security.web.access.intercept.AuthorizationFilter@4cd78959]
-2025-12-05T02:59:57.574+02:00  INFO 180295 --- [erp-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path ''
-2025-12-05T02:59:57.583+02:00  INFO 180295 --- [erp-backend] [           main] com.erp.ErpApplication                   : Started ErpApplication in 5.103 seconds (process running for 5.466)
-2025-12-05T03:00:17.461+02:00  INFO 180295 --- [erp-backend] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
-2025-12-05T03:00:17.461+02:00  INFO 180295 --- [erp-backend] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
-2025-12-05T03:00:17.462+02:00  INFO 180295 --- [erp-backend] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-05-25T16:54:45.644+03:00  INFO 95733 --- [erp-backend] [           main] com.erp.ErpApplication                   : Starting ErpApplication using Java 21.0.10 with PID 95733 (/home/mahmoud/-Intelligent-pharmacy-ERP-system-/modules/backend/erp-backend/target/classes started by mahmoud in /home/mahmoud/-Intelligent-pharmacy-ERP-system-/modules/backend/erp-backend)
+2026-05-25T16:54:45.646+03:00  INFO 95733 --- [erp-backend] [           main] com.erp.ErpApplication                   : The following 1 profile is active: "dev"
+2026-05-25T16:54:46.228+03:00  INFO 95733 --- [erp-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-05-25T16:54:46.390+03:00  INFO 95733 --- [erp-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 157 ms. Found 46 JPA repository interfaces.
+2026-05-25T16:54:46.795+03:00  INFO 95733 --- [erp-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2026-05-25T16:54:46.802+03:00  INFO 95733 --- [erp-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-05-25T16:54:46.802+03:00  INFO 95733 --- [erp-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.16]
+2026-05-25T16:54:46.837+03:00  INFO 95733 --- [erp-backend] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-05-25T16:54:46.837+03:00  INFO 95733 --- [erp-backend] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1163 ms
+Standard Commons Logging discovery in action with spring-jcl: please remove commons-logging.jar from classpath in order to avoid potential conflicts
+2026-05-25T16:54:46.941+03:00  INFO 95733 --- [erp-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-05-25T16:54:47.143+03:00  INFO 95733 --- [erp-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@8f6b4ab
+2026-05-25T16:54:47.144+03:00  INFO 95733 --- [erp-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-05-25T16:54:47.191+03:00  INFO 95733 --- [erp-backend] [           main] o.f.c.internal.license.VersionPrinter    : Flyway Community Edition 9.22.3 by Redgate
+2026-05-25T16:54:47.191+03:00  INFO 95733 --- [erp-backend] [           main] o.f.c.internal.license.VersionPrinter    : See release notes here: https://rd.gt/416ObMi
+2026-05-25T16:54:47.191+03:00  INFO 95733 --- [erp-backend] [           main] o.f.c.internal.license.VersionPrinter    : 
+2026-05-25T16:54:47.210+03:00  INFO 95733 --- [erp-backend] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:5432/pharmacy (PostgreSQL 18.3)
+2026-05-25T16:54:47.215+03:00  WARN 95733 --- [erp-backend] [           main] o.f.c.internal.database.base.Database    : Flyway upgrade recommended: PostgreSQL 18.3 is newer than this version of Flyway and support has not been tested. The latest supported version of PostgreSQL is 15.
+2026-05-25T16:54:47.283+03:00  INFO 95733 --- [erp-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 16
+2026-05-25T16:54:47.285+03:00  INFO 95733 --- [erp-backend] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-05-25T16:54:47.350+03:00  INFO 95733 --- [erp-backend] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-05-25T16:54:47.384+03:00  INFO 95733 --- [erp-backend] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.3.1.Final
+2026-05-25T16:54:47.406+03:00  INFO 95733 --- [erp-backend] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-05-25T16:54:47.546+03:00  INFO 95733 --- [erp-backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-05-25T16:54:47.574+03:00  WARN 95733 --- [erp-backend] [           main] org.hibernate.orm.deprecation            : HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-05-25T16:54:48.546+03:00  INFO 95733 --- [erp-backend] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-05-25T16:54:48.815+03:00  INFO 95733 --- [erp-backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-05-25T16:54:49.126+03:00  INFO 95733 --- [erp-backend] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-05-25T16:54:50.377+03:00  INFO 95733 --- [erp-backend] [           main] c.erp.purchases.service.ai.LLaMAService  : LLaMAService initialized with URL: http://localhost:11434/api/generate, model: llama3.2:1b, timeout: 120s
+2026-05-25T16:54:50.737+03:00  WARN 95733 --- [erp-backend] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-05-25T16:54:50.969+03:00  INFO 95733 --- [erp-backend] [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@4eace98f, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@16d92d12, org.springframework.security.web.context.SecurityContextHolderFilter@63fbb062, org.springframework.security.web.header.HeaderWriterFilter@61fa65c7, org.springframework.web.filter.CorsFilter@2776fd8f, org.springframework.security.web.authentication.logout.LogoutFilter@3d65d5c, com.erp.security.filter.JwtAuthenticationFilter@4c7d7430, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@45d58964, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@74d450fb, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@5f63bc34, org.springframework.security.web.session.SessionManagementFilter@3de5f1a2, org.springframework.security.web.access.ExceptionTranslationFilter@1fb33520, org.springframework.security.web.access.intercept.AuthorizationFilter@1d28a0a8]
+2026-05-25T16:54:51.230+03:00  INFO 95733 --- [erp-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path ''
+2026-05-25T16:54:51.236+03:00  INFO 95733 --- [erp-backend] [           main] com.erp.ErpApplication                   : Started ErpApplication in 5.854 seconds (process running for 6.071)
+2026-05-25T16:54:51.238+03:00  INFO 95733 --- [erp-backend] [           main] com.erp.config.MockDataSeeder            : [MockDataSeeder] dev profile active - evaluating mock data seeding...
+2026-05-25T16:54:51.241+03:00  INFO 95733 --- [erp-backend] [           main] com.erp.config.MockDataSeeder            : [MockDataSeeder] Database already contains data (products table is non-empty); skipping mock seeding.
+2026-05-25T16:55:29.931+03:00  INFO 95733 --- [erp-backend] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-05-25T16:55:29.931+03:00  INFO 95733 --- [erp-backend] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-05-25T16:55:29.932+03:00  INFO 95733 --- [erp-backend] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-05-25T16:55:30.021+03:00  WARN 95733 --- [erp-backend] [nio-8080-exec-4] o.s.w.s.h.HandlerMappingIntrospector     : Cache miss for REQUEST dispatch to '/api/financial/workspace' (previous null). Performing MatchableHandlerMapping lookup. This is logged once only at WARN level, and every time at TRACE.
 Hibernate: 
     select
-        wr1_0.rep_id,
-        wr1_0.req_loc_id,
-        wr1_0.product_id,
-        wr1_0.requested_date,
-        wr1_0.requested_qty,
-        wr1_0.status,
-        wr1_0.supplier_id 
+        st1_0.sale_id,
+        st1_0.cashier_id,
+        st1_0.discount,
+        st1_0.location_id,
+        st1_0.net_amount,
+        st1_0.notes,
+        st1_0.payment_method,
+        st1_0.status,
+        st1_0.total_amount,
+        st1_0.transaction_timestamp 
     from
-        replenishment_request wr1_0 
+        sale_transaction st1_0
+Hibernate: 
+    select
+        po1_0.po_id,
+        po1_0.expected_date,
+        po1_0.order_date,
+        po1_0.po_number,
+        po1_0.requested_by,
+        po1_0.rfq_id,
+        po1_0.status,
+        po1_0.supplier_id,
+        po1_0.total_amount 
+    from
+        purchase_order po1_0
+Hibernate: 
+    select
+        i1_0.sale_id,
+        i1_0.sale_item_id,
+        i1_0.batch_id,
+        i1_0.discount,
+        i1_0.line_total,
+        i1_0.product_id,
+        i1_0.quantity_sold,
+        i1_0.unit_price 
+    from
+        sale_transaction_item i1_0 
     where
-        wr1_0.rep_id=?
-Hibernate: 
-    UPDATE
-        replenishment_request 
-    SET
-        status = CAST(? AS generic_status_t) 
-    WHERE
-        rep_id = ?
+        i1_0.sale_id=?
 Hibernate: 
     select
-        wr1_0.rep_id,
-        wr1_0.req_loc_id,
-        wr1_0.product_id,
-        wr1_0.requested_date,
-        wr1_0.requested_qty,
-        wr1_0.status,
-        wr1_0.supplier_id 
+        i1_0.sale_id,
+        i1_0.sale_item_id,
+        i1_0.batch_id,
+        i1_0.discount,
+        i1_0.line_total,
+        i1_0.product_id,
+        i1_0.quantity_sold,
+        i1_0.unit_price 
     from
-        replenishment_request wr1_0 
+        sale_transaction_item i1_0 
     where
-        wr1_0.rep_id=?
-Hibernate: 
-    UPDATE
-        replenishment_request 
-    SET
-        status = CAST(? AS generic_status_t) 
-    WHERE
-        rep_id = ?
+        i1_0.sale_id=?
 Hibernate: 
     select
-        wr1_0.rep_id,
-        wr1_0.req_loc_id,
-        wr1_0.product_id,
-        wr1_0.requested_date,
-        wr1_0.requested_qty,
-        wr1_0.status,
-        wr1_0.supplier_id 
+        fpi1_0.id,
+        fpi1_0.balance_due,
+        fpi1_0.document_number,
+        fpi1_0.due_date,
+        fpi1_0.issue_date,
+        fpi1_0.notes,
+        fpi1_0.paid_amount,
+        fpi1_0.priority_level,
+        fpi1_0.purchase_order_id,
+        fpi1_0.status,
+        fpi1_0.subtotal_amount,
+        fpi1_0.supplier_id,
+        fpi1_0.tax_amount,
+        fpi1_0.total_amount 
     from
-        replenishment_request wr1_0 
+        finance_payable_invoice fpi1_0 
     where
-        wr1_0.rep_id=?
+        fpi1_0.purchase_order_id=?
 Hibernate: 
     select
-        wr1_0.rep_id,
-        wr1_0.req_loc_id,
-        wr1_0.product_id,
-        wr1_0.requested_date,
-        wr1_0.requested_qty,
-        wr1_0.status,
-        wr1_0.supplier_id 
+        fpi1_0.id,
+        fpi1_0.balance_due,
+        fpi1_0.document_number,
+        fpi1_0.due_date,
+        fpi1_0.issue_date,
+        fpi1_0.notes,
+        fpi1_0.paid_amount,
+        fpi1_0.priority_level,
+        fpi1_0.purchase_order_id,
+        fpi1_0.status,
+        fpi1_0.subtotal_amount,
+        fpi1_0.supplier_id,
+        fpi1_0.tax_amount,
+        fpi1_0.total_amount 
     from
-        replenishment_request wr1_0 
+        finance_payable_invoice fpi1_0
+Hibernate: 
+    select
+        fpi1_0.id,
+        fpi1_0.balance_due,
+        fpi1_0.document_number,
+        fpi1_0.due_date,
+        fpi1_0.issue_date,
+        fpi1_0.notes,
+        fpi1_0.paid_amount,
+        fpi1_0.priority_level,
+        fpi1_0.purchase_order_id,
+        fpi1_0.status,
+        fpi1_0.subtotal_amount,
+        fpi1_0.supplier_id,
+        fpi1_0.tax_amount,
+        fpi1_0.total_amount 
+    from
+        finance_payable_invoice fpi1_0 
     where
-        wr1_0.rep_id=?
+        fpi1_0.purchase_order_id=?
 Hibernate: 
     select
-        wr1_0.rep_id,
-        wr1_0.req_loc_id,
-        wr1_0.product_id,
-        wr1_0.requested_date,
-        wr1_0.requested_qty,
-        wr1_0.status,
-        wr1_0.supplier_id 
+        p1_0.product_id,
+        p1_0.atc_id,
+        p1_0.barcode,
+        p1_0.controlled_substance,
+        p1_0.cost,
+        p1_0.description,
+        p1_0.is_drug,
+        p1_0.measurement_unit_id,
+        p1_0.name,
+        p1_0.odoo_product_id,
+        p1_0.preferred_supplier_id,
+        p1_0.reorder_quantity,
+        p1_0.safety_stock_min,
+        p1_0.scientific_name,
+        p1_0.selling_price,
+        p1_0.sku 
     from
-        replenishment_request wr1_0 
+        products p1_0 
     where
-        wr1_0.rep_id=?
+        p1_0.product_id=?
 Hibernate: 
     select
-        wr1_0.rep_id,
-        wr1_0.req_loc_id,
-        wr1_0.product_id,
-        wr1_0.requested_date,
-        wr1_0.requested_qty,
-        wr1_0.status,
-        wr1_0.supplier_id 
+        fpi1_0.id,
+        fpi1_0.balance_due,
+        fpi1_0.document_number,
+        fpi1_0.due_date,
+        fpi1_0.issue_date,
+        fpi1_0.notes,
+        fpi1_0.paid_amount,
+        fpi1_0.priority_level,
+        fpi1_0.purchase_order_id,
+        fpi1_0.status,
+        fpi1_0.subtotal_amount,
+        fpi1_0.supplier_id,
+        fpi1_0.tax_amount,
+        fpi1_0.total_amount 
     from
-        replenishment_request wr1_0 
+        finance_payable_invoice fpi1_0 
     where
-        wr1_0.rep_id=?
-Hibernate: 
-    UPDATE
-        replenishment_request 
-    SET
-        status = CAST(? AS generic_status_t) 
-    WHERE
-        rep_id = ?
+        fpi1_0.purchase_order_id=?
 Hibernate: 
     select
-        wr1_0.rep_id,
-        wr1_0.req_loc_id,
-        wr1_0.product_id,
-        wr1_0.requested_date,
-        wr1_0.requested_qty,
-        wr1_0.status,
-        wr1_0.supplier_id 
+        fpi1_0.id,
+        fpi1_0.balance_due,
+        fpi1_0.document_number,
+        fpi1_0.due_date,
+        fpi1_0.issue_date,
+        fpi1_0.notes,
+        fpi1_0.paid_amount,
+        fpi1_0.priority_level,
+        fpi1_0.purchase_order_id,
+        fpi1_0.status,
+        fpi1_0.subtotal_amount,
+        fpi1_0.supplier_id,
+        fpi1_0.tax_amount,
+        fpi1_0.total_amount 
     from
-        replenishment_request wr1_0
+        finance_payable_invoice fpi1_0 
+    where
+        fpi1_0.purchase_order_id=?
 Hibernate: 
     select
-        wr1_0.rep_id,
-        wr1_0.req_loc_id,
-        wr1_0.product_id,
-        wr1_0.requested_date,
-        wr1_0.requested_qty,
-        wr1_0.status,
-        wr1_0.supplier_id 
+        p1_0.product_id,
+        p1_0.atc_id,
+        p1_0.barcode,
+        p1_0.controlled_substance,
+        p1_0.cost,
+        p1_0.description,
+        p1_0.is_drug,
+        p1_0.measurement_unit_id,
+        p1_0.name,
+        p1_0.odoo_product_id,
+        p1_0.preferred_supplier_id,
+        p1_0.reorder_quantity,
+        p1_0.safety_stock_min,
+        p1_0.scientific_name,
+        p1_0.selling_price,
+        p1_0.sku 
     from
-        replenishment_request wr1_0
+        products p1_0 
+    where
+        p1_0.product_id=?
 Hibernate: 
     select
-        wr1_0.rep_id,
-        wr1_0.req_loc_id,
-        wr1_0.product_id,
-        wr1_0.requested_date,
-        wr1_0.requested_qty,
-        wr1_0.status,
-        wr1_0.supplier_id 
+        fpi1_0.id,
+        fpi1_0.balance_due,
+        fpi1_0.document_number,
+        fpi1_0.due_date,
+        fpi1_0.issue_date,
+        fpi1_0.notes,
+        fpi1_0.paid_amount,
+        fpi1_0.priority_level,
+        fpi1_0.purchase_order_id,
+        fpi1_0.status,
+        fpi1_0.subtotal_amount,
+        fpi1_0.supplier_id,
+        fpi1_0.tax_amount,
+        fpi1_0.total_amount 
     from
-        replenishment_request wr1_0
+        finance_payable_invoice fpi1_0 
+    where
+        fpi1_0.purchase_order_id=?
+Hibernate: 
+    select
+        fpi1_0.id,
+        fpi1_0.balance_due,
+        fpi1_0.document_number,
+        fpi1_0.due_date,
+        fpi1_0.issue_date,
+        fpi1_0.notes,
+        fpi1_0.paid_amount,
+        fpi1_0.priority_level,
+        fpi1_0.purchase_order_id,
+        fpi1_0.status,
+        fpi1_0.subtotal_amount,
+        fpi1_0.supplier_id,
+        fpi1_0.tax_amount,
+        fpi1_0.total_amount 
+    from
+        finance_payable_invoice fpi1_0 
+    where
+        fpi1_0.purchase_order_id=?
+Hibernate: 
+    select
+        st1_0.sale_id,
+        st1_0.cashier_id,
+        st1_0.discount,
+        st1_0.location_id,
+        st1_0.net_amount,
+        st1_0.notes,
+        st1_0.payment_method,
+        st1_0.status,
+        st1_0.total_amount,
+        st1_0.transaction_timestamp 
+    from
+        sale_transaction st1_0
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        st1_0.sale_id,
+        st1_0.cashier_id,
+        st1_0.discount,
+        st1_0.location_id,
+        st1_0.net_amount,
+        st1_0.notes,
+        st1_0.payment_method,
+        st1_0.status,
+        st1_0.total_amount,
+        st1_0.transaction_timestamp 
+    from
+        sale_transaction st1_0
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0 
+    where
+        fri1_0.sale_transaction_id=?
+Hibernate: 
+    select
+        fba1_0.id,
+        fba1_0.account_name,
+        fba1_0.account_number,
+        fba1_0.available_balance,
+        fba1_0.bank_name,
+        fba1_0.currency_code,
+        fba1_0.current_balance,
+        fba1_0.iban,
+        fba1_0.last_reconciled_at,
+        fba1_0.status 
+    from
+        finance_bank_account fba1_0
+Hibernate: 
+    select
+        fpi1_0.id,
+        fpi1_0.balance_due,
+        fpi1_0.document_number,
+        fpi1_0.due_date,
+        fpi1_0.issue_date,
+        fpi1_0.notes,
+        fpi1_0.paid_amount,
+        fpi1_0.priority_level,
+        fpi1_0.purchase_order_id,
+        fpi1_0.status,
+        fpi1_0.subtotal_amount,
+        fpi1_0.supplier_id,
+        fpi1_0.tax_amount,
+        fpi1_0.total_amount 
+    from
+        finance_payable_invoice fpi1_0
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0
+Hibernate: 
+    select
+        st1_0.sale_id,
+        st1_0.cashier_id,
+        st1_0.discount,
+        st1_0.location_id,
+        st1_0.net_amount,
+        st1_0.notes,
+        st1_0.payment_method,
+        st1_0.status,
+        st1_0.total_amount,
+        st1_0.transaction_timestamp 
+    from
+        sale_transaction st1_0
+Hibernate: 
+    select
+        fp1_0.id,
+        fp1_0.amount,
+        fp1_0.bank_account_id,
+        fp1_0.notes,
+        fp1_0.payable_invoice_id,
+        fp1_0.payment_date,
+        fp1_0.payment_method,
+        fp1_0.payment_type,
+        fp1_0.receivable_invoice_id,
+        fp1_0.reference_number 
+    from
+        finance_payment fp1_0
+Hibernate: 
+    select
+        fp1_0.id,
+        fp1_0.amount,
+        fp1_0.bank_account_id,
+        fp1_0.notes,
+        fp1_0.payable_invoice_id,
+        fp1_0.payment_date,
+        fp1_0.payment_method,
+        fp1_0.payment_type,
+        fp1_0.receivable_invoice_id,
+        fp1_0.reference_number 
+    from
+        finance_payment fp1_0
+Hibernate: 
+    select
+        count(*) 
+    from
+        finance_bank_account fba1_0
+Hibernate: 
+    select
+        count(*) 
+    from
+        journal_entry je1_0
+Hibernate: 
+    select
+        fba1_0.id,
+        fba1_0.account_name,
+        fba1_0.account_number,
+        fba1_0.available_balance,
+        fba1_0.bank_name,
+        fba1_0.currency_code,
+        fba1_0.current_balance,
+        fba1_0.iban,
+        fba1_0.last_reconciled_at,
+        fba1_0.status 
+    from
+        finance_bank_account fba1_0
+Hibernate: 
+    select
+        fpi1_0.id,
+        fpi1_0.balance_due,
+        fpi1_0.document_number,
+        fpi1_0.due_date,
+        fpi1_0.issue_date,
+        fpi1_0.notes,
+        fpi1_0.paid_amount,
+        fpi1_0.priority_level,
+        fpi1_0.purchase_order_id,
+        fpi1_0.status,
+        fpi1_0.subtotal_amount,
+        fpi1_0.supplier_id,
+        fpi1_0.tax_amount,
+        fpi1_0.total_amount 
+    from
+        finance_payable_invoice fpi1_0
+Hibernate: 
+    select
+        s1_0.supplier_id,
+        s1_0.active_status,
+        s1_0.country,
+        s1_0.currency,
+        s1_0.odoo_supplier_id,
+        s1_0.rating,
+        s1_0.supplier_email,
+        s1_0.supplier_name,
+        s1_0.supplier_phone,
+        s1_0.tax_id 
+    from
+        supplier s1_0 
+    where
+        s1_0.supplier_id=?
+Hibernate: 
+    select
+        s1_0.supplier_id,
+        s1_0.active_status,
+        s1_0.country,
+        s1_0.currency,
+        s1_0.odoo_supplier_id,
+        s1_0.rating,
+        s1_0.supplier_email,
+        s1_0.supplier_name,
+        s1_0.supplier_phone,
+        s1_0.tax_id 
+    from
+        supplier s1_0 
+    where
+        s1_0.supplier_id=?
+Hibernate: 
+    select
+        s1_0.supplier_id,
+        s1_0.active_status,
+        s1_0.country,
+        s1_0.currency,
+        s1_0.odoo_supplier_id,
+        s1_0.rating,
+        s1_0.supplier_email,
+        s1_0.supplier_name,
+        s1_0.supplier_phone,
+        s1_0.tax_id 
+    from
+        supplier s1_0 
+    where
+        s1_0.supplier_id=?
+Hibernate: 
+    select
+        fri1_0.id,
+        fri1_0.balance_due,
+        fri1_0.collected_amount,
+        fri1_0.customer_name,
+        fri1_0.document_number,
+        fri1_0.due_date,
+        fri1_0.issue_date,
+        fri1_0.notes,
+        fri1_0.payer_type,
+        fri1_0.sale_transaction_id,
+        fri1_0.status,
+        fri1_0.total_amount 
+    from
+        finance_receivable_invoice fri1_0
+Hibernate: 
+    select
+        ga1_0.id,
+        ga1_0.account_category,
+        ga1_0.account_code,
+        ga1_0.account_name,
+        ga1_0.active,
+        ga1_0.allow_posting,
+        ga1_0.parent_account_id,
+        ga1_0.system_generated 
+    from
+        gl_account ga1_0
+Hibernate: 
+    select
+        je1_0.id,
+        je1_0.description,
+        je1_0.entry_date,
+        je1_0.entry_number,
+        je1_0.reference_id,
+        je1_0.reference_type,
+        je1_0.status 
+    from
+        journal_entry je1_0
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        l1_0.journal_entry_id,
+        l1_0.id,
+        l1_0.credit_amount,
+        l1_0.debit_amount,
+        l1_0.gl_account_id,
+        l1_0.line_description 
+    from
+        journal_entry_line l1_0 
+    where
+        l1_0.journal_entry_id=?
+Hibernate: 
+    select
+        st1_0.sale_id,
+        st1_0.cashier_id,
+        st1_0.discount,
+        st1_0.location_id,
+        st1_0.net_amount,
+        st1_0.notes,
+        st1_0.payment_method,
+        st1_0.status,
+        st1_0.total_amount,
+        st1_0.transaction_timestamp 
+    from
+        sale_transaction st1_0
+Hibernate: 
+    select
+        i1_0.sale_id,
+        i1_0.sale_item_id,
+        i1_0.batch_id,
+        i1_0.discount,
+        i1_0.line_total,
+        i1_0.product_id,
+        i1_0.quantity_sold,
+        i1_0.unit_price 
+    from
+        sale_transaction_item i1_0 
+    where
+        i1_0.sale_id=?
+Hibernate: 
+    select
+        i1_0.sale_id,
+        i1_0.sale_item_id,
+        i1_0.batch_id,
+        i1_0.discount,
+        i1_0.line_total,
+        i1_0.product_id,
+        i1_0.quantity_sold,
+        i1_0.unit_price 
+    from
+        sale_transaction_item i1_0 
+    where
+        i1_0.sale_id=?
+Hibernate: 
+    select
+        fpi1_0.id,
+        fpi1_0.balance_due,
+        fpi1_0.document_number,
+        fpi1_0.due_date,
+        fpi1_0.issue_date,
+        fpi1_0.notes,
+        fpi1_0.paid_amount,
+        fpi1_0.priority_level,
+        fpi1_0.purchase_order_id,
+        fpi1_0.status,
+        fpi1_0.subtotal_amount,
+        fpi1_0.supplier_id,
+        fpi1_0.tax_amount,
+        fpi1_0.total_amount 
+    from
+        finance_payable_invoice fpi1_0
+Hibernate: 
+    select
+        p1_0.product_id,
+        p1_0.atc_id,
+        p1_0.barcode,
+        p1_0.controlled_substance,
+        p1_0.cost,
+        p1_0.description,
+        p1_0.is_drug,
+        p1_0.measurement_unit_id,
+        p1_0.name,
+        p1_0.odoo_product_id,
+        p1_0.preferred_supplier_id,
+        p1_0.reorder_quantity,
+        p1_0.safety_stock_min,
+        p1_0.scientific_name,
+        p1_0.selling_price,
+        p1_0.sku 
+    from
+        products p1_0 
+    where
+        p1_0.product_id=?
+Hibernate: 
+    select
+        p1_0.product_id,
+        p1_0.atc_id,
+        p1_0.barcode,
+        p1_0.controlled_substance,
+        p1_0.cost,
+        p1_0.description,
+        p1_0.is_drug,
+        p1_0.measurement_unit_id,
+        p1_0.name,
+        p1_0.odoo_product_id,
+        p1_0.preferred_supplier_id,
+        p1_0.reorder_quantity,
+        p1_0.safety_stock_min,
+        p1_0.scientific_name,
+        p1_0.selling_price,
+        p1_0.sku 
+    from
+        products p1_0 
+    where
+        p1_0.product_id=?
+Hibernate: 
+    select
+        count(*) 
+    from
+        goods_receipt gr1_0
+Hibernate: 
+    select
+        count(gr1_0.id) 
+    from
+        goods_receipt gr1_0 
+    where
+        gr1_0.status=?
+Hibernate: 
+    select
+        count(gr1_0.id) 
+    from
+        goods_receipt gr1_0 
+    where
+        gr1_0.status=?
+Hibernate: 
+    select
+        count(gr1_0.id) 
+    from
+        goods_receipt gr1_0 
+    where
+        gr1_0.status=?
+Hibernate: 
+    select
+        count(wt1_0.id) 
+    from
+        warehouse_transfer wt1_0 
+    where
+        wt1_0.status=?
+Hibernate: 
+    select
+        count(wt1_0.id) 
+    from
+        warehouse_transfer wt1_0 
+    where
+        wt1_0.status=?
+Hibernate: 
+    select
+        count(sr1_0.id) 
+    from
+        stock_request sr1_0 
+    where
+        sr1_0.status=?
+Hibernate: 
+    select
+        count(sr1_0.id) 
+    from
+        stock_request sr1_0 
+    where
+        sr1_0.status=?
+Hibernate: 
+    select
+        count(sr1_0.id) 
+    from
+        stock_request sr1_0 
+    where
+        sr1_0.status=?
+Hibernate: 
+    select
+        count(sr1_0.id) 
+    from
+        stock_request sr1_0 
+    where
+        sr1_0.status=?
+Hibernate: 
+    select
+        count(distinct ns1_0.product_id) 
+    from
+        node_stock ns1_0 
+    join
+        reorder_level rl1_0 
+            on rl1_0.product_id=ns1_0.product_id 
+    where
+        ns1_0.available_quantity<rl1_0.reorder_threshold
+Hibernate: 
+    select
+        iwr1_0.rep_id,
+        iwr1_0.req_loc_id,
+        iwr1_0.product_id,
+        iwr1_0.requested_date,
+        iwr1_0.requested_qty,
+        iwr1_0.status,
+        iwr1_0.supplier_id 
+    from
+        replenishment_request iwr1_0 
+    order by
+        iwr1_0.rep_id desc
+Hibernate: 
+    select
+        count(*) 
+    from
+        goods_receipt gr1_0
+Hibernate: 
+    select
+        count(gr1_0.id) 
+    from
+        goods_receipt gr1_0 
+    where
+        gr1_0.status=?
+Hibernate: 
+    select
+        count(gr1_0.id) 
+    from
+        goods_receipt gr1_0 
+    where
+        gr1_0.status=?
+Hibernate: 
+    select
+        count(gr1_0.id) 
+    from
+        goods_receipt gr1_0 
+    where
+        gr1_0.status=?
+Hibernate: 
+    select
+        count(wt1_0.id) 
+    from
+        warehouse_transfer wt1_0 
+    where
+        wt1_0.status=?
+Hibernate: 
+    select
+        count(wt1_0.id) 
+    from
+        warehouse_transfer wt1_0 
+    where
+        wt1_0.status=?
+Hibernate: 
+    select
+        count(sr1_0.id) 
+    from
+        stock_request sr1_0 
+    where
+        sr1_0.status=?
+Hibernate: 
+    select
+        count(sr1_0.id) 
+    from
+        stock_request sr1_0 
+    where
+        sr1_0.status=?
+Hibernate: 
+    select
+        count(sr1_0.id) 
+    from
+        stock_request sr1_0 
+    where
+        sr1_0.status=?
+Hibernate: 
+    select
+        count(sr1_0.id) 
+    from
+        stock_request sr1_0 
+    where
+        sr1_0.status=?
+Hibernate: 
+    select
+        count(distinct ns1_0.product_id) 
+    from
+        node_stock ns1_0 
+    join
+        reorder_level rl1_0 
+            on rl1_0.product_id=ns1_0.product_id 
+    where
+        ns1_0.available_quantity<rl1_0.reorder_threshold
 Hibernate: 
     select
         c1_0.cat_id,
@@ -183,6 +1903,7 @@ Hibernate:
 Hibernate: 
     select
         p1_0.product_id,
+        p1_0.atc_id,
         p1_0.barcode,
         p1_0.controlled_substance,
         p1_0.cost,
@@ -190,32 +1911,10 @@ Hibernate:
         p1_0.is_drug,
         p1_0.measurement_unit_id,
         p1_0.name,
-        p1_0.scientific_name,
-        p1_0.selling_price,
-        p1_0.sku 
-    from
-        products p1_0 
-    where
-        1=1 
-        and 1=1 
-        and 1=1 
-        and 1=1 
-    order by
-        p1_0.name 
-    offset
-        ? rows 
-    fetch
-        first ? rows only
-Hibernate: 
-    select
-        p1_0.product_id,
-        p1_0.barcode,
-        p1_0.controlled_substance,
-        p1_0.cost,
-        p1_0.description,
-        p1_0.is_drug,
-        p1_0.measurement_unit_id,
-        p1_0.name,
+        p1_0.odoo_product_id,
+        p1_0.preferred_supplier_id,
+        p1_0.reorder_quantity,
+        p1_0.safety_stock_min,
         p1_0.scientific_name,
         p1_0.selling_price,
         p1_0.sku 
@@ -235,6 +1934,7 @@ Hibernate:
 Hibernate: 
     select
         p1_0.product_id,
+        p1_0.atc_id,
         p1_0.barcode,
         p1_0.controlled_substance,
         p1_0.cost,
@@ -242,6 +1942,10 @@ Hibernate:
         p1_0.is_drug,
         p1_0.measurement_unit_id,
         p1_0.name,
+        p1_0.odoo_product_id,
+        p1_0.preferred_supplier_id,
+        p1_0.reorder_quantity,
+        p1_0.safety_stock_min,
         p1_0.scientific_name,
         p1_0.selling_price,
         p1_0.sku 
@@ -261,6 +1965,7 @@ Hibernate:
 Hibernate: 
     select
         p1_0.product_id,
+        p1_0.atc_id,
         p1_0.barcode,
         p1_0.controlled_substance,
         p1_0.cost,
@@ -268,6 +1973,41 @@ Hibernate:
         p1_0.is_drug,
         p1_0.measurement_unit_id,
         p1_0.name,
+        p1_0.odoo_product_id,
+        p1_0.preferred_supplier_id,
+        p1_0.reorder_quantity,
+        p1_0.safety_stock_min,
+        p1_0.scientific_name,
+        p1_0.selling_price,
+        p1_0.sku 
+    from
+        products p1_0 
+    where
+        1=1 
+        and 1=1 
+        and 1=1 
+        and 1=1 
+    order by
+        p1_0.name 
+    offset
+        ? rows 
+    fetch
+        first ? rows only
+Hibernate: 
+    select
+        p1_0.product_id,
+        p1_0.atc_id,
+        p1_0.barcode,
+        p1_0.controlled_substance,
+        p1_0.cost,
+        p1_0.description,
+        p1_0.is_drug,
+        p1_0.measurement_unit_id,
+        p1_0.name,
+        p1_0.odoo_product_id,
+        p1_0.preferred_supplier_id,
+        p1_0.reorder_quantity,
+        p1_0.safety_stock_min,
         p1_0.scientific_name,
         p1_0.selling_price,
         p1_0.sku 
@@ -286,115 +2026,2843 @@ Hibernate:
         first ? rows only
 Hibernate: 
     select
-        s1_0.supplier_id,
-        s1_0.active_status,
-        s1_0.country,
-        s1_0.currency,
-        s1_0.rating,
-        s1_0.supplier_email,
-        s1_0.supplier_name,
-        s1_0.supplier_phone 
+        count(p1_0.product_id) 
     from
-        supplier s1_0
+        products p1_0 
+    where
+        1=1 
+        and 1=1 
+        and 1=1 
+        and 1=1
 Hibernate: 
     select
-        r1_0.rfq_id,
-        r1_0.created_date,
-        r1_0.status,
-        r1_0.user_id 
+        count(p1_0.product_id) 
     from
-        request_for_quotation r1_0
+        products p1_0 
+    where
+        1=1 
+        and 1=1 
+        and p1_0.is_drug=? 
+        and 1=1
 Hibernate: 
     select
-        wr1_0.rep_id,
-        wr1_0.req_loc_id,
-        wr1_0.product_id,
-        wr1_0.requested_date,
-        wr1_0.requested_qty,
-        wr1_0.status,
-        wr1_0.supplier_id 
+        count(p1_0.product_id) 
     from
-        replenishment_request wr1_0
+        products p1_0 
+    where
+        1=1 
+        and 1=1 
+        and 1=1 
+        and 1=1
 Hibernate: 
     select
-        r1_0.rfq_id,
-        r1_0.created_date,
-        r1_0.status,
-        r1_0.user_id 
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
     from
-        request_for_quotation r1_0
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
 Hibernate: 
     select
-        wr1_0.rep_id,
-        wr1_0.req_loc_id,
-        wr1_0.product_id,
-        wr1_0.requested_date,
-        wr1_0.requested_qty,
-        wr1_0.status,
-        wr1_0.supplier_id 
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
     from
-        replenishment_request wr1_0
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
 Hibernate: 
     select
-        r1_0.rfq_id,
-        r1_0.created_date,
-        r1_0.status,
-        r1_0.user_id 
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
     from
-        request_for_quotation r1_0
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
 Hibernate: 
     select
-        s1_0.supplier_id,
-        s1_0.active_status,
-        s1_0.country,
-        s1_0.currency,
-        s1_0.rating,
-        s1_0.supplier_email,
-        s1_0.supplier_name,
-        s1_0.supplier_phone 
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
     from
-        supplier s1_0
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
 Hibernate: 
     select
-        wr1_0.rep_id,
-        wr1_0.req_loc_id,
-        wr1_0.product_id,
-        wr1_0.requested_date,
-        wr1_0.requested_qty,
-        wr1_0.status,
-        wr1_0.supplier_id 
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
     from
-        replenishment_request wr1_0
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
 Hibernate: 
     select
-        r1_0.rfq_id,
-        r1_0.created_date,
-        r1_0.status,
-        r1_0.user_id 
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
     from
-        request_for_quotation r1_0
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
 Hibernate: 
     select
-        wr1_0.rep_id,
-        wr1_0.req_loc_id,
-        wr1_0.product_id,
-        wr1_0.requested_date,
-        wr1_0.requested_qty,
-        wr1_0.status,
-        wr1_0.supplier_id 
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
     from
-        replenishment_request wr1_0
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
 Hibernate: 
     select
-        wr1_0.rep_id,
-        wr1_0.req_loc_id,
-        wr1_0.product_id,
-        wr1_0.requested_date,
-        wr1_0.requested_qty,
-        wr1_0.status,
-        wr1_0.supplier_id 
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
     from
-        replenishment_request wr1_0
-2025-12-05T03:15:45.076+02:00  INFO 180295 --- [erp-backend] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
-2025-12-05T03:15:45.077+02:00  INFO 180295 --- [erp-backend] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
-2025-12-05T03:15:45.089+02:00  INFO 180295 --- [erp-backend] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        p1_0.product_id,
+        p1_0.atc_id,
+        p1_0.barcode,
+        p1_0.controlled_substance,
+        p1_0.cost,
+        p1_0.description,
+        p1_0.is_drug,
+        p1_0.measurement_unit_id,
+        p1_0.name,
+        p1_0.odoo_product_id,
+        p1_0.preferred_supplier_id,
+        p1_0.reorder_quantity,
+        p1_0.safety_stock_min,
+        p1_0.scientific_name,
+        p1_0.selling_price,
+        p1_0.sku 
+    from
+        products p1_0 
+    where
+        1=1 
+        and 1=1 
+        and 1=1 
+        and 1=1 
+    order by
+        p1_0.name 
+    offset
+        ? rows 
+    fetch
+        first ? rows only
+Hibernate: 
+    select
+        l1_0.location_id,
+        l1_0.address,
+        l1_0.is_direct_to_main,
+        l1_0.location_name,
+        l1_0.location_type,
+        l1_0.parent_location_id,
+        l1_0.status 
+    from
+        location l1_0 
+    where
+        1=1 
+        and 1=1
+Hibernate: 
+    select
+        count(p1_0.product_id) 
+    from
+        products p1_0 
+    where
+        1=1 
+        and 1=1 
+        and 1=1 
+        and 1=1
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        b1_0.batch_id,
+        b1_0.alert_date,
+        b1_0.batch_number,
+        b1_0.clearance_date,
+        b1_0.clearance_reason,
+        b1_0.cost,
+        b1_0.expiry_date,
+        b1_0.location_id,
+        b1_0.manufacturing_date,
+        b1_0.parent_batch_id,
+        b1_0.product_id,
+        b1_0.quantity,
+        b1_0.receiving_date,
+        b1_0.stock_type,
+        b1_0.supplier_id 
+    from
+        batches b1_0 
+    where
+        1=1 
+        and 1=1 
+        and 1=1 
+        and 1=1 
+        and 1=1 
+    order by
+        b1_0.batch_id 
+    offset
+        ? rows 
+    fetch
+        first ? rows only
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        count(b1_0.batch_id) 
+    from
+        batches b1_0 
+    where
+        1=1 
+        and 1=1 
+        and 1=1 
+        and 1=1 
+        and 1=1
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        p1_0.product_id,
+        p1_0.atc_id,
+        p1_0.barcode,
+        p1_0.controlled_substance,
+        p1_0.cost,
+        p1_0.description,
+        p1_0.is_drug,
+        p1_0.measurement_unit_id,
+        p1_0.name,
+        p1_0.odoo_product_id,
+        p1_0.preferred_supplier_id,
+        p1_0.reorder_quantity,
+        p1_0.safety_stock_min,
+        p1_0.scientific_name,
+        p1_0.selling_price,
+        p1_0.sku 
+    from
+        products p1_0 
+    where
+        p1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        l1_0.location_id,
+        l1_0.address,
+        l1_0.is_direct_to_main,
+        l1_0.location_name,
+        l1_0.location_type,
+        l1_0.parent_location_id,
+        l1_0.status 
+    from
+        location l1_0 
+    where
+        l1_0.location_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        l1_0.location_id,
+        l1_0.address,
+        l1_0.is_direct_to_main,
+        l1_0.location_name,
+        l1_0.location_type,
+        l1_0.parent_location_id,
+        l1_0.status 
+    from
+        location l1_0 
+    where
+        l1_0.location_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        p1_0.product_id,
+        p1_0.atc_id,
+        p1_0.barcode,
+        p1_0.controlled_substance,
+        p1_0.cost,
+        p1_0.description,
+        p1_0.is_drug,
+        p1_0.measurement_unit_id,
+        p1_0.name,
+        p1_0.odoo_product_id,
+        p1_0.preferred_supplier_id,
+        p1_0.reorder_quantity,
+        p1_0.safety_stock_min,
+        p1_0.scientific_name,
+        p1_0.selling_price,
+        p1_0.sku 
+    from
+        products p1_0 
+    where
+        p1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        l1_0.location_id,
+        l1_0.address,
+        l1_0.is_direct_to_main,
+        l1_0.location_name,
+        l1_0.location_type,
+        l1_0.parent_location_id,
+        l1_0.status 
+    from
+        location l1_0 
+    where
+        l1_0.location_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        p1_0.product_id,
+        p1_0.atc_id,
+        p1_0.barcode,
+        p1_0.controlled_substance,
+        p1_0.cost,
+        p1_0.description,
+        p1_0.is_drug,
+        p1_0.measurement_unit_id,
+        p1_0.name,
+        p1_0.odoo_product_id,
+        p1_0.preferred_supplier_id,
+        p1_0.reorder_quantity,
+        p1_0.safety_stock_min,
+        p1_0.scientific_name,
+        p1_0.selling_price,
+        p1_0.sku 
+    from
+        products p1_0 
+    where
+        p1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        p1_0.product_id,
+        p1_0.atc_id,
+        p1_0.barcode,
+        p1_0.controlled_substance,
+        p1_0.cost,
+        p1_0.description,
+        p1_0.is_drug,
+        p1_0.measurement_unit_id,
+        p1_0.name,
+        p1_0.odoo_product_id,
+        p1_0.preferred_supplier_id,
+        p1_0.reorder_quantity,
+        p1_0.safety_stock_min,
+        p1_0.scientific_name,
+        p1_0.selling_price,
+        p1_0.sku 
+    from
+        products p1_0 
+    where
+        p1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        p1_0.product_id,
+        p1_0.atc_id,
+        p1_0.barcode,
+        p1_0.controlled_substance,
+        p1_0.cost,
+        p1_0.description,
+        p1_0.is_drug,
+        p1_0.measurement_unit_id,
+        p1_0.name,
+        p1_0.odoo_product_id,
+        p1_0.preferred_supplier_id,
+        p1_0.reorder_quantity,
+        p1_0.safety_stock_min,
+        p1_0.scientific_name,
+        p1_0.selling_price,
+        p1_0.sku 
+    from
+        products p1_0 
+    where
+        p1_0.product_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        p1_0.product_id,
+        p1_0.atc_id,
+        p1_0.barcode,
+        p1_0.controlled_substance,
+        p1_0.cost,
+        p1_0.description,
+        p1_0.is_drug,
+        p1_0.measurement_unit_id,
+        p1_0.name,
+        p1_0.odoo_product_id,
+        p1_0.preferred_supplier_id,
+        p1_0.reorder_quantity,
+        p1_0.safety_stock_min,
+        p1_0.scientific_name,
+        p1_0.selling_price,
+        p1_0.sku 
+    from
+        products p1_0 
+    where
+        p1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        l1_0.location_id,
+        l1_0.address,
+        l1_0.is_direct_to_main,
+        l1_0.location_name,
+        l1_0.location_type,
+        l1_0.parent_location_id,
+        l1_0.status 
+    from
+        location l1_0 
+    where
+        l1_0.location_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        p1_0.product_id,
+        p1_0.atc_id,
+        p1_0.barcode,
+        p1_0.controlled_substance,
+        p1_0.cost,
+        p1_0.description,
+        p1_0.is_drug,
+        p1_0.measurement_unit_id,
+        p1_0.name,
+        p1_0.odoo_product_id,
+        p1_0.preferred_supplier_id,
+        p1_0.reorder_quantity,
+        p1_0.safety_stock_min,
+        p1_0.scientific_name,
+        p1_0.selling_price,
+        p1_0.sku 
+    from
+        products p1_0 
+    where
+        p1_0.product_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        mu1_0.m_id,
+        mu1_0.is_base_unit,
+        mu1_0.con_fact,
+        mu1_0.description,
+        mu1_0.name,
+        mu1_0.sympol 
+    from
+        measurement_units mu1_0 
+    where
+        mu1_0.m_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+Hibernate: 
+    select
+        c1_0.product_id,
+        c1_1.cat_id,
+        c1_1.description,
+        c1_1.name 
+    from
+        product_category c1_0 
+    join
+        categories c1_1 
+            on c1_1.cat_id=c1_0.category_id 
+    where
+        c1_0.product_id=?
+Hibernate: 
+    select
+        i1_0.product_id,
+        i1_0.id,
+        i1_0.amount,
+        i1_0.ingredient_id 
+    from
+        products_ingredients i1_0 
+    where
+        i1_0.product_id=?
+2026-05-25T16:55:56.930+03:00  INFO 95733 --- [erp-backend] [nio-8080-exec-1] c.e.w.s.WarehouseFulfillmentService      : Received ReplenishmentEvent for request ID: 86
+Hibernate: 
+    select
+        iwr1_0.rep_id,
+        iwr1_0.req_loc_id,
+        iwr1_0.product_id,
+        iwr1_0.requested_date,
+        iwr1_0.requested_qty,
+        iwr1_0.status,
+        iwr1_0.supplier_id 
+    from
+        replenishment_request iwr1_0 
+    where
+        iwr1_0.rep_id=?
+Hibernate: 
+    select
+        w1_0.id,
+        w1_0.capacity,
+        w1_0.is_main_warehouse,
+        w1_0.location,
+        w1_0.location_id,
+        w1_0.name 
+    from
+        warehouse w1_0 
+    where
+        w1_0.is_main_warehouse
+Hibernate: 
+    select
+        w1_0.id,
+        w1_0.capacity,
+        w1_0.is_main_warehouse,
+        w1_0.location,
+        w1_0.location_id,
+        w1_0.name 
+    from
+        warehouse w1_0 
+    where
+        w1_0.location_id=?
+Hibernate: 
+    select
+        sl1_0.id,
+        sl1_0.dispatch_method,
+        sl1_0.location_id,
+        sl1_0.on_hand_quantity,
+        sl1_0.product_id,
+        sl1_0.stock_type 
+    from
+        location_stock_level sl1_0 
+    where
+        sl1_0.product_id=? 
+        and sl1_0.location_id=? 
+        and sl1_0.stock_type=?
+2026-05-25T16:55:56.940+03:00  INFO 95733 --- [erp-backend] [nio-8080-exec-1] c.e.w.s.WarehouseFulfillmentService      : Main warehouse has sufficient stock. Fulfilling request 86.
+2026-05-25T16:55:56.940+03:00  INFO 95733 --- [erp-backend] [nio-8080-exec-1] c.e.w.s.WarehouseFulfillmentService      : Destination is the same as main warehouse or unknown. Skipping physical transfer.
+Hibernate: 
+    update
+        replenishment_request 
+    set
+        req_loc_id=?,
+        product_id=?,
+        requested_date=?,
+        requested_qty=?,
+        status=?,
+        supplier_id=? 
+    where
+        rep_id=?
+Hibernate: 
+    select
+        count(*) 
+    from
+        goods_receipt gr1_0
+Hibernate: 
+    select
+        count(gr1_0.id) 
+    from
+        goods_receipt gr1_0 
+    where
+        gr1_0.status=?
+Hibernate: 
+    select
+        count(gr1_0.id) 
+    from
+        goods_receipt gr1_0 
+    where
+        gr1_0.status=?
+Hibernate: 
+    select
+        count(gr1_0.id) 
+    from
+        goods_receipt gr1_0 
+    where
+        gr1_0.status=?
+Hibernate: 
+    select
+        count(wt1_0.id) 
+    from
+        warehouse_transfer wt1_0 
+    where
+        wt1_0.status=?
+Hibernate: 
+    select
+        count(wt1_0.id) 
+    from
+        warehouse_transfer wt1_0 
+    where
+        wt1_0.status=?
+Hibernate: 
+    select
+        count(sr1_0.id) 
+    from
+        stock_request sr1_0 
+    where
+        sr1_0.status=?
+Hibernate: 
+    select
+        count(sr1_0.id) 
+    from
+        stock_request sr1_0 
+    where
+        sr1_0.status=?
+Hibernate: 
+    select
+        count(sr1_0.id) 
+    from
+        stock_request sr1_0 
+    where
+        sr1_0.status=?
+Hibernate: 
+    select
+        count(sr1_0.id) 
+    from
+        stock_request sr1_0 
+    where
+        sr1_0.status=?
+Hibernate: 
+    select
+        count(distinct ns1_0.product_id) 
+    from
+        node_stock ns1_0 
+    join
+        reorder_level rl1_0 
+            on rl1_0.product_id=ns1_0.product_id 
+    where
+        ns1_0.available_quantity<rl1_0.reorder_threshold
+Hibernate: 
+    select
+        iwr1_0.rep_id,
+        iwr1_0.req_loc_id,
+        iwr1_0.product_id,
+        iwr1_0.requested_date,
+        iwr1_0.requested_qty,
+        iwr1_0.status,
+        iwr1_0.supplier_id 
+    from
+        replenishment_request iwr1_0 
+    order by
+        iwr1_0.rep_id desc
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] [1;31mBUILD FAILURE[m
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] Total time:  12:55 min
+[[1;34mINFO[m] Finished at: 2026-05-25T17:07:36+03:00
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;31mERROR[m] Failed to execute goal [32morg.springframework.boot:spring-boot-maven-plugin:3.2.0:run[m [1m(default-cli)[m on project [36merp-backend[m: [1;31mProcess terminated with exit code: 137[m -> [1m[Help 1][m
+[[1;31mERROR[m] 
+[[1;31mERROR[m] To see the full stack trace of the errors, re-run Maven with the [1m-e[m switch.
+[[1;31mERROR[m] Re-run Maven using the [1m-X[m switch to enable full debug logging.
+[[1;31mERROR[m] 
+[[1;31mERROR[m] For more information about the errors and possible solutions, please read the following articles:
+[[1;31mERROR[m] [1m[Help 1][m http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException

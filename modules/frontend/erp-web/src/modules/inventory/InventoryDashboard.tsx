@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   Package, 
+  PackageOpen,
   Layers,
   Users, 
   Archive,
@@ -18,6 +20,7 @@ import { BatchDetailDynamic as BatchDetail } from './components/BatchDetailDynam
 import { LowStockAlerts } from './components/LowStockAlerts';
 import { DemandForecast } from './components/DemandForecast';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { InventoryReceivingPage } from './InventoryReceivingPage';
 
 type Page = 
   | 'products'
@@ -27,6 +30,7 @@ type Page =
   | 'stock-management'
   | 'batch-detail'
   | 'low-stock-alerts'
+  | 'receiving'
   | 'demand-forecast';
 
 export default function InventoryDashboard() {
@@ -43,9 +47,12 @@ export default function InventoryDashboard() {
 
   const stockMenu = [
     { id: 'stock-management', label: 'إدارة المخزون', icon: Archive },
+    { id: 'receiving', label: 'استلام البضاعة', icon: PackageOpen },
     { id: 'low-stock-alerts', label: 'تنبيهات نقص المخزون', icon: AlertTriangle },
     { id: 'demand-forecast', label: 'التنبؤ الذكي بالطلب', icon: Sparkles },
   ];
+
+  const navigate = useNavigate();
 
   const handleNavigate = (page: Page, id?: string) => {
     if (page === 'product-detail' && id) {
@@ -104,6 +111,14 @@ export default function InventoryDashboard() {
         return (
           <ErrorBoundary fallbackMessage="خطأ في تحميل تنبيهات نقص المخزون">
             <LowStockAlerts />
+          </ErrorBoundary>
+        );
+      case 'receiving':
+        return (
+          <ErrorBoundary fallbackMessage="خطأ في تحميل صفحة استلام البضاعة">
+            <div className="p-6">
+              <InventoryReceivingPage />
+            </div>
           </ErrorBoundary>
         );
       case 'demand-forecast':
@@ -172,7 +187,13 @@ export default function InventoryDashboard() {
               {stockMenu.map((item) => (
                 <button
                   key={item.id}
-                  onClick={() => setCurrentPage(item.id as Page)}
+                  onClick={() => {
+                    if ('path' in item && item.path) {
+                      navigate(item.path);
+                    } else {
+                      setCurrentPage(item.id as Page);
+                    }
+                  }}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
                     currentPage === item.id
                       ? 'bg-blue-600 text-white'

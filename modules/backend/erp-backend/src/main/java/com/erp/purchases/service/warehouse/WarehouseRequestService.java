@@ -37,22 +37,22 @@ public class WarehouseRequestService {
         // Use native query with JOIN to get product and location details
         String sql = """
             SELECT 
-                rr.rep_id,
-                rr.req_loc_id,
-                rr.supplier_id,
-                rr.product_id,
-                CAST(rr.status AS text) as status,
-                rr.requested_qty,
-                rr.requested_date,
+                wpo.id AS rep_id,
+                wpo.warehouse_id,
+                wpo.supplier_id,
+                wpo.product_id,
+                CAST(wpo.status AS text) as status,
+                wpo.requested_qty,
+                wpo.requested_date,
                 p.name as product_name,
                 COALESCE(p.sku, p.barcode) as product_sku,
-                l.location_name,
+                w.name as location_name,
                 s.supplier_name
-            FROM replenishment_request rr
-            LEFT JOIN products p ON rr.product_id = p.product_id
-            LEFT JOIN location l ON rr.req_loc_id = l.location_id
-            LEFT JOIN "Supplier" s ON rr.supplier_id = s.supplier_id
-            ORDER BY rr.rep_id DESC
+            FROM warehouse_purchase_order wpo
+            LEFT JOIN products p ON wpo.product_id = p.product_id
+            LEFT JOIN warehouse w ON wpo.warehouse_id = w.id
+            LEFT JOIN "Supplier" s ON wpo.supplier_id = s.supplier_id
+            ORDER BY wpo.id DESC
         """;
         
         return jdbcTemplate.query(sql, (rs, rowNum) -> {
@@ -60,7 +60,7 @@ public class WarehouseRequestService {
             dto.setId(rs.getLong("rep_id"));
             
             // Location details
-            Integer locationId = rs.getObject("req_loc_id") != null ? rs.getInt("req_loc_id") : null;
+            Integer locationId = rs.getObject("warehouse_id") != null ? rs.getInt("warehouse_id") : null;
             String locationName = rs.getString("location_name");
             dto.setLocationId(locationId);
             dto.setBranch(locationName != null ? locationName : (locationId != null ? "فرع " + locationId : "غير محدد"));
@@ -238,7 +238,7 @@ public class WarehouseRequestService {
         System.out.println("[DEBUG] Converting warehouse request " + id + " to RFQ");
         System.out.println("[DEBUG]   productId=" + request.getProductId() + 
                          ", qty=" + request.getRequestedQty() + 
-                         ", locationId=" + request.getLocationId());
+                         ", warehouseId=" + request.getWarehouseId());
 
         if (request.getStatus() != WarehouseRequestStatus.OPEN) {
             throw new IllegalStateException("Only open requests can be converted to RFQ");
@@ -289,9 +289,9 @@ public class WarehouseRequestService {
         dto.setId(request.getId());
         
         // Location
-        dto.setLocationId(request.getLocationId());
-        dto.setBranch("فرع " + (request.getLocationId() != null ? request.getLocationId() : "غير محدد"));
-        dto.setLocation("الموقع " + (request.getLocationId() != null ? request.getLocationId() : "غير محدد"));
+        dto.setLocationId(request.getWarehouseId() != null ? request.getWarehouseId().intValue() : null);
+        dto.setBranch("مستودع " + (request.getWarehouseId() != null ? request.getWarehouseId() : "الرئيسي"));
+        dto.setLocation("مستودع " + (request.getWarehouseId() != null ? request.getWarehouseId() : "الرئيسي"));
         
         // Product
         dto.setProductId(request.getProductId());
@@ -330,22 +330,22 @@ public class WarehouseRequestService {
     public WarehouseRequestDTO getRequestWithDetails(Long id) {
         String sql = """
             SELECT 
-                rr.rep_id,
-                rr.req_loc_id,
-                rr.supplier_id,
-                rr.product_id,
-                CAST(rr.status AS text) as status,
-                rr.requested_qty,
-                rr.requested_date,
+                wpo.id AS rep_id,
+                wpo.warehouse_id,
+                wpo.supplier_id,
+                wpo.product_id,
+                CAST(wpo.status AS text) as status,
+                wpo.requested_qty,
+                wpo.requested_date,
                 p.name as product_name,
                 COALESCE(p.sku, p.barcode) as product_sku,
-                l.location_name,
+                w.name as location_name,
                 s.supplier_name
-            FROM replenishment_request rr
-            LEFT JOIN products p ON rr.product_id = p.product_id
-            LEFT JOIN location l ON rr.req_loc_id = l.location_id
-            LEFT JOIN "Supplier" s ON rr.supplier_id = s.supplier_id
-            WHERE rr.rep_id = ?
+            FROM warehouse_purchase_order wpo
+            LEFT JOIN products p ON wpo.product_id = p.product_id
+            LEFT JOIN warehouse w ON wpo.warehouse_id = w.id
+            LEFT JOIN "Supplier" s ON wpo.supplier_id = s.supplier_id
+            WHERE wpo.id = ?
         """;
         
         return jdbcTemplate.queryForObject(sql, (rs, rowNum) -> {
@@ -353,7 +353,7 @@ public class WarehouseRequestService {
             dto.setId(rs.getLong("rep_id"));
             
             // Location details
-            Integer locationId = rs.getObject("req_loc_id") != null ? rs.getInt("req_loc_id") : null;
+            Integer locationId = rs.getObject("warehouse_id") != null ? rs.getInt("warehouse_id") : null;
             String locationName = rs.getString("location_name");
             dto.setLocationId(locationId);
             dto.setBranch(locationName != null ? locationName : (locationId != null ? "فرع " + locationId : "غير محدد"));

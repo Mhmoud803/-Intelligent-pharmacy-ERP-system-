@@ -4,11 +4,13 @@ import {
   Loader2,
   AlertCircle,
   RefreshCw,
+  CheckCircle,
+  ShoppingCart,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   nodesApi,
-  type StockRequestResponse,
+  type InventoryWarehouseRequest,
 } from '../api/warehouseApi';
 
 const STATUS_CONFIG: Record<string, { label: string; style: string }> = {
@@ -16,19 +18,9 @@ const STATUS_CONFIG: Record<string, { label: string; style: string }> = {
   FULFILLED:  { label: 'تم التوريد من المستودع', style: 'bg-green-100 text-green-800' },
   REDIRECTED: { label: 'تم التحويل من فرع آخر', style: 'bg-blue-100 text-blue-800' },
   ESCALATED:  { label: 'تم رفع طلب شراء',       style: 'bg-red-100 text-red-800' },
+  REQUESTED_FROM_PURCHASES: { label: 'مطلوب من المشتريات', style: 'bg-orange-100 text-orange-800' },
+  PENDING_PURCHASE: { label: 'قيد الشراء', style: 'bg-orange-100 text-orange-800' },
 };
-
-function formatDate(iso: string | null): string {
-  if (!iso) return '—';
-  try {
-    return new Intl.DateTimeFormat('ar-EG', {
-      year: 'numeric', month: 'short', day: 'numeric',
-      hour: '2-digit', minute: '2-digit',
-    }).format(new Date(iso));
-  } catch {
-    return iso;
-  }
-}
 
 function getErrorMessage(err: any): string {
   if (typeof err === 'string') return err;
@@ -36,16 +28,17 @@ function getErrorMessage(err: any): string {
 }
 
 export default function StockRequestsPage() {
-  const [requests, setRequests] = useState<StockRequestResponse[]>([]);
+  const [requests, setRequests] = useState<InventoryWarehouseRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [statusFilter, setStatusFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('PENDING'); // Default to PENDING to help clerk focus
+  const [actionLoading, setActionLoading] = useState<Record<number, boolean>>({});
 
   const fetchRequests = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
-      const data = await nodesApi.getRequests();
+      const data = await nodesApi.fetchIncomingRequests();
       setRequests(Array.isArray(data) ? data : []);
     } catch (err: any) {
       const msg = getErrorMessage(err);
@@ -58,6 +51,34 @@ export default function StockRequestsPage() {
 
   useEffect(() => { fetchRequests(); }, [fetchRequests]);
 
+  const handleFulfill = async (id: number) => {
+    try {
+      setActionLoading(prev => ({ ...prev, [id]: true }));
+      await nodesApi.fulfillRequest(id);
+      toast.success('تمت الموافقة وتوريد الكمية من المخزون بنجاح');
+      // Update local state to remove from PENDING or update status
+      setRequests(prev => prev.map(r => r.id === id ? { ...r, status: 'FULFILLED' } : r));
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setActionLoading(prev => ({ ...prev, [id]: false }));
+    }
+  };
+
+  const handleRequestPurchase = async (req: InventoryWarehouseRequest) => {
+    try {
+      setActionLoading(prev => ({ ...prev, [req.id]: true }));
+      await nodesApi.requestPurchase(req.productId, req.requestedQty, req.supplierId || 0);
+      toast.success('تم إنشاء طلب شراء (Purchase Request) للكمية الناقصة بنجاح');
+      // Update local state
+      setRequests(prev => prev.map(r => r.id === req.id ? { ...r, status: 'PENDING_PURCHASE' } : r));
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setActionLoading(prev => ({ ...prev, [req.id]: false }));
+    }
+  };
+
   const filtered = statusFilter
     ? requests.filter(r => r.status === statusFilter)
     : requests;
@@ -68,7 +89,7 @@ export default function StockRequestsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">طلبات تعبئة المخزون</h1>
-          <p className="text-gray-500 mt-1">متابعة طلبات الفروع وحالة التوريد</p>
+          <p className="text-gray-500 mt-1">متابعة وإدارة طلبات الفروع الواردة للمستودع الرئيسي</p>
         </div>
         <button
           onClick={fetchRequests}
@@ -79,38 +100,32 @@ export default function StockRequestsPage() {
         </button>
       </div>
 
-      {/* Summary */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {[
-          { key: '', label: 'الإجمالي', count: requests.length, color: 'bg-gray-50 text-gray-700 border-gray-200' },
-          { key: 'FULFILLED', label: 'تم التوريد', count: requests.filter(r => r.status === 'FULFILLED').length, color: 'bg-green-50 text-green-700 border-green-200' },
-          { key: 'REDIRECTED', label: 'تحويل من فرع', count: requests.filter(r => r.status === 'REDIRECTED').length, color: 'bg-blue-50 text-blue-700 border-blue-200' },
-          { key: 'ESCALATED', label: 'طلب شراء', count: requests.filter(r => r.status === 'ESCALATED').length, color: 'bg-red-50 text-red-700 border-red-200' },
-        ].map((card) => (
-          <button
-            key={card.key}
-            onClick={() => setStatusFilter(card.key === statusFilter ? '' : card.key)}
-            className={`${card.color} rounded-xl p-4 border text-right transition-all ${card.key === statusFilter ? 'ring-2 ring-amber-400' : ''}`}
-          >
-            <p className="text-sm font-medium">{card.label}</p>
-            <p className="text-2xl font-bold mt-1">{card.count}</p>
-          </button>
-        ))}
-      </div>
-
       {/* Filter */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="border border-gray-300 rounded-lg px-4 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-amber-500"
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 flex gap-4 overflow-x-auto">
+        <button 
+          onClick={() => setStatusFilter('')} 
+          className={`px-4 py-2 rounded-lg font-medium whitespace-nowrap transition-colors ${!statusFilter ? 'bg-amber-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
         >
-          <option value="">كل الحالات</option>
-          <option value="PENDING">قيد المعالجة</option>
-          <option value="FULFILLED">تم التوريد من المستودع</option>
-          <option value="REDIRECTED">تم التحويل من فرع آخر</option>
-          <option value="ESCALATED">تم رفع طلب شراء</option>
-        </select>
+          كل الطلبات
+        </button>
+        <button 
+          onClick={() => setStatusFilter('PENDING')} 
+          className={`px-4 py-2 rounded-lg font-medium whitespace-nowrap transition-colors ${statusFilter === 'PENDING' ? 'bg-amber-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
+        >
+          قيد المعالجة (الجديدة)
+        </button>
+        <button 
+          onClick={() => setStatusFilter('FULFILLED')} 
+          className={`px-4 py-2 rounded-lg font-medium whitespace-nowrap transition-colors ${statusFilter === 'FULFILLED' ? 'bg-amber-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
+        >
+          تم التوريد
+        </button>
+        <button 
+          onClick={() => setStatusFilter('PENDING_PURCHASE')} 
+          className={`px-4 py-2 rounded-lg font-medium whitespace-nowrap transition-colors ${statusFilter === 'PENDING_PURCHASE' ? 'bg-amber-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
+        >
+          مطلوب من المشتريات
+        </button>
       </div>
 
       {/* Table */}
@@ -125,7 +140,7 @@ export default function StockRequestsPage() {
             <AlertCircle className="w-10 h-10 mb-3" />
             <p className="text-lg font-medium">حدث خطأ</p>
             <p className="text-sm mt-1">{error}</p>
-            <button onClick={fetchRequests} className="mt-4 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700">
+            <button onClick={fetchRequests} className="mt-4 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors">
               إعادة المحاولة
             </button>
           </div>
@@ -136,39 +151,81 @@ export default function StockRequestsPage() {
             <p className="text-sm mt-1">{statusFilter ? 'لا توجد طلبات بهذه الحالة' : 'لم يتم رفع أي طلبات بعد'}</p>
           </div>
         ) : (
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
-              <tr>
-                <th className="text-right px-6 py-3 text-xs font-medium text-gray-500">رقم الطلب</th>
-                <th className="text-right px-6 py-3 text-xs font-medium text-gray-500">الفرع</th>
-                <th className="text-right px-6 py-3 text-xs font-medium text-gray-500">المنتج</th>
-                <th className="text-right px-6 py-3 text-xs font-medium text-gray-500">الكمية</th>
-                <th className="text-right px-6 py-3 text-xs font-medium text-gray-500">الحالة</th>
-                <th className="text-right px-6 py-3 text-xs font-medium text-gray-500">المصدر</th>
-                <th className="text-right px-6 py-3 text-xs font-medium text-gray-500">التاريخ</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200">
-              {filtered.map((req) => {
-                const cfg = STATUS_CONFIG[req.status] || { label: req.status, style: 'bg-gray-100 text-gray-600' };
-                return (
-                  <tr key={req.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">SR-{req.id}</td>
-                    <td className="px-6 py-4 text-sm text-gray-600">{req.nodeName}</td>
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">{req.productName}</td>
-                    <td className="px-6 py-4 text-sm font-semibold text-gray-900">{req.requestedQuantity}</td>
-                    <td className="px-6 py-4">
-                      <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${cfg.style}`}>
-                        {cfg.label}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-sm text-gray-500 max-w-[200px] truncate">{req.sourceDescription || '—'}</td>
-                    <td className="px-6 py-4 text-sm text-gray-500">{formatDate(req.createdAt)}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <div className="overflow-x-auto">
+            <table className="w-full text-right">
+              <thead className="bg-gray-50 border-b border-gray-200">
+                <tr>
+                  <th className="px-6 py-4 text-sm font-semibold text-gray-600">رقم الطلب</th>
+                  <th className="px-6 py-4 text-sm font-semibold text-gray-600">الفرع الطالب</th>
+                  <th className="px-6 py-4 text-sm font-semibold text-gray-600">المنتج</th>
+                  <th className="px-6 py-4 text-sm font-semibold text-gray-600">الكمية المطلوبة</th>
+                  <th className="px-6 py-4 text-sm font-semibold text-gray-600">المخزون الحالي</th>
+                  <th className="px-6 py-4 text-sm font-semibold text-gray-600">الحالة</th>
+                  <th className="px-6 py-4 text-sm font-semibold text-gray-600 text-center">الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {filtered.map((req) => {
+                  const cfg = STATUS_CONFIG[req.status] || { label: req.status, style: 'bg-gray-100 text-gray-600' };
+                  const stock = req.currentWarehouseStock || 0;
+                  const isInsufficient = stock < req.requestedQty;
+                  const isLoading = actionLoading[req.id];
+                  
+                  return (
+                    <tr key={req.id} className={`hover:bg-gray-50 transition-colors ${isInsufficient && req.status === 'PENDING' ? 'bg-red-50/20' : ''}`}>
+                      <td className="px-6 py-4 text-sm font-medium text-gray-900">SR-{req.id}</td>
+                      <td className="px-6 py-4 text-sm text-gray-700">{req.nodeName || '—'}</td>
+                      <td className="px-6 py-4 text-sm font-bold text-gray-900">{req.productName}</td>
+                      <td className="px-6 py-4 text-sm font-bold text-gray-900">{req.requestedQty}</td>
+                      <td className="px-6 py-4">
+                        <span className={`text-sm font-bold px-2.5 py-1 rounded-md ${isInsufficient ? 'bg-red-100 text-red-700 border border-red-200' : 'bg-green-100 text-green-700 border border-green-200'}`}>
+                          {stock}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${cfg.style}`}>
+                          {cfg.label}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        {req.status === 'PENDING' ? (
+                          <div className="flex items-center justify-center gap-2">
+                            <button
+                              onClick={() => handleFulfill(req.id)}
+                              disabled={isInsufficient || isLoading}
+                              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                                isInsufficient || isLoading
+                                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                                  : 'bg-green-600 hover:bg-green-700 text-white shadow-sm'
+                              }`}
+                            >
+                              {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
+                              توريد من المخزون
+                            </button>
+
+                            <button
+                              onClick={() => handleRequestPurchase(req)}
+                              disabled={!isInsufficient || isLoading}
+                              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                                !isInsufficient || isLoading
+                                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                                  : 'bg-orange-600 hover:bg-orange-700 text-white shadow-sm'
+                              }`}
+                            >
+                              {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShoppingCart className="w-4 h-4" />}
+                              طلب شراء
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-sm text-gray-400">لا يوجد إجراء</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>

@@ -22,6 +22,8 @@ import ReorderPage from './modules/warehouse/pages/ReorderPage';
 import NodesPage from './modules/warehouse/pages/NodesPage';
 import NodeStockPage from './modules/warehouse/pages/NodeStockPage';
 import StockRequestsPage from './modules/warehouse/pages/StockRequestsPage';
+import { InventoryReceivingPage } from './modules/inventory/InventoryReceivingPage';
+import { WarehouseDispatchesPage } from './modules/warehouse/pages/WarehouseDispatchesPage';
 
 import { queryClient } from './lib/query/config';
 
@@ -74,6 +76,7 @@ function App() {
                 <Route index element={<WarehouseDashboard />} />
                 <Route path="receipts" element={<ReceiptsPage />} />
                 <Route path="transfers" element={<TransfersPage />} />
+                <Route path="dispatches" element={<WarehouseDispatchesPage />} />
                 <Route path="reorder" element={<ReorderPage />} />
                 <Route path="nodes" element={<NodesPage />} />
                 <Route path="nodes/:nodeId/stock" element={<NodeStockPage />} />

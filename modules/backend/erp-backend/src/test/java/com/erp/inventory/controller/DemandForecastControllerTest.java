@@ -72,7 +72,7 @@ class DemandForecastControllerTest {
                 15.0,
                 4.0,
                 5.0,
-                14.0,
+                14,
                 20,
                 8.5
         );

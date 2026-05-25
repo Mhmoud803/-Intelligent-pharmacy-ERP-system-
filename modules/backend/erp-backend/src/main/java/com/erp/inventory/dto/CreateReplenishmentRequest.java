@@ -16,8 +16,6 @@ public record CreateReplenishmentRequest(
 
     Integer locationId,
     
-    Integer supplierId,
-
     String notes
 ) {}
 

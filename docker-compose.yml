@@ -36,7 +36,7 @@ services:
       - LOG_LEVEL=${AI_LOG_LEVEL:-INFO}
       - PREPROCESS_CACHE_TTL_SECONDS=${PREPROCESS_CACHE_TTL_SECONDS:-900}
       - ANALYTICS_CACHE_TTL=${ANALYTICS_CACHE_TTL:-300}
-      - CHRONOS_MODEL_REVISION=${CHRONOS_MODEL_REVISION:-6f7f9a7f40f36cc7b0ddfce0a6f5166d536c4ed7}
+      # Removed CHRONOS_MODEL_REVISION to avoid 'Not a Chronos config file' 500 error
     depends_on:
       db:
         condition: service_healthy
