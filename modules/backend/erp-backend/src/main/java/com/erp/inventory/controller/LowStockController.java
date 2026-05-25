@@ -113,6 +113,12 @@ public class LowStockController {
         inventoryAlertService.refreshAlerts(nearExpiryDays);
     }
 
+    @PostMapping("/alerts/pos-demand")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void createPosDemandAlert(@Valid @RequestBody com.erp.inventory.dto.PosDemandAlertRequest request) {
+        inventoryAlertService.createUrgentPosAlert(request.productId(), request.missingQty());
+    }
+
     @PatchMapping("/alerts/{id}/read-status")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void markAlertAsRead(@PathVariable Long id) {

@@ -21,13 +21,16 @@ public class InventoryAlertServiceImpl implements InventoryAlertService {
     private final InventoryAlertRepository alertRepository;
     private final LowStockService lowStockService;
     private final BatchRepository batchRepository;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
 
     public InventoryAlertServiceImpl(InventoryAlertRepository alertRepository,
                                      LowStockService lowStockService,
-                                     BatchRepository batchRepository) {
+                                     BatchRepository batchRepository,
+                                     org.springframework.jdbc.core.JdbcTemplate jdbcTemplate) {
         this.alertRepository = alertRepository;
         this.lowStockService = lowStockService;
         this.batchRepository = batchRepository;
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     @Override
@@ -76,6 +79,26 @@ public class InventoryAlertServiceImpl implements InventoryAlertService {
             a.setReadFlag(true);
             alertRepository.save(a);
         });
+    }
+
+    @Override
+    @Transactional
+    public void createUrgentPosAlert(Integer productId, Integer missingQty) {
+        String productName = "Unknown Product";
+        try {
+            productName = jdbcTemplate.queryForObject(
+                "SELECT name FROM products WHERE product_id = ?",
+                String.class,
+                productId
+            );
+        } catch (Exception ignored) {}
+
+        InventoryAlert a = new InventoryAlert();
+        a.setAlertType("URGENT_POS_DEMAND");
+        a.setProductId(productId);
+        a.setMessage("POS Demand Alert: Insufficient stock for " + productName + ". POS attempted to checkout but was short by " + missingQty + " units.");
+        a.setReadFlag(false);
+        alertRepository.save(a);
     }
 
     private InventoryAlertDto toDto(InventoryAlert a) {

@@ -22,6 +22,8 @@ import { DemandForecast } from './components/DemandForecast';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { InventoryReceivingPage } from './InventoryReceivingPage';
 
+import MissingItemsPage from './pages/MissingItemsPage';
+
 type Page = 
   | 'products'
   | 'product-detail'
@@ -31,7 +33,8 @@ type Page =
   | 'batch-detail'
   | 'low-stock-alerts'
   | 'receiving'
-  | 'demand-forecast';
+  | 'demand-forecast'
+  | 'missing-items';
 
 export default function InventoryDashboard() {
   const [currentPage, setCurrentPage] = useState<Page>('products');
@@ -50,6 +53,7 @@ export default function InventoryDashboard() {
     { id: 'receiving', label: 'استلام البضاعة', icon: PackageOpen },
     { id: 'low-stock-alerts', label: 'تنبيهات نقص المخزون', icon: AlertTriangle },
     { id: 'demand-forecast', label: 'التنبؤ الذكي بالطلب', icon: Sparkles },
+    { id: 'missing-items', label: 'كراسة النواقص', icon: AlertTriangle },
   ];
 
   const navigate = useNavigate();
@@ -125,6 +129,14 @@ export default function InventoryDashboard() {
         return (
           <ErrorBoundary fallbackMessage="خطأ في تحميل صفحة التنبؤ بالطلب">
             <DemandForecast />
+          </ErrorBoundary>
+        );
+      case 'missing-items':
+        return (
+          <ErrorBoundary fallbackMessage="خطأ في تحميل كراسة النواقص">
+            <div className="p-6">
+              <MissingItemsPage />
+            </div>
           </ErrorBoundary>
         );
       default:

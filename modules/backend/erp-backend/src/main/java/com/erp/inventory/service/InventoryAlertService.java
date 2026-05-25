@@ -11,4 +11,6 @@ public interface InventoryAlertService {
     void refreshAlerts(int nearExpiryDays);
 
     void markAsRead(Long alertId);
+
+    void createUrgentPosAlert(Integer productId, Integer missingQty);
 }

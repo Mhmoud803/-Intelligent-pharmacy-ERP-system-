@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import apiClient from '../inventory/lib/api/client';
 import { toast } from 'sonner';
+import { logMissingItem, createPosDemandAlert } from '../inventory/lib/api/missing-items';
 
 type Product = {
   productId: number;
@@ -74,6 +75,12 @@ export default function PosScreen() {
   const [quickProducts, setQuickProducts] = useState<Product[]>([]);
   const [isCheckoutLoading, setIsCheckoutLoading] = useState(false);
 
+  // Missing Item Modal State
+  const [isMissingModalOpen, setIsMissingModalOpen] = useState(false);
+  const [missingName, setMissingName] = useState('');
+  const [missingQty, setMissingQty] = useState(1);
+  const [isSubmittingMissing, setIsSubmittingMissing] = useState(false);
+
   // Invoice History States
   const [activeTab, setActiveTab] = useState<'sales' | 'invoices'>('sales');
   const [invoices, setInvoices] = useState<PosInvoice[]>([]);
@@ -95,10 +102,10 @@ export default function PosScreen() {
 
   // Keep focus on the search bar for hardware scanners
   useEffect(() => {
-    if (activeTab === 'sales') {
+    if (activeTab === 'sales' && !isMissingModalOpen) {
       searchInputRef.current?.focus();
     }
-  }, [activeTab]);
+  }, [activeTab, isMissingModalOpen]);
 
   const fetchProducts = useCallback(async (query: string = '') => {
     try {
@@ -169,9 +176,29 @@ export default function PosScreen() {
         setSearchQuery(''); // Instantly clear for next scan
         setIsSearchFocused(false);
       } else {
-        toast.error('المنتج غير موجود أو نافذ من المخزون!');
+        toast.error('المنتج غير موجود! سيتم فتح نافذة لتسجيله كنواقص.', { duration: 4000 });
+        setMissingName(query);
+        setMissingQty(1);
+        setIsMissingModalOpen(true);
         setSearchQuery('');
+        setIsSearchFocused(false);
       }
+    }
+  };
+
+  const submitMissingItem = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!missingName.trim()) return;
+    
+    setIsSubmittingMissing(true);
+    try {
+      await logMissingItem(missingName, missingQty);
+      toast.success('تم تسجيل الصنف غير المسجل بنجاح وإرساله للمخزن');
+      setIsMissingModalOpen(false);
+    } catch (error) {
+      toast.error('حدث خطأ أثناء تسجيل النواقص');
+    } finally {
+      setIsSubmittingMissing(false);
     }
   };
 
@@ -188,6 +215,8 @@ export default function PosScreen() {
       if (existing) {
         if (existing.quantity >= product.availableStock) {
           toast.warning(`الكمية المطلوبة تتجاوز المخزون المتوفر (${product.availableStock})`);
+          // Trigger POS Urgent Alert
+          createPosDemandAlert(product.productId, existing.quantity + 1 - product.availableStock).catch(console.error);
           return prev;
         }
         return prev.map((item) =>
@@ -197,6 +226,8 @@ export default function PosScreen() {
       
       if (product.availableStock <= 0) {
         toast.warning('هذا المنتج غير متوفر حالياً');
+        // Trigger POS Urgent Alert
+        createPosDemandAlert(product.productId, 1).catch(console.error);
         return prev;
       }
       return [...prev, { ...product, quantity: 1 }];
@@ -211,6 +242,8 @@ export default function PosScreen() {
             const newQty = item.quantity + delta;
             if (newQty > item.availableStock) {
               toast.warning(`الكمية المطلوبة تتجاوز المخزون المتوفر (${item.availableStock})`);
+              // Trigger POS Urgent Alert
+              createPosDemandAlert(item.productId, newQty - item.availableStock).catch(console.error);
               return item;
             }
             return { ...item, quantity: newQty };
@@ -371,8 +404,21 @@ export default function PosScreen() {
               )}
               
               {isSearchFocused && searchQuery.trim() !== '' && dropdownItems.length === 0 && (
-                <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-lg border border-gray-100 z-50 p-6 text-center text-gray-500">
-                  لا توجد نتائج مطابقة لـ "{searchQuery}"
+                <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-lg border border-gray-100 z-50 p-6 text-center">
+                  <div className="text-gray-500 mb-3">لا توجد نتائج مطابقة لـ "{searchQuery}"</div>
+                  <button
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      setMissingName(searchQuery);
+                      setMissingQty(1);
+                      setIsMissingModalOpen(true);
+                      setSearchQuery('');
+                      setIsSearchFocused(false);
+                    }}
+                    className="px-4 py-2 bg-teal-50 text-teal-700 hover:bg-teal-100 rounded-lg font-bold text-sm transition-colors border border-teal-200"
+                  >
+                    تسجيل كنواقص غير مسجلة
+                  </button>
                 </div>
               )}
             </div>
@@ -690,6 +736,69 @@ export default function PosScreen() {
             )}
           </div>
 
+        </div>
+      )}
+
+      {/* Missing Item Modal */}
+      {isMissingModalOpen && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl flex flex-col">
+            <div className="px-6 py-4 bg-teal-600 text-white flex justify-between items-center">
+              <h2 className="text-xl font-bold">تسجيل صنف غير موجود (نواقص)</h2>
+              <button 
+                onClick={() => setIsMissingModalOpen(false)}
+                className="p-1 hover:bg-teal-700 rounded-lg transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            
+            <div className="p-6">
+              <form id="missingItemForm" onSubmit={submitMissingItem} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-1">اسم الصنف المطلوب</label>
+                  <input
+                    required
+                    type="text"
+                    value={missingName}
+                    onChange={e => setMissingName(e.target.value)}
+                    className="w-full border-gray-300 rounded-lg shadow-sm focus:border-teal-500 focus:ring-teal-500"
+                    placeholder="اكتب اسم الصنف بدقة..."
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-1">الكمية المطلوبة (التي طلبها العميل)</label>
+                  <input
+                    required
+                    type="number"
+                    min="1"
+                    value={missingQty}
+                    onChange={e => setMissingQty(parseInt(e.target.value) || 1)}
+                    className="w-full border-gray-300 rounded-lg shadow-sm focus:border-teal-500 focus:ring-teal-500"
+                  />
+                </div>
+              </form>
+            </div>
+            
+            <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setIsMissingModalOpen(false)}
+                className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100 font-semibold transition-colors"
+                disabled={isSubmittingMissing}
+              >
+                إلغاء
+              </button>
+              <button
+                type="submit"
+                form="missingItemForm"
+                disabled={isSubmittingMissing}
+                className="px-6 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 font-bold shadow-sm transition-colors"
+              >
+                {isSubmittingMissing ? 'جاري التسجيل...' : 'تسجيل وإرسال للمخزن'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
