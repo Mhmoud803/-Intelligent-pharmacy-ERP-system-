@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ArrowDownLeft, ArrowUpRight, Building2, ChevronDown, ChevronUp, Landmark, Loader2, Package, Receipt, RefreshCw, ShoppingCart, TrendingUp, Wallet } from 'lucide-react';
+import { AlertCircle, ArrowDownLeft, ArrowUpRight, Building2, ChevronDown, ChevronUp, Landmark, Loader2, Package, Receipt, RefreshCw, ShoppingCart, TrendingUp, Wallet, Menu, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { financialApi, type BankAccount, type FinanceInvoice, type FinancialWorkspace, type JournalEntry, type Period, type PeriodKpi } from './financialApi';
 
@@ -387,6 +387,7 @@ export default function FinancialDashboard() {
   const [period, setPeriod] = useState<Period>('month');
   const [periodKpi, setPeriodKpi] = useState<PeriodKpi | null>(null);
   const [periodLoading, setPeriodLoading] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [bankForm, setBankForm] = useState({
     bankName: '',
     accountName: '',
@@ -516,201 +517,295 @@ export default function FinancialDashboard() {
   }
 
   return (
-    <div dir={lang === 'ar' ? 'rtl' : 'ltr'} className="min-h-screen bg-[radial-gradient(circle_at_top,_#fef3c7,_transparent_28%),linear-gradient(180deg,_#f8fafc_0%,_#eef2ff_100%)] px-4 py-6 text-slate-900 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl space-y-6">
-        <header className="rounded-[2rem] border border-slate-200 bg-white/90 p-8 shadow-sm backdrop-blur">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <div className={`mb-4 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold uppercase ${lang === 'ar' ? '' : 'tracking-[0.22em]'} text-amber-700`}>
-                {t.commandCenter}
-              </div>
-              <h1 className="text-4xl font-black tracking-tight text-slate-950">{t.title}</h1>
-              <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">
-                {t.subtitle}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3 self-start">
+    <div className="flex h-screen bg-slate-50" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+      {/* Sidebar */}
+      <aside
+        className={`bg-[#1e3a5f] text-white transition-all duration-300 ${
+          sidebarOpen ? 'w-64' : 'w-0'
+        } overflow-hidden flex-shrink-0`}
+      >
+        <div className="p-6">
+          <h1 className="text-xl mb-8">{lang === 'ar' ? 'المالية' : 'Finance'}</h1>
+          
+          {/* Dashboard Overview */}
+          <div className="mb-6">
+            <h3 className="text-xs uppercase tracking-wider text-blue-300 mb-3">
+              {lang === 'ar' ? 'نظرة عامة' : 'Overview'}
+            </h3>
+            <nav className="space-y-1">
               <button
-                type="button"
-                onClick={() => setLang((l) => (l === 'ar' ? 'en' : 'ar'))}
-                className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50"
-              >
-                🌐 {lang === 'ar' ? 'English' : 'العربية'}
-              </button>
-              <button type="button" onClick={() => loadWorkspace(true)} disabled={refreshing} className="inline-flex items-center gap-2 rounded-2xl bg-slate-950 px-5 py-3 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-60">
-                <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
-                {refreshing ? t.refreshing : t.refresh}
-              </button>
-            </div>
-          </div>
-          {/* Period switcher */}
-          <div className="mt-5 flex gap-2">
-            {(['day', 'week', 'month'] as Period[]).map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => setPeriod(p)}
-                className={`rounded-full px-5 py-2 text-sm font-semibold transition ${
-                  period === p
-                    ? 'bg-slate-950 text-white shadow'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                onClick={() => setActiveTab('overview')}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
+                  activeTab === 'overview'
+                    ? 'bg-blue-600 text-white'
+                    : 'text-blue-100 hover:bg-blue-900/50'
                 }`}
               >
-                {p === 'day' ? t.periodDay : p === 'week' ? t.periodWeek : t.periodMonth}
+                <TrendingUp className="w-5 h-5" />
+                <span className="text-sm">{lang === 'ar' ? 'ملخص الأداء' : 'Performance'}</span>
               </button>
-            ))}
+            </nav>
+          </div>
+
+          {/* Finance Management */}
+          <div>
+            <h3 className="text-xs uppercase tracking-wider text-blue-300 mb-3">
+              {lang === 'ar' ? 'إدارة المالية' : 'Finance Management'}
+            </h3>
+            <nav className="space-y-1">
+              <button
+                onClick={() => setActiveTab('banks')}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
+                  activeTab === 'banks'
+                    ? 'bg-blue-600 text-white'
+                    : 'text-blue-100 hover:bg-blue-900/50'
+                }`}
+              >
+                <Building2 className="w-5 h-5" />
+                <span className="text-sm">{lang === 'ar' ? 'البنوك' : 'Banks'}</span>
+              </button>
+              <button
+                onClick={() => setActiveTab('payables')}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
+                  activeTab === 'payables'
+                    ? 'bg-blue-600 text-white'
+                    : 'text-blue-100 hover:bg-blue-900/50'
+                }`}
+              >
+                <ArrowDownLeft className="w-5 h-5" />
+                <span className="text-sm">{lang === 'ar' ? 'الحسابات الدائنة' : 'Payables'}</span>
+              </button>
+              <button
+                onClick={() => setActiveTab('receivables')}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
+                  activeTab === 'receivables'
+                    ? 'bg-blue-600 text-white'
+                    : 'text-blue-100 hover:bg-blue-900/50'
+                }`}
+              >
+                <ArrowUpRight className="w-5 h-5" />
+                <span className="text-sm">{lang === 'ar' ? 'الحسابات المدينة' : 'Receivables'}</span>
+              </button>
+              <button
+                onClick={() => setActiveTab('pos_invoices')}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
+                  activeTab === 'pos_invoices'
+                    ? 'bg-blue-600 text-white'
+                    : 'text-blue-100 hover:bg-blue-900/50'
+                }`}
+              >
+                <Receipt className="w-5 h-5" />
+                <span className="text-sm">{lang === 'ar' ? 'فواتير المبيعات' : 'POS Invoices'}</span>
+              </button>
+              <button
+                onClick={() => setActiveTab('ledger')}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
+                  activeTab === 'ledger'
+                    ? 'bg-blue-600 text-white'
+                    : 'text-blue-100 hover:bg-blue-900/50'
+                }`}
+              >
+                <Landmark className="w-5 h-5" />
+                <span className="text-sm">{lang === 'ar' ? 'دفتر الأستاذ' : 'Ledger'}</span>
+              </button>
+            </nav>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Top Navigation */}
+        <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
+            >
+              {sidebarOpen ? (
+                <X className="w-5 h-5 text-slate-600" />
+              ) : (
+                <Menu className="w-5 h-5 text-slate-600" />
+              )}
+            </button>
+            <h1 className="text-2xl font-bold text-slate-950">{t.commandCenter}</h1>
+          </div>
+          
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setLang((l) => (l === 'ar' ? 'en' : 'ar'))}
+              className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50"
+            >
+              🌐 {lang === 'ar' ? 'English' : 'العربية'}
+            </button>
+            <button type="button" onClick={() => loadWorkspace(true)} disabled={refreshing} className="inline-flex items-center gap-2 rounded-2xl bg-slate-950 px-5 py-3 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-60">
+              <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
+              {refreshing ? t.refreshing : t.refresh}
+            </button>
           </div>
         </header>
 
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <KpiCard title={t.bankLiquidity} value={formatCurrency(workspace.dashboard.totalBankBalance, lang)} subtitle={t.accountsTracked.replace('{count}', String(workspace.dashboard.bankAccountsCount))} icon={<Building2 className="h-5 w-5" />} accent="bg-gradient-to-br from-cyan-500 to-blue-600" lang={lang} />
-          <KpiCard title={t.accountsPayable} value={formatCurrency(workspace.dashboard.openPayables, lang)} subtitle={t.supplierInvoices.replace('{count}', String(workspace.payables.length))} icon={<ArrowDownLeft className="h-5 w-5" />} accent="bg-gradient-to-br from-rose-500 to-orange-500" lang={lang} />
-          <KpiCard title={t.accountsReceivable} value={formatCurrency(workspace.dashboard.openReceivables, lang)} subtitle={t.receivableInvoices.replace('{count}', String(filterReceivables.length))} icon={<ArrowUpRight className="h-5 w-5" />} accent="bg-gradient-to-br from-emerald-500 to-teal-600" lang={lang} />
-          <KpiCard title={t.generalLedger} value={String(workspace.dashboard.journalEntriesCount)} subtitle={overdueSummary} icon={<Landmark className="h-5 w-5" />} accent="bg-gradient-to-br from-amber-500 to-yellow-600" lang={lang} />
-        </div>
+        {/* Page Content */}
+        <main className="flex-1 overflow-auto bg-[radial-gradient(circle_at_top,_#fef3c7,_transparent_28%),linear-gradient(180deg,_#f8fafc_0%,_#eef2ff_100%)]">
+          <div className="p-6">
+            {activeTab === 'overview' && (
+              <div className="space-y-6">
+                <div className="rounded-3xl border border-slate-200 bg-white/90 p-8 shadow-sm backdrop-blur">
+                  <h2 className="text-3xl font-black text-slate-950 mb-2">{t.title}</h2>
+                  <p className="text-base leading-7 text-slate-600 mb-6">{t.subtitle}</p>
+                  
+                  {/* Period switcher */}
+                  <div className="flex gap-2">
+                    {(['day', 'week', 'month'] as Period[]).map((p) => (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => setPeriod(p)}
+                        className={`rounded-full px-5 py-2 text-sm font-semibold transition ${
+                          period === p
+                            ? 'bg-slate-950 text-white shadow'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }`}
+                      >
+                        {p === 'day' ? t.periodDay : p === 'week' ? t.periodWeek : t.periodMonth}
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
-        <div className="flex flex-wrap gap-3">
-          {([
-            ['overview', t.overview],
-            ['banks', t.banks],
-            ['payables', t.payables],
-            ['receivables', t.receivables],
-            ['pos_invoices', t.posInvoices],
-            ['ledger', t.ledgerTab],
-          ] as [TabKey, string][]).map(([key, label]) => (
-            <button key={key} type="button" onClick={() => setActiveTab(key)} className={`rounded-full px-5 py-2.5 text-sm font-medium transition ${activeTab === key ? 'bg-slate-950 text-white shadow-sm' : 'bg-white text-slate-600 shadow-sm hover:text-slate-950'}`}>
-              {label}
-            </button>
-          ))}
-        </div>
+                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                  <KpiCard title={t.bankLiquidity} value={formatCurrency(workspace.dashboard.totalBankBalance, lang)} subtitle={t.accountsTracked.replace('{count}', String(workspace.dashboard.bankAccountsCount))} icon={<Building2 className="h-5 w-5" />} accent="bg-gradient-to-br from-cyan-500 to-blue-600" lang={lang} />
+                  <KpiCard title={t.accountsPayable} value={formatCurrency(workspace.dashboard.openPayables, lang)} subtitle={t.supplierInvoices.replace('{count}', String(workspace.payables.length))} icon={<ArrowDownLeft className="h-5 w-5" />} accent="bg-gradient-to-br from-rose-500 to-orange-500" lang={lang} />
+                  <KpiCard title={t.accountsReceivable} value={formatCurrency(workspace.dashboard.openReceivables, lang)} subtitle={t.receivableInvoices.replace('{count}', String(filterReceivables.length))} icon={<ArrowUpRight className="h-5 w-5" />} accent="bg-gradient-to-br from-emerald-500 to-teal-600" lang={lang} />
+                  <KpiCard title={t.generalLedger} value={String(workspace.dashboard.journalEntriesCount)} subtitle={overdueSummary} icon={<Landmark className="h-5 w-5" />} accent="bg-gradient-to-br from-amber-500 to-yellow-600" lang={lang} />
+                </div>
 
-        {activeTab === 'overview' && (
-          <div className="space-y-6">
-            {/* Period KPI Cards */}
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-              {/* Total Sales */}
-              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 p-6 text-white shadow-lg">
-                <div className="absolute -end-4 -top-4 h-24 w-24 rounded-full bg-white/10" />
-                <div className="mb-3 flex items-center justify-between">
-                  <TrendingUp className="h-6 w-6" />
-                  {periodLoading && <Loader2 className="h-4 w-4 animate-spin opacity-70" />}
+                {/* Period KPI Cards */}
+                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                  {/* Total Sales */}
+                  <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 p-6 text-white shadow-lg">
+                    <div className="absolute -end-4 -top-4 h-24 w-24 rounded-full bg-white/10" />
+                    <div className="mb-3 flex items-center justify-between">
+                      <TrendingUp className="h-6 w-6" />
+                      {periodLoading && <Loader2 className="h-4 w-4 animate-spin opacity-70" />}
+                    </div>
+                    <p className="text-sm font-medium text-emerald-100">{t.totalSales}</p>
+                    <p className="mt-1 text-3xl font-black">{periodKpi ? formatCurrency(periodKpi.totalSales, lang) : '—'}</p>
+                    <p className="mt-2 text-xs text-emerald-200">{periodKpi ? `${periodKpi.invoices.length} ${lang === 'ar' ? 'فاتورة' : 'invoices'}` : ''}</p>
+                  </div>
+                  {/* COGS */}
+                  <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-orange-500 to-rose-600 p-6 text-white shadow-lg">
+                    <div className="absolute -end-4 -top-4 h-24 w-24 rounded-full bg-white/10" />
+                    <div className="mb-3 flex items-center justify-between">
+                      <Package className="h-6 w-6" />
+                      {periodLoading && <Loader2 className="h-4 w-4 animate-spin opacity-70" />}
+                    </div>
+                    <p className="text-sm font-medium text-orange-100">{t.totalCogs}</p>
+                    <p className="mt-1 text-3xl font-black">{periodKpi ? formatCurrency(periodKpi.totalCogs, lang) : '—'}</p>
+                    <p className="mt-2 text-xs text-orange-200">{lang === 'ar' ? 'مجموع تكلفة الوحدات المباعة' : 'Sum of unit costs sold'}</p>
+                  </div>
+                  {/* Procurements */}
+                  <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-500 to-indigo-600 p-6 text-white shadow-lg">
+                    <div className="absolute -end-4 -top-4 h-24 w-24 rounded-full bg-white/10" />
+                    <div className="mb-3 flex items-center justify-between">
+                      <ShoppingCart className="h-6 w-6" />
+                      {periodLoading && <Loader2 className="h-4 w-4 animate-spin opacity-70" />}
+                    </div>
+                    <p className="text-sm font-medium text-blue-100">{t.totalPurchases}</p>
+                    <p className="mt-1 text-3xl font-black">{periodKpi ? formatCurrency(periodKpi.totalPurchases, lang) : '—'}</p>
+                    <p className="mt-2 text-xs text-blue-200">{lang === 'ar' ? 'فواتير الموردين في الفترة' : 'Supplier invoices in period'}</p>
+                  </div>
+                  {/* Net Income */}
+                  <div className={`relative overflow-hidden rounded-3xl p-6 text-white shadow-lg ${
+                    periodKpi && periodKpi.netIncome >= 0
+                      ? 'bg-gradient-to-br from-violet-600 to-purple-700'
+                      : 'bg-gradient-to-br from-slate-600 to-slate-800'
+                  }`}>
+                    <div className="absolute -end-4 -top-4 h-24 w-24 rounded-full bg-white/10" />
+                    <div className="mb-3 flex items-center justify-between">
+                      <Wallet className="h-6 w-6" />
+                      {periodLoading && <Loader2 className="h-4 w-4 animate-spin opacity-70" />}
+                    </div>
+                    <p className="text-sm font-medium text-violet-200">{t.netIncome}</p>
+                    <p className="mt-1 text-3xl font-black">{periodKpi ? formatCurrency(periodKpi.netIncome, lang) : '—'}</p>
+                    <p className="mt-2 text-xs text-violet-300">{lang === 'ar' ? 'المبيعات − التكلفة − المشتريات' : 'Sales − COGS − Purchases'}</p>
+                  </div>
                 </div>
-                <p className="text-sm font-medium text-emerald-100">{t.totalSales}</p>
-                <p className="mt-1 text-3xl font-black">{periodKpi ? formatCurrency(periodKpi.totalSales, lang) : '—'}</p>
-                <p className="mt-2 text-xs text-emerald-200">{periodKpi ? `${periodKpi.invoices.length} ${lang === 'ar' ? 'فاتورة' : 'invoices'}` : ''}</p>
-              </div>
-              {/* COGS */}
-              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-orange-500 to-rose-600 p-6 text-white shadow-lg">
-                <div className="absolute -end-4 -top-4 h-24 w-24 rounded-full bg-white/10" />
-                <div className="mb-3 flex items-center justify-between">
-                  <Package className="h-6 w-6" />
-                  {periodLoading && <Loader2 className="h-4 w-4 animate-spin opacity-70" />}
-                </div>
-                <p className="text-sm font-medium text-orange-100">{t.totalCogs}</p>
-                <p className="mt-1 text-3xl font-black">{periodKpi ? formatCurrency(periodKpi.totalCogs, lang) : '—'}</p>
-                <p className="mt-2 text-xs text-orange-200">{lang === 'ar' ? 'مجموع تكلفة الوحدات المباعة' : 'Sum of unit costs sold'}</p>
-              </div>
-              {/* Procurements */}
-              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-500 to-indigo-600 p-6 text-white shadow-lg">
-                <div className="absolute -end-4 -top-4 h-24 w-24 rounded-full bg-white/10" />
-                <div className="mb-3 flex items-center justify-between">
-                  <ShoppingCart className="h-6 w-6" />
-                  {periodLoading && <Loader2 className="h-4 w-4 animate-spin opacity-70" />}
-                </div>
-                <p className="text-sm font-medium text-blue-100">{t.totalPurchases}</p>
-                <p className="mt-1 text-3xl font-black">{periodKpi ? formatCurrency(periodKpi.totalPurchases, lang) : '—'}</p>
-                <p className="mt-2 text-xs text-blue-200">{lang === 'ar' ? 'فواتير الموردين في الفترة' : 'Supplier invoices in period'}</p>
-              </div>
-              {/* Net Income */}
-              <div className={`relative overflow-hidden rounded-3xl p-6 text-white shadow-lg ${
-                periodKpi && periodKpi.netIncome >= 0
-                  ? 'bg-gradient-to-br from-violet-600 to-purple-700'
-                  : 'bg-gradient-to-br from-slate-600 to-slate-800'
-              }`}>
-                <div className="absolute -end-4 -top-4 h-24 w-24 rounded-full bg-white/10" />
-                <div className="mb-3 flex items-center justify-between">
-                  <Wallet className="h-6 w-6" />
-                  {periodLoading && <Loader2 className="h-4 w-4 animate-spin opacity-70" />}
-                </div>
-                <p className="text-sm font-medium text-violet-200">{t.netIncome}</p>
-                <p className="mt-1 text-3xl font-black">{periodKpi ? formatCurrency(periodKpi.netIncome, lang) : '—'}</p>
-                <p className="mt-2 text-xs text-violet-300">{lang === 'ar' ? 'المبيعات − التكلفة − المشتريات' : 'Sales − COGS − Purchases'}</p>
-              </div>
-            </div>
 
-            {/* Invoice breakdown table */}
-            <SectionCard title={t.invoiceTable} description={t.invoiceTableDesc}>
-              {periodLoading && !periodKpi && (
-                <div className="flex items-center gap-3 py-6 text-sm text-slate-500">
-                  <Loader2 className="h-4 w-4 animate-spin" /> {lang === 'ar' ? 'جاري تحميل الفواتير...' : 'Loading invoices...'}
-                </div>
-              )}
-              {periodKpi && periodKpi.invoices.length === 0 && (
-                <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-500">
-                  {t.noInvoices}
-                </div>
-              )}
-              {periodKpi && periodKpi.invoices.length > 0 && (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="border-b border-slate-100">
-                        <th className="pb-3 text-start font-semibold text-slate-600">{t.invoiceNum}</th>
-                        <th className="pb-3 text-start font-semibold text-slate-600">{t.invoiceDate}</th>
-                        <th className="pb-3 text-start font-semibold text-slate-600">{t.invoiceMethod}</th>
-                        <th className="pb-3 text-start font-semibold text-slate-600">{t.invoiceItems}</th>
-                        <th className="pb-3 text-end font-semibold text-slate-600">{t.invoiceNet}</th>
-                        <th className="pb-3 text-end font-semibold text-slate-600"></th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {periodKpi.invoices.map((inv) => (
-                        <React.Fragment key={inv.id}>
-                          <tr className="hover:bg-slate-50/60 transition">
-                            <td className="py-3 font-mono text-xs text-slate-700">{inv.documentNumber}</td>
-                            <td className="py-3 text-slate-600">{inv.date}</td>
-                            <td className="py-3">
-                              <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-xs font-semibold text-emerald-700">
-                                {inv.paymentMethod === 'CASH' ? (lang === 'ar' ? 'نقدي' : 'Cash') : inv.paymentMethod}
-                              </span>
-                            </td>
-                            <td className="py-3 text-slate-600">{inv.itemCount} {lang === 'ar' ? 'صنف' : 'items'}</td>
-                            <td className="py-3 text-end font-bold text-slate-950">{formatCurrency(inv.netAmount, lang)}</td>
-                            <td className="py-3 text-end">
-                              {inv.lines.length > 0 && (
-                                <button
-                                  type="button"
-                                  onClick={() => setExpandedInvoiceId((cur) => cur === inv.id ? null : inv.id)}
-                                  className="flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-100 ms-auto"
-                                >
-                                  {expandedInvoiceId === inv.id
-                                    ? <><ChevronUp className="h-3 w-3" />{t.collapseRows}</>
-                                    : <><ChevronDown className="h-3 w-3" />{t.expandRows}</>}
-                                </button>
-                              )}
-                            </td>
+                {/* Invoice breakdown table */}
+                <SectionCard title={t.invoiceTable} description={t.invoiceTableDesc}>
+                  {periodLoading && !periodKpi && (
+                    <div className="flex items-center gap-3 py-6 text-sm text-slate-500">
+                      <Loader2 className="h-4 w-4 animate-spin" /> {lang === 'ar' ? 'جاري تحميل الفواتير...' : 'Loading invoices...'}
+                    </div>
+                  )}
+                  {periodKpi && periodKpi.invoices.length === 0 && (
+                    <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-500">
+                      {t.noInvoices}
+                    </div>
+                  )}
+                  {periodKpi && periodKpi.invoices.length > 0 && (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm">
+                        <thead>
+                          <tr className="border-b border-slate-100">
+                            <th className="pb-3 text-start font-semibold text-slate-600">{t.invoiceNum}</th>
+                            <th className="pb-3 text-start font-semibold text-slate-600">{t.invoiceDate}</th>
+                            <th className="pb-3 text-start font-semibold text-slate-600">{t.invoiceMethod}</th>
+                            <th className="pb-3 text-start font-semibold text-slate-600">{t.invoiceItems}</th>
+                            <th className="pb-3 text-end font-semibold text-slate-600">{t.invoiceNet}</th>
+                            <th className="pb-3 text-end font-semibold text-slate-600"></th>
                           </tr>
-                          {expandedInvoiceId === inv.id && inv.lines.map((line, idx) => (
-                            <tr key={idx} className="bg-slate-50/80">
-                              <td colSpan={2} className="py-2 ps-8 text-slate-500 italic">{line.productName}</td>
-                              <td className="py-2 text-slate-500">{t.lineQty}: {line.quantity}</td>
-                              <td className="py-2 text-slate-500">{t.linePrice}: {formatCurrency(line.unitPrice, lang)}</td>
-                              <td className="py-2 text-end font-semibold text-slate-700">{formatCurrency(line.lineTotal, lang)}</td>
-                              <td />
-                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {periodKpi.invoices.map((inv) => (
+                            <React.Fragment key={inv.id}>
+                              <tr className="hover:bg-slate-50/60 transition">
+                                <td className="py-3 font-mono text-xs text-slate-700">{inv.documentNumber}</td>
+                                <td className="py-3 text-slate-600">{inv.date}</td>
+                                <td className="py-3">
+                                  <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                                    {inv.paymentMethod === 'CASH' ? (lang === 'ar' ? 'نقدي' : 'Cash') : inv.paymentMethod}
+                                  </span>
+                                </td>
+                                <td className="py-3 text-slate-600">{inv.itemCount} {lang === 'ar' ? 'صنف' : 'items'}</td>
+                                <td className="py-3 text-end font-bold text-slate-950">{formatCurrency(inv.netAmount, lang)}</td>
+                                <td className="py-3 text-end">
+                                  {inv.lines.length > 0 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setExpandedInvoiceId((cur) => cur === inv.id ? null : inv.id)}
+                                      className="flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-100 ms-auto"
+                                    >
+                                      {expandedInvoiceId === inv.id
+                                        ? <><ChevronUp className="h-3 w-3" />{t.collapseRows}</>
+                                        : <><ChevronDown className="h-3 w-3" />{t.expandRows}</>}
+                                    </button>
+                                  )}
+                                </td>
+                              </tr>
+                              {expandedInvoiceId === inv.id && inv.lines.map((line, idx) => (
+                                <tr key={idx} className="bg-slate-50/80">
+                                  <td colSpan={2} className="py-2 ps-8 text-slate-500 italic">{line.productName}</td>
+                                  <td className="py-2 text-slate-500">{t.lineQty}: {line.quantity}</td>
+                                  <td className="py-2 text-slate-500">{t.linePrice}: {formatCurrency(line.unitPrice, lang)}</td>
+                                  <td className="py-2 text-end font-semibold text-slate-700">{formatCurrency(line.lineTotal, lang)}</td>
+                                  <td />
+                                </tr>
+                              ))}
+                            </React.Fragment>
                           ))}
-                        </React.Fragment>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </SectionCard>
-          </div>
-        )}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </SectionCard>
+              </div>
+            )}
 
-        {activeTab === 'banks' && (
-          <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
+            {activeTab === 'banks' && (
+              <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
             <SectionCard title={t.bankAccounts} description={t.bankDesc}>
               <div className="space-y-4">
                 {workspace.banks.map((bank) => (
@@ -921,31 +1016,34 @@ export default function FinancialDashboard() {
           </div>
         )}
 
-        <footer className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="grid gap-4 md:grid-cols-3">
-            <div className="rounded-2xl bg-slate-50 p-4">
-              <div className="mb-2 flex items-center gap-2 text-slate-900">
-                <Wallet className="h-4 w-4" />
-                {t.treasuryReady}
+            {/* Footer */}
+            <footer className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm mt-6">
+              <div className="grid gap-4 md:grid-cols-3">
+                <div className="rounded-2xl bg-slate-50 p-4">
+                  <div className="mb-2 flex items-center gap-2 text-slate-900">
+                    <Wallet className="h-4 w-4" />
+                    {t.treasuryReady}
+                  </div>
+                  <p className="text-sm text-slate-500">{t.treasuryReadyDesc}</p>
+                </div>
+                <div className="rounded-2xl bg-slate-50 p-4">
+                  <div className="mb-2 flex items-center gap-2 text-slate-900">
+                    <Receipt className="h-4 w-4" />
+                    {t.apArLinked}
+                  </div>
+                  <p className="text-sm text-slate-500">{t.apArLinkedDesc}</p>
+                </div>
+                <div className="rounded-2xl bg-slate-50 p-4">
+                  <div className="mb-2 flex items-center gap-2 text-slate-900">
+                    <Landmark className="h-4 w-4" />
+                    {t.ledgerTrail}
+                  </div>
+                  <p className="text-sm text-slate-500">{t.ledgerTrailDesc}</p>
+                </div>
               </div>
-              <p className="text-sm text-slate-500">{t.treasuryReadyDesc}</p>
-            </div>
-            <div className="rounded-2xl bg-slate-50 p-4">
-              <div className="mb-2 flex items-center gap-2 text-slate-900">
-                <Receipt className="h-4 w-4" />
-                {t.apArLinked}
-              </div>
-              <p className="text-sm text-slate-500">{t.apArLinkedDesc}</p>
-            </div>
-            <div className="rounded-2xl bg-slate-50 p-4">
-              <div className="mb-2 flex items-center gap-2 text-slate-900">
-                <Landmark className="h-4 w-4" />
-                {t.ledgerTrail}
-              </div>
-              <p className="text-sm text-slate-500">{t.ledgerTrailDesc}</p>
-            </div>
+            </footer>
           </div>
-        </footer>
+        </main>
       </div>
     </div>
   );
