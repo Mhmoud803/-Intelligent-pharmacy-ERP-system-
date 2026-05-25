@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
-import { parseJwt } from './authUtils';
+import { parseJwt, extractRolesFromToken } from './authUtils';
+import { queryClient } from '../../lib/query/config';
 
 interface AuthState {
   isAuthenticated: boolean;
@@ -36,8 +37,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (decoded && exp * 1000 > Date.now()) {
         isAuthenticated = true;
         username = typeof decoded.sub === 'string' ? decoded.sub : null;
-        if (!roles.length && Array.isArray(decoded.roles)) {
-          roles = decoded.roles.filter((r): r is string => typeof r === 'string');
+        if (!roles.length) {
+          roles = extractRolesFromToken(token);
         }
       } else {
         // Token is expired
@@ -62,6 +63,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = () => {
     localStorage.removeItem('jwt_token');
     localStorage.removeItem('jwt_roles');
+    localStorage.removeItem('user'); // Also clear any 'user' data as requested
+    
+    // Clear React Query cache to prevent data leaks between sessions
+    queryClient.clear();
+    
     setAuthState({ isAuthenticated: false, token: null, roles: [], username: null });
     window.location.href = '/login';
   };

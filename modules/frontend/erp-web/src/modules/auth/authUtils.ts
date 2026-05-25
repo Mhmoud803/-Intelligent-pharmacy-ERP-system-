@@ -20,9 +20,9 @@ export function normalizeRole(role: string): string {
 }
 
 export function getPostLoginPath(roles: string[]): string {
-  if (!roles.length) return '/hub';
+  if (!roles.length) return '/portal';
 
-  if (roles.length > 1) return '/hub';
+  if (roles.length > 1) return '/portal';
 
   return getPathForRole(roles[0]);
 }
@@ -37,18 +37,29 @@ export function getPathForRole(role: string): string {
       return '/purchases';
     case 'ROLE_PHARMACIST':
       return '/pos';
+    case 'ROLE_FINANCIAL_MANAGER':
+      return '/financial';
+    case 'ROLE_ADMIN':
     case 'ROLE_GENERAL_MANAGER':
-      return '/hub';
+      return '/portal';
     default:
-      return '/hub';
+      return '/portal';
   }
 }
 
 export function extractRolesFromToken(token: string): string[] {
   const decoded = parseJwt(token);
-  const roles = decoded?.roles;
-  if (Array.isArray(roles)) {
-    return roles.filter((r): r is string => typeof r === 'string');
+  if (!decoded) return [];
+
+  // Handle both 'roles' and 'role' claim keys
+  const rolesClaim = decoded.roles || decoded.role;
+  
+  if (Array.isArray(rolesClaim)) {
+    return rolesClaim.filter((r): r is string => typeof r === 'string');
+  } else if (typeof rolesClaim === 'string') {
+    // If it's a comma-separated string or a single string
+    return rolesClaim.split(',').map(r => r.trim()).filter(Boolean);
   }
+  
   return [];
 }

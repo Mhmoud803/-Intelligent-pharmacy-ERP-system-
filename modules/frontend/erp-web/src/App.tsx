@@ -7,7 +7,7 @@ import LoginPage from './modules/auth/pages/LoginPage';
 import UnauthorizedPage from './modules/auth/pages/UnauthorizedPage';
 import ProtectedRoute from './modules/auth/components/ProtectedRoute';
 import RootRedirect from './modules/auth/components/RootRedirect';
-import ModuleHub from './modules/auth/pages/ModuleHub';
+import PortalPage from './modules/auth/pages/PortalPage';
 
 import InventoryDashboard from './modules/inventory/InventoryDashboard';
 import PurchasesDashboard from './modules/purchases/PurchasesDashboard';
@@ -38,40 +38,29 @@ function App() {
 
             <Route path="/" element={<RootRedirect />} />
 
-            <Route
-              element={
-                <ProtectedRoute
-                  allowedRoles={[
-                    'GENERAL_MANAGER',
-                    'WAREHOUSE_CLERK',
-                    'INVENTORY_MANAGER',
-                    'PURCHASES_OFFICER',
-                  ]}
-                />
-              }
-            >
-              <Route path="/hub" element={<ModuleHub />} />
+            <Route element={<ProtectedRoute allowedRoles={[]} />}>
+              <Route path="/portal" element={<PortalPage />} />
             </Route>
 
-            <Route element={<ProtectedRoute allowedRoles={['PHARMACIST', 'GENERAL_MANAGER']} />}>
+            <Route element={<ProtectedRoute allowedRoles={['PHARMACIST', 'GENERAL_MANAGER', 'ADMIN']} />}>
               <Route path="/pos" element={<PosScreen />} />
             </Route>
 
-            <Route element={<ProtectedRoute allowedRoles={['INVENTORY_MANAGER', 'GENERAL_MANAGER']} />}>
+            <Route element={<ProtectedRoute allowedRoles={['INVENTORY_MANAGER', 'GENERAL_MANAGER', 'ADMIN']} />}>
               <Route path="/inventory" element={<InventoryDashboard />} />
               <Route path="/inventory/dashboard" element={<Navigate to="/inventory" replace />} />
             </Route>
 
-            <Route element={<ProtectedRoute allowedRoles={['PURCHASES_OFFICER', 'GENERAL_MANAGER']} />}>
+            <Route element={<ProtectedRoute allowedRoles={['PURCHASES_OFFICER', 'GENERAL_MANAGER', 'ADMIN']} />}>
               <Route path="/purchases" element={<PurchasesDashboard />} />
               <Route path="/purchases/dashboard" element={<Navigate to="/purchases" replace />} />
             </Route>
 
-            <Route element={<ProtectedRoute allowedRoles={['ACCOUNTANT', 'GENERAL_MANAGER']} />}>
+            <Route element={<ProtectedRoute allowedRoles={['FINANCIAL_MANAGER', 'ACCOUNTANT', 'GENERAL_MANAGER', 'ADMIN']} />}>
               <Route path="/financial" element={<FinancialDashboard />} />
             </Route>
 
-            <Route element={<ProtectedRoute allowedRoles={['WAREHOUSE_CLERK', 'GENERAL_MANAGER']} />}>
+            <Route element={<ProtectedRoute allowedRoles={['WAREHOUSE_CLERK', 'GENERAL_MANAGER', 'ADMIN']} />}>
               <Route path="/warehouse" element={<WarehouseLayout />}>
                 <Route index element={<WarehouseDashboard />} />
                 <Route path="receipts" element={<ReceiptsPage />} />
