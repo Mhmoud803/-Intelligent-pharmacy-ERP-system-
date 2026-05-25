@@ -39,7 +39,6 @@ public class WarehouseReceivingService {
                             po.getWarehouseId(),
                             po.getProductId(),
                             productName,
-                            po.getSupplierId(),
                             po.getRequestedQty(),
                             po.getStatus(),
                             po.getRequestedDate(),

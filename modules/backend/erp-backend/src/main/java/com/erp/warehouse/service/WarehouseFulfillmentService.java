@@ -144,14 +144,13 @@ public class WarehouseFulfillmentService {
     }
 
     @Transactional
-    public void manualPurchase(Integer productId, Integer requestedQty, Integer supplierId) {
+    public void manualPurchase(Integer productId, Integer requestedQty) {
         Warehouse mainWarehouse = warehouseRepository.findByIsMainWarehouseTrue()
                 .orElseThrow(() -> new RuntimeException("Main warehouse not found"));
 
         WarehousePurchaseOrder wpo = new WarehousePurchaseOrder();
         wpo.setWarehouseId(mainWarehouse.getId());
         wpo.setProductId(productId);
-        wpo.setSupplierId(supplierId);
         wpo.setRequestedQty(requestedQty);
         wpo.setStatus("OPEN");
         wpo.setRequestedDate(LocalDate.now());

@@ -24,8 +24,6 @@ public class WarehousePurchaseOrder {
     @Column(name = "product_id", nullable = false)
     private Integer productId;
 
-    @Column(name = "supplier_id")
-    private Integer supplierId;
 
     @Column(name = "requested_qty", nullable = false)
     private Integer requestedQty;

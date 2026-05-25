@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -38,7 +39,7 @@ public class PurchaseOrderController {
     }
 
     @PostMapping
-    public ResponseEntity<PurchaseOrderDTO> createDraftPO(@RequestBody PurchaseOrderRequestDTO request) {
+    public ResponseEntity<PurchaseOrderDTO> createDraftPO(@Valid @RequestBody PurchaseOrderRequestDTO request) {
         PurchaseOrderDTO po = purchaseOrderService.createDraftPO(request);
         return ResponseEntity.ok(po);
     }

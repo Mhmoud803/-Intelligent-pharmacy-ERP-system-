@@ -69,105 +69,52 @@ class WarehouseFulfillmentServiceTest {
     }
 
     @Test
-    void test1_SufficientStock() {
-        // Given: A request for 50 items and warehouse stock is 100.
-        request.setRequestedQty(50);
+    void testHandleReplenishmentEvent_setsStatusToPending() {
+        // Given
         ReplenishmentEvent event = new ReplenishmentEvent(this, 100L);
-
         when(requestRepository.findById(100L)).thenReturn(Optional.of(request));
-        when(warehouseRepository.findByIsMainWarehouseTrue()).thenReturn(Optional.of(mainWarehouse));
-        when(warehouseRepository.findByLocationId(10)).thenReturn(Optional.of(destWarehouse));
-        when(inventoryService.getAvailableStock(500, 1L)).thenReturn(100);
 
-        // When: The request is processed.
+        // When
         fulfillmentService.handleReplenishmentEvent(event);
 
-        // Then: Assert that warehouse stock is deducted (via transfer), request is fulfilled, PO repo is NEVER called.
-        verify(transferService, times(1)).createTransfer(eq(1L), eq(2L), any());
-        
-        assertEquals("APPROVED", request.getStatus());
-        verify(requestRepository, times(1)).save(request);
-
-        verify(purchaseOrderRepository, never()).save(any(WarehousePurchaseOrder.class));
+        // Then
+        assertEquals("PENDING", request.getStatus());
+        verify(requestRepository, times(1)).saveAndFlush(request);
     }
 
     @Test
-    void test2_ExactStock() {
-        // Given: A request for 50 items and warehouse stock is exactly 50.
+    void testManualFulfill_createsTransfer() {
+        // Given
         request.setRequestedQty(50);
-        ReplenishmentEvent event = new ReplenishmentEvent(this, 100L);
-
         when(requestRepository.findById(100L)).thenReturn(Optional.of(request));
         when(warehouseRepository.findByIsMainWarehouseTrue()).thenReturn(Optional.of(mainWarehouse));
         when(warehouseRepository.findByLocationId(10)).thenReturn(Optional.of(destWarehouse));
-        when(inventoryService.getAvailableStock(500, 1L)).thenReturn(50);
 
-        // When: The request is processed.
-        fulfillmentService.handleReplenishmentEvent(event);
+        // When
+        fulfillmentService.manualFulfill(100L);
 
-        // Then: Assert stock drops to 0 (via transfer dispatch), request fulfilled, no PO.
+        // Then
         verify(transferService, times(1)).createTransfer(eq(1L), eq(2L), any());
-        
-        assertEquals("APPROVED", request.getStatus());
-        verify(requestRepository, times(1)).save(request);
-
-        verify(purchaseOrderRepository, never()).save(any(WarehousePurchaseOrder.class));
+        assertEquals("FULFILLED", request.getStatus());
+        verify(requestRepository, times(1)).saveAndFlush(request);
     }
 
     @Test
-    void test3_InsufficientStock() {
-        // Given: A request for 100 items but warehouse stock is only 20.
-        request.setRequestedQty(100);
-        ReplenishmentEvent event = new ReplenishmentEvent(this, 100L);
-
-        when(requestRepository.findById(100L)).thenReturn(Optional.of(request));
+    void testManualPurchase_createsPurchaseOrder() {
+        // Given
         when(warehouseRepository.findByIsMainWarehouseTrue()).thenReturn(Optional.of(mainWarehouse));
-        when(warehouseRepository.findByLocationId(10)).thenReturn(Optional.of(destWarehouse));
-        when(inventoryService.getAvailableStock(500, 1L)).thenReturn(20);
 
-        // When: The request is processed.
-        fulfillmentService.handleReplenishmentEvent(event);
+        // When
+        fulfillmentService.manualPurchase(500, 100);
 
-        // Then: Assert warehouse stock remains unchanged, request is PENDING_PURCHASE, PO is created.
-        verify(transferService, never()).createTransfer(any(), any(), any());
-        
-        assertEquals("PENDING_PURCHASE", request.getStatus());
-        verify(requestRepository, times(1)).save(request);
-
+        // Then
         ArgumentCaptor<WarehousePurchaseOrder> poCaptor = ArgumentCaptor.forClass(WarehousePurchaseOrder.class);
-        verify(purchaseOrderRepository, times(1)).save(poCaptor.capture());
+        verify(purchaseOrderRepository, times(1)).saveAndFlush(poCaptor.capture());
         
         WarehousePurchaseOrder savedPo = poCaptor.getValue();
         assertEquals(1L, savedPo.getWarehouseId());
         assertEquals(500, savedPo.getProductId());
-        assertEquals(99, savedPo.getSupplierId());
         assertEquals(100, savedPo.getRequestedQty());
         assertEquals("OPEN", savedPo.getStatus());
-    }
-
-    @Test
-    void test4_ItemNotFound() {
-        // Given: A request for an item ID that does not exist
-        request.setRequestedQty(50);
-        ReplenishmentEvent event = new ReplenishmentEvent(this, 100L);
-
-        when(requestRepository.findById(100L)).thenReturn(Optional.of(request));
-        when(warehouseRepository.findByIsMainWarehouseTrue()).thenReturn(Optional.of(mainWarehouse));
-        when(warehouseRepository.findByLocationId(10)).thenReturn(Optional.of(destWarehouse));
-        
-        // Mock inventoryService to throw exception when item not found
-        when(inventoryService.getAvailableStock(500, 1L))
-                .thenThrow(new NotFoundException("Product not found: 500"));
-
-        // When/Then: Assert that the service throws an appropriate ItemNotFoundException
-        assertThrows(NotFoundException.class, () -> {
-            fulfillmentService.handleReplenishmentEvent(event);
-        });
-
-        // Verify no stock changes or purchase orders are executed
-        verify(transferService, never()).createTransfer(any(), any(), any());
-        verify(purchaseOrderRepository, never()).save(any());
-        // Verify request status is NOT saved as APPROVED or PENDING_PURCHASE
-        verify(requestRepository, never()).save(any());
     }
 }

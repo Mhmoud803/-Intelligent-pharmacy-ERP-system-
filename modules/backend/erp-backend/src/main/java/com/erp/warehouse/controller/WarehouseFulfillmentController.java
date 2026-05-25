@@ -36,7 +36,7 @@ public class WarehouseFulfillmentController {
 
     @PostMapping("/purchase")
     public ResponseEntity<Void> requestPurchase(@RequestBody PurchaseRequestPayload payload) {
-        fulfillmentService.manualPurchase(payload.getProductId(), payload.getRequestedQty(), payload.getSupplierId());
+        fulfillmentService.manualPurchase(payload.getProductId(), payload.getRequestedQty());
         return ResponseEntity.ok().build();
     }
 
@@ -49,14 +49,11 @@ public class WarehouseFulfillmentController {
     public static class PurchaseRequestPayload {
         private Integer productId;
         private Integer requestedQty;
-        private Integer supplierId;
 
         // Getters and Setters
         public Integer getProductId() { return productId; }
         public void setProductId(Integer productId) { this.productId = productId; }
         public Integer getRequestedQty() { return requestedQty; }
         public void setRequestedQty(Integer requestedQty) { this.requestedQty = requestedQty; }
-        public Integer getSupplierId() { return supplierId; }
-        public void setSupplierId(Integer supplierId) { this.supplierId = supplierId; }
     }
 }

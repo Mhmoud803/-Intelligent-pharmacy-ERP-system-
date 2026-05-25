@@ -34,12 +34,12 @@ export default function StockRequestsPage() {
   const [statusFilter, setStatusFilter] = useState('PENDING'); // Default to PENDING to help clerk focus
   const [actionLoading, setActionLoading] = useState<Record<number, boolean>>({});
 
-  const fetchRequests = useCallback(async () => {
+  const fetchData = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
-      const data = await nodesApi.fetchIncomingRequests();
-      setRequests(Array.isArray(data) ? data : []);
+      const reqData = await nodesApi.fetchIncomingRequests();
+      setRequests(Array.isArray(reqData) ? reqData : []);
     } catch (err: any) {
       const msg = getErrorMessage(err);
       setError(msg);
@@ -49,7 +49,7 @@ export default function StockRequestsPage() {
     }
   }, []);
 
-  useEffect(() => { fetchRequests(); }, [fetchRequests]);
+  useEffect(() => { fetchData(); }, [fetchData]);
 
   const handleFulfill = async (id: number) => {
     try {
@@ -68,7 +68,7 @@ export default function StockRequestsPage() {
   const handleRequestPurchase = async (req: InventoryWarehouseRequest) => {
     try {
       setActionLoading(prev => ({ ...prev, [req.id]: true }));
-      await nodesApi.requestPurchase(req.productId, req.requestedQty, req.supplierId || 0);
+      await nodesApi.requestPurchase(req.productId, req.requestedQty);
       toast.success('تم إنشاء طلب شراء (Purchase Request) للكمية الناقصة بنجاح');
       // Update local state
       setRequests(prev => prev.map(r => r.id === req.id ? { ...r, status: 'PENDING_PURCHASE' } : r));
@@ -92,7 +92,7 @@ export default function StockRequestsPage() {
           <p className="text-gray-500 mt-1">متابعة وإدارة طلبات الفروع الواردة للمستودع الرئيسي</p>
         </div>
         <button
-          onClick={fetchRequests}
+          onClick={fetchData}
           className="flex items-center gap-2 text-gray-600 hover:text-gray-800 px-4 py-2.5 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -140,7 +140,7 @@ export default function StockRequestsPage() {
             <AlertCircle className="w-10 h-10 mb-3" />
             <p className="text-lg font-medium">حدث خطأ</p>
             <p className="text-sm mt-1">{error}</p>
-            <button onClick={fetchRequests} className="mt-4 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors">
+            <button onClick={fetchData} className="mt-4 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors">
               إعادة المحاولة
             </button>
           </div>

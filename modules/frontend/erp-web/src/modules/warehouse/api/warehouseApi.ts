@@ -275,7 +275,6 @@ export interface WarehousePurchaseOrderDTO {
   warehouseId: number;
   productId: number;
   productName: string;
-  supplierId: number;
   requestedQty: number;
   status: string;
   requestedDate: string;
@@ -393,8 +392,8 @@ export const nodesApi = {
     await apiClient.post(`/warehouse/fulfillment/requests/${requestId}/fulfill`);
   },
 
-  requestPurchase: async (productId: number, requestedQty: number, supplierId: number): Promise<void> => {
-    await apiClient.post('/warehouse/fulfillment/requests/purchase', { productId, requestedQty, supplierId });
+  requestPurchase: async (productId: number, requestedQty: number): Promise<void> => {
+    await apiClient.post('/warehouse/fulfillment/requests/purchase', { productId, requestedQty });
   },
   fetchDispatchedTransfers: async (): Promise<StockTransfer[]> => {
     const { data } = await apiClient.get<StockTransfer[]>('/warehouse/fulfillment/requests/transfers/dispatched');

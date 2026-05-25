@@ -8,7 +8,6 @@ public record WarehousePurchaseOrderDTO(
     Long warehouseId,
     Integer productId,
     String productName,
-    Integer supplierId,
     Integer requestedQty,
     String status,
     LocalDate requestedDate,
