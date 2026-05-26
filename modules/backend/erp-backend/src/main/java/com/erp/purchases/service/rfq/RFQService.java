@@ -16,6 +16,7 @@ import com.erp.purchases.repository.SupplierRepository;
 import com.erp.purchases.repository.PurchaseOrderRepository;
 import com.erp.purchases.repository.PurchaseOrderItemRepository;
 import com.erp.purchases.service.supplier.SupplierAnalyticsService;
+import com.erp.purchases.service.ai.LeadTimePredictionService;
 import com.erp.shared.entity.Supplier;
 import com.erp.shared.enums.RFQStatus;
 import lombok.RequiredArgsConstructor;
@@ -51,6 +52,7 @@ public class RFQService {
     private final PurchaseOrderRepository purchaseOrderRepository;
     private final PurchaseOrderItemRepository purchaseOrderItemRepository;
     private final SupplierAnalyticsService supplierAnalyticsService;
+    private final LeadTimePredictionService leadTimePredictionService;
     
     // Arabic status mapping
     private static final Map<String, String> STATUS_ARABIC = Map.of(
@@ -478,6 +480,21 @@ public class RFQService {
             allocation.setUnitPrice(bestQuote.getUnitPrice());
             allocation.setCost(cost);
             allocation.setPerformanceScore(ccScore);
+
+            // Calculate dynamic AI predicted lead time for local fallback allocations
+            double predictedLeadTime = 4.0;
+            try {
+                if (bestQuote.getSupplierId() != null) {
+                    predictedLeadTime = leadTimePredictionService.predictLeadTime(
+                            Long.valueOf(bestQuote.getSupplierId()),
+                            Integer.valueOf(productId),
+                            qty.intValue(),
+                            LocalDate.now()
+                    );
+                }
+            } catch (Exception ignored) {}
+            allocation.setPredictedLeadTime(Math.ceil(predictedLeadTime));
+
             allocations.add(allocation);
 
             final double finalCc = ccScore;

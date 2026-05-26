@@ -941,6 +941,8 @@ export function PriceQuotations() {
                               <th className="text-right px-3 py-2">المورد</th>
                               <th className="text-right px-3 py-2">الكمية</th>
                               <th className="text-right px-3 py-2">سعر الوحدة</th>
+                              <th className="text-right px-3 py-2">مدة التسليم</th>
+                              <th className="text-right px-3 py-2">تقييم الأداء</th>
                               <th className="text-right px-3 py-2">التكلفة</th>
                             </tr>
                           </thead>
@@ -950,8 +952,14 @@ export function PriceQuotations() {
                                 <td className="px-3 py-2">{allocation.productId}</td>
                                 <td className="px-3 py-2">{allocation.supplier}</td>
                                 <td className="px-3 py-2">{allocation.quantity}</td>
-                                <td className="px-3 py-2">{allocation.unitPrice?.toLocaleString('ar-EG')}</td>
-                                <td className="px-3 py-2 font-medium">{allocation.cost?.toLocaleString('ar-EG')}</td>
+                                <td className="px-3 py-2">{allocation.unitPrice?.toLocaleString('ar-EG')} ج.م</td>
+                                <td className="px-3 py-2 text-indigo-600 font-medium">
+                                  {allocation.predictedLeadTime ? `${allocation.predictedLeadTime.toFixed(1)} أيام` : '—'}
+                                </td>
+                                <td className="px-3 py-2 text-purple-600 font-semibold">
+                                  {allocation.performanceScore ? allocation.performanceScore.toFixed(4) : '—'}
+                                </td>
+                                <td className="px-3 py-2 font-bold text-gray-900">{allocation.cost?.toLocaleString('ar-EG')} ج.م</td>
                               </tr>
                             ))}
                           </tbody>

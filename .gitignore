@@ -2,7 +2,7 @@
 # Smart Pharmacy ERP - Global Gitignore Configuration
 # ==============================================================================
 
-# --- IDE & Editor Metadata ---
+# --- IDE, Editors & System Metadata (Recursive) ---
 .idea/
 .vscode/
 *.iml
@@ -17,8 +17,7 @@
 *.njsproj
 *.sln
 *.swp
-
-# --- OS Specific Junk ---
+*.swo
 .DS_Store
 .DS_Store?
 ._*
@@ -27,7 +26,7 @@
 ehthumbs.db
 Thumbs.db
 
-# --- Secrets & Local Environments ---
+# --- Security Secrets & Local Environment Configs ---
 .env
 .env.local
 .env.production
@@ -35,7 +34,8 @@ Thumbs.db
 .env.staging
 *.env
 
-# --- Backend (Java / Spring / Maven) ---
+# --- Backend Monolith (Java / Spring Boot / Maven) ---
+# Matches target folders and compiled outputs in any subdirectory
 target/
 **/target/
 *.class
@@ -45,8 +45,11 @@ target/
 *.log
 backend.log
 dependency-reduced-pom.xml
+.mvn/
+!/.mvn/wrapper/maven-wrapper.jar
 
-# --- Frontend (Node / React / Vite) ---
+# --- Frontend User Interface (Node.js / React / TypeScript / Vite) ---
+# Matches node dependencies and production build outputs recursively
 node_modules/
 **/node_modules/
 dist/
@@ -65,8 +68,12 @@ pnpm-debug.log*
 lerna-debug.log*
 .eslintcache
 
-# --- AI Service (Python / FastAPI) ---
+# --- AI Service (Python / FastAPI / ML Models) ---
+# Matches virtual environments and Python compiler cache files recursively
 .venv/
+venv/
+env/
+__pycache__/
 **/__pycache__/
 *.py[cod]
 *$py.class
@@ -84,141 +91,13 @@ nosetests.xml
 coverage.xml
 *.mo
 *.pot
-*.log
 poetry.lock
 
-# =========================
-# React / Node.js
-# =========================
-node_modules/
-build/
-dist/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.env
-
-# =========================
-# Spring Boot / Java
-# =========================
-target/
-*.class
-*.jar
-*.war
-*.ear
-.mvn/
-!/.mvn/wrapper/maven-wrapper.jar
-
-# =========================
-# Python / AI / ML Models
-# =========================
-venv/
-env/
-__pycache__/
-*.py[cod]
-*$py.class
+# --- Machine Learning Models & Serialized Cache ---
+# Prevents large ML training models from bloating the repository
 *.pt
 *.h5
 *.bin
 *.pkl
-
-# =========================
-# IDEs and OS Files
-# =========================
-.idea/
-.vscode/
-*.swp
-*.swo
-.DS_Store
-Thumbs.db
-
-
-# ==============================================================================
-# Smart Pharmacy ERP - Global Gitignore Configuration
-# ==============================================================================
-
-# --- IDE & Editor Metadata ---
-.idea/
-.vscode/
-*.iml
-*.ipr
-*.iws
-.classpath
-.project
-.settings/
-.nbproject/
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.swp
-
-# --- OS Specific Junk ---
-.DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
-
-# --- Secrets & Local Environments ---
-.env
-.env.local
-.env.production
-.env.development
-.env.staging
-*.env
-
-# --- Backend (Java / Spring / Maven) ---
-target/
-/target/
-*.class
-*.jar
-*.war
-*.ear
-*.log
-backend.log
-dependency-reduced-pom.xml
-
-# --- Frontend (Node / React / Vite) ---
-node_modules/
-/node_modules/
-dist/
-/dist/
-build/
-/build/
-.svelte-kit/
-.next/
-out/
-.nuxt/
-.expo/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-.eslintcache
-
-# --- AI Service (Python / FastAPI) ---
-.venv/
-/__pycache__/
-*.py[cod]
-*$py.class
-.pytest_cache/
-/.pytest_cache/
-.poetry/
-pip-log.txt
-pip-delete-this-directory.txt
-htmlcov/
-.tox/
-.coverage
-.coverage.*
-.cache
-nosetests.xml
-coverage.xml
-*.mo
-*.pot
-*.log
-poetry.lock
-
+*.joblib
+ai/app/data/

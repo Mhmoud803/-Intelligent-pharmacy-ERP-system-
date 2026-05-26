@@ -98,12 +98,30 @@ def build_supplier_product_data_from_quotes(
         if score is None:
             score = neutral_score
 
+        # Dynamic AI Lead Time Prediction & TOPSIS Score Penalization
+        try:
+            from app.supplier.lead_time_predictor import LeadTimePredictor
+            predictor = LeadTimePredictor()
+            qty = demands.get(product_id, 100.0)
+            
+            # Predict lead time (defaulting to today's date)
+            order_date_str = pd.Timestamp.now().strftime("%Y-%m-%d")
+            predicted_lead_time, _ = predictor.predict_lead_time(supplier_id, product_id, int(qty), order_date_str)
+        except Exception:
+            predicted_lead_time = 4.0
+
+        # Calculate dynamic score: penalize the TOPSIS score based on predicted lead time
+        # E.g. every day of delay above a baseline of 2.0 days penalizes the score by 8%
+        lead_time_penalty = max(0.0, float(predicted_lead_time) - 2.0) * 0.08
+        dynamic_score = max(0.05, float(score) * (1.0 - lead_time_penalty))
+
         data.append({
             "SupplierID": supplier_id,
             "Supplier": supplier_name,
             "ProductID": product_id,
             "AvgPrice": round(float(unit_price), 2),
-            "PerformanceScore": float(score),
+            "PerformanceScore": float(dynamic_score),
+            "PredictedLeadTime": float(predicted_lead_time)
         })
 
     if not data:
@@ -237,7 +255,8 @@ def optimize_allocation(
                     'Quantity': round(quantity, 0),
                     'UnitPrice': data['AvgPrice'],
                     'Cost': round(cost, 2),
-                    'PerformanceScore': round(data['PerformanceScore'], 4)
+                    'PerformanceScore': round(data['PerformanceScore'], 4),
+                    'predictedLeadTime': round(float(data.get('PredictedLeadTime', 4.0)), 2)
                 })
     
     return pd.DataFrame(results), calculated_cost, calculated_reliability
