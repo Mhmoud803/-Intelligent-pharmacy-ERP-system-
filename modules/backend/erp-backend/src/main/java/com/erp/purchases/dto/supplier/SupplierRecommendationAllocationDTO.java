@@ -26,4 +26,7 @@ public class SupplierRecommendationAllocationDTO {
 
     @JsonAlias("PerformanceScore")
     private Double performanceScore;
+
+    @JsonAlias("predictedLeadTime")
+    private Double predictedLeadTime;
 }

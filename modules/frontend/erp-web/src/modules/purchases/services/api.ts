@@ -334,6 +334,7 @@ export interface RFQRecommendationAllocation {
   unitPrice: number;
   cost: number;
   performanceScore: number;
+  predictedLeadTime?: number;
 }
 
 export interface RFQRecommendationResponse {
