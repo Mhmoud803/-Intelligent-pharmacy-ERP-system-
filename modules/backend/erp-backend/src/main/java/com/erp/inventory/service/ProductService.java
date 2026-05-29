@@ -8,6 +8,8 @@ import java.util.List;
 
 public interface ProductService {
 
+    List<com.erp.common.dto.LookupDto> findAllLookups();
+
     Page<ProductDto> searchProducts(String filter, Integer categoryId, Boolean isDrug,
                                     Boolean controlledSubstance, Pageable pageable);
 

@@ -43,6 +43,9 @@ public class Product {
     @Column(name = "description")
     private String description;
 
+    @Column(name = "manufacturer")
+    private String manufacturer;
+
     @Column(name = "cost")
     private Integer cost;
 
@@ -72,6 +75,10 @@ public class Product {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "atc_id")
     private AtcCode atcCode;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "primary_category_id")
+    private Category primaryCategory;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(

@@ -128,6 +128,12 @@ export const supplierAPI = {
     return response.data;
   },
 
+  // Get lightweight lookups for dropdowns
+  getLookups: async (): Promise<{ id: number; name: string }[]> => {
+    const response = await apiClient.get<{ id: number; name: string }[]>('/purchases/suppliers/lookup');
+    return response.data;
+  },
+
   // Get supplier by ID
   getById: async (id: number): Promise<Supplier> => {
     const response = await apiClient.get<Supplier>(`/purchases/suppliers/${id}`);
@@ -247,7 +253,7 @@ export interface SupplierResponse {
 
 export interface CreateRFQRequest {
   userId: number;
-  supplierId?: number;
+  supplierIds?: number[];
 }
 
 export interface RFQItemCreateRequest {

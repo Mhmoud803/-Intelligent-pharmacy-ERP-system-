@@ -39,6 +39,11 @@ public class WarehouseController {
         return ResponseEntity.ok(WarehouseMapper.toResponseList(warehouses));
     }
 
+    @GetMapping("/lookup")
+    public ResponseEntity<List<com.erp.common.dto.LookupDto>> getWarehouseLookups() {
+        return ResponseEntity.ok(warehouseService.findAllLookups());
+    }
+
     @PostMapping
     public ResponseEntity<WarehouseResponse> createWarehouse(
             @Valid @RequestBody CreateWarehouseRequest request) {

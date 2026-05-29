@@ -34,5 +34,9 @@ public class RFQ {
 
     @OneToMany(mappedBy = "rfq", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RFQItem> items = new ArrayList<>();
-}
 
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "rfq_invited_suppliers", joinColumns = @JoinColumn(name = "rfq_id"))
+    @Column(name = "supplier_id")
+    private java.util.Set<Long> invitedSupplierIds = new java.util.HashSet<>();
+}

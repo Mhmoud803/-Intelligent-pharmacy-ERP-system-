@@ -41,6 +41,11 @@ public class WarehouseService {
         return warehouseRepository.findAll();
     }
 
+    @Transactional(readOnly = true)
+    public List<com.erp.common.dto.LookupDto> findAllLookups() {
+        return warehouseRepository.findAllLookups();
+    }
+
     public Warehouse update(Long id, String name, String location, Integer capacity, Integer locationId) {
         Warehouse wh = getById(id);
         if (name != null) wh.setName(name);

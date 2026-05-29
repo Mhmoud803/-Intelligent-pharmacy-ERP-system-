@@ -21,7 +21,9 @@ public record ProductDto(
         String preferredSupplierName,
         AtcCodeDto atcCode,
         List<CategorySummaryDto> categories,
-        List<ProductIngredientDto> ingredients
+        List<ProductIngredientDto> ingredients,
+        String primaryCategory,
+        String manufacturer
 ) {
 }
 

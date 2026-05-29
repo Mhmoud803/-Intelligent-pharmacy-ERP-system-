@@ -8,12 +8,13 @@ import {
   Warehouse,
   Menu,
   X,
-  Settings,
   Home,
   Building2,
   ListChecks,
   Truck,
+  LogOut,
 } from 'lucide-react';
+import { useLogout } from '../auth/useLogout';
 
 const menuItems = [
   { id: 'dashboard', path: '/warehouse', label: 'لوحة التحكم', icon: LayoutDashboard },
@@ -29,6 +30,7 @@ export default function WarehouseLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
+  const logout = useLogout();
 
   const isActive = (path: string) => {
     if (path === '/warehouse') {
@@ -85,10 +87,6 @@ export default function WarehouseLayout() {
             <Home className="w-5 h-5" />
             <span>الصفحة الرئيسية</span>
           </button>
-          <button className="w-full flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white transition-colors rounded-lg">
-            <Settings className="w-5 h-5" />
-            <span>الإعدادات</span>
-          </button>
         </div>
       </aside>
 
@@ -112,14 +110,25 @@ export default function WarehouseLayout() {
             </h2>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="text-left">
-              <p className="text-sm text-gray-600">مرحباً،</p>
-              <p className="font-medium">المستخدم</p>
+          <div className="flex items-center gap-6">
+            <div className="flex items-center gap-3">
+              <div className="text-left">
+                <p className="text-sm text-gray-600">مرحباً،</p>
+                <p className="font-medium">المستخدم</p>
+              </div>
+              <div className="w-10 h-10 rounded-full bg-amber-600 flex items-center justify-center text-white font-bold">
+                م
+              </div>
             </div>
-            <div className="w-10 h-10 rounded-full bg-amber-600 flex items-center justify-center text-white font-bold">
-              م
-            </div>
+
+            <button
+              onClick={logout}
+              className="group flex items-center gap-2 px-4 py-2 rounded-lg border border-transparent hover:border-amber-200 hover:bg-amber-50 text-slate-600 hover:text-amber-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-1"
+              aria-label="Logout"
+            >
+              <LogOut className="w-5 h-5 transition-transform group-hover:-translate-x-1" />
+              <span className="font-semibold text-sm">تسجيل الخروج</span>
+            </button>
           </div>
         </header>
 

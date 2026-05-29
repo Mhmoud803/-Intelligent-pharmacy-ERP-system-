@@ -26,6 +26,7 @@ public class ProductMapper {
         AtcCodeDto atcCodeDto = entity.getAtcCode() != null ? 
                 new AtcCodeDto(entity.getAtcCode().getId(), entity.getAtcCode().getCode(), entity.getAtcCode().getName(), entity.getAtcCode().getDescription()) 
                 : null;
+        String primaryCategory = entity.getPrimaryCategory() != null ? entity.getPrimaryCategory().getName() : null;
         return new ProductDto(
                 entity.getId(),
                 entity.getName(),
@@ -45,7 +46,9 @@ public class ProductMapper {
                 null, // preferredSupplierName: resolve via supplier service if needed
                 atcCodeDto,
                 categories,
-                ingredients
+                ingredients,
+                primaryCategory,
+                entity.getManufacturer()
         );
     }
 

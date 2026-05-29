@@ -9,8 +9,10 @@ import {
   Menu,
   X,
   AlertTriangle,
-  Sparkles
+  Sparkles,
+  LogOut
 } from 'lucide-react';
+import { useLogout } from '../auth/useLogout';
 import { ProductsList } from './components/ProductsList';
 import { ProductDetail } from './components/ProductDetail';
 import { CategoriesIngredients } from './components/CategoriesIngredientsDynamic';
@@ -41,6 +43,7 @@ export default function InventoryDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
   const [selectedBatchId, setSelectedBatchId] = useState<string | null>(null);
+  const logout = useLogout();
 
   const masterDataMenu = [
     { id: 'products', label: 'المنتجات', icon: Package },
@@ -238,14 +241,25 @@ export default function InventoryDashboard() {
             </button>
           </div>
           
-          <div className="flex items-center gap-4">
-            <div className="text-left">
-              <p className="text-sm text-gray-600">مرحباً،</p>
-              <p className="font-medium">{userName}</p>
+          <div className="flex items-center gap-6">
+            <div className="flex items-center gap-3">
+              <div className="text-left">
+                <p className="text-sm text-gray-600">مرحباً،</p>
+                <p className="font-medium">{userName}</p>
+              </div>
+              <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white">
+                {userName.charAt(0).toUpperCase()}
+              </div>
             </div>
-            <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white">
-              {userName.charAt(0).toUpperCase()}
-            </div>
+
+            <button
+              onClick={logout}
+              className="group flex items-center gap-2 px-4 py-2 rounded-lg border border-transparent hover:border-blue-200 hover:bg-blue-50 text-slate-600 hover:text-blue-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1"
+              aria-label="Logout"
+            >
+              <LogOut className="w-5 h-5 transition-transform group-hover:-translate-x-1" />
+              <span className="font-semibold text-sm">تسجيل الخروج</span>
+            </button>
           </div>
         </header>
 

@@ -3,13 +3,7 @@ import { Card } from "./ui/card";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "./ui/select";
+import Select from "react-select";
 import { Calendar } from "./ui/calendar";
 import {
   Popover,
@@ -18,49 +12,58 @@ import {
 } from "./ui/popover";
 import { CalendarIcon, X } from "lucide-react";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+
+import { productsApi } from "../inventory/lib/api/products";
+import { supplierAPI } from "./services/api"; // From the purchases services
+
+interface Option {
+  value: number;
+  label: string;
+}
 
 export function RFQForm() {
-  const [selectedVendors, setSelectedVendors] = useState<string[]>(["MediSupply Co", "PharmaCare Inc"]);
+  const [selectedVendors, setSelectedVendors] = useState<Option[]>([]);
+  const [selectedProduct, setSelectedProduct] = useState<Option | null>(null);
   const [deliveryDate, setDeliveryDate] = useState<Date>();
 
-  const availableVendors = [
-    "MediSupply Co",
-    "PharmaCare Inc",
-    "HealthFirst Ltd",
-    "Global Pharma",
-    "MedCare Solutions",
-  ];
+  const { data: suppliersLookup = [], isLoading: loadingSuppliers } = useQuery({
+    queryKey: ['suppliersLookup'],
+    queryFn: supplierAPI.getLookups,
+  });
 
-  const removeVendor = (vendor: string) => {
-    setSelectedVendors(selectedVendors.filter((v) => v !== vendor));
-  };
+  const { data: productsLookup = [], isLoading: loadingProducts } = useQuery({
+    queryKey: ['productsLookup'],
+    queryFn: productsApi.getLookups,
+  });
 
-  const addVendor = (vendor: string) => {
-    if (!selectedVendors.includes(vendor)) {
-      setSelectedVendors([...selectedVendors, vendor]);
-    }
+  const supplierOptions: Option[] = suppliersLookup.map(s => ({ value: s.id, label: s.name }));
+  const productOptions: Option[] = productsLookup.map(p => ({ value: p.id, label: p.name }));
+
+  const removeVendor = (vendorId: number) => {
+    setSelectedVendors(selectedVendors.filter((v) => v.value !== vendorId));
   };
 
   return (
     <Card className="p-6 shadow-sm mb-8">
-      <h3 className="mb-6">Create New RFQ</h3>
+      <h3 className="mb-6 text-lg font-semibold">Create New RFQ</h3>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         {/* Product Name */}
         <div>
           <Label htmlFor="product-name">Product</Label>
-          <Select>
-            <SelectTrigger id="product-name" className="mt-2">
-              <SelectValue placeholder="Search or select product..." />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="amoxicillin">Amoxicillin 500mg</SelectItem>
-              <SelectItem value="paracetamol">Paracetamol 1g</SelectItem>
-              <SelectItem value="ibuprofen">Ibuprofen 200mg</SelectItem>
-              <SelectItem value="aspirin">Aspirin 75mg</SelectItem>
-              <SelectItem value="omeprazole">Omeprazole 20mg</SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="mt-2">
+            <Select
+              id="product-name"
+              options={productOptions}
+              value={selectedProduct}
+              onChange={(val) => setSelectedProduct(val as Option)}
+              isLoading={loadingProducts}
+              placeholder="Search or select product..."
+              className="react-select-container"
+              classNamePrefix="react-select"
+            />
+          </div>
         </div>
 
         {/* Quantity */}
@@ -78,18 +81,21 @@ export function RFQForm() {
         {/* Unit */}
         <div>
           <Label htmlFor="unit">Unit</Label>
-          <Select defaultValue="box">
-            <SelectTrigger id="unit" className="mt-2">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="box">Box</SelectItem>
-              <SelectItem value="pack">Pack</SelectItem>
-              <SelectItem value="bottle">Bottle</SelectItem>
-              <SelectItem value="strip">Strip</SelectItem>
-              <SelectItem value="vial">Vial</SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="mt-2">
+            <Select
+              id="unit"
+              options={[
+                { value: "box", label: "Box" },
+                { value: "pack", label: "Pack" },
+                { value: "bottle", label: "Bottle" },
+                { value: "strip", label: "Strip" },
+                { value: "vial", label: "Vial" },
+              ]}
+              defaultValue={{ value: "box", label: "Box" }}
+              className="react-select-container"
+              classNamePrefix="react-select"
+            />
+          </div>
         </div>
 
         {/* Vendors */}
@@ -101,12 +107,12 @@ export function RFQForm() {
               <div className="flex flex-wrap gap-2">
                 {selectedVendors.map((vendor) => (
                   <div
-                    key={vendor}
-                    className="inline-flex items-center gap-2 px-3 py-1.5 bg-cyan-100 text-cyan-700 rounded-full"
+                    key={vendor.value}
+                    className="inline-flex items-center gap-2 px-3 py-1.5 bg-cyan-100 text-cyan-700 rounded-full text-sm"
                   >
-                    <span>{vendor}</span>
+                    <span>{vendor.label}</span>
                     <button
-                      onClick={() => removeVendor(vendor)}
+                      onClick={() => removeVendor(vendor.value)}
                       className="hover:bg-cyan-200 rounded-full p-0.5 transition-colors"
                     >
                       <X className="w-3 h-3" />
@@ -117,20 +123,20 @@ export function RFQForm() {
             )}
             
             {/* Vendor Selector */}
-            <Select onValueChange={addVendor}>
-              <SelectTrigger id="vendors">
-                <SelectValue placeholder="Select vendors..." />
-              </SelectTrigger>
-              <SelectContent>
-                {availableVendors
-                  .filter((v) => !selectedVendors.includes(v))
-                  .map((vendor) => (
-                    <SelectItem key={vendor} value={vendor}>
-                      {vendor}
-                    </SelectItem>
-                  ))}
-              </SelectContent>
-            </Select>
+            <Select
+              id="vendors"
+              options={supplierOptions.filter(opt => !selectedVendors.find(v => v.value === opt.value))}
+              value={null}
+              onChange={(val) => {
+                if (val) {
+                  setSelectedVendors([...selectedVendors, val as Option]);
+                }
+              }}
+              isLoading={loadingSuppliers}
+              placeholder="Select vendors..."
+              className="react-select-container"
+              classNamePrefix="react-select"
+            />
           </div>
         </div>
 

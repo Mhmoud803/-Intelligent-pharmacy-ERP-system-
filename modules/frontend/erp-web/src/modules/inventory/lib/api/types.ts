@@ -52,6 +52,7 @@ export interface CreateProductRequest {
   measurementUnitId?: string;
   isDrug?: boolean;
   controlledSubstance?: boolean;
+  primaryCategoryId?: number;
 }
 
 export interface UpdateProductRequest extends Partial<CreateProductRequest> { }

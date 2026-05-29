@@ -30,9 +30,14 @@ public class ProductController {
         this.productService = productService;
     }
 
+    @GetMapping("/lookup")
+    public java.util.List<com.erp.common.dto.LookupDto> getProductLookups() {
+        return productService.findAllLookups();
+    }
+
     @GetMapping
     public Page<ProductDto> searchProducts(
-            @RequestParam(value = "filter", required = false) String filter,
+            @RequestParam(value = "search", required = false) String search,
             @RequestParam(value = "categoryId", required = false) Integer categoryId,
             @RequestParam(value = "isDrug", required = false) Boolean isDrug,
             @RequestParam(value = "controlledSubstance", required = false) Boolean controlledSubstance,
@@ -47,7 +52,7 @@ public class ProductController {
                 : Sort.Direction.ASC;
 
         Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sortField));
-        return productService.searchProducts(filter, categoryId, isDrug, controlledSubstance, pageable);
+        return productService.searchProducts(search, categoryId, isDrug, controlledSubstance, pageable);
     }
 
     @PostMapping

@@ -62,6 +62,11 @@ public class SupplierService {
         return mapToDTO(supplier);
     }
 
+    @Transactional(readOnly = true)
+    public List<com.erp.common.dto.LookupDto> findAllLookups() {
+        return supplierRepository.findAllLookups();
+    }
+
     @Transactional
     public SupplierDTO updateSupplier(Long id, SupplierUpdateRequest request) {
         Supplier supplier = supplierRepository.findById(id)

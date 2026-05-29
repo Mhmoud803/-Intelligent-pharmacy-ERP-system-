@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 import { parseJwt, extractRolesFromToken } from './authUtils';
 import { queryClient } from '../../lib/query/config';
+import { useLogout } from './useLogout';
 
 interface AuthState {
   isAuthenticated: boolean;
@@ -60,16 +61,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAuthState({ isAuthenticated: true, token, roles, username });
   };
 
+  const executeLogout = useLogout();
+
   const logout = () => {
-    localStorage.removeItem('jwt_token');
-    localStorage.removeItem('jwt_roles');
-    localStorage.removeItem('user'); // Also clear any 'user' data as requested
-    
-    // Clear React Query cache to prevent data leaks between sessions
-    queryClient.clear();
-    
     setAuthState({ isAuthenticated: false, token: null, roles: [], username: null });
-    window.location.href = '/login';
+    executeLogout();
   };
 
   const hasRole = (role: string) => authState.roles.includes(role);

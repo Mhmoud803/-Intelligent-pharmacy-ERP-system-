@@ -39,5 +39,8 @@ public interface SupplierRepository extends JpaRepository<Supplier, Long> {
     List<Supplier> findBySupplierNameContainingIgnoreCase(@Param("name") String name);
 
     List<Supplier> findByOdooSupplierIdIsNull();
+
+    @Query("SELECT new com.erp.common.dto.LookupDto(CAST(s.supplierId AS integer), s.supplierName) FROM Supplier s ORDER BY s.supplierName ASC")
+    List<com.erp.common.dto.LookupDto> findAllLookups();
 }
 

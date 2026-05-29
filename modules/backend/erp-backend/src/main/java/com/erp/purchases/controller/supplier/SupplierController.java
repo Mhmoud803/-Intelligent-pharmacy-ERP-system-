@@ -39,6 +39,11 @@ public class SupplierController {
         return ResponseEntity.ok(suppliers);
     }
 
+    @GetMapping("/lookup")
+    public ResponseEntity<List<com.erp.common.dto.LookupDto>> getSupplierLookups() {
+        return ResponseEntity.ok(supplierService.findAllLookups());
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<SupplierDTO> getSupplierById(@PathVariable Long id) {
         SupplierDTO supplier = supplierService.getSupplierById(id);

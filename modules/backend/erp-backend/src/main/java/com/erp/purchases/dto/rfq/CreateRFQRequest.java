@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import java.util.List;
 
 @Data
 @NoArgsConstructor
@@ -13,5 +14,5 @@ public class CreateRFQRequest {
     @NotNull(message = "User ID is required")
     private Long userId;
 
-    private Long supplierId;
+    private List<Long> supplierIds;
 }

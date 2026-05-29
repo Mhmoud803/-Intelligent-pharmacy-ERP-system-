@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ArrowDownLeft, ArrowUpRight, Building2, ChevronDown, ChevronUp, Landmark, Loader2, Package, Receipt, RefreshCw, ShoppingCart, TrendingUp, Wallet, Menu, X } from 'lucide-react';
+import { AlertCircle, ArrowDownLeft, ArrowUpRight, Building2, ChevronDown, ChevronUp, Landmark, Loader2, Package, Receipt, RefreshCw, ShoppingCart, TrendingUp, Wallet, Menu, X, LogOut } from 'lucide-react';
 import { toast } from 'sonner';
 import { financialApi, type BankAccount, type FinanceInvoice, type FinancialWorkspace, type JournalEntry, type Period, type PeriodKpi } from './financialApi';
+import { useLogout } from '../auth/useLogout';
 
 type TabKey = 'overview' | 'banks' | 'payables' | 'receivables' | 'pos_invoices' | 'ledger';
 
@@ -447,6 +448,7 @@ export default function FinancialDashboard() {
   });
 
   const t = TRANSLATIONS[lang];
+  const logout = useLogout();
 
   async function loadWorkspace(showRefreshing = false) {
     if (showRefreshing) setRefreshing(true);
@@ -728,6 +730,15 @@ export default function FinancialDashboard() {
             <button type="button" onClick={() => loadWorkspace(true)} disabled={refreshing} className="inline-flex items-center gap-2 rounded-2xl bg-slate-950 px-5 py-3 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-60">
               <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
               {refreshing ? t.refreshing : t.refresh}
+            </button>
+            <button
+              type="button"
+              onClick={logout}
+              className="inline-flex items-center gap-2 rounded-2xl border border-rose-200 bg-white px-5 py-3 text-sm font-semibold text-rose-600 shadow-sm transition hover:bg-rose-50 focus:ring-2 focus:ring-rose-500"
+              aria-label="Logout"
+            >
+              <LogOut className="h-4 w-4" />
+              {lang === 'ar' ? 'خروج' : 'Logout'}
             </button>
           </div>
         </header>

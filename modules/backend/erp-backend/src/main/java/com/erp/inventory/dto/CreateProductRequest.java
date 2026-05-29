@@ -18,7 +18,9 @@ public record CreateProductRequest(
         @Min(0) Integer safetyStockMin,
         @Min(0) Integer reorderQuantity,
         Integer preferredSupplierId,
-        Integer atcId
+        Integer atcId,
+        Integer primaryCategoryId,
+        String manufacturer
 ) {
 }
 

@@ -73,6 +73,12 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<com.erp.common.dto.LookupDto> findAllLookups() {
+        return productRepository.findAllLookups();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Page<ProductDto> searchProducts(String filter, Integer categoryId, Boolean isDrug,
                                            Boolean controlledSubstance, Pageable pageable) {
         Specification<Product> spec = Specification.where(nameOrBarcodeOrSkuContains(filter))
@@ -94,6 +100,7 @@ public class ProductServiceImpl implements ProductService {
         product.setSellingPrice(request.sellingPrice());
         product.setIsDrug(request.isDrug());
         product.setControlledSubstance(request.controlledSubstance());
+        product.setManufacturer(request.manufacturer());
         if (request.measurementUnitId() != null) {
             MeasurementUnit mu = measurementUnitRepository.findById(request.measurementUnitId())
                     .orElseThrow(() -> new NotFoundException("Measurement unit not found: " + request.measurementUnitId()));
@@ -106,6 +113,12 @@ public class ProductServiceImpl implements ProductService {
             AtcCode atc = atcCodeRepository.findById(request.atcId())
                     .orElseThrow(() -> new NotFoundException("ATC code not found: " + request.atcId()));
             product.setAtcCode(atc);
+        }
+        if (request.primaryCategoryId() != null) {
+            Category category = categoryRepository.findById(request.primaryCategoryId())
+                    .orElseThrow(() -> new NotFoundException("Category not found: " + request.primaryCategoryId()));
+            product.setPrimaryCategory(category);
+            product.getCategories().add(category); // Add to many-to-many collection as well for backwards compatibility
         }
         Product saved = productRepository.save(product);
         return productMapper.toDto(saved);
@@ -161,6 +174,7 @@ public class ProductServiceImpl implements ProductService {
         if (request.sellingPrice() != null) product.setSellingPrice(request.sellingPrice());
         if (request.isDrug() != null) product.setIsDrug(request.isDrug());
         if (request.controlledSubstance() != null) product.setControlledSubstance(request.controlledSubstance());
+        if (request.manufacturer() != null) product.setManufacturer(request.manufacturer());
         if (request.measurementUnitId() != null) {
             MeasurementUnit mu = measurementUnitRepository.findById(request.measurementUnitId())
                     .orElseThrow(() -> new NotFoundException("Measurement unit not found: " + request.measurementUnitId()));
@@ -173,6 +187,12 @@ public class ProductServiceImpl implements ProductService {
             AtcCode atc = atcCodeRepository.findById(request.atcId())
                     .orElseThrow(() -> new NotFoundException("ATC code not found: " + request.atcId()));
             product.setAtcCode(atc);
+        }
+        if (request.primaryCategoryId() != null) {
+            Category category = categoryRepository.findById(request.primaryCategoryId())
+                    .orElseThrow(() -> new NotFoundException("Category not found: " + request.primaryCategoryId()));
+            product.setPrimaryCategory(category);
+            product.getCategories().add(category);
         }
         productRepository.flush();
         String newValues = auditValues(product);

@@ -46,9 +46,7 @@ public final class ProductSpecifications {
             if (categoryId == null) {
                 return cb.conjunction();
             }
-            query.distinct(true);
-            var join = root.join("categories", JoinType.LEFT);
-            return cb.equal(join.get("id"), categoryId);
+            return cb.equal(root.get("primaryCategory").get("id"), categoryId);
         };
     }
 }

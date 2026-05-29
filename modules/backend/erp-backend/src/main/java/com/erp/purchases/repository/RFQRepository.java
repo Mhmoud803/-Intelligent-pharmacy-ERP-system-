@@ -72,5 +72,13 @@ public interface RFQRepository extends JpaRepository<RFQ, Long> {
      */
     @Query(value = "SELECT currval('request_for_quotation_rfq_id_seq')", nativeQuery = true)
     Long getLastInsertedId();
+
+    /**
+     * Inserts an invited supplier mapping.
+     */
+    @Modifying
+    @Transactional
+    @Query(value = "INSERT INTO rfq_invited_suppliers (rfq_id, supplier_id) VALUES (:rfqId, :supplierId)", nativeQuery = true)
+    void insertInvitedSupplier(@Param("rfqId") Long rfqId, @Param("supplierId") Long supplierId);
 }
 

@@ -4,7 +4,6 @@ import {
   Package,
   FileText,
   Users,
-  Settings,
   Warehouse,
   FileBarChart,
 } from 'lucide-react';
@@ -57,13 +56,6 @@ export function Sidebar({ activePage, setActivePage }: SidebarProps) {
           );
         })}
       </nav>
-
-      <div className="p-6 border-t border-gray-700">
-        <button className="w-full flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-gray-700 hover:text-white transition-colors rounded-lg">
-          <Settings className="w-5 h-5" />
-          <span>الإعدادات</span>
-        </button>
-      </div>
     </div>
   );
 }

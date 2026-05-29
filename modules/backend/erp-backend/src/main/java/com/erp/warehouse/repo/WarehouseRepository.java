@@ -16,4 +16,7 @@ public interface WarehouseRepository extends JpaRepository<Warehouse, Long> {
     Optional<Warehouse> findByIsMainWarehouseTrue();
 
     Optional<Warehouse> findByLocationId(Integer locationId);
+
+    @org.springframework.data.jpa.repository.Query("SELECT new com.erp.common.dto.LookupDto(CAST(w.id AS integer), w.name) FROM Warehouse w ORDER BY w.name ASC")
+    java.util.List<com.erp.common.dto.LookupDto> findAllLookups();
 }

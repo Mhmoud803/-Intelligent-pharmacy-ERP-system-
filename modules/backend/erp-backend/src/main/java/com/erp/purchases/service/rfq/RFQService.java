@@ -74,6 +74,14 @@ public class RFQService {
 
         // Get the newly created RFQ
         Long newRfqId = rfqRepository.getLastInsertedId();
+
+        // Insert invited suppliers if provided
+        if (request.getSupplierIds() != null && !request.getSupplierIds().isEmpty()) {
+            for (Long supplierId : request.getSupplierIds()) {
+                rfqRepository.insertInvitedSupplier(newRfqId, supplierId);
+            }
+        }
+
         RFQ saved = rfqRepository.findById(newRfqId)
                 .orElseThrow(() -> new RuntimeException("Failed to retrieve newly created RFQ"));
         
@@ -716,7 +724,7 @@ public class RFQService {
         // Load supplier responses (quotations)
         List<RFQQuotation> quotations = rfqQuotationRepository.findByRfq_RfqId(rfq.getRfqId());
         dto.setResponsesReceived(quotations.size());
-        dto.setSuppliersInvited(null);
+        dto.setSuppliersInvited(rfq.getInvitedSupplierIds() != null ? rfq.getInvitedSupplierIds().size() : 0);
         
         // Determine if can convert to PO
         boolean hasValidResponse = !quotations.isEmpty();

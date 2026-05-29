@@ -19,6 +19,12 @@ export const productsApi = {
     return data;
   },
 
+  // Get lightweight lookups for dropdowns
+  getLookups: async (): Promise<{ id: number; name: string }[]> => {
+    const { data } = await apiClient.get<{ id: number; name: string }[]>('/inventory/products/lookup');
+    return data;
+  },
+
   // Get single product by ID
   getById: async (productId: string): Promise<Product> => {
     const { data } = await apiClient.get<Product>(`/inventory/products/${productId}`);

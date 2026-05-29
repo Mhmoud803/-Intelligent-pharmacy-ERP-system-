@@ -49,7 +49,7 @@ class RFQControllerTest {
     @Test
     @DisplayName("POST /api/rfq → 201 created with forwarded user + supplier ids")
     void createRFQ_returns201_andForwardsBody() {
-        CreateRFQRequest request = new CreateRFQRequest(1L, 99L);
+        CreateRFQRequest request = new CreateRFQRequest(1L, List.of(99L));
         RFQDTO expected = new RFQDTO();
         expected.setRfqId(10L);
         expected.setUserId(1L);
@@ -63,7 +63,7 @@ class RFQControllerTest {
         ArgumentCaptor<CreateRFQRequest> captor = ArgumentCaptor.forClass(CreateRFQRequest.class);
         verify(rfqService).createRFQ(captor.capture());
         assertThat(captor.getValue().getUserId()).isEqualTo(1L);
-        assertThat(captor.getValue().getSupplierId()).isEqualTo(99L);
+        assertThat(captor.getValue().getSupplierIds()).containsExactly(99L);
     }
 
     // -------------------------------------------------------------------- READ

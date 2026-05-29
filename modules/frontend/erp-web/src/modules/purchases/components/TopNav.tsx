@@ -1,7 +1,9 @@
-import { Bell, Search, User } from 'lucide-react';
+import { Bell, Search, User, LogOut } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
+import { useLogout } from '../../auth/useLogout';
 
 export function TopNav() {
+  const logout = useLogout();
   const [showNotifications, setShowNotifications] = useState(false);
   const notificationRef = useRef<HTMLDivElement>(null);
 
@@ -141,14 +143,25 @@ export function TopNav() {
             )}
           </div>
 
-          <div className="flex items-center gap-3 pr-4 border-r border-gray-200">
-            <div className="text-right">
-              <div className="font-medium text-gray-900">أحمد محمود</div>
-              <div className="text-sm text-gray-500">مسؤول المشتريات</div>
+          <div className="flex items-center gap-6 pr-4 border-r border-gray-200">
+            <div className="flex items-center gap-3">
+              <div className="text-right">
+                <div className="font-medium text-gray-900">أحمد محمود</div>
+                <div className="text-sm text-gray-500">مسؤول المشتريات</div>
+              </div>
+              <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+                <User className="w-6 h-6 text-white" />
+              </div>
             </div>
-            <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
-              <User className="w-6 h-6 text-white" />
-            </div>
+
+            <button
+              onClick={logout}
+              className="group flex items-center gap-2 px-4 py-2 rounded-lg border border-transparent hover:border-blue-200 hover:bg-blue-50 text-slate-600 hover:text-blue-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1"
+              aria-label="Logout"
+            >
+              <LogOut className="w-5 h-5 transition-transform group-hover:-translate-x-1" />
+              <span className="font-semibold text-sm">تسجيل الخروج</span>
+            </button>
           </div>
         </div>
       </div>

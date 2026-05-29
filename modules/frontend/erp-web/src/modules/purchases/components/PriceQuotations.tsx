@@ -3,7 +3,10 @@ import { FileText, CheckCircle, Send, Plus, X, Loader2, AlertCircle, Package, Up
 import { rfqAPI, RFQ, RFQRecommendationResponse } from '../services/api';
 import { toast } from 'sonner';
 import { RFQPDFUploadModal } from './RFQPDFUploadModal';
-
+import Select from 'react-select';
+import { useQuery } from '@tanstack/react-query';
+import { supplierAPI } from '../services/api';
+import { productsApi } from '../../inventory/lib/api/products';
 export function PriceQuotations() {
   const [selectedQuotation, setSelectedQuotation] = useState<any>(null);
   const [selectedRFQ, setSelectedRFQ] = useState<RFQ | null>(null); // For details modal with full data
@@ -19,9 +22,22 @@ export function PriceQuotations() {
   const [recommendationErrors, setRecommendationErrors] = useState<Record<number, string>>({});
   const [newRFQ, setNewRFQ] = useState({
     userId: 1, // Default user ID
-    supplierId: undefined as number | undefined,
+    supplierIds: [] as number[],
     items: [{ productId: 0, qty: 0, unitPrice: 0 }]
   });
+  
+  const { data: suppliersLookup = [], isLoading: loadingSuppliers } = useQuery({
+    queryKey: ['suppliersLookup'],
+    queryFn: supplierAPI.getLookups,
+  });
+
+  const { data: productsLookup = [], isLoading: loadingProducts } = useQuery({
+    queryKey: ['productsLookup'],
+    queryFn: productsApi.getLookups,
+  });
+
+  const supplierOptions = suppliersLookup.map(s => ({ value: s.id, label: s.name }));
+  const productOptions = productsLookup.map(p => ({ value: p.id, label: p.name }));
   
   // Toggle supplier response expansion
   const toggleResponseExpansion = (quotationId: number) => {
@@ -79,7 +95,7 @@ export function PriceQuotations() {
       // Create RFQ
       const rfq = await rfqAPI.create({
         userId: newRFQ.userId,
-        supplierId: newRFQ.supplierId
+        supplierIds: newRFQ.supplierIds.length > 0 ? newRFQ.supplierIds : undefined
       });
 
       // Add items to RFQ
@@ -95,7 +111,7 @@ export function PriceQuotations() {
       setShowNewRFQModal(false);
       setNewRFQ({
         userId: 1,
-        supplierId: undefined,
+        supplierIds: [],
         items: [{ productId: 0, qty: 0, unitPrice: 0 }]
       });
       fetchRFQs();
@@ -273,7 +289,7 @@ export function PriceQuotations() {
             setShowNewRFQModal(true);
             setNewRFQ({
               userId: 1,
-              supplierId: undefined,
+              supplierIds: [],
               items: [{ productId: 0, qty: 0, unitPrice: 0 }]
             });
           }}
@@ -523,27 +539,20 @@ export function PriceQuotations() {
             </div>
 
             <div className="p-6 space-y-6">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-gray-700">User ID:</label>
-                  <input
-                    type="number"
-                    value={newRFQ.userId}
-                    onChange={(e) => setNewRFQ({ ...newRFQ, userId: parseInt(e.target.value) || 1 })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+              <div className="space-y-2">
+                <label className="text-gray-700">المورد (اختياري):</label>
+                <Select
+                    isMulti={true}
+                    options={supplierOptions}
+                    isLoading={loadingSuppliers}
+                    value={supplierOptions.filter(o => newRFQ.supplierIds.includes(o.value))}
+                    onChange={(options: any) => setNewRFQ({ ...newRFQ, supplierIds: options ? options.map((o: any) => o.value) : [] })}
+                    isClearable
+                    placeholder="ابحث عن موردين..."
+                    className="react-select-container"
+                    classNamePrefix="react-select"
                   />
                 </div>
-
-                <div className="space-y-2">
-                  <label className="text-gray-700">Supplier ID (اختياري):</label>
-                  <input
-                    type="number"
-                    value={newRFQ.supplierId || ''}
-                    onChange={(e) => setNewRFQ({ ...newRFQ, supplierId: e.target.value ? parseInt(e.target.value) : undefined })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-              </div>
 
               {/* Items Section */}
               <div className="space-y-4">
@@ -562,13 +571,15 @@ export function PriceQuotations() {
                   {newRFQ.items.map((item, index) => (
                     <div key={index} className="grid grid-cols-12 gap-2 items-end p-3 bg-gray-50 rounded-lg">
                       <div className="col-span-4">
-                        <label className="text-xs text-gray-600 mb-1 block">Product ID</label>
-                        <input
-                          type="number"
-                          value={item.productId || ''}
-                          onChange={(e) => updateItem(index, 'productId', parseInt(e.target.value) || 0)}
-                          placeholder="Product ID"
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-sm"
+                        <label className="text-xs text-gray-600 mb-1 block">المنتج</label>
+                        <Select
+                          options={productOptions}
+                          isLoading={loadingProducts}
+                          value={productOptions.find(o => o.value === item.productId) || null}
+                          onChange={(option) => updateItem(index, 'productId', option ? option.value : 0)}
+                          placeholder="اختر المنتج..."
+                          className="react-select-container text-sm"
+                          classNamePrefix="react-select"
                         />
                       </div>
                       <div className="col-span-3">
@@ -620,7 +631,7 @@ export function PriceQuotations() {
                     setShowNewRFQModal(false);
                     setNewRFQ({
                       userId: 1,
-                      supplierId: undefined,
+                      supplierIds: [],
                       items: [{ productId: 0, qty: 0, unitPrice: 0 }]
                     });
                   }}

@@ -74,8 +74,6 @@ export function ProductsList({ onNavigate }: ProductsListProps) {
   const { data: controlledData } = useProducts({ page: 0, pageSize: 1, controlledSubstance: true });
   const { data: drugsData } = useProducts({ page: 0, pageSize: 1, isDrug: true });
 
-  const categories = ['كل التصنيفات', ...(categoriesData?.map(c => c.name) || [])];
-
   const handleSort = (field: string) => {
     if (sortBy === field) {
       setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
@@ -194,9 +192,10 @@ export function ProductsList({ onNavigate }: ProductsListProps) {
                   onChange={(e) => setSelectedCategory(e.target.value)}
                   className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  {categories.map((cat) => (
-                    <option key={cat} value={cat === 'كل التصنيفات' ? '' : cat}>
-                      {cat}
+                  <option value="">كل التصنيفات</option>
+                  {categoriesData?.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
                     </option>
                   ))}
                 </select>
@@ -429,14 +428,25 @@ export function ProductsList({ onNavigate }: ProductsListProps) {
 
       {/* Create Product Dialog */}
       {showCreateDialog && (
-        <CreateProductDialog onClose={() => setShowCreateDialog(false)} />
+        <CreateProductDialog onClose={() => setShowCreateDialog(false)} categories={categoriesData || []} />
       )}
     </div>
   );
 }
 
-function CreateProductDialog({ onClose }: { onClose: () => void }) {
-  const [formData, setFormData] = useState({
+export function CreateProductDialog({ onClose, categories }: { onClose: () => void, categories: {id: string, name: string}[] }) {
+  const [formData, setFormData] = useState<{
+    name: string;
+    barcode: string;
+    sku: string;
+    scientificName: string;
+    description: string;
+    cost: number;
+    sellingPrice: number;
+    isDrug: boolean;
+    controlledSubstance: boolean;
+    primaryCategoryId?: number;
+  }>({
     name: '',
     barcode: '',
     sku: '',
@@ -561,12 +571,15 @@ function CreateProductDialog({ onClose }: { onClose: () => void }) {
 
             <div>
               <label className="block text-sm text-gray-700 mb-2">التصنيف الأساسي</label>
-              <select className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option>اختر التصنيف</option>
-                <option>أدوية القلب</option>
-                <option>المضادات الحيوية</option>
-                <option>مسكنات الألم</option>
-                <option>الفيتامينات</option>
+              <select 
+                value={formData.primaryCategoryId || ''}
+                onChange={(e) => setFormData({ ...formData, primaryCategoryId: Number(e.target.value) || undefined })}
+                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="">اختر التصنيف</option>
+                {categories.map(cat => (
+                  <option key={cat.id} value={cat.id}>{cat.name}</option>
+                ))}
               </select>
             </div>
 
