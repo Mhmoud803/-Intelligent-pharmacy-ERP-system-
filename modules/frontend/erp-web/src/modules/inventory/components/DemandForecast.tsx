@@ -42,10 +42,12 @@ export function DemandForecast() {
   // ── Form state — shape matches the exact API payload (snake_case keys) ────
   // `product_code` starts empty: the user picks a product by **Arabic name**
   // from the combobox below and we resolve the matching code automatically.
+  const activeInventoryId = Number(localStorage.getItem('active_branch_id')) || 1;
+
   const [form, setForm] = useState<ForecastRequest>({
-    product_code: '',
+    productId: 0,
+    inventoryId: activeInventoryId,
     weeks_ahead: 4,
-    current_stock: 10,
     safety_stock_weeks: 1,
   });
 
@@ -100,9 +102,9 @@ export function DemandForecast() {
     e.preventDefault();
     // Normalise numeric fields (inputs always produce strings).
     const payload: ForecastRequest = {
-      product_code: String(form.product_code).trim(),
+      productId: Number(form.productId) || 0,
+      inventoryId: activeInventoryId,
       weeks_ahead: Number(form.weeks_ahead) || 4,
-      current_stock: Number(form.current_stock) || 0,
       safety_stock_weeks: Number(form.safety_stock_weeks) || 0,
     };
     forecastMutation.mutate({ request: payload, useMock });
@@ -111,9 +113,9 @@ export function DemandForecast() {
   const handleReset = () => {
     forecastMutation.reset();
     setForm({
-      product_code: '',
+      productId: 0,
+      inventoryId: activeInventoryId,
       weeks_ahead: 4,
-      current_stock: 0,
       safety_stock_weeks: 1,
     });
   };
@@ -188,9 +190,9 @@ export function DemandForecast() {
               modelCodes={modelCodes}
               isLoading={isLoadingProducts}
               loadError={productsError?.message}
-              selectedCode={form.product_code}
-              onSelect={(p) => handleChange('product_code', p.sku ?? '')}
-              onClear={() => handleChange('product_code', '')}
+              selectedId={form.productId}
+              onSelect={(p) => handleChange('productId', Number(p.id) || 0)}
+              onClear={() => handleChange('productId', 0)}
             />
           </div>
 
@@ -208,25 +210,6 @@ export function DemandForecast() {
               value={form.weeks_ahead}
               onChange={(e) =>
                 handleChange('weeks_ahead', Number(e.target.value))
-              }
-              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-right"
-            />
-          </div>
-
-          {/* current_stock */}
-          <div>
-            <label className="block text-sm text-gray-700 mb-2">
-              <Archive className="w-4 h-4 inline ml-1 text-indigo-500" />
-              المخزون الحالي
-            </label>
-            <input
-              type="number"
-              required
-              min={0}
-              step="any"
-              value={form.current_stock}
-              onChange={(e) =>
-                handleChange('current_stock', Number(e.target.value))
               }
               className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-right"
             />
@@ -257,7 +240,7 @@ export function DemandForecast() {
         <div className="flex items-center gap-3 mt-6">
           <button
             type="submit"
-            disabled={isLoading || !form.product_code.trim()}
+            disabled={isLoading || !form.productId}
             className="inline-flex items-center gap-2 px-6 py-2.5 bg-gradient-to-br from-indigo-500 to-purple-600 text-white rounded-lg hover:opacity-95 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
           >
             {isLoading ? (
@@ -320,7 +303,7 @@ export function DemandForecast() {
       {!isLoading && !error && result && (
         <ForecastResult
           result={result}
-          productId={erpProducts.find(p => p.sku === result.product_code)?.id}
+          productId={Number(erpProducts.find(p => p.sku === result.product_code)?.id)}
         />
       )}
 
@@ -549,7 +532,7 @@ interface ProductComboboxProps {
   modelCodes: Set<string>;
   isLoading: boolean;
   loadError?: string;
-  selectedCode: string;
+  selectedId: number;
   onSelect: (product: Product) => void;
   onClear: () => void;
 }
@@ -559,7 +542,7 @@ function ProductCombobox({
   modelCodes,
   isLoading,
   loadError,
-  selectedCode,
+  selectedId,
   onSelect,
   onClear,
 }: ProductComboboxProps) {
@@ -570,8 +553,8 @@ function ProductCombobox({
 
   // The selected SKU is authoritative; map it back to a product row for display.
   const selected = useMemo(
-    () => products.find((p) => (p.sku ?? '') === selectedCode) ?? null,
-    [products, selectedCode],
+    () => products.find((p) => Number(p.id) === selectedId) ?? null,
+    [products, selectedId],
   );
 
   const supportsModelCheck = modelCodes.size > 0;
@@ -718,7 +701,7 @@ function ProductCombobox({
           ) : (
             <ul>
               {filtered.map((p, idx) => {
-                const isSelected = (p.sku ?? '') === selectedCode && !!p.sku;
+                const isSelected = Number(p.id) === selectedId;
                 const isHighlighted = idx === highlightIdx;
                 const supported = isSupported(p);
                 return (

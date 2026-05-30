@@ -9,7 +9,9 @@ import com.erp.inventory.entity.Product;
 import com.erp.inventory.exception.ForecastServiceException;
 import com.erp.inventory.exception.NotFoundException;
 import com.erp.inventory.repository.ProductRepository;
+import com.erp.inventory.repository.StockLevelRepository;
 import com.erp.warehouse.service.WarehouseInventoryService;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
@@ -24,13 +26,13 @@ public class DemandForecastService {
     private final WebClient webClient;
     private final int timeoutSeconds;
     private final ProductRepository productRepository;
-    private final WarehouseInventoryService warehouseInventoryService;
+    private final StockLevelRepository stockLevelRepository;
     private final LowStockService lowStockService;
 
     public DemandForecastService(
             WebClient.Builder webClientBuilder,
             ProductRepository productRepository,
-            WarehouseInventoryService warehouseInventoryService,
+            StockLevelRepository stockLevelRepository,
             LowStockService lowStockService,
             @Value("${ai.demand-forecast.url:http://localhost:8000}") String forecastApiUrl,
             @Value("${ai.demand-forecast.timeout-seconds:120}") int timeoutSeconds
@@ -41,7 +43,7 @@ public class DemandForecastService {
                 .build();
         this.timeoutSeconds = timeoutSeconds;
         this.productRepository = productRepository;
-        this.warehouseInventoryService = warehouseInventoryService;
+        this.stockLevelRepository = stockLevelRepository;
         this.lowStockService = lowStockService;
     }
 
@@ -81,18 +83,35 @@ public class DemandForecastService {
                 .block();
     }
 
+    private record AIForecastPayload(
+            @JsonProperty("product_code") String productCode,
+            @JsonProperty("weeks_ahead") Integer weeksAhead,
+            @JsonProperty("current_stock") Double currentStock,
+            @JsonProperty("safety_stock_weeks") Double safetyStockWeeks
+    ) {}
+
     public ForecastResponseDTO forecast(ForecastRequestDTO request) {
-        ForecastRequestDTO normalizedRequest = new ForecastRequestDTO(
-                request.productCode(),
+        Product product = productRepository.findById(request.productId())
+                .orElseThrow(() -> new NotFoundException("Product not found: " + request.productId()));
+
+        String productCode = product.getSku();
+        if (productCode == null || productCode.isBlank()) {
+            throw new IllegalStateException("Product " + request.productId() + " has no SKU mapped to forecast product code.");
+        }
+
+        int currentStock = stockLevelRepository.getBranchAvailableStock(request.productId(), request.inventoryId());
+
+        AIForecastPayload payload = new AIForecastPayload(
+                productCode,
                 request.weeksAhead() != null ? request.weeksAhead() : 4,
-                request.currentStock() != null ? request.currentStock() : 0.0,
+                (double) currentStock,
                 request.safetyStockWeeks() != null ? request.safetyStockWeeks() : 1.0
         );
 
         return webClient.post()
                 .uri("/api/v1/forecast")
                 .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(normalizedRequest)
+                .bodyValue(payload)
                 .retrieve()
                 .bodyToMono(ForecastResponseDTO.class)
                 .timeout(Duration.ofSeconds(timeoutSeconds))
@@ -100,29 +119,6 @@ public class DemandForecastService {
                 .onErrorMap(ex -> !(ex instanceof ForecastServiceException), ex ->
                         new RuntimeException("Cannot reach demand forecast service: " + ex.getMessage(), ex))
                 .block();
-    }
-
-    public ForecastResponseDTO forecastForInventoryProduct(Integer productId,
-                                                           Long warehouseId,
-                                                           Integer weeksAhead,
-                                                           Double safetyStockWeeks) {
-        Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new NotFoundException("Product not found: " + productId));
-
-        String productCode = product.getSku();
-        if (productCode == null || productCode.isBlank()) {
-            throw new IllegalStateException("Product " + productId + " has no SKU mapped to forecast product code.");
-        }
-
-        int currentStock = warehouseInventoryService.getAvailableStock(productId, warehouseId);
-
-        ForecastRequestDTO request = new ForecastRequestDTO(
-                productCode,
-                weeksAhead,
-                (double) currentStock,
-                safetyStockWeeks
-        );
-        return forecast(request);
     }
 
     public com.erp.inventory.dto.ReplenishmentRequestDto createReplenishmentFromForecast(Integer productId, Integer suggestedQty, Integer locationId) {

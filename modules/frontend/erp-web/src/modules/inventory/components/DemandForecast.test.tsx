@@ -62,7 +62,7 @@ function mockProducts(list: Partial<Product>[]): void {
 
 const SAMPLE_PRODUCTS: Partial<Product>[] = [
   {
-    id: 1,
+    id: '1',
     sku: 'S3',
     name: 'سرنجة 3سم ماسكو',
     barcode: '6220001',
@@ -70,7 +70,7 @@ const SAMPLE_PRODUCTS: Partial<Product>[] = [
     scientificName: '',
   },
   {
-    id: 2,
+    id: '2',
     sku: 'S5',
     name: 'سرنجة 5سم',
     barcode: '6220002',
@@ -162,9 +162,9 @@ describe('<DemandForecast />', () => {
     await waitFor(() => expect(runForecastMock).toHaveBeenCalledTimes(1));
     const [request, useMock] = runForecastMock.mock.calls[0];
     expect(request).toEqual({
-      product_code: 'S3',
+      productId: 1,
+      inventoryId: 1,
       weeks_ahead: 4,
-      current_stock: 10,
       safety_stock_weeks: 1,
     });
     expect(useMock).toBe(false); // Mock toggle stayed off.
@@ -216,8 +216,8 @@ describe('<DemandForecast />', () => {
     );
     await user.click(await screen.findByText('سرنجة 3سم ماسكو'));
 
-    // The three numeric inputs are rendered in order:
-    //  [0] weeks_ahead, [1] current_stock, [2] safety_stock_weeks
+    // The two numeric inputs are rendered in order:
+    //  [0] weeks_ahead, [1] safety_stock_weeks
     const numericInputs = screen.getAllByRole('spinbutton');
     const weeksAhead = numericInputs[0];
     await user.clear(weeksAhead);

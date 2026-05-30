@@ -54,7 +54,7 @@ class DemandForecastControllerTest {
         );
         when(demandForecastService.forecast(any(ForecastRequestDTO.class))).thenThrow(exception);
 
-        ForecastRequestDTO request = new ForecastRequestDTO("SKU-1", 4, 10.0, 1.0);
+        ForecastRequestDTO request = new ForecastRequestDTO(1, 1, 4, 1.0);
         ResponseEntity<?> response = controller.forecast(request);
 
         assertEquals(422, response.getStatusCode().value());
@@ -63,25 +63,4 @@ class DemandForecastControllerTest {
         assertEquals("{\"detail\":\"insufficient history\"}", body.get("upstreamBody"));
     }
 
-    @Test
-    void forecastByInventoryProduct_returns200WhenServiceResponds() {
-        ForecastResponseDTO payload = new ForecastResponseDTO(
-                "SKU-2",
-                "Test Item",
-                List.of(),
-                15.0,
-                4.0,
-                5.0,
-                14,
-                20,
-                8.5
-        );
-        when(demandForecastService.forecastForInventoryProduct(10, 2L, 4, 1.0))
-                .thenReturn(payload);
-
-        ResponseEntity<?> response = controller.forecastByInventoryProduct(10, 2L, 4, 1.0);
-
-        assertEquals(200, response.getStatusCode().value());
-        assertEquals(payload, response.getBody());
-    }
 }

@@ -5,7 +5,7 @@ import com.erp.inventory.dto.forecast.ForecastResponseDTO;
 import com.erp.inventory.entity.Product;
 import com.erp.inventory.exception.NotFoundException;
 import com.erp.inventory.repository.ProductRepository;
-import com.erp.warehouse.service.WarehouseInventoryService;
+import com.erp.inventory.repository.StockLevelRepository;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.RecordedRequest;
@@ -29,7 +29,7 @@ class DemandForecastServiceIntegrationTest {
     private static MockWebServer mockWebServer;
 
     private ProductRepository productRepository;
-    private WarehouseInventoryService warehouseInventoryService;
+    private StockLevelRepository stockLevelRepository;
     private LowStockService lowStockService;
     private DemandForecastService demandForecastService;
 
@@ -47,12 +47,12 @@ class DemandForecastServiceIntegrationTest {
     @BeforeEach
     void setUp() {
         productRepository = Mockito.mock(ProductRepository.class);
-        warehouseInventoryService = Mockito.mock(WarehouseInventoryService.class);
+        stockLevelRepository = Mockito.mock(StockLevelRepository.class);
         lowStockService = Mockito.mock(LowStockService.class);
         demandForecastService = new DemandForecastService(
                 WebClient.builder(),
                 productRepository,
-                warehouseInventoryService,
+                stockLevelRepository,
                 lowStockService,
                 mockWebServer.url("/").toString(),
                 5
@@ -60,47 +60,13 @@ class DemandForecastServiceIntegrationTest {
     }
 
     @Test
-    void forecast_postsExpectedPayloadAndParsesResponse() throws Exception {
-        mockWebServer.enqueue(new MockResponse()
-                .setResponseCode(200)
-                .addHeader("Content-Type", "application/json")
-                .setBody("""
-                        {
-                          "product_code":"SKU-123",
-                          "item_name":"Item Name",
-                          "weeks_forecast":[{"week":1,"forecast":10.0,"lower_80":8.0,"upper_80":12.0,"lower_95":6.0,"upper_95":14.0}],
-                          "total_forecast":10.0,
-                          "safety_stock":2.0,
-                          "current_stock":5.0,
-                          "recommended_order":7,
-                          "history_weeks":26,
-                          "avg_weekly_demand":9.5
-                        }
-                        """));
-
-        ForecastResponseDTO response = demandForecastService.forecast(
-                new ForecastRequestDTO("SKU-123", 4, 5.0, 1.0)
-        );
-
-        assertEquals("SKU-123", response.productCode());
-        assertEquals(7, response.recommendedOrder());
-
-        RecordedRequest recorded = mockWebServer.takeRequest();
-        assertEquals("/api/v1/forecast", recorded.getPath());
-        assertEquals("POST", recorded.getMethod());
-        String requestBody = recorded.getBody().readUtf8();
-        assertTrue(requestBody.contains("\"product_code\":\"SKU-123\""));
-        assertTrue(requestBody.contains("\"current_stock\":5.0"));
-    }
-
-    @Test
-    void forecastForInventoryProduct_usesSkuAndWarehouseStock() throws Exception {
+    void forecast_usesSkuAndWarehouseStock() throws Exception {
         Product product = new Product();
         product.setId(42);
         product.setSku("ERP-SKU-42");
 
         when(productRepository.findById(42)).thenReturn(Optional.of(product));
-        when(warehouseInventoryService.getAvailableStock(42, 3L)).thenReturn(9);
+        when(stockLevelRepository.getBranchAvailableStock(42, 3)).thenReturn(9);
 
         mockWebServer.enqueue(new MockResponse()
                 .setResponseCode(200)
@@ -120,7 +86,7 @@ class DemandForecastServiceIntegrationTest {
                         """));
 
         ForecastResponseDTO response = demandForecastService
-                .forecastForInventoryProduct(42, 3L, 6, 1.5);
+                .forecast(new ForecastRequestDTO(42, 3, 6, 1.5));
 
         assertEquals("ERP-SKU-42", response.productCode());
 
@@ -133,10 +99,10 @@ class DemandForecastServiceIntegrationTest {
     }
 
     @Test
-    void forecastForInventoryProduct_throwsWhenProductMissing() {
+    void forecast_throwsWhenProductMissing() {
         when(productRepository.findById(999)).thenReturn(Optional.empty());
 
         assertThrows(NotFoundException.class,
-                () -> demandForecastService.forecastForInventoryProduct(999, 1L, 4, 1.0));
+                () -> demandForecastService.forecast(new ForecastRequestDTO(999, 1, 4, 1.0)));
     }
 }

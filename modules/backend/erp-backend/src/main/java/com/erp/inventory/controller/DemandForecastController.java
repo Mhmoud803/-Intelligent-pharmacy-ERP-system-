@@ -72,22 +72,7 @@ public class DemandForecastController {
         }
     }
 
-    @PostMapping("/product/{productId}")
-    public ResponseEntity<?> forecastByInventoryProduct(
-            @PathVariable Integer productId,
-            @RequestParam Long warehouseId,
-            @RequestParam(defaultValue = "4") Integer weeksAhead,
-            @RequestParam(defaultValue = "1.0") Double safetyStockWeeks
-    ) {
-        try {
-            ForecastResponseDTO response = demandForecastService.forecastForInventoryProduct(
-                    productId, warehouseId, weeksAhead, safetyStockWeeks
-            );
-            return ResponseEntity.ok(response);
-        } catch (ForecastServiceException ex) {
-            return upstreamError(ex);
-        }
-    }
+
 
     @PostMapping("/replenish")
     public ResponseEntity<?> createReplenishmentFromForecast(@Valid @RequestBody com.erp.inventory.dto.forecast.ForecastReplenishRequest request) {

@@ -16,9 +16,9 @@ import apiClient from './client';
 
 // ── Request / response contracts (snake_case to match the API) ───────────────
 export interface ForecastRequest {
-  product_code: string;
+  productId: number;
+  inventoryId: number;
   weeks_ahead: number;
-  current_stock: number;
   safety_stock_weeks: number;
 }
 
@@ -86,18 +86,20 @@ function buildMockForecast(req: ForecastRequest): ForecastResponse {
     Math.round((req.safety_stock_weeks ?? 1) * avg * 100) / 100;
   const recommended_order = Math.max(
     0,
-    Math.round((total_forecast + safety_stock - (req.current_stock ?? 0)) * 100) / 100,
+    Math.round((total_forecast + safety_stock - 15.0) * 100) / 100, // Hardcoded fallback current_stock = 15.0 for mock
   );
 
-  const matched = MOCK_PRODUCTS.find((p) => p.product_code === req.product_code);
+  // In mock mode, we fake a product_code since we only receive productId.
+  const mockProductCode = `SKU-${req.productId}`;
+  const matched = MOCK_PRODUCTS.find((p) => p.product_code === mockProductCode);
 
   return {
-    product_code: req.product_code || 'S3',
+    product_code: mockProductCode,
     item_name: matched?.item_name ?? 'منتج تجريبي',
     weeks_forecast,
     total_forecast,
     safety_stock,
-    current_stock: req.current_stock ?? 0,
+    current_stock: 15.0, // Hardcoded fallback current_stock
     recommended_order,
     history_weeks: 26,
     avg_weekly_demand: avg,
