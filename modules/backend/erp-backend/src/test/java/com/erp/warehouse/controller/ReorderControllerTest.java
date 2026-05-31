@@ -10,6 +10,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.ResponseEntity;
 
+import java.util.UUID;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -20,6 +22,7 @@ class ReorderControllerTest {
 
     @Mock private ReorderService reorderService;
     private ReorderController controller;
+    private UUID productId = UUID.randomUUID();
 
     @BeforeEach
     void setUp() {
@@ -29,15 +32,15 @@ class ReorderControllerTest {
     @Test
     @DisplayName("GET /api/warehouse/reorder/check/{productId} — below threshold → needsReorder=true")
     void checkReorder_whenBelowThreshold_returnsNeedsReorderTrue() {
-        when(reorderService.checkReorderNeeded(10, 1L)).thenReturn(true);
-        when(reorderService.getThreshold(10)).thenReturn(50);
+        when(reorderService.checkReorderNeeded(productId, 1L)).thenReturn(true);
+        when(reorderService.getThreshold(productId)).thenReturn(50);
 
-        ResponseEntity<ReorderCheckResponse> response = controller.checkReorder(10, 1L);
+        ResponseEntity<ReorderCheckResponse> response = controller.checkReorder(productId, 1L);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         ReorderCheckResponse body = response.getBody();
         assertThat(body).isNotNull();
-        assertThat(body.productId()).isEqualTo(10);
+        assertThat(body.productId()).isEqualTo(productId);
         assertThat(body.warehouseId()).isEqualTo(1L);
         assertThat(body.needsReorder()).isTrue();
         assertThat(body.currentThreshold()).isEqualTo(50);
@@ -46,13 +49,13 @@ class ReorderControllerTest {
     @Test
     @DisplayName("GET /api/warehouse/reorder/check/{productId} — above threshold → needsReorder=false")
     void checkReorder_whenAboveThreshold_returnsFalse() {
-        when(reorderService.checkReorderNeeded(10, 1L)).thenReturn(false);
-        when(reorderService.getThreshold(10)).thenReturn(50);
+        when(reorderService.checkReorderNeeded(productId, 1L)).thenReturn(false);
+        when(reorderService.getThreshold(productId)).thenReturn(50);
 
-        ResponseEntity<ReorderCheckResponse> response = controller.checkReorder(10, 1L);
+        ResponseEntity<ReorderCheckResponse> response = controller.checkReorder(productId, 1L);
 
         assertThat(response.getBody().needsReorder()).isFalse();
-        verify(reorderService).checkReorderNeeded(10, 1L);
-        verify(reorderService).getThreshold(10);
+        verify(reorderService).checkReorderNeeded(productId, 1L);
+        verify(reorderService).getThreshold(productId);
     }
 }

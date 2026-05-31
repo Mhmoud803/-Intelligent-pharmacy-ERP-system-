@@ -67,7 +67,7 @@ public class WarehouseRequestService {
             dto.setLocation(locationName != null ? locationName : (locationId != null ? "الموقع " + locationId : "غير محدد"));
             
             // Product details
-            Integer productId = rs.getObject("product_id") != null ? rs.getInt("product_id") : null;
+            java.util.UUID productId = rs.getObject("product_id") != null ? rs.getObject("product_id", java.util.UUID.class) : null;
             dto.setProductId(productId);
             dto.setProductName(rs.getString("product_name"));
             dto.setProductSku(rs.getString("product_sku"));
@@ -122,7 +122,7 @@ public class WarehouseRequestService {
         dto.setRequestedBy("نظام المخزون");
         
         // Product ID
-        Integer productId = row[3] != null ? ((Number) row[3]).intValue() : null;
+        java.util.UUID productId = row[3] != null ? (java.util.UUID) row[3] : null;
         dto.setProductId(productId);
         
         // Quantity
@@ -360,7 +360,7 @@ public class WarehouseRequestService {
             dto.setLocation(locationName != null ? locationName : (locationId != null ? "الموقع " + locationId : "غير محدد"));
             
             // Product details
-            Integer productId = rs.getObject("product_id") != null ? rs.getInt("product_id") : null;
+            java.util.UUID productId = rs.getObject("product_id") != null ? rs.getObject("product_id", java.util.UUID.class) : null;
             dto.setProductId(productId);
             dto.setProductName(rs.getString("product_name"));
             dto.setProductSku(rs.getString("product_sku"));

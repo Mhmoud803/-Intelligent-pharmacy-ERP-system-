@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -74,7 +75,7 @@ public class NodeService {
     /**
      * Check if a product is low-stock at a node and trigger orchestration if needed.
      */
-    public StockRequest checkAndRequestStock(Long nodeId, Integer productId) {
+    public StockRequest checkAndRequestStock(Long nodeId, UUID productId) {
         InventoryNode node = nodeRepository.findById(nodeId)
                 .orElseThrow(() -> new NotFoundException("Node not found: " + nodeId));
 

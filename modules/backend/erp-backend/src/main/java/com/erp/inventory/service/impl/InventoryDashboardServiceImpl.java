@@ -38,7 +38,7 @@ public class InventoryDashboardServiceImpl implements InventoryDashboardService 
         LocalDate today = LocalDate.now();
         LocalDate expiryUntil = today.plusDays(nearExpiryDays);
         long nearExpiryCount = batchRepository.countByExpiryDateBetween(today, expiryUntil);
-        long totalInventoryValue = batchRepository.totalInventoryValue();
+        long totalInventoryValue = 0L; // TODO: Calculate from StockLevel and PharmacyInventory
         return new InventoryDashboardDto(totalProducts, lowStockCount, nearExpiryCount, totalInventoryValue);
     }
 }

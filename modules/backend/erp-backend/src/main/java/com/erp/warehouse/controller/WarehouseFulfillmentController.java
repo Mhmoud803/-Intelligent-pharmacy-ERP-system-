@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 import com.erp.warehouse.dto.WarehouseRequestResponseDTO;
 
@@ -47,12 +48,12 @@ public class WarehouseFulfillmentController {
 
     // Temporary internal class for DTO payload mapping
     public static class PurchaseRequestPayload {
-        private Integer productId;
+        private UUID productId;
         private Integer requestedQty;
 
         // Getters and Setters
-        public Integer getProductId() { return productId; }
-        public void setProductId(Integer productId) { this.productId = productId; }
+        public UUID getProductId() { return productId; }
+        public void setProductId(UUID productId) { this.productId = productId; }
         public Integer getRequestedQty() { return requestedQty; }
         public void setRequestedQty(Integer requestedQty) { this.requestedQty = requestedQty; }
     }

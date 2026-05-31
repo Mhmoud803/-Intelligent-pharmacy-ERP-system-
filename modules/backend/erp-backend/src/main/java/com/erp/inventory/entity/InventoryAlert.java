@@ -26,10 +26,10 @@ public class InventoryAlert {
     private String alertType;
 
     @Column(name = "product_id")
-    private Integer productId;
+    private java.util.UUID productId;
 
     @Column(name = "batch_id")
-    private Integer batchId;
+    private java.util.UUID batchId;
 
     @Column(name = "message", length = 500, nullable = false)
     private String message;

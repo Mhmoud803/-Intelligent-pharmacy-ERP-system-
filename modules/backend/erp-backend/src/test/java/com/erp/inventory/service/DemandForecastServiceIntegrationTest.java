@@ -18,6 +18,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 
 import java.io.IOException;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -32,6 +33,10 @@ class DemandForecastServiceIntegrationTest {
     private StockLevelRepository stockLevelRepository;
     private LowStockService lowStockService;
     private DemandForecastService demandForecastService;
+
+    private UUID productId = UUID.randomUUID();
+    private UUID inventoryId = UUID.randomUUID();
+    private UUID missingId = UUID.randomUUID();
 
     @BeforeAll
     static void setUpServer() throws IOException {
@@ -62,11 +67,11 @@ class DemandForecastServiceIntegrationTest {
     @Test
     void forecast_usesSkuAndWarehouseStock() throws Exception {
         Product product = new Product();
-        product.setId(42);
+        product.setId(productId);
         product.setSku("ERP-SKU-42");
 
-        when(productRepository.findById(42)).thenReturn(Optional.of(product));
-        when(stockLevelRepository.getBranchAvailableStock(42, 3)).thenReturn(9);
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+        when(stockLevelRepository.getBranchAvailableStock(productId, inventoryId)).thenReturn(9);
 
         mockWebServer.enqueue(new MockResponse()
                 .setResponseCode(200)
@@ -86,7 +91,7 @@ class DemandForecastServiceIntegrationTest {
                         """));
 
         ForecastResponseDTO response = demandForecastService
-                .forecast(new ForecastRequestDTO(42, 3, 6, 1.5));
+                .forecast(new ForecastRequestDTO(productId, inventoryId, 6, 1.5));
 
         assertEquals("ERP-SKU-42", response.productCode());
 
@@ -100,9 +105,9 @@ class DemandForecastServiceIntegrationTest {
 
     @Test
     void forecast_throwsWhenProductMissing() {
-        when(productRepository.findById(999)).thenReturn(Optional.empty());
+        when(productRepository.findById(missingId)).thenReturn(Optional.empty());
 
         assertThrows(NotFoundException.class,
-                () -> demandForecastService.forecast(new ForecastRequestDTO(999, 1, 4, 1.0)));
+                () -> demandForecastService.forecast(new ForecastRequestDTO(missingId, inventoryId, 4, 1.0)));
     }
 }

@@ -31,26 +31,26 @@ class CategoryControllerIntegrationTest {
     void createThenGetAndListCategories() throws Exception {
         String body = "{\"name\":\"Integration Category\",\"description\":\"Created by test\"}";
 
-        mockMvc.perform(post("/api/categories")
+        mockMvc.perform(post("/api/inventory/categories")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.name").value("Integration Category"))
                 .andExpect(jsonPath("$.id").isNumber());
 
-        mockMvc.perform(get("/api/categories"))
+        mockMvc.perform(get("/api/inventory/categories"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].name").value("Integration Category"));
 
-        mockMvc.perform(get("/api/categories?name=Integration"))
+        mockMvc.perform(get("/api/inventory/categories?name=Integration"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)));
     }
 
     @Test
     void getCategory_returns404_whenNotFound() throws Exception {
-        mockMvc.perform(get("/api/categories/99999"))
+        mockMvc.perform(get("/api/inventory/categories/99999"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").exists());
     }
@@ -58,7 +58,7 @@ class CategoryControllerIntegrationTest {
     @Test
     void updateAndDeleteCategory() throws Exception {
         String createBody = "{\"name\":\"To Update\",\"description\":\"\"}";
-        var createResult = mockMvc.perform(post("/api/categories")
+        var createResult = mockMvc.perform(post("/api/inventory/categories")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(createBody))
                 .andExpect(status().isCreated())
@@ -67,16 +67,16 @@ class CategoryControllerIntegrationTest {
         int id = objectMapper.readTree(response).get("id").asInt();
 
         String updateBody = "{\"name\":\"Updated Name\",\"description\":\"Updated desc\"}";
-        mockMvc.perform(patch("/api/categories/" + id)
+        mockMvc.perform(patch("/api/inventory/categories/" + id)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(updateBody))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Updated Name"));
 
-        mockMvc.perform(delete("/api/categories/" + id))
+        mockMvc.perform(delete("/api/inventory/categories/" + id))
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/api/categories/" + id))
+        mockMvc.perform(get("/api/inventory/categories/" + id))
                 .andExpect(status().isNotFound());
     }
 }

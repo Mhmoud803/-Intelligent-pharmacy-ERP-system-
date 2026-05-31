@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -32,7 +33,7 @@ public class ShelfServiceImpl implements ShelfService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ShelfDto> getShelvesByLocation(Integer locationId) {
+    public List<ShelfDto> getShelvesByLocation(UUID locationId) {
         return shelfRepository.findByLocationId(locationId).stream().map(shelfMapper::toDto).toList();
     }
 
@@ -43,7 +44,7 @@ public class ShelfServiceImpl implements ShelfService {
     }
 
     @Override
-    public ShelfDto create(Integer locationId, UpsertShelfRequest request) {
+    public ShelfDto create(UUID locationId, UpsertShelfRequest request) {
         Location location = locationRepository.findById(locationId)
                 .orElseThrow(() -> new NotFoundException("Location not found: " + locationId));
         Shelf shelf = new Shelf();

@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/inventory/stock-levels")
@@ -22,8 +23,8 @@ public class StockLevelController {
 
     @GetMapping
     public List<StockLevelDto> searchStockLevels(
-            @RequestParam(value = "productId", required = false) Integer productId,
-            @RequestParam(value = "locationId", required = false) Integer locationId) {
+            @RequestParam(value = "productId", required = false) UUID productId,
+            @RequestParam(value = "locationId", required = false) UUID locationId) {
         return stockLevelService.search(productId, locationId);
     }
 
@@ -34,19 +35,19 @@ public class StockLevelController {
     }
 
     @GetMapping("/{id}")
-    public StockLevelDto getStockLevel(@PathVariable Integer id) {
+    public StockLevelDto getStockLevel(@PathVariable UUID id) {
         return stockLevelService.getStockLevel(id);
     }
 
     @PatchMapping("/{id}")
-    public StockLevelDto updateStockLevel(@PathVariable Integer id,
+    public StockLevelDto updateStockLevel(@PathVariable UUID id,
             @Valid @RequestBody UpsertStockLevelRequest request) {
         return stockLevelService.update(id, request);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteStockLevel(@PathVariable Integer id) {
+    public void deleteStockLevel(@PathVariable UUID id) {
         stockLevelService.delete(id);
     }
 }

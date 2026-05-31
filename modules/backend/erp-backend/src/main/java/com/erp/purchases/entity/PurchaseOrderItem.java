@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 /**
  * Entity representing a line item in a Purchase Order
@@ -27,7 +28,7 @@ public class PurchaseOrderItem {
     private Long poId;
 
     @Column(name = "prod_id")
-    private Integer productId;
+    private UUID productId;
 
     @Column(name = "unit_price")
     private Integer unitPrice; // Stored as integer in DB

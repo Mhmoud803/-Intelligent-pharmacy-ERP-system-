@@ -11,5 +11,5 @@ public interface TransferItemRepository extends JpaRepository<TransferItem, Long
 
     List<TransferItem> findByWarehouseTransferId(Long warehouseTransferId);
 
-    List<TransferItem> findByProductId(Integer productId);
+    List<TransferItem> findByProductId(java.util.UUID productId);
 }

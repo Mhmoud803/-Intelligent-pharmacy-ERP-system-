@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @Transactional(readOnly = true)
@@ -31,7 +32,7 @@ public class ReorderService {
      *
      * @return true if current AVAILABLE stock < reorder threshold
      */
-    public boolean checkReorderNeeded(Integer productId, Long warehouseId) {
+    public boolean checkReorderNeeded(UUID productId, Long warehouseId) {
         Optional<ReorderLevel> level = reorderLevelRepository.findByProductId(productId);
         if (level.isEmpty()) {
             return false;
@@ -43,14 +44,14 @@ public class ReorderService {
     /**
      * Return the reorder threshold for a product, or -1 if none is configured.
      */
-    public int getThreshold(Integer productId) {
+    public int getThreshold(UUID productId) {
         return reorderLevelRepository.findByProductId(productId)
                 .map(ReorderLevel::getReorderThreshold)
                 .orElse(-1);
     }
 
     @Transactional
-    public ReorderLevel setThreshold(Integer productId, Integer threshold) {
+    public ReorderLevel setThreshold(UUID productId, Integer threshold) {
         ReorderLevel level = reorderLevelRepository.findByProductId(productId)
                 .orElseGet(() -> {
                     Product product = productRepository.findById(productId)

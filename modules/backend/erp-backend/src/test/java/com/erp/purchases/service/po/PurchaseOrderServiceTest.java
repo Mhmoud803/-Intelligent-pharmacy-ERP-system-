@@ -19,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -45,6 +46,8 @@ public class PurchaseOrderServiceTest {
 
     private PurchaseOrder approvedPo;
     private POReceiptDTO receiptDto;
+    private UUID locationId = UUID.randomUUID();
+    private UUID productId = UUID.randomUUID();
 
     @BeforeEach
     void setUp() {
@@ -53,12 +56,12 @@ public class PurchaseOrderServiceTest {
         approvedPo.setStatus(PurchaseOrderStatus.APPROVED);
 
         receiptDto = new POReceiptDTO();
-        receiptDto.setLocationId(1);
+        receiptDto.setLocationId(locationId);
         
         List<POReceiptItemDTO> items = new ArrayList<>();
         POReceiptItemDTO item = new POReceiptItemDTO();
         item.setLineId(10L);
-        item.setProductId(101);
+        item.setProductId(productId);
         item.setReceivedQuantity(50);
         items.add(item);
         
@@ -70,9 +73,6 @@ public class PurchaseOrderServiceTest {
         // Arrange
         when(purchaseOrderRepository.findById(1L)).thenReturn(Optional.of(approvedPo));
         when(purchaseOrderItemRepository.findByPoId(1L)).thenReturn(new ArrayList<>());
-        when(purchaseOrderRepository.save(any(PurchaseOrder.class))).thenAnswer(i -> i.getArguments()[0]);
-        // Also mock the final findById call used to return the mapped DTO
-        when(purchaseOrderRepository.findById(1L)).thenReturn(Optional.of(approvedPo));
 
         // Act
         PurchaseOrderDTO result = purchaseOrderService.receivePO(1L, receiptDto);
@@ -97,7 +97,7 @@ public class PurchaseOrderServiceTest {
         
         // Simulate an exception thrown during the inventory update (e.g., invalid batch or location)
         doThrow(new RuntimeException("Invalid batch data")).when(inventoryIntegrationService)
-                .addBatchesFromReceipt(anyList(), anyInt());
+                .addBatchesFromReceipt(anyList(), any(UUID.class));
 
         // Act & Assert
         Exception exception = assertThrows(RuntimeException.class, () -> {

@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Low-stock reporting and replenishment requests using parameterized SQL only.
@@ -43,7 +44,7 @@ public class LowStockServiceImpl implements LowStockService {
                 AND CAST(rr.status AS text) IN ('OPEN', 'DRAFT')
             ) THEN true ELSE false END AS has_open_request
         FROM products p
-        LEFT JOIN location_stock_level sl ON p.product_id = sl.product_id
+        LEFT JOIN stock_level sl ON p.product_id = sl.product_id
         LEFT JOIN location l ON sl.location_id = l.location_id
         LEFT JOIN product_category pc ON p.product_id = pc.product_id
         LEFT JOIN categories c ON pc.category_id = c.cat_id
@@ -66,7 +67,7 @@ public class LowStockServiceImpl implements LowStockService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<LowStockProductDto> getLowStockProducts(String search, Integer categoryId, Integer locationId) {
+    public List<LowStockProductDto> getLowStockProducts(String search, Integer categoryId, UUID locationId) {
         StringBuilder sql = new StringBuilder(LOW_STOCK_SQL);
         List<Object> args = new ArrayList<>();
 
@@ -88,12 +89,12 @@ public class LowStockServiceImpl implements LowStockService {
         sql.append(" ORDER BY (COALESCE(sl.on_hand_quantity, 0) * 1.0 / NULLIF(COALESCE(p.safety_stock_min, (SELECT safety_stock_min FROM \"Products\" WHERE product_id = p.product_id), 10), 0)) ASC");
 
         return jdbcTemplate.query(sql.toString(), (rs, rowNum) -> new LowStockProductDto(
-                rs.getInt("product_id"),
+                rs.getObject("product_id", UUID.class),
                 rs.getString("product_name"),
                 rs.getString("sku"),
                 rs.getObject("category_id") != null ? rs.getInt("category_id") : null,
                 rs.getString("category_name"),
-                rs.getObject("location_id") != null ? rs.getInt("location_id") : null,
+                rs.getObject("location_id", UUID.class),
                 rs.getString("location_name"),
                 rs.getInt("current_stock"),
                 rs.getInt("threshold"),
@@ -151,8 +152,8 @@ public class LowStockServiceImpl implements LowStockService {
                         LocalDate.now()
                 },
                 new int[] {
-                        java.sql.Types.INTEGER,
-                        java.sql.Types.INTEGER,
+                        java.sql.Types.OTHER,
+                        java.sql.Types.OTHER,
                         java.sql.Types.INTEGER,
                         java.sql.Types.DATE
                 }
@@ -184,9 +185,9 @@ public class LowStockServiceImpl implements LowStockService {
                 """,
                 (rs, rowNum) -> new ReplenishmentRequestDto(
                         rs.getLong("rep_id"),
-                        rs.getObject("product_id") != null ? rs.getInt("product_id") : null,
+                        rs.getObject("product_id", UUID.class),
                         rs.getString("product_name"),
-                        rs.getObject("location_id") != null ? rs.getInt("location_id") : null,
+                        rs.getObject("location_id", UUID.class),
                         rs.getString("location_name"),
                         rs.getObject("supplier_id") != null ? rs.getInt("supplier_id") : null,
                         rs.getString("supplier_name"),
@@ -199,7 +200,7 @@ public class LowStockServiceImpl implements LowStockService {
 
     @Override
     @Transactional(readOnly = true)
-    public boolean hasOpenRequest(Integer productId, Integer locationId) {
+    public boolean hasOpenRequest(UUID productId, UUID locationId) {
         Integer count = jdbcTemplate.queryForObject(
                 """
                 SELECT COUNT(*) FROM replenishment_request

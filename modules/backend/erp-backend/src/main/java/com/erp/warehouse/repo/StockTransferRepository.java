@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.UUID;
 
 @Repository
 public interface StockTransferRepository extends JpaRepository<StockTransfer, Long> {
@@ -13,5 +14,5 @@ public interface StockTransferRepository extends JpaRepository<StockTransfer, Lo
 
     List<StockTransfer> findByDestinationWarehouseId(Long warehouseId);
     
-    List<StockTransfer> findByDestinationInventoryIdAndStatus(Integer destinationInventoryId, String status);
+    List<StockTransfer> findByDestinationInventoryIdAndStatus(UUID destinationInventoryId, String status);
 }

@@ -24,6 +24,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -66,26 +67,31 @@ class StockLevelServiceImplTest {
     private Location location;
     private StockLevel stockLevel;
     private StockLevelDto dto;
+    private UUID productId = UUID.randomUUID();
+    private UUID locationId = UUID.randomUUID();
+    private UUID stockLevelId = UUID.randomUUID();
+    private UUID missingId = UUID.randomUUID();
+    private UUID otherProductId = UUID.randomUUID();
 
     @BeforeEach
     void setUp() {
         product = new Product();
-        product.setId(10);
+        product.setId(productId);
         product.setName("Paracetamol 500mg");
 
         location = new Location();
-        location.setId(20);
+        location.setId(locationId);
         location.setLocationName("Main Warehouse");
 
         stockLevel = new StockLevel();
-        stockLevel.setId(1);
+        stockLevel.setId(stockLevelId);
         stockLevel.setProduct(product);
         stockLevel.setLocation(location);
         stockLevel.setStockType("normal");
         stockLevel.setOnHandQuantity(100);
         stockLevel.setDispatchMethod("FIFO");
 
-        dto = new StockLevelDto(1, 10, "Paracetamol 500mg", 20, "Main Warehouse",
+        dto = new StockLevelDto(stockLevelId, productId, "Paracetamol 500mg", locationId, "Main Warehouse",
                 "normal", 100, "FIFO");
     }
 
@@ -96,41 +102,41 @@ class StockLevelServiceImplTest {
         @Test
         @DisplayName("uses findByProductIdAndLocationId when both IDs are present")
         void bothFilters() {
-            when(stockLevelRepository.findByProductIdAndLocationId(10, 20))
+            when(stockLevelRepository.findByProductIdAndLocationId(productId, locationId))
                     .thenReturn(Optional.of(stockLevel));
             when(stockLevelMapper.toDto(stockLevel)).thenReturn(dto);
 
-            assertThat(service.search(10, 20)).containsExactly(dto);
+            assertThat(service.search(productId, locationId)).containsExactly(dto);
             verify(stockLevelRepository, never()).findAll();
         }
 
         @Test
         @DisplayName("returns empty list when both IDs present but no row matches")
         void bothFilters_noMatch() {
-            when(stockLevelRepository.findByProductIdAndLocationId(10, 20))
+            when(stockLevelRepository.findByProductIdAndLocationId(productId, locationId))
                     .thenReturn(Optional.empty());
 
-            assertThat(service.search(10, 20)).isEmpty();
+            assertThat(service.search(productId, locationId)).isEmpty();
             verifyNoInteractions(stockLevelMapper);
         }
 
         @Test
         @DisplayName("uses findByProductId when only productId is present")
         void productOnly() {
-            when(stockLevelRepository.findByProductId(10)).thenReturn(List.of(stockLevel));
+            when(stockLevelRepository.findByProductId(productId)).thenReturn(List.of(stockLevel));
             when(stockLevelMapper.toDto(stockLevel)).thenReturn(dto);
 
-            assertThat(service.search(10, null)).containsExactly(dto);
+            assertThat(service.search(productId, null)).containsExactly(dto);
             verify(stockLevelRepository, never()).findAll();
         }
 
         @Test
         @DisplayName("uses findByLocationId when only locationId is present")
         void locationOnly() {
-            when(stockLevelRepository.findByLocationId(20)).thenReturn(List.of(stockLevel));
+            when(stockLevelRepository.findByLocationId(locationId)).thenReturn(List.of(stockLevel));
             when(stockLevelMapper.toDto(stockLevel)).thenReturn(dto);
 
-            assertThat(service.search(null, 20)).containsExactly(dto);
+            assertThat(service.search(null, locationId)).containsExactly(dto);
         }
 
         @Test
@@ -151,7 +157,7 @@ class StockLevelServiceImplTest {
         @DisplayName("throws IllegalArgumentException with 'non-negative' when quantity is negative")
         void throws_whenQuantityNegative() {
             UpsertStockLevelRequest request = new UpsertStockLevelRequest(
-                    10, 20, "normal", -5, "FIFO");
+                    productId, locationId, "normal", -5, "FIFO");
 
             assertThatThrownBy(() -> service.create(request))
                     .isInstanceOf(IllegalArgumentException.class)
@@ -165,15 +171,15 @@ class StockLevelServiceImplTest {
         @DisplayName("creates a new StockLevel when none exists for the (product, location) pair")
         void createsNew_whenNoExistingRow() {
             UpsertStockLevelRequest request = new UpsertStockLevelRequest(
-                    10, 20, "normal", 50, "FIFO");
+                    productId, locationId, "normal", 50, "FIFO");
 
-            when(productRepository.findById(10)).thenReturn(Optional.of(product));
-            when(locationRepository.findById(20)).thenReturn(Optional.of(location));
-            when(stockLevelRepository.findByProductIdAndLocationId(10, 20))
+            when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+            when(locationRepository.findById(locationId)).thenReturn(Optional.of(location));
+            when(stockLevelRepository.findByProductIdAndLocationId(productId, locationId))
                     .thenReturn(Optional.empty());
             when(stockLevelRepository.save(any(StockLevel.class))).thenAnswer(inv -> {
                 StockLevel sl = inv.getArgument(0);
-                sl.setId(7);
+                sl.setId(stockLevelId);
                 return sl;
             });
             when(stockLevelMapper.toDto(any(StockLevel.class))).thenReturn(dto);
@@ -203,10 +209,10 @@ class StockLevelServiceImplTest {
         @DisplayName("reuses an existing StockLevel row when (product, location) already has one")
         void reusesExistingRow() {
             UpsertStockLevelRequest request = new UpsertStockLevelRequest(
-                    10, 20, "blocked", 99, "LIFO");
-            when(productRepository.findById(10)).thenReturn(Optional.of(product));
-            when(locationRepository.findById(20)).thenReturn(Optional.of(location));
-            when(stockLevelRepository.findByProductIdAndLocationId(10, 20))
+                    productId, locationId, "blocked", 99, "LIFO");
+            when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+            when(locationRepository.findById(locationId)).thenReturn(Optional.of(location));
+            when(stockLevelRepository.findByProductIdAndLocationId(productId, locationId))
                     .thenReturn(Optional.of(stockLevel));
             when(stockLevelRepository.save(stockLevel)).thenReturn(stockLevel);
             when(stockLevelMapper.toDto(stockLevel)).thenReturn(dto);
@@ -222,13 +228,13 @@ class StockLevelServiceImplTest {
         @DisplayName("throws NotFoundException when product is missing")
         void throwsWhenProductMissing() {
             UpsertStockLevelRequest request = new UpsertStockLevelRequest(
-                    999, 20, "normal", 1, "FIFO");
-            when(productRepository.findById(999)).thenReturn(Optional.empty());
+                    missingId, locationId, "normal", 1, "FIFO");
+            when(productRepository.findById(missingId)).thenReturn(Optional.empty());
 
             assertThatThrownBy(() -> service.create(request))
                     .isInstanceOf(NotFoundException.class)
                     .hasMessageContaining("Product")
-                    .hasMessageContaining("999");
+                    .hasMessageContaining(missingId.toString());
 
             verify(stockLevelRepository, never()).save(any());
             verifyNoInteractions(stockLevelTransactionRepository);
@@ -238,14 +244,14 @@ class StockLevelServiceImplTest {
         @DisplayName("throws NotFoundException when location is missing")
         void throwsWhenLocationMissing() {
             UpsertStockLevelRequest request = new UpsertStockLevelRequest(
-                    10, 999, "normal", 1, "FIFO");
-            when(productRepository.findById(10)).thenReturn(Optional.of(product));
-            when(locationRepository.findById(999)).thenReturn(Optional.empty());
+                    productId, missingId, "normal", 1, "FIFO");
+            when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+            when(locationRepository.findById(missingId)).thenReturn(Optional.empty());
 
             assertThatThrownBy(() -> service.create(request))
                     .isInstanceOf(NotFoundException.class)
                     .hasMessageContaining("Location")
-                    .hasMessageContaining("999");
+                    .hasMessageContaining(missingId.toString());
 
             verify(stockLevelRepository, never()).save(any());
         }
@@ -258,20 +264,20 @@ class StockLevelServiceImplTest {
         @Test
         @DisplayName("returns mapped DTO when found")
         void returnsMappedDto() {
-            when(stockLevelRepository.findById(1)).thenReturn(Optional.of(stockLevel));
+            when(stockLevelRepository.findById(stockLevelId)).thenReturn(Optional.of(stockLevel));
             when(stockLevelMapper.toDto(stockLevel)).thenReturn(dto);
 
-            assertThat(service.getStockLevel(1)).isEqualTo(dto);
+            assertThat(service.getStockLevel(stockLevelId)).isEqualTo(dto);
         }
 
         @Test
         @DisplayName("throws NotFoundException with id when missing")
         void throwsWhenMissing() {
-            when(stockLevelRepository.findById(404)).thenReturn(Optional.empty());
+            when(stockLevelRepository.findById(missingId)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.getStockLevel(404))
+            assertThatThrownBy(() -> service.getStockLevel(missingId))
                     .isInstanceOf(NotFoundException.class)
-                    .hasMessageContaining("404");
+                    .hasMessageContaining(missingId.toString());
 
             verifyNoInteractions(stockLevelMapper);
         }
@@ -285,9 +291,9 @@ class StockLevelServiceImplTest {
         @DisplayName("throws IllegalArgumentException with 'non-negative' when quantity is negative")
         void throws_whenQuantityNegative() {
             UpsertStockLevelRequest request = new UpsertStockLevelRequest(
-                    10, 20, "normal", -1, null);
+                    productId, locationId, "normal", -1, null);
 
-            assertThatThrownBy(() -> service.update(1, request))
+            assertThatThrownBy(() -> service.update(stockLevelId, request))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessageContaining("non-negative");
 
@@ -302,11 +308,11 @@ class StockLevelServiceImplTest {
             UpsertStockLevelRequest request = new UpsertStockLevelRequest(
                     null, null, "quarantine", 150, null);
 
-            when(stockLevelRepository.findById(1)).thenReturn(Optional.of(stockLevel));
+            when(stockLevelRepository.findById(stockLevelId)).thenReturn(Optional.of(stockLevel));
             when(stockLevelRepository.save(stockLevel)).thenReturn(stockLevel);
             when(stockLevelMapper.toDto(stockLevel)).thenReturn(dto);
 
-            service.update(1, request);
+            service.update(stockLevelId, request);
 
             assertThat(stockLevel.getStockType()).isEqualTo("quarantine");
             assertThat(stockLevel.getOnHandQuantity()).isEqualTo(150);
@@ -329,16 +335,16 @@ class StockLevelServiceImplTest {
         @DisplayName("swaps product when productId changes to a different one")
         void swapsProduct_whenProductIdChanges() {
             Product other = new Product();
-            other.setId(11);
+            other.setId(otherProductId);
             UpsertStockLevelRequest request = new UpsertStockLevelRequest(
-                    11, null, null, null, null);
+                    otherProductId, null, null, null, null);
 
-            when(stockLevelRepository.findById(1)).thenReturn(Optional.of(stockLevel));
-            when(productRepository.findById(11)).thenReturn(Optional.of(other));
+            when(stockLevelRepository.findById(stockLevelId)).thenReturn(Optional.of(stockLevel));
+            when(productRepository.findById(otherProductId)).thenReturn(Optional.of(other));
             when(stockLevelRepository.save(stockLevel)).thenReturn(stockLevel);
             when(stockLevelMapper.toDto(stockLevel)).thenReturn(dto);
 
-            service.update(1, request);
+            service.update(stockLevelId, request);
 
             assertThat(stockLevel.getProduct()).isSameAs(other);
         }
@@ -347,13 +353,13 @@ class StockLevelServiceImplTest {
         @DisplayName("does not re-query product when productId is the same as the current one")
         void skipsProductLookup_whenSameProductId() {
             UpsertStockLevelRequest request = new UpsertStockLevelRequest(
-                    10, null, null, null, null);
+                    productId, null, null, null, null);
 
-            when(stockLevelRepository.findById(1)).thenReturn(Optional.of(stockLevel));
+            when(stockLevelRepository.findById(stockLevelId)).thenReturn(Optional.of(stockLevel));
             when(stockLevelRepository.save(stockLevel)).thenReturn(stockLevel);
             when(stockLevelMapper.toDto(stockLevel)).thenReturn(dto);
 
-            service.update(1, request);
+            service.update(stockLevelId, request);
 
             verify(productRepository, never()).findById(any());
         }
@@ -362,14 +368,14 @@ class StockLevelServiceImplTest {
         @DisplayName("throws NotFoundException when the new productId does not exist")
         void throwsWhenNewProductMissing() {
             UpsertStockLevelRequest request = new UpsertStockLevelRequest(
-                    404, null, null, null, null);
-            when(stockLevelRepository.findById(1)).thenReturn(Optional.of(stockLevel));
-            when(productRepository.findById(404)).thenReturn(Optional.empty());
+                    missingId, null, null, null, null);
+            when(stockLevelRepository.findById(stockLevelId)).thenReturn(Optional.of(stockLevel));
+            when(productRepository.findById(missingId)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.update(1, request))
+            assertThatThrownBy(() -> service.update(stockLevelId, request))
                     .isInstanceOf(NotFoundException.class)
                     .hasMessageContaining("Product")
-                    .hasMessageContaining("404");
+                    .hasMessageContaining(missingId.toString());
 
             verify(stockLevelRepository, never()).save(any());
             verifyNoInteractions(stockLevelTransactionRepository);
@@ -380,11 +386,11 @@ class StockLevelServiceImplTest {
         void throwsWhenStockLevelMissing() {
             UpsertStockLevelRequest request = new UpsertStockLevelRequest(
                     null, null, null, 10, null);
-            when(stockLevelRepository.findById(404)).thenReturn(Optional.empty());
+            when(stockLevelRepository.findById(missingId)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.update(404, request))
+            assertThatThrownBy(() -> service.update(missingId, request))
                     .isInstanceOf(NotFoundException.class)
-                    .hasMessageContaining("404");
+                    .hasMessageContaining(missingId.toString());
         }
     }
 
@@ -395,9 +401,9 @@ class StockLevelServiceImplTest {
         @Test
         @DisplayName("deletes when stock level exists")
         void deletes_whenExists() {
-            when(stockLevelRepository.findById(1)).thenReturn(Optional.of(stockLevel));
+            when(stockLevelRepository.findById(stockLevelId)).thenReturn(Optional.of(stockLevel));
 
-            service.delete(1);
+            service.delete(stockLevelId);
 
             verify(stockLevelRepository).delete(stockLevel);
         }
@@ -405,11 +411,11 @@ class StockLevelServiceImplTest {
         @Test
         @DisplayName("throws NotFoundException when missing")
         void throwsWhenMissing() {
-            when(stockLevelRepository.findById(404)).thenReturn(Optional.empty());
+            when(stockLevelRepository.findById(missingId)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.delete(404))
+            assertThatThrownBy(() -> service.delete(missingId))
                     .isInstanceOf(NotFoundException.class)
-                    .hasMessageContaining("404");
+                    .hasMessageContaining(missingId.toString());
 
             verify(stockLevelRepository, never()).delete(any(StockLevel.class));
         }

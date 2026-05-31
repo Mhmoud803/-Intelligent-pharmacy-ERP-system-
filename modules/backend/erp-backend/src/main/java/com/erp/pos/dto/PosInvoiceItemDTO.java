@@ -2,9 +2,11 @@ package com.erp.pos.dto;
 
 import java.math.BigDecimal;
 
+import java.util.UUID;
+
 public record PosInvoiceItemDTO(
         Long saleItemId,
-        Integer productId,
+        UUID productId,
         String productName,
         Integer quantitySold,
         BigDecimal unitPrice,

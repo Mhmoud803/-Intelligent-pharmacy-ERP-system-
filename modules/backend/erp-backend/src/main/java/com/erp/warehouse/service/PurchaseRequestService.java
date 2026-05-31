@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.UUID;
 
 /**
  * Bridge between warehouse orchestration and the Purchases module.
@@ -39,7 +40,7 @@ public class PurchaseRequestService {
      * Create a purchase order for a product that is out of stock across the entire network.
      * Uses "DRAFT" status (maps to PENDING in Java enum via PurchaseOrderStatusConverter).
      */
-    public void createPurchaseRequest(Integer productId, Integer quantity) {
+    public void createPurchaseRequest(UUID productId, Integer quantity) {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new NotFoundException("Product not found: " + productId));
 

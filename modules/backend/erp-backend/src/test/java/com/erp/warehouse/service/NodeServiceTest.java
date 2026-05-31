@@ -19,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -40,6 +41,8 @@ class NodeServiceTest {
     private Warehouse warehouse;
     private InventoryNode node;
     private Product product;
+    private UUID productId = UUID.randomUUID();
+    private UUID missingId = UUID.randomUUID();
 
     @BeforeEach
     void setUp() {
@@ -54,7 +57,7 @@ class NodeServiceTest {
         node.setActive(true);
 
         product = new Product();
-        product.setId(42);
+        product.setId(productId);
         product.setName("Paracetamol");
     }
 
@@ -108,18 +111,18 @@ class NodeServiceTest {
         @DisplayName("should create request when below threshold")
         void shouldCreateRequest_whenBelowThreshold() {
             when(nodeRepository.findById(10L)).thenReturn(Optional.of(node));
-            when(productRepository.findById(42)).thenReturn(Optional.of(product));
+            when(productRepository.findById(productId)).thenReturn(Optional.of(product));
 
             NodeStock lowStock = new NodeStock();
             lowStock.setNode(node);
             lowStock.setProduct(product);
             lowStock.setAvailableQuantity(10);
-            when(nodeStockRepository.findByNodeIdAndProductId(10L, 42))
+            when(nodeStockRepository.findByNodeIdAndProductId(10L, productId))
                     .thenReturn(Optional.of(lowStock));
 
             ReorderLevel rl = new ReorderLevel();
             rl.setReorderThreshold(50);
-            when(reorderLevelRepository.findByProductId(42)).thenReturn(Optional.of(rl));
+            when(reorderLevelRepository.findByProductId(productId)).thenReturn(Optional.of(rl));
 
             when(stockRequestRepository.save(any(StockRequest.class)))
                     .thenAnswer(inv -> {
@@ -130,7 +133,7 @@ class NodeServiceTest {
             when(stockRequestRepository.findById(1L))
                     .thenReturn(Optional.of(new StockRequest()));
 
-            StockRequest result = service.checkAndRequestStock(10L, 42);
+            StockRequest result = service.checkAndRequestStock(10L, productId);
 
             ArgumentCaptor<StockRequest> captor = ArgumentCaptor.forClass(StockRequest.class);
             verify(stockRequestRepository).save(captor.capture());
@@ -148,18 +151,18 @@ class NodeServiceTest {
         @DisplayName("should return null when stock is sufficient")
         void shouldReturnNull_whenStockSufficient() {
             when(nodeRepository.findById(10L)).thenReturn(Optional.of(node));
-            when(productRepository.findById(42)).thenReturn(Optional.of(product));
+            when(productRepository.findById(productId)).thenReturn(Optional.of(product));
 
             NodeStock goodStock = new NodeStock();
             goodStock.setAvailableQuantity(100);
-            when(nodeStockRepository.findByNodeIdAndProductId(10L, 42))
+            when(nodeStockRepository.findByNodeIdAndProductId(10L, productId))
                     .thenReturn(Optional.of(goodStock));
 
             ReorderLevel rl = new ReorderLevel();
             rl.setReorderThreshold(50);
-            when(reorderLevelRepository.findByProductId(42)).thenReturn(Optional.of(rl));
+            when(reorderLevelRepository.findByProductId(productId)).thenReturn(Optional.of(rl));
 
-            StockRequest result = service.checkAndRequestStock(10L, 42);
+            StockRequest result = service.checkAndRequestStock(10L, productId);
 
             assertNull(result);
             verify(stockRequestRepository, never()).save(any());
@@ -170,13 +173,13 @@ class NodeServiceTest {
         @DisplayName("should create request when no stock record exists")
         void shouldCreateRequest_whenNoStockRecord() {
             when(nodeRepository.findById(10L)).thenReturn(Optional.of(node));
-            when(productRepository.findById(42)).thenReturn(Optional.of(product));
-            when(nodeStockRepository.findByNodeIdAndProductId(10L, 42))
+            when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+            when(nodeStockRepository.findByNodeIdAndProductId(10L, productId))
                     .thenReturn(Optional.empty());
 
             ReorderLevel rl = new ReorderLevel();
             rl.setReorderThreshold(50);
-            when(reorderLevelRepository.findByProductId(42)).thenReturn(Optional.of(rl));
+            when(reorderLevelRepository.findByProductId(productId)).thenReturn(Optional.of(rl));
 
             when(stockRequestRepository.save(any(StockRequest.class)))
                     .thenAnswer(inv -> {
@@ -187,7 +190,7 @@ class NodeServiceTest {
             when(stockRequestRepository.findById(2L))
                     .thenReturn(Optional.of(new StockRequest()));
 
-            service.checkAndRequestStock(10L, 42);
+            service.checkAndRequestStock(10L, productId);
 
             ArgumentCaptor<StockRequest> captor = ArgumentCaptor.forClass(StockRequest.class);
             verify(stockRequestRepository).save(captor.capture());
@@ -200,12 +203,12 @@ class NodeServiceTest {
         @DisplayName("should return null when no reorder threshold configured")
         void shouldReturnNull_whenNoThreshold() {
             when(nodeRepository.findById(10L)).thenReturn(Optional.of(node));
-            when(productRepository.findById(42)).thenReturn(Optional.of(product));
-            when(nodeStockRepository.findByNodeIdAndProductId(10L, 42))
+            when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+            when(nodeStockRepository.findByNodeIdAndProductId(10L, productId))
                     .thenReturn(Optional.empty());
-            when(reorderLevelRepository.findByProductId(42)).thenReturn(Optional.empty());
+            when(reorderLevelRepository.findByProductId(productId)).thenReturn(Optional.empty());
 
-            StockRequest result = service.checkAndRequestStock(10L, 42);
+            StockRequest result = service.checkAndRequestStock(10L, productId);
 
             assertNull(result);
             verify(stockRequestRepository, never()).save(any());
@@ -217,17 +220,17 @@ class NodeServiceTest {
             when(nodeRepository.findById(999L)).thenReturn(Optional.empty());
 
             assertThrows(NotFoundException.class,
-                    () -> service.checkAndRequestStock(999L, 42));
+                    () -> service.checkAndRequestStock(999L, productId));
         }
 
         @Test
         @DisplayName("should throw when product not found")
         void shouldThrow_whenProductNotFound() {
             when(nodeRepository.findById(10L)).thenReturn(Optional.of(node));
-            when(productRepository.findById(999)).thenReturn(Optional.empty());
+            when(productRepository.findById(missingId)).thenReturn(Optional.empty());
 
             assertThrows(NotFoundException.class,
-                    () -> service.checkAndRequestStock(10L, 999));
+                    () -> service.checkAndRequestStock(10L, missingId));
         }
     }
 

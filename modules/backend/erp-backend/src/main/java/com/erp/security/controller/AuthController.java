@@ -1,5 +1,7 @@
 package com.erp.security.controller;
 
+import com.erp.security.entity.AuthUser;
+import com.erp.security.repository.UserRepository;
 import com.erp.security.util.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -10,6 +12,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @RestController
@@ -20,6 +23,7 @@ public class AuthController {
 
     private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
+    private final UserRepository userRepository;
 
     @PostMapping("/login")
     public ResponseEntity<JwtResponse> login(@RequestBody LoginRequest request) {
@@ -35,8 +39,12 @@ public class AuthController {
                 .map(role -> role.startsWith("ROLE_") ? role.substring(5) : role)
                 .collect(Collectors.toList());
 
+        // Fetch user from DB to get locationId
+        AuthUser user = userRepository.findByEmail(request.getUsername()).orElse(null);
+        UUID locationId = (user != null) ? user.getLocationId() : null;
+
         // Generate token
-        String jwt = jwtUtil.generateToken(authentication.getName(), roles);
+        String jwt = jwtUtil.generateToken(authentication.getName(), roles, locationId);
 
         return ResponseEntity.ok(new JwtResponse(jwt, roles));
     }

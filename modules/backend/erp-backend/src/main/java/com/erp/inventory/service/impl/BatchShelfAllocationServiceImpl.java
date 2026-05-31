@@ -15,6 +15,7 @@ import com.erp.inventory.repository.BatchRepository;
 import com.erp.inventory.repository.BatchShelfAllocationRepository;
 import com.erp.inventory.repository.ShelfRepository;
 import com.erp.inventory.service.BatchShelfAllocationService;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -37,12 +38,12 @@ public class BatchShelfAllocationServiceImpl implements BatchShelfAllocationServ
 
     @Override
     @Transactional(readOnly = true)
-    public List<BatchShelfAllocationDto> getAllocationsByBatch(Integer batchId) {
+    public List<BatchShelfAllocationDto> getAllocationsByBatch(UUID batchId) {
         return allocationRepository.findByBatchId(batchId).stream().map(allocationMapper::toDto).toList();
     }
 
     @Override
-    public BatchShelfAllocationDto create(Integer batchId, UpsertBatchShelfAllocationRequest request) {
+    public BatchShelfAllocationDto create(UUID batchId, UpsertBatchShelfAllocationRequest request) {
         var batch = batchRepository.findById(batchId)
                 .orElseThrow(() -> new NotFoundException("Batch not found: " + batchId));
         Shelf shelf = shelfRepository.findById(request.shelfId())
@@ -62,7 +63,7 @@ public class BatchShelfAllocationServiceImpl implements BatchShelfAllocationServ
     }
 
     @Override
-    public BatchShelfAllocationDto update(Integer batchId, Integer allocationId, UpsertBatchShelfAllocationRequest request) {
+    public BatchShelfAllocationDto update(UUID batchId, Integer allocationId, UpsertBatchShelfAllocationRequest request) {
         BatchShelfAllocation allocation = findAllocation(allocationId);
         if (!allocation.getBatch().getId().equals(batchId)) {
             throw new NotFoundException("Allocation does not belong to batch: " + batchId);
@@ -78,7 +79,7 @@ public class BatchShelfAllocationServiceImpl implements BatchShelfAllocationServ
     }
 
     @Override
-    public void delete(Integer batchId, Integer allocationId) {
+    public void delete(UUID batchId, Integer allocationId) {
         BatchShelfAllocation allocation = findAllocation(allocationId);
         if (!allocation.getBatch().getId().equals(batchId)) {
             throw new NotFoundException("Allocation does not belong to batch: " + batchId);

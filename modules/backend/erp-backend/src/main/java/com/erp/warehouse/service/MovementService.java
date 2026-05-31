@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -36,7 +37,7 @@ public class MovementService {
      */
     public Movement recordMovement(Long sourceWarehouseId,
                                    Long destinationWarehouseId,
-                                   Integer productId,
+                                   UUID productId,
                                    Integer quantity) {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new NotFoundException("Product not found: " + productId));
@@ -64,7 +65,7 @@ public class MovementService {
     }
 
     @Transactional(readOnly = true)
-    public List<Movement> getMovementsByProduct(Integer productId) {
+    public List<Movement> getMovementsByProduct(UUID productId) {
         return movementRepository.findByProductId(productId);
     }
 

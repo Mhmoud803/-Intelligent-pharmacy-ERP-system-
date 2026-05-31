@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/inventory/transfers")
@@ -19,7 +20,7 @@ public class InventoryTransferController {
     }
 
     @GetMapping("/incoming")
-    public ResponseEntity<List<com.erp.warehouse.dto.StockTransferDTO>> getIncomingTransfers(@RequestParam Integer locationId) {
+    public ResponseEntity<List<com.erp.warehouse.dto.StockTransferDTO>> getIncomingTransfers(@RequestParam UUID locationId) {
         return ResponseEntity.ok(transferService.getIncomingTransfers(locationId));
     }
 

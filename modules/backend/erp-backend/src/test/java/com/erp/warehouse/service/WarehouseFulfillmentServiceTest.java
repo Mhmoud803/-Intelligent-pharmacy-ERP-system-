@@ -17,6 +17,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -47,6 +48,8 @@ class WarehouseFulfillmentServiceTest {
     private Warehouse mainWarehouse;
     private Warehouse destWarehouse;
     private InventoryWarehouseRequest request;
+    private UUID locationId = UUID.randomUUID();
+    private UUID productId = UUID.randomUUID();
 
     @BeforeEach
     void setUp() {
@@ -58,12 +61,12 @@ class WarehouseFulfillmentServiceTest {
         destWarehouse = new Warehouse();
         destWarehouse.setId(2L);
         destWarehouse.setName("Branch 1");
-        destWarehouse.setLocationId(10);
+        destWarehouse.setLocationId(locationId);
 
         request = new InventoryWarehouseRequest();
         request.setId(100L);
-        request.setProductId(500);
-        request.setLocationId(10);
+        request.setProductId(productId);
+        request.setLocationId(locationId);
         request.setSupplierId(99);
         request.setStatus("OPEN");
     }
@@ -88,7 +91,7 @@ class WarehouseFulfillmentServiceTest {
         request.setRequestedQty(50);
         when(requestRepository.findById(100L)).thenReturn(Optional.of(request));
         when(warehouseRepository.findByIsMainWarehouseTrue()).thenReturn(Optional.of(mainWarehouse));
-        when(warehouseRepository.findByLocationId(10)).thenReturn(Optional.of(destWarehouse));
+        when(warehouseRepository.findByLocationId(locationId)).thenReturn(Optional.of(destWarehouse));
 
         // When
         fulfillmentService.manualFulfill(100L);
@@ -105,7 +108,7 @@ class WarehouseFulfillmentServiceTest {
         when(warehouseRepository.findByIsMainWarehouseTrue()).thenReturn(Optional.of(mainWarehouse));
 
         // When
-        fulfillmentService.manualPurchase(500, 100);
+        fulfillmentService.manualPurchase(productId, 100);
 
         // Then
         ArgumentCaptor<WarehousePurchaseOrder> poCaptor = ArgumentCaptor.forClass(WarehousePurchaseOrder.class);
@@ -113,7 +116,7 @@ class WarehouseFulfillmentServiceTest {
         
         WarehousePurchaseOrder savedPo = poCaptor.getValue();
         assertEquals(1L, savedPo.getWarehouseId());
-        assertEquals(500, savedPo.getProductId());
+        assertEquals(productId, savedPo.getProductId());
         assertEquals(100, savedPo.getRequestedQty());
         assertEquals("OPEN", savedPo.getStatus());
     }

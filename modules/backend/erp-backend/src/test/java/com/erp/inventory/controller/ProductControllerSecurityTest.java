@@ -24,6 +24,9 @@ class ProductControllerSecurityTest {
     @MockBean
     private ProductService productService;
 
+    @MockBean
+    private com.erp.security.util.JwtUtil jwtUtil;
+
     @Test
     void anonymousUser_cannotAccessSecuredEndpoint() throws Exception {
         mockMvc.perform(get("/api/products"))

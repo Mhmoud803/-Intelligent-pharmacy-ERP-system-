@@ -1,10 +1,12 @@
 package com.erp.inventory.dto;
 
+import java.util.UUID;
+
 public record StockLevelDto(
-        Integer id,
-        Integer productId,
+        UUID id,
+        UUID productId,
         String productName,
-        Integer locationId,
+        UUID locationId,
         String locationName,
         String stockType,
         Integer onHandQuantity,

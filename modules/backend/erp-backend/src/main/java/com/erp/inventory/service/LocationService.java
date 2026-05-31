@@ -6,6 +6,7 @@ import com.erp.shared.enums.LocationStatus;
 import com.erp.shared.enums.LocationType;
 
 import java.util.List;
+import java.util.UUID;
 
 public interface LocationService {
 
@@ -13,9 +14,9 @@ public interface LocationService {
 
     LocationDto create(UpsertLocationRequest request);
 
-    LocationDto getLocation(Integer locationId);
+    LocationDto getLocation(UUID locationId);
 
-    LocationDto update(Integer locationId, UpsertLocationRequest request);
+    LocationDto update(UUID locationId, UpsertLocationRequest request);
 
-    void delete(Integer locationId);
+    void delete(UUID locationId);
 }

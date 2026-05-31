@@ -1,11 +1,13 @@
 package com.erp.inventory.dto;
 
+import java.util.UUID;
+
 public record BatchShelfAllocationDto(
         Integer id,
-        Integer batchId,
+        UUID batchId,
         String batchNumber,
         Integer shelfId,
-        Integer locationId,
+        UUID locationId,
         String locationName,
         Integer quantity,
         Integer threshold

@@ -3,11 +3,13 @@ package com.erp.inventory.dto;
 import com.erp.shared.enums.LocationStatus;
 import com.erp.shared.enums.LocationType;
 
+import java.util.UUID;
+
 public record LocationDto(
-        Integer id,
+        UUID id,
         String locationName,
         LocationType locationType,
-        Integer parentLocationId,
+        UUID parentLocationId,
         String parentLocationName,
         Boolean isDirectToMain,
         String address,

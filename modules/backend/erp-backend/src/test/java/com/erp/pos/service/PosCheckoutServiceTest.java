@@ -25,6 +25,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -50,28 +51,30 @@ class PosCheckoutServiceTest {
     private Location location;
     private Product product;
     private CartDTO cart;
+    private UUID locationId = UUID.randomUUID();
+    private UUID productId = UUID.randomUUID();
 
     @BeforeEach
     void setUp() {
         location = new Location();
-        location.setId(1);
+        location.setId(locationId);
 
         product = new Product();
-        product.setId(10);
+        product.setId(productId);
         product.setName("Paracetamol 500mg");
         product.setSellingPrice(25);
         product.setOdooProductId(501);
 
-        cart = new CartDTO(List.of(new CartItemDTO(10, 2)), "CASH");
+        cart = new CartDTO(List.of(new CartItemDTO(productId, 2)), "CASH");
     }
 
     @Test
     @DisplayName("successful checkout saves receipt and triggers Odoo sync")
     void checkout_success_savesReceiptAndSyncsToOdoo() {
         when(locationRepository.findAll()).thenReturn(List.of(location));
-        when(inventoryIntegrationService.deductForCheckout(eq(cart.items()), eq(1)))
-                .thenReturn(List.of(new CheckoutDeduction(10, 100)));
-        when(productRepository.findById(10)).thenReturn(Optional.of(product));
+        when(inventoryIntegrationService.deductForCheckout(eq(cart.items()), eq(locationId)))
+                .thenReturn(List.of(new CheckoutDeduction(productId, UUID.randomUUID())));
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
         when(saleTransactionRepository.save(any(SaleTransaction.class))).thenAnswer(invocation -> {
             SaleTransaction sale = invocation.getArgument(0);
             sale.setId(42L);
@@ -101,9 +104,9 @@ class PosCheckoutServiceTest {
     @DisplayName("insufficient stock does not save receipt or call Odoo sync")
     void checkout_insufficientStock_doesNotSaveOrSync() {
         when(locationRepository.findAll()).thenReturn(List.of(location));
-        when(inventoryIntegrationService.deductForCheckout(anyList(), eq(1)))
+        when(inventoryIntegrationService.deductForCheckout(anyList(), eq(locationId)))
                 .thenThrow(new InsufficientStockException(
-                        "Insufficient stock for product Paracetamol 500mg (id=10)"));
+                        "Insufficient stock for product Paracetamol 500mg (id=" + productId + ")"));
 
         assertThatThrownBy(() -> posCheckoutService.checkout(cart))
                 .isInstanceOf(InsufficientStockException.class)

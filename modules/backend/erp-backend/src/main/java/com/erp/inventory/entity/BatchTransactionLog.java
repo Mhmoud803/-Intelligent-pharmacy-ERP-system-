@@ -23,7 +23,7 @@ public class BatchTransactionLog {
     private Long id;
 
     @Column(name = "batch_id", nullable = false)
-    private Integer batchId;
+    private java.util.UUID batchId;
 
     @Column(name = "operation_type", length = 20, nullable = false)
     private String operationType;

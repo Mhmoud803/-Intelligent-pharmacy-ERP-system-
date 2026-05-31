@@ -13,6 +13,12 @@ import com.erp.warehouse.exception.InsufficientStockException;
 import com.erp.warehouse.exception.InvalidReceiptStateException;
 import com.erp.warehouse.repo.GoodsReceiptRepository;
 import com.erp.warehouse.repo.InspectionRecordRepository;
+import com.erp.inventory.repository.BatchRepository;
+import com.erp.inventory.repository.WarehouseStockRepository;
+import com.erp.inventory.repository.StockRequestRepository;
+import com.erp.inventory.service.StockRequestService;
+import com.erp.purchases.repository.PurchaseReturnRepository;
+import com.erp.warehouse.repo.StockTransferRepository;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -25,6 +31,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -54,22 +61,31 @@ class InspectionServiceTest {
     @Mock private GoodsReceiptRepository goodsReceiptRepository;
     @Mock private WarehouseInventoryService inventoryService;
     @Mock private EntityManager entityManager;
+    @Mock private BatchRepository batchRepository;
+    @Mock private WarehouseStockRepository warehouseStockRepository;
+    @Mock private PurchaseReturnRepository purchaseReturnRepository;
+    @Mock private StockRequestRepository stockRequestRepository;
+    @Mock private StockRequestService stockRequestService;
+    @Mock private StockTransferRepository stockTransferRepository;
 
     @InjectMocks private InspectionService service;
 
     private Warehouse warehouse;
     private Product product;
     private GoodsReceipt blockedReceipt;
+    private UUID warehouseLocationId = UUID.randomUUID();
+    private UUID productId1 = UUID.randomUUID();
+    private UUID productId2 = UUID.randomUUID();
 
     @BeforeEach
     void setUp() {
         warehouse = new Warehouse();
         warehouse.setId(1L);
         warehouse.setName("Main");
-        warehouse.setLocationId(10);
+        warehouse.setLocationId(warehouseLocationId);
 
         product = new Product();
-        product.setId(42);
+        product.setId(productId1);
         product.setName("Paracetamol");
 
         blockedReceipt = new GoodsReceipt();
@@ -113,8 +129,8 @@ class InspectionServiceTest {
             assertThat(blockedReceipt.getStatus()).isEqualTo(GoodsReceiptStatus.RELEASED);
             assertThat(blockedReceipt.getInspections()).contains(result);
 
-            verify(inventoryService).releaseBlockedStock(42, 50, 1L);
-            verify(inventoryService, never()).removeBlockedStock(anyInt(), anyInt(), anyLong());
+            verify(inventoryService).releaseBlockedStock(productId1, 50, 1L);
+            verify(inventoryService, never()).removeBlockedStock(any(UUID.class), anyInt(), anyLong());
             verify(goodsReceiptRepository).save(blockedReceipt);
         }
 
@@ -122,7 +138,7 @@ class InspectionServiceTest {
         @DisplayName("releases stock for every receipt line")
         void releasesStockForEveryLine() {
             Product product2 = new Product();
-            product2.setId(43);
+            product2.setId(productId2);
             GoodsReceiptLine line2 = new GoodsReceiptLine();
             line2.setProduct(product2);
             line2.setQtyReceived(30);
@@ -134,8 +150,8 @@ class InspectionServiceTest {
 
             service.inspectReceipt(10L, InspectionStatus.PASSED, null, null);
 
-            verify(inventoryService).releaseBlockedStock(42, 50, 1L);
-            verify(inventoryService).releaseBlockedStock(43, 30, 1L);
+            verify(inventoryService).releaseBlockedStock(productId1, 50, 1L);
+            verify(inventoryService).releaseBlockedStock(productId2, 30, 1L);
         }
 
         @Test
@@ -168,7 +184,7 @@ class InspectionServiceTest {
         void propagatesInventoryException() {
             when(goodsReceiptRepository.findById(10L)).thenReturn(Optional.of(blockedReceipt));
             doThrow(new InsufficientStockException("mismatch"))
-                    .when(inventoryService).releaseBlockedStock(anyInt(), anyInt(), anyLong());
+                    .when(inventoryService).releaseBlockedStock(any(UUID.class), anyInt(), anyLong());
 
             assertThatThrownBy(() -> service.inspectReceipt(10L, InspectionStatus.PASSED, null, null))
                     .isInstanceOf(InsufficientStockException.class)
@@ -200,15 +216,15 @@ class InspectionServiceTest {
             assertThat(result.getNotes()).isEqualTo("Damaged");
             assertThat(blockedReceipt.getStatus()).isEqualTo(GoodsReceiptStatus.REJECTED);
 
-            verify(inventoryService).removeBlockedStock(42, 50, 1L);
-            verify(inventoryService, never()).releaseBlockedStock(anyInt(), anyInt(), anyLong());
+            verify(inventoryService).removeBlockedStock(productId1, 50, 1L);
+            verify(inventoryService, never()).releaseBlockedStock(any(UUID.class), anyInt(), anyLong());
         }
 
         @Test
         @DisplayName("removes blocked stock for every receipt line")
         void removesStockForEveryLine() {
             Product product2 = new Product();
-            product2.setId(43);
+            product2.setId(productId2);
             GoodsReceiptLine line2 = new GoodsReceiptLine();
             line2.setProduct(product2);
             line2.setQtyReceived(15);
@@ -220,8 +236,8 @@ class InspectionServiceTest {
 
             service.inspectReceipt(10L, InspectionStatus.FAILED, null, null);
 
-            verify(inventoryService).removeBlockedStock(42, 50, 1L);
-            verify(inventoryService).removeBlockedStock(43, 15, 1L);
+            verify(inventoryService).removeBlockedStock(productId1, 50, 1L);
+            verify(inventoryService).removeBlockedStock(productId2, 15, 1L);
         }
 
         @Test
@@ -263,8 +279,8 @@ class InspectionServiceTest {
                     .hasMessageContaining("PENDING")
                     .hasMessageContaining("only BLOCKED");
 
-            verify(inventoryService, never()).releaseBlockedStock(anyInt(), anyInt(), anyLong());
-            verify(inventoryService, never()).removeBlockedStock(anyInt(), anyInt(), anyLong());
+            verify(inventoryService, never()).releaseBlockedStock(any(UUID.class), anyInt(), anyLong());
+            verify(inventoryService, never()).removeBlockedStock(any(UUID.class), anyInt(), anyLong());
             verify(inspectionRepository, never()).save(any());
         }
 

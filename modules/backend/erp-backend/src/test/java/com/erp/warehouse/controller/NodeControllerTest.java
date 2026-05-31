@@ -24,6 +24,7 @@ import org.springframework.http.ResponseEntity;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
@@ -36,6 +37,9 @@ class NodeControllerTest {
     @Mock private NodeService nodeService;
     @Mock private ReorderLevelRepository reorderLevelRepository;
     private NodeController controller;
+
+    private UUID productId100 = UUID.randomUUID();
+    private UUID productId101 = UUID.randomUUID();
 
     @BeforeEach
     void setUp() {
@@ -62,7 +66,7 @@ class NodeControllerTest {
         return n;
     }
 
-    private Product product(int id, String name) {
+    private Product product(UUID id, String name) {
         Product p = new Product();
         p.setId(id);
         p.setName(name);
@@ -118,23 +122,23 @@ class NodeControllerTest {
         NodeStock lowStock = new NodeStock();
         lowStock.setId(1L);
         lowStock.setNode(n);
-        lowStock.setProduct(product(100, "Paracetamol"));
+        lowStock.setProduct(product(productId100, "Paracetamol"));
         lowStock.setAvailableQuantity(5);
 
         NodeStock okStock = new NodeStock();
         okStock.setId(2L);
         okStock.setNode(n);
-        okStock.setProduct(product(101, "Ibuprofen"));
+        okStock.setProduct(product(productId101, "Ibuprofen"));
         okStock.setAvailableQuantity(100);
 
         when(nodeService.getNodeStock(7L)).thenReturn(List.of(lowStock, okStock));
 
         ReorderLevel rlLow = new ReorderLevel();
         rlLow.setReorderThreshold(50);
-        when(reorderLevelRepository.findByProductId(100)).thenReturn(Optional.of(rlLow));
+        when(reorderLevelRepository.findByProductId(productId100)).thenReturn(Optional.of(rlLow));
 
         // No reorder level for product 101 → threshold defaults to 0
-        when(reorderLevelRepository.findByProductId(101)).thenReturn(Optional.empty());
+        when(reorderLevelRepository.findByProductId(productId101)).thenReturn(Optional.empty());
 
         ResponseEntity<List<NodeStockResponse>> response = controller.getNodeStock(7L);
 
@@ -155,15 +159,15 @@ class NodeControllerTest {
         StockRequest req = new StockRequest();
         req.setId(9L);
         req.setNode(node(7L, "Cold-Room"));
-        req.setProduct(product(100, "Paracetamol"));
+        req.setProduct(product(productId100, "Paracetamol"));
         req.setRequestedQuantity(50);
         req.setStatus(StockRequestStatus.PENDING);
         req.setCreatedAt(LocalDateTime.now());
 
-        when(nodeService.checkAndRequestStock(7L, 100)).thenReturn(req);
+        when(nodeService.checkAndRequestStock(7L, productId100)).thenReturn(req);
 
         ResponseEntity<StockRequestResponse> response =
-                controller.checkLowStock(7L, 100);
+                controller.checkLowStock(7L, productId100);
 
         assertThat(response.getStatusCode().value()).isEqualTo(201);
         assertThat(response.getBody().id()).isEqualTo(9L);
@@ -173,10 +177,10 @@ class NodeControllerTest {
     @Test
     @DisplayName("POST /api/nodes/{id}/check-low-stock/{productId} → 200 empty when no reorder needed")
     void checkLowStock_returns200_whenServiceReturnsNull() {
-        when(nodeService.checkAndRequestStock(7L, 100)).thenReturn(null);
+        when(nodeService.checkAndRequestStock(7L, productId100)).thenReturn(null);
 
         ResponseEntity<StockRequestResponse> response =
-                controller.checkLowStock(7L, 100);
+                controller.checkLowStock(7L, productId100);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isNull();
@@ -188,7 +192,7 @@ class NodeControllerTest {
         StockRequest req = new StockRequest();
         req.setId(9L);
         req.setNode(node(7L, "Cold-Room"));
-        req.setProduct(product(100, "Paracetamol"));
+        req.setProduct(product(productId100, "Paracetamol"));
         req.setRequestedQuantity(50);
         req.setStatus(StockRequestStatus.FULFILLED);
         req.setCreatedAt(LocalDateTime.now());

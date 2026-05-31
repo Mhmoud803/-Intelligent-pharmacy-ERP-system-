@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -42,7 +43,7 @@ public class StockLevelServiceImpl implements StockLevelService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<StockLevelDto> search(Integer productId, Integer locationId) {
+    public List<StockLevelDto> search(UUID productId, UUID locationId) {
         List<StockLevel> stockLevels;
         if (productId != null && locationId != null) {
             stockLevels = stockLevelRepository.findByProductIdAndLocationId(productId, locationId)
@@ -89,12 +90,12 @@ public class StockLevelServiceImpl implements StockLevelService {
 
     @Override
     @Transactional(readOnly = true)
-    public StockLevelDto getStockLevel(Integer id) {
+    public StockLevelDto getStockLevel(UUID id) {
         return stockLevelMapper.toDto(findStockLevel(id));
     }
 
     @Override
-    public StockLevelDto update(Integer id, UpsertStockLevelRequest request) {
+    public StockLevelDto update(UUID id, UpsertStockLevelRequest request) {
         if (request.onHandQuantity() != null && request.onHandQuantity() < 0) {
             throw new IllegalArgumentException("On-hand quantity must be non-negative");
         }
@@ -125,11 +126,11 @@ public class StockLevelServiceImpl implements StockLevelService {
     }
 
     @Override
-    public void delete(Integer id) {
+    public void delete(UUID id) {
         stockLevelRepository.delete(findStockLevel(id));
     }
 
-    private StockLevel findStockLevel(Integer id) {
+    private StockLevel findStockLevel(UUID id) {
         return stockLevelRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Stock level not found: " + id));
     }

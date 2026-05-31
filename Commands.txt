@@ -1,0 +1,17 @@
+cd modules/frontend/erp-web
+sudo fuser -k 5173/tcp
+npm run dev
+
+
+
+
+cd modules/backend/erp-backend
+sudo fuser -k 8080/tcp
+mvn clean spring-boot:run
+
+
+cd ai
+source venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+

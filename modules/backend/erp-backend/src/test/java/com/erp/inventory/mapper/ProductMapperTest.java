@@ -6,12 +6,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class ProductMapperTest {
 
     private ProductMapper mapper;
+
+    private UUID productId = UUID.randomUUID();
+    private UUID productId2 = UUID.randomUUID();
 
     @BeforeEach
     void setUp() {
@@ -26,7 +30,7 @@ class ProductMapperTest {
     @Test
     void toDto_mapsBasicFields() {
         Product product = new Product();
-        product.setId(10);
+        product.setId(productId);
         product.setName("Aspirin");
         product.setBarcode("123");
         product.setSku("SKU-1");
@@ -40,7 +44,7 @@ class ProductMapperTest {
         var dto = mapper.toDto(product);
 
         assertThat(dto).isNotNull();
-        assertThat(dto.id()).isEqualTo(10);
+        assertThat(dto.id()).isEqualTo(productId);
         assertThat(dto.name()).isEqualTo("Aspirin");
         assertThat(dto.barcode()).isEqualTo("123");
         assertThat(dto.sku()).isEqualTo("SKU-1");
@@ -58,7 +62,7 @@ class ProductMapperTest {
         mu.setId(1);
         mu.setName("Tablet");
         Product product = new Product();
-        product.setId(1);
+        product.setId(productId2);
         product.setName("P");
         product.setMeasurementUnit(mu);
         product.setCategories(new HashSet<>());

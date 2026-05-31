@@ -5,6 +5,8 @@ import com.erp.warehouse.service.ReorderService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
 @RestController
 @RequestMapping("/api/warehouse/reorder")
 @CrossOrigin(origins = "*")
@@ -18,7 +20,7 @@ public class ReorderController {
 
     @GetMapping("/{productId}/checks")
     public ResponseEntity<ReorderCheckResponse> checkReorder(
-            @PathVariable Integer productId,
+            @PathVariable UUID productId,
             @RequestParam(value = "warehouseId") Long warehouseId) {
 
         boolean needsReorder = reorderService.checkReorderNeeded(productId, warehouseId);

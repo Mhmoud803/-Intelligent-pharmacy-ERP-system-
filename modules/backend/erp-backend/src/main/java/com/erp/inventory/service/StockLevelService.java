@@ -5,15 +5,17 @@ import com.erp.inventory.dto.UpsertStockLevelRequest;
 
 import java.util.List;
 
+import java.util.UUID;
+
 public interface StockLevelService {
 
-    List<StockLevelDto> search(Integer productId, Integer locationId);
+    List<StockLevelDto> search(UUID productId, UUID locationId);
 
     StockLevelDto create(UpsertStockLevelRequest request);
 
-    StockLevelDto getStockLevel(Integer id);
+    StockLevelDto getStockLevel(UUID id);
 
-    StockLevelDto update(Integer id, UpsertStockLevelRequest request);
+    StockLevelDto update(UUID id, UpsertStockLevelRequest request);
 
-    void delete(Integer id);
+    void delete(UUID id);
 }

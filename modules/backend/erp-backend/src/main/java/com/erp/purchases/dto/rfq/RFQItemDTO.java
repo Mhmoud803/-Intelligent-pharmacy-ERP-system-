@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 @Data
 @NoArgsConstructor
@@ -12,7 +13,7 @@ import java.math.BigDecimal;
 public class RFQItemDTO {
     private Long rfqItemId;
     private Long rfqId;
-    private Long productId;
+    private UUID productId;
     private String productName;
     private String productSku;
     private String productCategory;

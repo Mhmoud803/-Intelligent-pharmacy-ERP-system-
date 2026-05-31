@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.UUID;
 
 @Service
 public class InventoryAlertServiceImpl implements InventoryAlertService {
@@ -83,13 +84,13 @@ public class InventoryAlertServiceImpl implements InventoryAlertService {
 
     @Override
     @Transactional
-    public void createUrgentPosAlert(Integer productId, Integer missingQty) {
+    public void createUrgentPosAlert(UUID productId, Integer missingQty) {
         String productName = "Unknown Product";
         try {
             productName = jdbcTemplate.queryForObject(
                 "SELECT name FROM products WHERE product_id = ?",
                 String.class,
-                productId
+                productId.toString()
             );
         } catch (Exception ignored) {}
 

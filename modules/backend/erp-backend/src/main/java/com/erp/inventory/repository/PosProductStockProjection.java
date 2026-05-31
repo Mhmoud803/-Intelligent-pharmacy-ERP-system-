@@ -1,11 +1,13 @@
 package com.erp.inventory.repository;
 
+import java.util.UUID;
+
 /**
  * Spring Data projection for native POS product search queries.
  */
 public interface PosProductStockProjection {
 
-    Integer getProductId();
+    UUID getProductId();
 
     String getName();
 

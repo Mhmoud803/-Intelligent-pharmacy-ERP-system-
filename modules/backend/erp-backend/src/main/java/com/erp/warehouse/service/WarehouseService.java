@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -18,7 +19,7 @@ public class WarehouseService {
         this.warehouseRepository = warehouseRepository;
     }
 
-    public Warehouse create(String name, String location, Integer capacity, Integer locationId) {
+    public Warehouse create(String name, String location, Integer capacity, UUID locationId) {
         if (warehouseRepository.existsByName(name)) {
             throw new IllegalArgumentException("Warehouse with name '" + name + "' already exists");
         }
@@ -46,7 +47,7 @@ public class WarehouseService {
         return warehouseRepository.findAllLookups();
     }
 
-    public Warehouse update(Long id, String name, String location, Integer capacity, Integer locationId) {
+    public Warehouse update(Long id, String name, String location, Integer capacity, UUID locationId) {
         Warehouse wh = getById(id);
         if (name != null) wh.setName(name);
         if (location != null) wh.setLocation(location);

@@ -3,6 +3,7 @@ package com.erp.inventory.repository;
 import com.erp.inventory.entity.Batch;
 import com.erp.inventory.entity.Location;
 import com.erp.inventory.entity.Product;
+import com.erp.inventory.entity.StockLevel;
 import com.erp.shared.enums.LocationType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,11 +46,11 @@ class ProductRepositoryTest {
         panadol.setOdooProductId(101);
         panadol = entityManager.persist(panadol);
 
-        Batch panadolBatch = new Batch();
-        panadolBatch.setProduct(panadol);
-        panadolBatch.setLocation(location);
-        panadolBatch.setQuantity(50);
-        entityManager.persist(panadolBatch);
+        StockLevel panadolStock = new StockLevel();
+        panadolStock.setProduct(panadol);
+        panadolStock.setLocation(location);
+        panadolStock.setOnHandQuantity(50);
+        entityManager.persist(panadolStock);
 
         // Product 2: Aspirin with zero stock
         Product aspirin = new Product();
@@ -58,11 +59,11 @@ class ProductRepositoryTest {
         aspirin.setOdooProductId(102);
         aspirin = entityManager.persist(aspirin);
 
-        Batch aspirinBatch = new Batch();
-        aspirinBatch.setProduct(aspirin);
-        aspirinBatch.setLocation(location);
-        aspirinBatch.setQuantity(0);
-        entityManager.persist(aspirinBatch);
+        StockLevel aspirinStock = new StockLevel();
+        aspirinStock.setProduct(aspirin);
+        aspirinStock.setLocation(location);
+        aspirinStock.setOnHandQuantity(0);
+        entityManager.persist(aspirinStock);
 
         // Product 3: Unmapped product without an Odoo ID
         Product unmapped = new Product();

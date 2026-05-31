@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 /**
  * DTO for supplier response line item
@@ -16,7 +17,7 @@ public class SupplierResponseItemDTO {
     private Long quotationItemId;
     
     // Product info
-    private Integer productId;
+    private UUID productId;
     private String productName;
     private String productSku;
     

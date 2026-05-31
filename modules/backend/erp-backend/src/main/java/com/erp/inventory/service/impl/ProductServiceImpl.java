@@ -28,6 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 import static com.erp.inventory.service.ProductSpecifications.*;
 
@@ -126,7 +127,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
-    public ProductDto getProduct(Integer productId) {
+    public ProductDto getProduct(UUID productId) {
         return productMapper.toDto(findProduct(productId));
     }
 
@@ -143,7 +144,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
-    public ProductDetailDto getProductDetail(Integer productId) {
+    public ProductDetailDto getProductDetail(UUID productId) {
         Product product = findProduct(productId);
         List<com.erp.inventory.dto.StockLevelDto> stockPerLocation = stockLevelService.search(productId, null);
         org.springframework.data.domain.Pageable unpaged = org.springframework.data.domain.Pageable.unpaged();
@@ -162,7 +163,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public ProductDto updateProduct(Integer productId, UpdateProductRequest request) {
+    public ProductDto updateProduct(UUID productId, UpdateProductRequest request) {
         Product product = findProduct(productId);
         String oldValues = auditValues(product);
         if (request.name() != null) product.setName(request.name());
@@ -198,7 +199,7 @@ public class ProductServiceImpl implements ProductService {
         String newValues = auditValues(product);
         ProductDto dto = productMapper.toDto(product);
         ProductAuditLog log = new ProductAuditLog();
-        log.setProductId(productId);
+        log.setProductId(product.getId());
         log.setAction("UPDATE");
         log.setOldValues(oldValues);
         log.setNewValues(newValues);
@@ -213,13 +214,11 @@ public class ProductServiceImpl implements ProductService {
     }
 
     private static String currentUserIdentifier() {
-        // Authentication removed from this project — every audit row is
-        // attributed to the synthetic "system" user.
         return "system";
     }
 
     @Override
-    public void deleteProduct(Integer productId) {
+    public void deleteProduct(UUID productId) {
         Product product = findProduct(productId);
         long batchCount = batchRepository.countByProductId(productId);
         if (batchCount > 0) {
@@ -231,7 +230,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<CategorySummaryDto> getCategories(Integer productId) {
+    public List<CategorySummaryDto> getCategories(UUID productId) {
         Product product = findProduct(productId);
         return product.getCategories().stream()
                 .map(c -> new CategorySummaryDto(c.getId(), c.getName()))
@@ -239,7 +238,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public void addCategory(Integer productId, Integer categoryId) {
+    public void addCategory(UUID productId, Integer categoryId) {
         Product product = findProduct(productId);
         Category category = categoryRepository.findById(categoryId)
                 .orElseThrow(() -> new NotFoundException("Category not found: " + categoryId));
@@ -247,7 +246,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public void removeCategory(Integer productId, Integer categoryId) {
+    public void removeCategory(UUID productId, Integer categoryId) {
         Product product = findProduct(productId);
         boolean removed = product.getCategories().removeIf(c -> c.getId().equals(categoryId));
         if (!removed) throw new NotFoundException("Category not linked to product");
@@ -255,7 +254,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ProductIngredientDto> getIngredients(Integer productId) {
+    public List<ProductIngredientDto> getIngredients(UUID productId) {
         Product product = findProduct(productId);
         return productIngredientRepository.findByProduct_Id(product.getId()).stream()
                 .map(pi -> new ProductIngredientDto(
@@ -266,7 +265,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public void addOrUpdateIngredient(Integer productId, Integer ingredientId, Integer amount) {
+    public void addOrUpdateIngredient(UUID productId, Integer ingredientId, Integer amount) {
         Product product = findProduct(productId);
         Ingredient ingredient = ingredientRepository.findById(ingredientId)
                 .orElseThrow(() -> new NotFoundException("Ingredient not found: " + ingredientId));
@@ -284,7 +283,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public void removeIngredient(Integer productId, Integer ingredientId) {
+    public void removeIngredient(UUID productId, Integer ingredientId) {
         Product product = findProduct(productId);
         boolean removedFromCollection = product.getIngredients().removeIf(
                 pi -> pi.getIngredient().getId().equals(ingredientId));
@@ -292,7 +291,7 @@ public class ProductServiceImpl implements ProductService {
         if (!removedFromCollection) throw new NotFoundException("Ingredient not linked to product");
     }
 
-    private Product findProduct(Integer productId) {
+    private Product findProduct(UUID productId) {
         return productRepository.findById(productId)
                 .orElseThrow(() -> new NotFoundException("Product not found: " + productId));
     }

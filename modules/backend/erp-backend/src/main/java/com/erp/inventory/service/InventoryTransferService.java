@@ -12,6 +12,7 @@ import com.erp.warehouse.service.WarehouseInventoryService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class InventoryTransferService {
@@ -38,7 +39,7 @@ public class InventoryTransferService {
     }
 
     @Transactional(readOnly = true)
-    public List<com.erp.warehouse.dto.StockTransferDTO> getIncomingTransfers(Integer locationId) {
+    public List<com.erp.warehouse.dto.StockTransferDTO> getIncomingTransfers(UUID locationId) {
         return stockTransferRepository.findByDestinationInventoryIdAndStatus(locationId, "IN_TRANSIT").stream().map(transfer -> {
             String productName = transfer.getProductId() != null 
                 ? productRepository.findById(transfer.getProductId()).map(com.erp.inventory.entity.Product::getName).orElse("Unknown") 

@@ -31,21 +31,21 @@ class LocationControllerIntegrationTest {
     void createLocation_thenGetAndList() throws Exception {
         String body = "{\"locationName\":\"Main Warehouse\",\"locationType\":\"WAREHOUSE\",\"parentLocationId\":null,\"isDirectToMain\":true,\"address\":\"City\",\"status\":\"ACTIVE\"}";
 
-        mockMvc.perform(post("/api/locations")
+        mockMvc.perform(post("/api/inventory/locations")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.locationName").value("Main Warehouse"))
-                .andExpect(jsonPath("$.id").isNumber());
+                .andExpect(jsonPath("$.id").exists());
 
-        mockMvc.perform(get("/api/locations"))
+        mockMvc.perform(get("/api/inventory/locations"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(greaterThanOrEqualTo(1))));
     }
 
     @Test
     void getLocation_returns404_whenNotFound() throws Exception {
-        mockMvc.perform(get("/api/locations/99999"))
+        mockMvc.perform(get("/api/inventory/locations/99999999-9999-9999-9999-999999999999"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").exists());
     }
@@ -53,24 +53,24 @@ class LocationControllerIntegrationTest {
     @Test
     void updateAndDeleteLocation() throws Exception {
         String createBody = "{\"locationName\":\"To Update Loc\",\"locationType\":\"STORE\",\"parentLocationId\":null,\"isDirectToMain\":false,\"address\":\"\",\"status\":\"ACTIVE\"}";
-        var createResult = mockMvc.perform(post("/api/locations")
+        var createResult = mockMvc.perform(post("/api/inventory/locations")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(createBody))
                 .andExpect(status().isCreated())
                 .andReturn();
-        int id = objectMapper.readTree(createResult.getResponse().getContentAsString()).get("id").asInt();
+        String id = objectMapper.readTree(createResult.getResponse().getContentAsString()).get("id").asText();
 
         String updateBody = "{\"locationName\":\"Updated Location\",\"locationType\":\"STORE\",\"parentLocationId\":null,\"isDirectToMain\":false,\"address\":\"New Address\",\"status\":\"ACTIVE\"}";
-        mockMvc.perform(patch("/api/locations/" + id)
+        mockMvc.perform(patch("/api/inventory/locations/" + id)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(updateBody))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.locationName").value("Updated Location"));
 
-        mockMvc.perform(delete("/api/locations/" + id))
+        mockMvc.perform(delete("/api/inventory/locations/" + id))
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/api/locations/" + id))
+        mockMvc.perform(get("/api/inventory/locations/" + id))
                 .andExpect(status().isNotFound());
     }
 }

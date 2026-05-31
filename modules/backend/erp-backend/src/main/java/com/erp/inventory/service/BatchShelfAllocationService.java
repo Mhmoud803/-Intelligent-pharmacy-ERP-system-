@@ -5,15 +5,17 @@ import com.erp.inventory.dto.UpsertBatchShelfAllocationRequest;
 
 import java.util.List;
 
+import java.util.UUID;
+
 public interface BatchShelfAllocationService {
 
-    List<BatchShelfAllocationDto> getAllocationsByBatch(Integer batchId);
+    List<BatchShelfAllocationDto> getAllocationsByBatch(UUID batchId);
 
-    BatchShelfAllocationDto create(Integer batchId, UpsertBatchShelfAllocationRequest request);
+    BatchShelfAllocationDto create(UUID batchId, UpsertBatchShelfAllocationRequest request);
 
     BatchShelfAllocationDto getAllocation(Integer allocationId);
 
-    BatchShelfAllocationDto update(Integer batchId, Integer allocationId, UpsertBatchShelfAllocationRequest request);
+    BatchShelfAllocationDto update(UUID batchId, Integer allocationId, UpsertBatchShelfAllocationRequest request);
 
-    void delete(Integer batchId, Integer allocationId);
+    void delete(UUID batchId, Integer allocationId);
 }

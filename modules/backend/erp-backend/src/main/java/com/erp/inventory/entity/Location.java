@@ -9,6 +9,7 @@ import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Inventory-specific Location entity with hierarchy relationships
@@ -21,9 +22,9 @@ import java.util.List;
 public class Location {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "location_id")
-    private Integer id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "location_id", updatable = false, nullable = false)
+    private UUID id;
 
     @Column(name = "location_name", length = 50, nullable = false)
     private String locationName;

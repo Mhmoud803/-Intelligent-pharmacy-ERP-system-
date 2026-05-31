@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 import static com.erp.inventory.service.LocationSpecifications.*;
 
@@ -54,12 +55,12 @@ public class LocationServiceImpl implements LocationService {
 
     @Override
     @Transactional(readOnly = true)
-    public LocationDto getLocation(Integer locationId) {
+    public LocationDto getLocation(UUID locationId) {
         return locationMapper.toDto(findLocation(locationId));
     }
 
     @Override
-    public LocationDto update(Integer locationId, UpsertLocationRequest request) {
+    public LocationDto update(UUID locationId, UpsertLocationRequest request) {
         Location location = findLocation(locationId);
         if (request.locationName() != null) location.setLocationName(request.locationName());
         if (request.locationType() != null) location.setLocationType(request.locationType());
@@ -77,11 +78,11 @@ public class LocationServiceImpl implements LocationService {
     }
 
     @Override
-    public void delete(Integer locationId) {
+    public void delete(UUID locationId) {
         locationRepository.delete(findLocation(locationId));
     }
 
-    private Location findLocation(Integer locationId) {
+    private Location findLocation(UUID locationId) {
         return locationRepository.findById(locationId)
                 .orElseThrow(() -> new NotFoundException("Location not found: " + locationId));
     }

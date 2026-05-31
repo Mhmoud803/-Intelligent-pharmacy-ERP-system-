@@ -30,7 +30,7 @@ public class Warehouse {
     private Integer capacity;
 
     @Column(name = "location_id")
-    private Integer locationId;
+    private java.util.UUID locationId;
 
     @Column(name = "is_main_warehouse")
     private Boolean isMainWarehouse;

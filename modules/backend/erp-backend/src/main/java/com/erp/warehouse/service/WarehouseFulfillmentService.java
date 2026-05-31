@@ -17,7 +17,9 @@ import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.time.LocalDate;
 import java.util.Collections;
+import java.util.Collections;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class WarehouseFulfillmentService {
@@ -144,7 +146,7 @@ public class WarehouseFulfillmentService {
     }
 
     @Transactional
-    public void manualPurchase(Integer productId, Integer requestedQty) {
+    public void manualPurchase(UUID productId, Integer requestedQty) {
         Warehouse mainWarehouse = warehouseRepository.findByIsMainWarehouseTrue()
                 .orElseThrow(() -> new RuntimeException("Main warehouse not found"));
 

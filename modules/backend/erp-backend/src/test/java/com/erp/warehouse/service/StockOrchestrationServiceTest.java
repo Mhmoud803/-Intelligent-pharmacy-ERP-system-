@@ -25,6 +25,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -68,6 +69,7 @@ class StockOrchestrationServiceTest {
     private InventoryNode requestingNode;
     private Product product;
     private StockRequest pendingRequest;
+    private UUID productId = UUID.randomUUID();
 
     @BeforeEach
     void setUp() {
@@ -82,7 +84,7 @@ class StockOrchestrationServiceTest {
         requestingNode.setActive(true);
 
         product = new Product();
-        product.setId(42);
+        product.setId(productId);
         product.setName("Paracetamol");
 
         pendingRequest = new StockRequest();
@@ -123,10 +125,10 @@ class StockOrchestrationServiceTest {
         @DisplayName("fulfils when warehouse has strictly more stock than needed")
         void fulfils_whenWarehouseHasSurplus() {
             when(stockRequestRepository.findById(100L)).thenReturn(Optional.of(pendingRequest));
-            when(warehouseInventoryService.getAvailableStock(42, 1L)).thenReturn(50);
-            when(nodeStockRepository.findByNodeIdAndProductId(10L, 42)).thenReturn(Optional.empty());
+            when(warehouseInventoryService.getAvailableStock(productId, 1L)).thenReturn(50);
+            when(nodeStockRepository.findByNodeIdAndProductId(10L, productId)).thenReturn(Optional.empty());
             when(nodeRepository.findById(10L)).thenReturn(Optional.of(requestingNode));
-            when(productRepository.findById(42)).thenReturn(Optional.of(product));
+            when(productRepository.findById(productId)).thenReturn(Optional.of(product));
 
             service.handleRequest(100L);
 
@@ -136,26 +138,26 @@ class StockOrchestrationServiceTest {
                     .isNotNull()
                     .contains("Main WH");
 
-            verify(warehouseInventoryService).decreaseAvailableStock(42, 20, 1L);
-            verify(movementService).recordMovement(1L, null, 42, 20);
+            verify(warehouseInventoryService).decreaseAvailableStock(productId, 20, 1L);
+            verify(movementService).recordMovement(1L, null, productId, 20);
             verify(nodeStockRepository).save(any(NodeStock.class));
             verify(stockRequestRepository).save(pendingRequest);
-            verify(purchaseRequestService, never()).createPurchaseRequest(anyInt(), anyInt());
+            verify(purchaseRequestService, never()).createPurchaseRequest(any(UUID.class), anyInt());
         }
 
         @Test
         @DisplayName("fulfils when warehouse has exactly the needed quantity")
         void fulfils_whenWarehouseExactlyEnough() {
             when(stockRequestRepository.findById(100L)).thenReturn(Optional.of(pendingRequest));
-            when(warehouseInventoryService.getAvailableStock(42, 1L)).thenReturn(20);
-            when(nodeStockRepository.findByNodeIdAndProductId(10L, 42)).thenReturn(Optional.empty());
+            when(warehouseInventoryService.getAvailableStock(productId, 1L)).thenReturn(20);
+            when(nodeStockRepository.findByNodeIdAndProductId(10L, productId)).thenReturn(Optional.empty());
             when(nodeRepository.findById(10L)).thenReturn(Optional.of(requestingNode));
-            when(productRepository.findById(42)).thenReturn(Optional.of(product));
+            when(productRepository.findById(productId)).thenReturn(Optional.of(product));
 
             service.handleRequest(100L);
 
             assertThat(pendingRequest.getStatus()).isEqualTo(StockRequestStatus.FULFILLED);
-            verify(warehouseInventoryService).decreaseAvailableStock(42, 20, 1L);
+            verify(warehouseInventoryService).decreaseAvailableStock(productId, 20, 1L);
         }
 
         @Test
@@ -163,8 +165,8 @@ class StockOrchestrationServiceTest {
         void reusesExistingNodeStock() {
             NodeStock existing = nodeStock(requestingNode, 5);
             when(stockRequestRepository.findById(100L)).thenReturn(Optional.of(pendingRequest));
-            when(warehouseInventoryService.getAvailableStock(42, 1L)).thenReturn(100);
-            when(nodeStockRepository.findByNodeIdAndProductId(10L, 42))
+            when(warehouseInventoryService.getAvailableStock(productId, 1L)).thenReturn(100);
+            when(nodeStockRepository.findByNodeIdAndProductId(10L, productId))
                     .thenReturn(Optional.of(existing));
 
             service.handleRequest(100L);
@@ -181,15 +183,15 @@ class StockOrchestrationServiceTest {
         @DisplayName("does not touch warehouse stock or movements when fulfilment skipped")
         void doesNotInteract_whenTierOneFails() {
             when(stockRequestRepository.findById(100L)).thenReturn(Optional.of(pendingRequest));
-            when(warehouseInventoryService.getAvailableStock(42, 1L)).thenReturn(19);
-            when(reorderLevelRepository.findByProductId(42)).thenReturn(Optional.empty());
-            when(nodeStockRepository.findByProductIdAndNodeWarehouseId(42, 1L))
+            when(warehouseInventoryService.getAvailableStock(productId, 1L)).thenReturn(19);
+            when(reorderLevelRepository.findByProductId(productId)).thenReturn(Optional.empty());
+            when(nodeStockRepository.findByProductIdAndNodeWarehouseId(productId, 1L))
                     .thenReturn(List.of());
 
             service.handleRequest(100L);
 
-            verify(warehouseInventoryService, never()).decreaseAvailableStock(anyInt(), anyInt(), anyLong());
-            verify(movementService, never()).recordMovement(anyLong(), any(), anyInt(), anyInt());
+            verify(warehouseInventoryService, never()).decreaseAvailableStock(any(UUID.class), anyInt(), anyLong());
+            verify(movementService, never()).recordMovement(anyLong(), any(), any(UUID.class), anyInt());
         }
     }
 
@@ -205,20 +207,20 @@ class StockOrchestrationServiceTest {
         @DisplayName("redirects from a sibling whose surplus exceeds the threshold")
         void redirects_whenSiblingHasSurplus() {
             when(stockRequestRepository.findById(100L)).thenReturn(Optional.of(pendingRequest));
-            when(warehouseInventoryService.getAvailableStock(42, 1L)).thenReturn(5);
+            when(warehouseInventoryService.getAvailableStock(productId, 1L)).thenReturn(5);
 
             InventoryNode donorNode = sibling(20L, "Branch West", true);
             NodeStock donorStock = nodeStock(donorNode, 100);
 
             ReorderLevel rl = new ReorderLevel();
             rl.setReorderThreshold(30);
-            when(reorderLevelRepository.findByProductId(42)).thenReturn(Optional.of(rl));
-            when(nodeStockRepository.findByProductIdAndNodeWarehouseId(42, 1L))
+            when(reorderLevelRepository.findByProductId(productId)).thenReturn(Optional.of(rl));
+            when(nodeStockRepository.findByProductIdAndNodeWarehouseId(productId, 1L))
                     .thenReturn(List.of(donorStock));
 
-            when(nodeStockRepository.findByNodeIdAndProductId(10L, 42)).thenReturn(Optional.empty());
+            when(nodeStockRepository.findByNodeIdAndProductId(10L, productId)).thenReturn(Optional.empty());
             when(nodeRepository.findById(10L)).thenReturn(Optional.of(requestingNode));
-            when(productRepository.findById(42)).thenReturn(Optional.of(product));
+            when(productRepository.findById(productId)).thenReturn(Optional.of(product));
 
             service.handleRequest(100L);
 
@@ -231,15 +233,15 @@ class StockOrchestrationServiceTest {
                     .isEqualTo(80);
             verify(nodeStockRepository).save(donorStock);
             verify(warehouseInventoryService, never())
-                    .decreaseAvailableStock(anyInt(), anyInt(), anyLong());
-            verify(purchaseRequestService, never()).createPurchaseRequest(anyInt(), anyInt());
+                    .decreaseAvailableStock(any(UUID.class), anyInt(), anyLong());
+            verify(purchaseRequestService, never()).createPurchaseRequest(any(UUID.class), anyInt());
         }
 
         @Test
         @DisplayName("picks the donor with the highest AVAILABLE quantity")
         void picksDonorWithMostStock() {
             when(stockRequestRepository.findById(100L)).thenReturn(Optional.of(pendingRequest));
-            when(warehouseInventoryService.getAvailableStock(42, 1L)).thenReturn(0);
+            when(warehouseInventoryService.getAvailableStock(productId, 1L)).thenReturn(0);
 
             InventoryNode smaller = sibling(20L, "Branch West", true);
             InventoryNode larger = sibling(30L, "Branch North", true);
@@ -248,13 +250,13 @@ class StockOrchestrationServiceTest {
 
             ReorderLevel rl = new ReorderLevel();
             rl.setReorderThreshold(30);
-            when(reorderLevelRepository.findByProductId(42)).thenReturn(Optional.of(rl));
-            when(nodeStockRepository.findByProductIdAndNodeWarehouseId(42, 1L))
+            when(reorderLevelRepository.findByProductId(productId)).thenReturn(Optional.of(rl));
+            when(nodeStockRepository.findByProductIdAndNodeWarehouseId(productId, 1L))
                     .thenReturn(List.of(smallerStock, largerStock));
 
-            when(nodeStockRepository.findByNodeIdAndProductId(10L, 42)).thenReturn(Optional.empty());
+            when(nodeStockRepository.findByNodeIdAndProductId(10L, productId)).thenReturn(Optional.empty());
             when(nodeRepository.findById(10L)).thenReturn(Optional.of(requestingNode));
-            when(productRepository.findById(42)).thenReturn(Optional.of(product));
+            when(productRepository.findById(productId)).thenReturn(Optional.of(product));
 
             service.handleRequest(100L);
 
@@ -270,15 +272,15 @@ class StockOrchestrationServiceTest {
         @DisplayName("skips inactive sibling nodes even if they have surplus")
         void skipsInactiveSiblings() {
             when(stockRequestRepository.findById(100L)).thenReturn(Optional.of(pendingRequest));
-            when(warehouseInventoryService.getAvailableStock(42, 1L)).thenReturn(0);
+            when(warehouseInventoryService.getAvailableStock(productId, 1L)).thenReturn(0);
 
             InventoryNode inactive = sibling(20L, "Branch Inactive", false);
             NodeStock inactiveStock = nodeStock(inactive, 500);
 
             ReorderLevel rl = new ReorderLevel();
             rl.setReorderThreshold(0);
-            when(reorderLevelRepository.findByProductId(42)).thenReturn(Optional.of(rl));
-            when(nodeStockRepository.findByProductIdAndNodeWarehouseId(42, 1L))
+            when(reorderLevelRepository.findByProductId(productId)).thenReturn(Optional.of(rl));
+            when(nodeStockRepository.findByProductIdAndNodeWarehouseId(productId, 1L))
                     .thenReturn(List.of(inactiveStock));
 
             service.handleRequest(100L);
@@ -287,35 +289,35 @@ class StockOrchestrationServiceTest {
             assertThat(inactiveStock.getAvailableQuantity())
                     .as("inactive donor must not be touched")
                     .isEqualTo(500);
-            verify(purchaseRequestService).createPurchaseRequest(42, 20);
+            verify(purchaseRequestService).createPurchaseRequest(productId, 20);
         }
 
         @Test
         @DisplayName("excludes the requesting node from donor candidates")
         void excludesRequestingNodeFromDonors() {
             when(stockRequestRepository.findById(100L)).thenReturn(Optional.of(pendingRequest));
-            when(warehouseInventoryService.getAvailableStock(42, 1L)).thenReturn(0);
+            when(warehouseInventoryService.getAvailableStock(productId, 1L)).thenReturn(0);
 
             NodeStock selfStock = nodeStock(requestingNode, 500);
 
             ReorderLevel rl = new ReorderLevel();
             rl.setReorderThreshold(0);
-            when(reorderLevelRepository.findByProductId(42)).thenReturn(Optional.of(rl));
-            when(nodeStockRepository.findByProductIdAndNodeWarehouseId(42, 1L))
+            when(reorderLevelRepository.findByProductId(productId)).thenReturn(Optional.of(rl));
+            when(nodeStockRepository.findByProductIdAndNodeWarehouseId(productId, 1L))
                     .thenReturn(List.of(selfStock));
 
             service.handleRequest(100L);
 
             assertThat(pendingRequest.getStatus()).isEqualTo(StockRequestStatus.ESCALATED);
             assertThat(selfStock.getAvailableQuantity()).isEqualTo(500);
-            verify(purchaseRequestService).createPurchaseRequest(42, 20);
+            verify(purchaseRequestService).createPurchaseRequest(productId, 20);
         }
 
         @Test
         @DisplayName("escalates when donor surplus would fall below reorder threshold")
         void escalates_whenDonorWouldGoBelowThreshold() {
             when(stockRequestRepository.findById(100L)).thenReturn(Optional.of(pendingRequest));
-            when(warehouseInventoryService.getAvailableStock(42, 1L)).thenReturn(0);
+            when(warehouseInventoryService.getAvailableStock(productId, 1L)).thenReturn(0);
 
             InventoryNode donorNode = sibling(20L, "Branch West", true);
             NodeStock donorStock = nodeStock(donorNode, 40);
@@ -323,8 +325,8 @@ class StockOrchestrationServiceTest {
             // 40 available, threshold 30 → usable surplus = 10 < 20 needed
             ReorderLevel rl = new ReorderLevel();
             rl.setReorderThreshold(30);
-            when(reorderLevelRepository.findByProductId(42)).thenReturn(Optional.of(rl));
-            when(nodeStockRepository.findByProductIdAndNodeWarehouseId(42, 1L))
+            when(reorderLevelRepository.findByProductId(productId)).thenReturn(Optional.of(rl));
+            when(nodeStockRepository.findByProductIdAndNodeWarehouseId(productId, 1L))
                     .thenReturn(List.of(donorStock));
 
             service.handleRequest(100L);
@@ -333,14 +335,14 @@ class StockOrchestrationServiceTest {
             assertThat(donorStock.getAvailableQuantity())
                     .as("donor stock must remain untouched when it can't safely donate")
                     .isEqualTo(40);
-            verify(purchaseRequestService).createPurchaseRequest(42, 20);
+            verify(purchaseRequestService).createPurchaseRequest(productId, 20);
         }
 
         @Test
         @DisplayName("treats a donor exactly at threshold + need as eligible")
         void donorExactlyAtThresholdPlusNeed_isEligible() {
             when(stockRequestRepository.findById(100L)).thenReturn(Optional.of(pendingRequest));
-            when(warehouseInventoryService.getAvailableStock(42, 1L)).thenReturn(0);
+            when(warehouseInventoryService.getAvailableStock(productId, 1L)).thenReturn(0);
 
             InventoryNode donorNode = sibling(20L, "Branch West", true);
             // available(50) - threshold(30) = 20, exactly needed
@@ -348,13 +350,13 @@ class StockOrchestrationServiceTest {
 
             ReorderLevel rl = new ReorderLevel();
             rl.setReorderThreshold(30);
-            when(reorderLevelRepository.findByProductId(42)).thenReturn(Optional.of(rl));
-            when(nodeStockRepository.findByProductIdAndNodeWarehouseId(42, 1L))
+            when(reorderLevelRepository.findByProductId(productId)).thenReturn(Optional.of(rl));
+            when(nodeStockRepository.findByProductIdAndNodeWarehouseId(productId, 1L))
                     .thenReturn(List.of(donorStock));
 
-            when(nodeStockRepository.findByNodeIdAndProductId(10L, 42)).thenReturn(Optional.empty());
+            when(nodeStockRepository.findByNodeIdAndProductId(10L, productId)).thenReturn(Optional.empty());
             when(nodeRepository.findById(10L)).thenReturn(Optional.of(requestingNode));
-            when(productRepository.findById(42)).thenReturn(Optional.of(product));
+            when(productRepository.findById(productId)).thenReturn(Optional.of(product));
 
             service.handleRequest(100L);
 
@@ -375,9 +377,9 @@ class StockOrchestrationServiceTest {
         @DisplayName("escalates when warehouse and network are both empty")
         void escalates_whenNetworkInsufficient() {
             when(stockRequestRepository.findById(100L)).thenReturn(Optional.of(pendingRequest));
-            when(warehouseInventoryService.getAvailableStock(42, 1L)).thenReturn(0);
-            when(reorderLevelRepository.findByProductId(42)).thenReturn(Optional.empty());
-            when(nodeStockRepository.findByProductIdAndNodeWarehouseId(42, 1L))
+            when(warehouseInventoryService.getAvailableStock(productId, 1L)).thenReturn(0);
+            when(reorderLevelRepository.findByProductId(productId)).thenReturn(Optional.empty());
+            when(nodeStockRepository.findByProductIdAndNodeWarehouseId(productId, 1L))
                     .thenReturn(List.of());
 
             service.handleRequest(100L);
@@ -388,10 +390,10 @@ class StockOrchestrationServiceTest {
                     .as("Arabic: طلب شراء = purchase order")
                     .contains("طلب شراء");
 
-            verify(purchaseRequestService).createPurchaseRequest(42, 20);
+            verify(purchaseRequestService).createPurchaseRequest(productId, 20);
             verify(warehouseInventoryService, never())
-                    .decreaseAvailableStock(anyInt(), anyInt(), anyLong());
-            verify(movementService, never()).recordMovement(anyLong(), any(), anyInt(), anyInt());
+                    .decreaseAvailableStock(any(UUID.class), anyInt(), anyLong());
+            verify(movementService, never()).recordMovement(anyLong(), any(), any(UUID.class), anyInt());
             verify(stockRequestRepository).save(pendingRequest);
         }
 
@@ -399,36 +401,36 @@ class StockOrchestrationServiceTest {
         @DisplayName("escalates gracefully when warehouse lookup throws")
         void escalates_whenWarehouseLookupThrows() {
             when(stockRequestRepository.findById(100L)).thenReturn(Optional.of(pendingRequest));
-            when(warehouseInventoryService.getAvailableStock(42, 1L))
+            when(warehouseInventoryService.getAvailableStock(productId, 1L))
                     .thenThrow(new RuntimeException("DB down"));
-            when(reorderLevelRepository.findByProductId(42)).thenReturn(Optional.empty());
-            when(nodeStockRepository.findByProductIdAndNodeWarehouseId(42, 1L))
+            when(reorderLevelRepository.findByProductId(productId)).thenReturn(Optional.empty());
+            when(nodeStockRepository.findByProductIdAndNodeWarehouseId(productId, 1L))
                     .thenReturn(List.of());
 
             service.handleRequest(100L);
 
             assertThat(pendingRequest.getStatus()).isEqualTo(StockRequestStatus.ESCALATED);
-            verify(purchaseRequestService).createPurchaseRequest(42, 20);
+            verify(purchaseRequestService).createPurchaseRequest(productId, 20);
         }
 
         @Test
         @DisplayName("escalates when a sibling exists but no reorder threshold is defined and the sibling cannot spare the qty")
         void escalates_whenNoThresholdAndNoSpareSibling() {
             when(stockRequestRepository.findById(100L)).thenReturn(Optional.of(pendingRequest));
-            when(warehouseInventoryService.getAvailableStock(42, 1L)).thenReturn(0);
+            when(warehouseInventoryService.getAvailableStock(productId, 1L)).thenReturn(0);
 
             InventoryNode donorNode = sibling(20L, "Branch West", true);
             NodeStock donorStock = nodeStock(donorNode, 10); // less than needed 20
 
-            when(reorderLevelRepository.findByProductId(42)).thenReturn(Optional.empty());
-            when(nodeStockRepository.findByProductIdAndNodeWarehouseId(42, 1L))
+            when(reorderLevelRepository.findByProductId(productId)).thenReturn(Optional.empty());
+            when(nodeStockRepository.findByProductIdAndNodeWarehouseId(productId, 1L))
                     .thenReturn(List.of(donorStock));
 
             service.handleRequest(100L);
 
             assertThat(pendingRequest.getStatus()).isEqualTo(StockRequestStatus.ESCALATED);
             assertThat(donorStock.getAvailableQuantity()).isEqualTo(10);
-            verify(purchaseRequestService).createPurchaseRequest(42, 20);
+            verify(purchaseRequestService).createPurchaseRequest(productId, 20);
         }
     }
 
@@ -449,18 +451,18 @@ class StockOrchestrationServiceTest {
                     .isInstanceOf(NotFoundException.class)
                     .hasMessageContaining("999");
 
-            verify(warehouseInventoryService, never()).getAvailableStock(anyInt(), anyLong());
-            verify(purchaseRequestService, never()).createPurchaseRequest(anyInt(), anyInt());
+            verify(warehouseInventoryService, never()).getAvailableStock(any(UUID.class), anyLong());
+            verify(purchaseRequestService, never()).createPurchaseRequest(any(UUID.class), anyInt());
         }
 
         @Test
         @DisplayName("persists the request with timestamp, status, and source description")
         void persistsRequestWithStamp() {
             when(stockRequestRepository.findById(100L)).thenReturn(Optional.of(pendingRequest));
-            when(warehouseInventoryService.getAvailableStock(42, 1L)).thenReturn(50);
-            when(nodeStockRepository.findByNodeIdAndProductId(10L, 42)).thenReturn(Optional.empty());
+            when(warehouseInventoryService.getAvailableStock(productId, 1L)).thenReturn(50);
+            when(nodeStockRepository.findByNodeIdAndProductId(10L, productId)).thenReturn(Optional.empty());
             when(nodeRepository.findById(10L)).thenReturn(Optional.of(requestingNode));
-            when(productRepository.findById(42)).thenReturn(Optional.of(product));
+            when(productRepository.findById(productId)).thenReturn(Optional.of(product));
 
             service.handleRequest(100L);
 

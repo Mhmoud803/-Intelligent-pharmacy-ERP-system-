@@ -8,6 +8,6 @@ import java.util.List;
 
 public interface InventoryAlertRepository extends JpaRepository<InventoryAlert, Long> {
     List<InventoryAlert> findByReadFlagFalseOrderByCreatedAtDesc();
-    List<InventoryAlert> findByProductIdOrderByCreatedAtDesc(Integer productId);
+    List<InventoryAlert> findByProductIdOrderByCreatedAtDesc(java.util.UUID productId);
     List<InventoryAlert> findByOrderByCreatedAtDesc(Pageable pageable);
 }

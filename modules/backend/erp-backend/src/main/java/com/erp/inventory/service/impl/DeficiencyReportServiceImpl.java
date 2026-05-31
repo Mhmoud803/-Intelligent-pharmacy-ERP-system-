@@ -45,8 +45,7 @@ public class DeficiencyReportServiceImpl implements DeficiencyReportService {
                         b.getProduct().getId(),
                         b.getProduct().getName(),
                         b.getBatchNumber(),
-                        b.getExpiryDate(),
-                        b.getQuantity()))
+                        b.getExpiryDate()))
                 .collect(Collectors.toList());
         return new DeficiencyReportDto(lowStock, nearExpiry, Instant.now());
     }

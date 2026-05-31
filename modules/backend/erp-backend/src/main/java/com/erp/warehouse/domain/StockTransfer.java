@@ -23,7 +23,7 @@ public class StockTransfer {
     private Long id;
 
     @Column(name = "product_id")
-    private Integer productId;
+    private java.util.UUID productId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "source_warehouse_id", nullable = false)
@@ -34,7 +34,7 @@ public class StockTransfer {
     private Warehouse destinationWarehouse;
 
     @Column(name = "destination_inventory_id")
-    private Integer destinationInventoryId;
+    private java.util.UUID destinationInventoryId;
 
     @Column(name = "transfer_date", nullable = false)
     private LocalDate transferDate = LocalDate.now();

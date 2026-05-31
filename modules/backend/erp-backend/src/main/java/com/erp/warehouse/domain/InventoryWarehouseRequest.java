@@ -19,10 +19,10 @@ public class InventoryWarehouseRequest {
     private Long id;
 
     @Column(name = "product_id")
-    private Integer productId;
+    private java.util.UUID productId;
 
     @Column(name = "req_loc_id")
-    private Integer locationId;
+    private java.util.UUID locationId;
 
     @Column(name = "supplier_id")
     private Integer supplierId;
@@ -30,7 +30,7 @@ public class InventoryWarehouseRequest {
     @Column(name = "requested_qty")
     private Integer requestedQty;
 
-    @Column(name = "status", columnDefinition = "generic_status_t")
+    @Column(name = "status")
     private String status;
 
     @Column(name = "requested_date")

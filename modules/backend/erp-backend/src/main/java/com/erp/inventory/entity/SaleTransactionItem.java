@@ -7,6 +7,9 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 
+import java.math.BigDecimal;
+import java.util.UUID;
+
 /**
  * Individual line item within a POS sale transaction.
  * One row per product sold — captures quantity, price at time of sale,
@@ -36,7 +39,7 @@ public class SaleTransactionItem {
     private Product product;
 
     @Column(name = "batch_id")
-    private Integer batchId;
+    private UUID batchId;
 
     @Column(name = "quantity_sold", nullable = false)
     private Integer quantitySold;

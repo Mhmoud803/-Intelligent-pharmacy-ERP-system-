@@ -4,14 +4,10 @@ import com.erp.inventory.enums.StockType;
 
 import java.time.LocalDate;
 
+import java.util.UUID;
+
 public record UpsertBatchRequest(
-        Integer productId,
-        
-        Integer locationId,
-        
-        StockType stockType,
-        
-        Integer quantity,
+        UUID productId,
         
         String batchNumber, // Optional
         
@@ -22,6 +18,6 @@ public record UpsertBatchRequest(
         LocalDate receivingDate,
         LocalDate alertDate,
         LocalDate clearanceDate,
-        Integer parentBatchId
+        UUID parentBatchId
 ) {
 }

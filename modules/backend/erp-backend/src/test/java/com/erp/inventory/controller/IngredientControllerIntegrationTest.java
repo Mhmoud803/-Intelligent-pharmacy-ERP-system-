@@ -25,7 +25,7 @@ class IngredientControllerIntegrationTest {
 
     @Test
     void search_returnsArray() throws Exception {
-        mockMvc.perform(get("/api/ingredients"))
+        mockMvc.perform(get("/api/inventory/ingredients"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray());
     }
@@ -33,7 +33,7 @@ class IngredientControllerIntegrationTest {
     @Test
     void create_thenGetAndDelete() throws Exception {
         String body = "{\"name\":\"Vitamin C\",\"description\":\"Ascorbic acid\",\"active\":true}";
-        var createResult = mockMvc.perform(post("/api/ingredients")
+        var createResult = mockMvc.perform(post("/api/inventory/ingredients")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isCreated())
@@ -42,20 +42,20 @@ class IngredientControllerIntegrationTest {
                 .andReturn();
         int id = objectMapper.readTree(createResult.getResponse().getContentAsString()).get("id").asInt();
 
-        mockMvc.perform(get("/api/ingredients/" + id))
+        mockMvc.perform(get("/api/inventory/ingredients/" + id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Vitamin C"));
 
-        mockMvc.perform(patch("/api/ingredients/" + id)
+        mockMvc.perform(patch("/api/inventory/ingredients/" + id)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Vitamin C Updated\",\"description\":\"Updated\",\"active\":true}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Vitamin C Updated"));
 
-        mockMvc.perform(delete("/api/ingredients/" + id))
+        mockMvc.perform(delete("/api/inventory/ingredients/" + id))
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/api/ingredients/" + id))
+        mockMvc.perform(get("/api/inventory/ingredients/" + id))
                 .andExpect(status().isNotFound());
     }
 }

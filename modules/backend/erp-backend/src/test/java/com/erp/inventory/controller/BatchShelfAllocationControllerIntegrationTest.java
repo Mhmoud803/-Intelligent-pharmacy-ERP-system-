@@ -11,8 +11,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-import java.time.LocalDate;
-
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -30,11 +28,11 @@ class BatchShelfAllocationControllerIntegrationTest {
     @Test
     void getAllocations_returnsArray() throws Exception {
         objectMapper.registerModule(new JavaTimeModule());
-        int productId = createProduct();
-        int locationId = createLocation();
-        int batchId = createBatch(productId, locationId);
+        String productId = createProduct();
+        String locationId = createLocation();
+        String batchId = createBatch(productId, locationId);
 
-        mockMvc.perform(get("/api/batches/" + batchId + "/shelves"))
+        mockMvc.perform(get("/api/inventory/batches/" + batchId + "/shelves"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray());
     }
@@ -42,13 +40,13 @@ class BatchShelfAllocationControllerIntegrationTest {
     @Test
     void createAllocation_thenGetAndDelete() throws Exception {
         objectMapper.registerModule(new JavaTimeModule());
-        int productId = createProduct();
-        int locationId = createLocation();
-        int batchId = createBatch(productId, locationId);
+        String productId = createProduct();
+        String locationId = createLocation();
+        String batchId = createBatch(productId, locationId);
         int shelfId = createShelf(locationId);
 
         String body = "{\"shelfId\":" + shelfId + ",\"quantity\":50,\"threshold\":10}";
-        var allocResult = mockMvc.perform(post("/api/batches/" + batchId + "/shelves")
+        var allocResult = mockMvc.perform(post("/api/inventory/batches/" + batchId + "/shelves")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isCreated())
@@ -56,38 +54,38 @@ class BatchShelfAllocationControllerIntegrationTest {
                 .andReturn();
         int allocationId = objectMapper.readTree(allocResult.getResponse().getContentAsString()).get("id").asInt();
 
-        mockMvc.perform(get("/api/batches/" + batchId + "/shelves/" + allocationId))
+        mockMvc.perform(get("/api/inventory/batches/" + batchId + "/shelves/" + allocationId))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(delete("/api/batches/" + batchId + "/shelves/" + allocationId))
+        mockMvc.perform(delete("/api/inventory/batches/" + batchId + "/shelves/" + allocationId))
                 .andExpect(status().isNoContent());
     }
 
-    private int createProduct() throws Exception {
+    private String createProduct() throws Exception {
         String body = "{\"name\":\"Alloc Product\",\"barcode\":\"AP\",\"sku\":\"AP1\",\"scientificName\":null,\"description\":null,\"cost\":10,\"sellingPrice\":20,\"isDrug\":false,\"controlledSubstance\":false,\"measurementUnitId\":null,\"safetyStockMin\":null,\"reorderQuantity\":null}";
-        MvcResult r = mockMvc.perform(post("/api/products").contentType(MediaType.APPLICATION_JSON).content(body))
+        MvcResult r = mockMvc.perform(post("/api/inventory/products").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated()).andReturn();
-        return objectMapper.readTree(r.getResponse().getContentAsString()).get("id").asInt();
+        return objectMapper.readTree(r.getResponse().getContentAsString()).get("id").asText();
     }
 
-    private int createLocation() throws Exception {
+    private String createLocation() throws Exception {
         String body = "{\"locationName\":\"Alloc Loc\",\"locationType\":\"WAREHOUSE\",\"parentLocationId\":null,\"isDirectToMain\":false,\"address\":\"\",\"status\":\"ACTIVE\"}";
-        MvcResult r = mockMvc.perform(post("/api/locations").contentType(MediaType.APPLICATION_JSON).content(body))
+        MvcResult r = mockMvc.perform(post("/api/inventory/locations").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated()).andReturn();
-        return objectMapper.readTree(r.getResponse().getContentAsString()).get("id").asInt();
+        return objectMapper.readTree(r.getResponse().getContentAsString()).get("id").asText();
     }
 
-    private int createBatch(int productId, int locationId) throws Exception {
-        String body = String.format("{\"productId\":%d,\"locationId\":%d,\"stockType\":\"AVAILABLE\",\"quantity\":100,\"batchNumber\":\"B-ALLOC\",\"cost\":10,\"supplierId\":null,\"manufacturingDate\":null,\"expiryDate\":\"2026-12-31\",\"receivingDate\":null,\"alertDate\":null,\"clearanceDate\":null,\"parentBatchId\":null}",
+    private String createBatch(String productId, String locationId) throws Exception {
+        String body = String.format("{\"productId\":\"%s\",\"locationId\":\"%s\",\"stockType\":\"AVAILABLE\",\"quantity\":100,\"batchNumber\":\"B-ALLOC\",\"cost\":10,\"supplierId\":null,\"manufacturingDate\":null,\"expiryDate\":\"2026-12-31\",\"receivingDate\":null,\"alertDate\":null,\"clearanceDate\":null,\"parentBatchId\":null}",
                 productId, locationId);
-        MvcResult r = mockMvc.perform(post("/api/batches").contentType(MediaType.APPLICATION_JSON).content(body))
+        MvcResult r = mockMvc.perform(post("/api/inventory/batches").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated()).andReturn();
-        return objectMapper.readTree(r.getResponse().getContentAsString()).get("id").asInt();
+        return objectMapper.readTree(r.getResponse().getContentAsString()).get("id").asText();
     }
 
-    private int createShelf(int locationId) throws Exception {
-        String body = "{\"locationId\":" + locationId + ",\"onHandQty\":0,\"dispatchMethod\":\"FIFO\"}";
-        MvcResult r = mockMvc.perform(post("/api/locations/" + locationId + "/shelves")
+    private int createShelf(String locationId) throws Exception {
+        String body = "{\"locationId\":\"" + locationId + "\",\"onHandQty\":0,\"dispatchMethod\":\"FIFO\"}";
+        MvcResult r = mockMvc.perform(post("/api/inventory/locations/" + locationId + "/shelves")
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated()).andReturn();
         return objectMapper.readTree(r.getResponse().getContentAsString()).get("id").asInt();

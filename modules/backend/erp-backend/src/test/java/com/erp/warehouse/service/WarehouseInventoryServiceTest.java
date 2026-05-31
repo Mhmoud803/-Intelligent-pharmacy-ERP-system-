@@ -22,6 +22,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -57,20 +58,22 @@ class WarehouseInventoryServiceTest {
     private Warehouse warehouse;
     private Product product;
     private Location location;
+    private UUID productId = UUID.randomUUID();
+    private UUID locationId = UUID.randomUUID();
 
     @BeforeEach
     void setUp() {
         warehouse = new Warehouse();
         warehouse.setId(1L);
         warehouse.setName("Main");
-        warehouse.setLocationId(10);
+        warehouse.setLocationId(locationId);
 
         product = new Product();
-        product.setId(42);
+        product.setId(productId);
         product.setName("Paracetamol");
 
         location = new Location();
-        location.setId(10);
+        location.setId(locationId);
     }
 
     private StockLevel stockLevel(String stockType, int onHand) {
@@ -95,7 +98,7 @@ class WarehouseInventoryServiceTest {
         void throws_whenWarehouseMissing() {
             when(warehouseRepository.findById(99L)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.getAvailableStock(42, 99L))
+            assertThatThrownBy(() -> service.getAvailableStock(productId, 99L))
                     .isInstanceOf(WarehouseNotFoundException.class)
                     .hasMessageContaining("99");
 
@@ -109,7 +112,7 @@ class WarehouseInventoryServiceTest {
             warehouse.setLocationId(null);
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
 
-            assertThatThrownBy(() -> service.getAvailableStock(42, 1L))
+            assertThatThrownBy(() -> service.getAvailableStock(productId, 1L))
                     .isInstanceOf(IllegalStateException.class)
                     .hasMessageContaining("no associated location");
         }
@@ -127,10 +130,10 @@ class WarehouseInventoryServiceTest {
         @DisplayName("returns the on-hand AVAILABLE quantity when row exists")
         void returnsOnHandQuantity() {
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
-            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(42, 10, AVAILABLE))
+            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(productId, locationId, AVAILABLE))
                     .thenReturn(Optional.of(stockLevel(AVAILABLE, 75)));
 
-            int available = service.getAvailableStock(42, 1L);
+            int available = service.getAvailableStock(productId, 1L);
 
             assertThat(available).isEqualTo(75);
         }
@@ -139,10 +142,10 @@ class WarehouseInventoryServiceTest {
         @DisplayName("returns 0 when no AVAILABLE row exists for the product/location")
         void returnsZero_whenNoRow() {
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
-            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(42, 10, AVAILABLE))
+            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(productId, locationId, AVAILABLE))
                     .thenReturn(Optional.empty());
 
-            int available = service.getAvailableStock(42, 1L);
+            int available = service.getAvailableStock(productId, 1L);
 
             assertThat(available).isZero();
         }
@@ -160,12 +163,12 @@ class WarehouseInventoryServiceTest {
         @DisplayName("creates a BLOCKED row from zero when none exists")
         void createsBlockedRow_whenNoneExists() {
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
-            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(42, 10, BLOCKED))
+            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(productId, locationId, BLOCKED))
                     .thenReturn(Optional.empty());
-            when(productRepository.findById(42)).thenReturn(Optional.of(product));
-            when(locationRepository.findById(10)).thenReturn(Optional.of(location));
+            when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+            when(locationRepository.findById(locationId)).thenReturn(Optional.of(location));
 
-            service.blockStock(42, 50, 1L);
+            service.blockStock(productId, 50, 1L);
 
             ArgumentCaptor<StockLevel> captor = ArgumentCaptor.forClass(StockLevel.class);
             verify(stockLevelRepository).save(captor.capture());
@@ -182,10 +185,10 @@ class WarehouseInventoryServiceTest {
         void addsToExistingBlockedRow() {
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
             StockLevel existing = stockLevel(BLOCKED, 100);
-            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(42, 10, BLOCKED))
+            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(productId, locationId, BLOCKED))
                     .thenReturn(Optional.of(existing));
 
-            service.blockStock(42, 30, 1L);
+            service.blockStock(productId, 30, 1L);
 
             assertThat(existing.getOnHandQuantity()).isEqualTo(130);
             verify(stockLevelRepository).save(existing);
@@ -197,11 +200,11 @@ class WarehouseInventoryServiceTest {
         @DisplayName("throws NotFoundException when creating and product is missing")
         void throws_whenProductMissing() {
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
-            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(42, 10, BLOCKED))
+            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(productId, locationId, BLOCKED))
                     .thenReturn(Optional.empty());
-            when(productRepository.findById(42)).thenReturn(Optional.empty());
+            when(productRepository.findById(productId)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.blockStock(42, 50, 1L))
+            assertThatThrownBy(() -> service.blockStock(productId, 50, 1L))
                     .isInstanceOf(NotFoundException.class)
                     .hasMessageContaining("Product");
 
@@ -212,12 +215,12 @@ class WarehouseInventoryServiceTest {
         @DisplayName("throws NotFoundException when creating and location is missing")
         void throws_whenLocationMissing() {
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
-            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(42, 10, BLOCKED))
+            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(productId, locationId, BLOCKED))
                     .thenReturn(Optional.empty());
-            when(productRepository.findById(42)).thenReturn(Optional.of(product));
-            when(locationRepository.findById(10)).thenReturn(Optional.empty());
+            when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+            when(locationRepository.findById(locationId)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.blockStock(42, 50, 1L))
+            assertThatThrownBy(() -> service.blockStock(productId, 50, 1L))
                     .isInstanceOf(NotFoundException.class)
                     .hasMessageContaining("Location");
         }
@@ -237,14 +240,14 @@ class WarehouseInventoryServiceTest {
             StockLevel blocked = stockLevel(BLOCKED, 50);
 
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
-            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(42, 10, BLOCKED))
+            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(productId, locationId, BLOCKED))
                     .thenReturn(Optional.of(blocked));
-            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(42, 10, AVAILABLE))
+            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(productId, locationId, AVAILABLE))
                     .thenReturn(Optional.empty());
-            when(productRepository.findById(42)).thenReturn(Optional.of(product));
-            when(locationRepository.findById(10)).thenReturn(Optional.of(location));
+            when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+            when(locationRepository.findById(locationId)).thenReturn(Optional.of(location));
 
-            service.releaseBlockedStock(42, 30, 1L);
+            service.releaseBlockedStock(productId, 30, 1L);
 
             assertThat(blocked.getOnHandQuantity())
                     .as("BLOCKED quantity should decrease by 30")
@@ -267,12 +270,12 @@ class WarehouseInventoryServiceTest {
             StockLevel available = stockLevel(AVAILABLE, 100);
 
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
-            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(42, 10, BLOCKED))
+            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(productId, locationId, BLOCKED))
                     .thenReturn(Optional.of(blocked));
-            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(42, 10, AVAILABLE))
+            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(productId, locationId, AVAILABLE))
                     .thenReturn(Optional.of(available));
 
-            service.releaseBlockedStock(42, 30, 1L);
+            service.releaseBlockedStock(productId, 30, 1L);
 
             assertThat(blocked.getOnHandQuantity()).isEqualTo(20);
             assertThat(available.getOnHandQuantity()).isEqualTo(130);
@@ -284,10 +287,10 @@ class WarehouseInventoryServiceTest {
         @DisplayName("throws NotFoundException when no BLOCKED row exists")
         void throws_whenNoBlockedRow() {
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
-            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(42, 10, BLOCKED))
+            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(productId, locationId, BLOCKED))
                     .thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.releaseBlockedStock(42, 30, 1L))
+            assertThatThrownBy(() -> service.releaseBlockedStock(productId, 30, 1L))
                     .isInstanceOf(NotFoundException.class)
                     .hasMessageContaining("BLOCKED");
         }
@@ -297,10 +300,10 @@ class WarehouseInventoryServiceTest {
         void throws_whenNotEnoughBlocked() {
             StockLevel blocked = stockLevel(BLOCKED, 10);
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
-            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(42, 10, BLOCKED))
+            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(productId, locationId, BLOCKED))
                     .thenReturn(Optional.of(blocked));
 
-            assertThatThrownBy(() -> service.releaseBlockedStock(42, 30, 1L))
+            assertThatThrownBy(() -> service.releaseBlockedStock(productId, 30, 1L))
                     .isInstanceOf(InsufficientStockException.class)
                     .hasMessageContaining("blocked")
                     .hasMessageContaining("required 30")
@@ -326,15 +329,15 @@ class WarehouseInventoryServiceTest {
         void decrementsBlocked() {
             StockLevel blocked = stockLevel(BLOCKED, 50);
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
-            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(42, 10, BLOCKED))
+            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(productId, locationId, BLOCKED))
                     .thenReturn(Optional.of(blocked));
 
-            service.removeBlockedStock(42, 20, 1L);
+            service.removeBlockedStock(productId, 20, 1L);
 
             assertThat(blocked.getOnHandQuantity()).isEqualTo(30);
             verify(stockLevelRepository).save(blocked);
             verify(stockLevelRepository, never())
-                    .findByProductIdAndLocationIdAndStockType(42, 10, AVAILABLE);
+                    .findByProductIdAndLocationIdAndStockType(productId, locationId, AVAILABLE);
         }
 
         @Test
@@ -342,10 +345,10 @@ class WarehouseInventoryServiceTest {
         void throws_whenOverRemoving() {
             StockLevel blocked = stockLevel(BLOCKED, 5);
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
-            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(42, 10, BLOCKED))
+            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(productId, locationId, BLOCKED))
                     .thenReturn(Optional.of(blocked));
 
-            assertThatThrownBy(() -> service.removeBlockedStock(42, 10, 1L))
+            assertThatThrownBy(() -> service.removeBlockedStock(productId, 10, 1L))
                     .isInstanceOf(InsufficientStockException.class);
 
             assertThat(blocked.getOnHandQuantity()).isEqualTo(5);
@@ -356,10 +359,10 @@ class WarehouseInventoryServiceTest {
         @DisplayName("throws NotFoundException when no BLOCKED row exists")
         void throws_whenNoBlockedRow() {
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
-            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(42, 10, BLOCKED))
+            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(productId, locationId, BLOCKED))
                     .thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.removeBlockedStock(42, 10, 1L))
+            assertThatThrownBy(() -> service.removeBlockedStock(productId, 10, 1L))
                     .isInstanceOf(NotFoundException.class);
         }
     }
@@ -377,10 +380,10 @@ class WarehouseInventoryServiceTest {
         void decrements_whenSufficient() {
             StockLevel available = stockLevel(AVAILABLE, 100);
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
-            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(42, 10, AVAILABLE))
+            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(productId, locationId, AVAILABLE))
                     .thenReturn(Optional.of(available));
 
-            service.decreaseAvailableStock(42, 40, 1L);
+            service.decreaseAvailableStock(productId, 40, 1L);
 
             assertThat(available.getOnHandQuantity()).isEqualTo(60);
             verify(stockLevelRepository).save(available);
@@ -391,10 +394,10 @@ class WarehouseInventoryServiceTest {
         void throws_whenInsufficient() {
             StockLevel available = stockLevel(AVAILABLE, 10);
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
-            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(42, 10, AVAILABLE))
+            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(productId, locationId, AVAILABLE))
                     .thenReturn(Optional.of(available));
 
-            assertThatThrownBy(() -> service.decreaseAvailableStock(42, 40, 1L))
+            assertThatThrownBy(() -> service.decreaseAvailableStock(productId, 40, 1L))
                     .isInstanceOf(InsufficientStockException.class)
                     .hasMessageContaining("available");
 
@@ -406,10 +409,10 @@ class WarehouseInventoryServiceTest {
         @DisplayName("throws NotFoundException when no AVAILABLE row exists")
         void throws_whenNoAvailableRow() {
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
-            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(42, 10, AVAILABLE))
+            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(productId, locationId, AVAILABLE))
                     .thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.decreaseAvailableStock(42, 10, 1L))
+            assertThatThrownBy(() -> service.decreaseAvailableStock(productId, 10, 1L))
                     .isInstanceOf(NotFoundException.class);
         }
     }
@@ -426,12 +429,12 @@ class WarehouseInventoryServiceTest {
         @DisplayName("creates AVAILABLE row when none exists")
         void createsAvailable_whenNoneExists() {
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
-            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(42, 10, AVAILABLE))
+            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(productId, locationId, AVAILABLE))
                     .thenReturn(Optional.empty());
-            when(productRepository.findById(42)).thenReturn(Optional.of(product));
-            when(locationRepository.findById(10)).thenReturn(Optional.of(location));
+            when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+            when(locationRepository.findById(locationId)).thenReturn(Optional.of(location));
 
-            service.increaseAvailableStock(42, 25, 1L);
+            service.increaseAvailableStock(productId, 25, 1L);
 
             ArgumentCaptor<StockLevel> captor = ArgumentCaptor.forClass(StockLevel.class);
             verify(stockLevelRepository).save(captor.capture());
@@ -446,10 +449,10 @@ class WarehouseInventoryServiceTest {
         void addsToExisting() {
             StockLevel available = stockLevel(AVAILABLE, 100);
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
-            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(42, 10, AVAILABLE))
+            when(stockLevelRepository.findByProductIdAndLocationIdAndStockType(productId, locationId, AVAILABLE))
                     .thenReturn(Optional.of(available));
 
-            service.increaseAvailableStock(42, 50, 1L);
+            service.increaseAvailableStock(productId, 50, 1L);
 
             assertThat(available.getOnHandQuantity()).isEqualTo(150);
             verify(stockLevelRepository).save(available);

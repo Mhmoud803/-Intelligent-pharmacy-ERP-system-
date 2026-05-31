@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useAuth } from '../AuthContext';
 import { useNavigate } from 'react-router-dom';
-import { PackageSearch, Warehouse, ShoppingCart, LogOut, LayoutDashboard, Store, Landmark } from 'lucide-react';
+import { PackageSearch, Warehouse, ShoppingCart, LogOut, LayoutDashboard, Store, Landmark, Users } from 'lucide-react';
 
 interface ModuleCardProps {
   title: string;
@@ -90,20 +90,36 @@ export default function PortalPage() {
       colorClass: 'from-amber-400 to-amber-600',
       description: 'إدارة المدفوعات، فواتير الموردين، والقيود المحاسبية بالتكامل الآلي مع نظام Odoo.',
     },
+    {
+      title: 'الموارد البشرية',
+      path: '/admin/assign-employee',
+      icon: <Users className="h-6 w-6" />,
+      requiredRole: 'ROLE_ADMIN',   // will also be shown to GENERAL_MANAGER via admin-override logic
+      colorClass: 'from-rose-400 to-pink-600',
+      description: 'تسجيل الموظفين الجدد، تحديد أدوارهم الوظيفية، وربطهم بمواقع العمل.',
+    },
   ];
 
   const safeUserRoles = roles || [];
 
-  // Filter the array dynamically
-  const visibleModules = allModules.filter(
-    (module) => 
-      safeUserRoles.includes('ROLE_ADMIN') || 
-      safeUserRoles.includes('ADMIN') || 
-      safeUserRoles.includes('ROLE_GENERAL_MANAGER') || 
-      safeUserRoles.includes('GENERAL_MANAGER') || 
+  const isAdmin =
+    safeUserRoles.includes('ROLE_ADMIN') ||
+    safeUserRoles.includes('ADMIN') ||
+    safeUserRoles.includes('ROLE_GENERAL_MANAGER') ||
+    safeUserRoles.includes('GENERAL_MANAGER');
+
+  // Filter the array dynamically:
+  // Admins/GMs see everything. Others see only modules matching their role.
+  const visibleModules = allModules.filter((module) => {
+    // HR/Admin module is exclusive to ADMIN & GENERAL_MANAGER
+    if (module.path === '/admin/assign-employee') return isAdmin;
+    // All other modules: admins see all, others see their own role
+    return (
+      isAdmin ||
       safeUserRoles.includes(module.requiredRole) ||
       safeUserRoles.includes(module.requiredRole.replace('ROLE_', ''))
-  );
+    );
+  });
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-slate-900" dir="rtl" lang="ar">

@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -54,7 +55,7 @@ class DemandForecastControllerTest {
         );
         when(demandForecastService.forecast(any(ForecastRequestDTO.class))).thenThrow(exception);
 
-        ForecastRequestDTO request = new ForecastRequestDTO(1, 1, 4, 1.0);
+        ForecastRequestDTO request = new ForecastRequestDTO(UUID.randomUUID(), UUID.randomUUID(), 4, 1.0);
         ResponseEntity<?> response = controller.forecast(request);
 
         assertEquals(422, response.getStatusCode().value());

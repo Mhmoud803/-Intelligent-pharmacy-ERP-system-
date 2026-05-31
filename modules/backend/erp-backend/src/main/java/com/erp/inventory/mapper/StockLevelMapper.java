@@ -4,6 +4,8 @@ import com.erp.inventory.dto.StockLevelDto;
 import com.erp.inventory.entity.StockLevel;
 import org.springframework.stereotype.Component;
 
+import java.util.UUID;
+
 @Component
 public class StockLevelMapper {
 

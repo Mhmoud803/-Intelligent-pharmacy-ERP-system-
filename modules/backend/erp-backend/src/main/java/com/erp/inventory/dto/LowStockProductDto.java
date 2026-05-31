@@ -3,13 +3,15 @@ package com.erp.inventory.dto;
 /**
  * DTO for products with low stock levels
  */
+import java.util.UUID;
+
 public record LowStockProductDto(
-    Integer productId,
+    UUID productId,
     String productName,
     String sku,
     Integer categoryId,
     String categoryName,
-    Integer locationId,
+    UUID locationId,
     String locationName,
     Integer currentStock,
     Integer threshold,

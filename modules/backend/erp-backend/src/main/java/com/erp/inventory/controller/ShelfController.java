@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/inventory")
@@ -21,13 +22,13 @@ public class ShelfController {
     }
 
     @GetMapping("/locations/{locationId}/shelves")
-    public List<ShelfDto> getShelvesByLocation(@PathVariable Integer locationId) {
+    public List<ShelfDto> getShelvesByLocation(@PathVariable UUID locationId) {
         return shelfService.getShelvesByLocation(locationId);
     }
 
     @PostMapping("/locations/{locationId}/shelves")
     @ResponseStatus(HttpStatus.CREATED)
-    public ShelfDto createShelf(@PathVariable Integer locationId,
+    public ShelfDto createShelf(@PathVariable UUID locationId,
             @Valid @RequestBody UpsertShelfRequest request) {
         return shelfService.create(locationId, request);
     }

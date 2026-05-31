@@ -27,6 +27,7 @@ import org.springframework.data.jpa.domain.Specification;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -55,51 +56,48 @@ class BatchServiceImplTest {
     @InjectMocks
     private BatchServiceImpl batchService;
 
+    private UUID batchId = UUID.randomUUID();
+    private UUID productId = UUID.randomUUID();
+    private UUID locationId = UUID.randomUUID();
+    private UUID missingId = UUID.randomUUID();
+
     @Test
     void getBatch_throwsNotFound_whenMissing() {
-        when(batchRepository.findById(999)).thenReturn(Optional.empty());
+        when(batchRepository.findById(missingId)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> batchService.getBatch(999))
+        assertThatThrownBy(() -> batchService.getBatch(missingId))
                 .isInstanceOf(NotFoundException.class)
-                .hasMessageContaining("999");
+                .hasMessageContaining(missingId.toString());
     }
 
     @Test
     void getBatch_returnsDto_whenFound() {
         Batch batch = new Batch();
-        batch.setId(1);
+        batch.setId(batchId);
         Product p = new Product();
-        p.setId(10);
+        p.setId(productId);
         p.setName("P");
-        Location loc = new Location();
-        loc.setId(20);
-        loc.setLocationName("WH");
         batch.setProduct(p);
-        batch.setLocation(loc);
-        batch.setStockType(StockType.AVAILABLE);
-        when(batchRepository.findById(1)).thenReturn(Optional.of(batch));
-        BatchDto dto = new BatchDto(1, 10, "P", 20, "WH", StockType.AVAILABLE, 100, null, null, null, null, null, null, null, null, null, null);
+        when(batchRepository.findById(batchId)).thenReturn(Optional.of(batch));
+        BatchDto dto = new BatchDto(batchId, productId, "P", null, null, null, null, null, null, null, null, null, null);
         when(batchMapper.toDto(batch)).thenReturn(dto);
 
-        BatchDto result = batchService.getBatch(1);
+        BatchDto result = batchService.getBatch(batchId);
 
-        assertThat(result.id()).isEqualTo(1);
-        assertThat(result.productId()).isEqualTo(10);
+        assertThat(result.id()).isEqualTo(batchId);
+        assertThat(result.productId()).isEqualTo(productId);
     }
 
     @Test
-    void create_usesProductAndLocation() {
-        UpsertBatchRequest request = new UpsertBatchRequest(10, 20, StockType.AVAILABLE, 50, "B-001", null, null, null, LocalDate.now().plusYears(1), null, null, null, null);
+    void create_usesProduct() {
+        UpsertBatchRequest request = new UpsertBatchRequest(productId, "B-001", null, null, null, LocalDate.now().plusYears(1), null, null, null, null);
         Product product = new Product();
-        product.setId(10);
-        Location location = new Location();
-        location.setId(20);
-        when(productRepository.findById(10)).thenReturn(Optional.of(product));
-        when(locationRepository.findById(20)).thenReturn(Optional.of(location));
+        product.setId(productId);
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
         Batch saved = new Batch();
-        saved.setId(1);
+        saved.setId(batchId);
         when(batchRepository.save(any(Batch.class))).thenReturn(saved);
-        when(batchMapper.toDto(saved)).thenReturn(new BatchDto(1, 10, null, 20, null, StockType.AVAILABLE, 50, "B-001", null, null, null, null, null, null, null, null, null));
+        when(batchMapper.toDto(saved)).thenReturn(new BatchDto(batchId, productId, null, "B-001", null, null, null, null, null, null, null, null, null));
 
         BatchDto result = batchService.create(request);
 
@@ -110,10 +108,10 @@ class BatchServiceImplTest {
     @Test
     void delete_removesBatch() {
         Batch batch = new Batch();
-        batch.setId(1);
-        when(batchRepository.findById(1)).thenReturn(Optional.of(batch));
+        batch.setId(batchId);
+        when(batchRepository.findById(batchId)).thenReturn(Optional.of(batch));
 
-        batchService.delete(1);
+        batchService.delete(batchId);
 
         verify(batchRepository).delete(batch);
     }

@@ -4,6 +4,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
+import java.util.UUID;
+
 public record CreateWarehouseRequest(
 
         @NotBlank(message = "Warehouse name is required")
@@ -16,5 +18,5 @@ public record CreateWarehouseRequest(
         @Positive(message = "Capacity must be positive")
         Integer capacity,
 
-        Integer locationId
+        UUID locationId
 ) {}

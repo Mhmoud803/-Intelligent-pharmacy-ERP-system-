@@ -4,14 +4,12 @@ import com.erp.inventory.enums.StockType;
 
 import java.time.LocalDate;
 
+import java.util.UUID;
+
 public record BatchDto(
-        Integer id,
-        Integer productId,
+        UUID id,
+        UUID productId,
         String productName,
-        Integer locationId,
-        String locationName,
-        StockType stockType,
-        Integer quantity,
         String batchNumber,
         Integer cost,
         Integer supplierId,
@@ -21,6 +19,6 @@ public record BatchDto(
         LocalDate alertDate,
         LocalDate clearanceDate,
         String clearanceReason,
-        Integer parentBatchId
+        UUID parentBatchId
 ) {
 }

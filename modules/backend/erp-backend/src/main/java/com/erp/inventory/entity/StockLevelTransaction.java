@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.Instant;
+import java.util.UUID;
 
 /**
  * Immutable log of stock-level changes (POV-INV-044).
@@ -23,7 +24,7 @@ public class StockLevelTransaction {
     private Long id;
 
     @Column(name = "stock_level_id", nullable = false)
-    private Integer stockLevelId;
+    private UUID stockLevelId;
 
     @Column(name = "operation_type", length = 20, nullable = false)
     private String operationType;

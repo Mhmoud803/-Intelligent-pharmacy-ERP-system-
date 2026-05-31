@@ -20,8 +20,8 @@ public interface PurchaseOrderRepository extends JpaRepository<PurchaseOrder, Lo
      */
     @Modifying
     @Transactional
-    @Query(value = "INSERT INTO purchase_order (po_number, order_date, expected_date, supplier_id, requested_by, status, total_amount, rfq_id) " +
-                   "VALUES (:poNumber, :orderDate, :expectedDate, :supplierId, :requestedBy, CAST(:status AS generic_status_t), :totalAmount, :rfqId)", 
+    @Query(value = "INSERT INTO purchase_order (po_id, po_number, order_date, expected_date, supplier_id, requested_by, status, total_amount, rfq_id) " +
+                   "VALUES (nextval('purchase_order_po_id_seq'), :poNumber, :orderDate, :expectedDate, :supplierId, :requestedBy, CAST(:status AS generic_status_t), :totalAmount, :rfqId)", 
            nativeQuery = true)
     void insertPO(@Param("poNumber") String poNumber,
                   @Param("orderDate") LocalDate orderDate,
@@ -41,7 +41,7 @@ public interface PurchaseOrderRepository extends JpaRepository<PurchaseOrder, Lo
     /**
      * Updates PO status using native SQL to handle PostgreSQL custom enum type.
      */
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Transactional
     @Query(value = "UPDATE purchase_order SET status = CAST(:status AS generic_status_t) WHERE po_id = :poId", 
            nativeQuery = true)

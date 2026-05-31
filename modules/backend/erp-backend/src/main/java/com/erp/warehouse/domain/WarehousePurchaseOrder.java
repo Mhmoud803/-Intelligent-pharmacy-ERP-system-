@@ -22,13 +22,13 @@ public class WarehousePurchaseOrder {
     private Long warehouseId;
 
     @Column(name = "product_id", nullable = false)
-    private Integer productId;
+    private java.util.UUID productId;
 
 
     @Column(name = "requested_qty", nullable = false)
     private Integer requestedQty;
 
-    @Column(name = "status", columnDefinition = "generic_status_t")
+    @Column(name = "status")
     private String status = "OPEN";
 
     @Column(name = "requested_date")

@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @CrossOrigin(origins = "*")
@@ -45,8 +46,9 @@ public class MissingProductController {
     @PutMapping("/api/inventory/missing-items/{id}/resolve")
     public ResponseEntity<MissingProductLogDto> resolveMissingItem(
             @PathVariable Integer id,
-            @RequestParam(required = false) Integer productId) {
-        MissingProductLogDto dto = missingProductService.resolveMissingProduct(id, productId);
+            @RequestParam(required = false) UUID productId,
+            @RequestParam(required = false) UUID defaultLocationId) {
+        MissingProductLogDto dto = missingProductService.resolveMissingProduct(id, productId, defaultLocationId);
         return ResponseEntity.ok(dto);
     }
 }

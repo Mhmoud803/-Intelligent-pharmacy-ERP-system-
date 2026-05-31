@@ -5,11 +5,12 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.UUID;
 
 @Repository
 public interface MovementRepository extends JpaRepository<Movement, Long> {
 
-    List<Movement> findByProductId(Integer productId);
+    List<Movement> findByProductId(UUID productId);
 
     List<Movement> findBySourceWarehouseId(Long warehouseId);
 

@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Entity
 @Table(name = "warehouse_purchase_order")
@@ -27,10 +28,10 @@ public class WarehouseRequest {
     private Integer supplierId;
 
     @Column(name = "product_id")
-    private Integer productId;
+    private UUID productId;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status", columnDefinition = "generic_status_t")
+    @Column(name = "status")
     private WarehouseRequestStatus status = WarehouseRequestStatus.OPEN;
 
     @Column(name = "requested_qty")

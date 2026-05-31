@@ -44,6 +44,8 @@ public class PurchaseOrderService {
     private final RFQQuotationRepository rfqQuotationRepository;
     private final InventoryIntegrationService inventoryIntegrationService;
     private final VendorBillSyncService vendorBillSyncService;
+    private final com.erp.warehouse.repo.WarehouseRepository warehouseRepository;
+    private final com.erp.warehouse.service.GoodsReceiptService goodsReceiptService;
 
     @Transactional
     public PurchaseOrderDTO createDraftPO(PurchaseOrderRequestDTO request) {
@@ -141,6 +143,12 @@ public class PurchaseOrderService {
         // Use native query for PostgreSQL enum type (APPROVED maps to "APPROVED" in DB)
         purchaseOrderRepository.updateStatusById(id, "APPROVED");
         
+        // Auto-create GoodsReceipt for Main Warehouse
+        warehouseRepository.findByIsMainWarehouseTrue().ifPresent(wh -> {
+            Long requestedBy = po.getRequestedBy() != null ? po.getRequestedBy().longValue() : null;
+            goodsReceiptService.createReceipt(id, wh.getId(), requestedBy);
+        });
+
         // Fetch updated PO
         PurchaseOrder saved = purchaseOrderRepository.findById(id).orElse(po);
         return mapToDTO(saved);

@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public interface RFQItemRepository extends JpaRepository<RFQItem, Long> {
@@ -16,8 +17,8 @@ public interface RFQItemRepository extends JpaRepository<RFQItem, Long> {
     
     @Query("SELECT ri FROM RFQItem ri WHERE ri.rfq.rfqId = :rfqId AND ri.productId = :productId")
     Optional<RFQItem> findByRfqIdAndProductId(@Param("rfqId") Long rfqId, 
-                                               @Param("productId") Integer productId);
+                                               @Param("productId") UUID productId);
     
-    boolean existsByRfq_RfqIdAndProductId(Long rfqId, Integer productId);
+    boolean existsByRfq_RfqIdAndProductId(Long rfqId, UUID productId);
 }
 

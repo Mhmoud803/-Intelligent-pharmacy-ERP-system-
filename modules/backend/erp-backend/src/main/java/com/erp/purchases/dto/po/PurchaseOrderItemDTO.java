@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 /**
  * DTO for Purchase Order line item with product details
@@ -20,7 +21,7 @@ public class PurchaseOrderItemDTO {
     private Long poId;
     
     // Product info
-    private Integer productId;
+    private UUID productId;
     private String productName;
     private String productSku;
     

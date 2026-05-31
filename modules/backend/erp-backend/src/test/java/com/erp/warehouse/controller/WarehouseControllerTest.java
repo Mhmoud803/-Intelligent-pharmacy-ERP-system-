@@ -15,6 +15,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.ResponseEntity;
 
 import java.util.List;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
@@ -28,6 +29,8 @@ class WarehouseControllerTest {
     @Mock private DashboardService dashboardService;
     private WarehouseController controller;
 
+    private UUID locationId = UUID.randomUUID();
+
     @BeforeEach
     void setUp() {
         controller = new WarehouseController(warehouseService, dashboardService);
@@ -39,7 +42,7 @@ class WarehouseControllerTest {
         w.setName(name);
         w.setLocation("City");
         w.setCapacity(1000);
-        w.setLocationId(5);
+        w.setLocationId(locationId);
         return w;
     }
 
@@ -75,8 +78,8 @@ class WarehouseControllerTest {
     @Test
     @DisplayName("POST /api/warehouse → 201 created")
     void createWarehouse_returns201() {
-        CreateWarehouseRequest request = new CreateWarehouseRequest("New WH", "Cairo", 500, 5);
-        when(warehouseService.create("New WH", "Cairo", 500, 5))
+        CreateWarehouseRequest request = new CreateWarehouseRequest("New WH", "Cairo", 500, locationId);
+        when(warehouseService.create("New WH", "Cairo", 500, locationId))
                 .thenReturn(buildWarehouse(42L, "New WH"));
 
         ResponseEntity<WarehouseResponse> response = controller.createWarehouse(request);
@@ -84,7 +87,7 @@ class WarehouseControllerTest {
         assertThat(response.getStatusCode().value()).isEqualTo(201);
         assertThat(response.getBody().id()).isEqualTo(42L);
         assertThat(response.getBody().name()).isEqualTo("New WH");
-        verify(warehouseService).create("New WH", "Cairo", 500, 5);
+        verify(warehouseService).create("New WH", "Cairo", 500, locationId);
     }
 
     @Test

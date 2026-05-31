@@ -20,6 +20,7 @@ import org.springframework.http.ResponseEntity;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -44,6 +45,8 @@ class TransferControllerTest {
         controller = new TransferController(transferService);
     }
 
+    private UUID productId = UUID.randomUUID();
+
     // --- helpers ------------------------------------------------------------
 
     private Warehouse warehouse(long id, String name) {
@@ -53,7 +56,7 @@ class TransferControllerTest {
         return w;
     }
 
-    private Product product(int id, String name) {
+    private Product product(UUID id, String name) {
         Product p = new Product();
         p.setId(id);
         p.setName(name);
@@ -70,7 +73,7 @@ class TransferControllerTest {
         t.setStatus(status);
         t.setTotalQuantity(0);
         TransferItem item = new TransferItem(
-                1L, t, product(100, "Paracetamol"), "B-001", 10);
+                1L, t, product(productId, "Paracetamol"), "B-001", 10);
         t.setItems(List.of(item));
         return t;
     }
@@ -83,7 +86,7 @@ class TransferControllerTest {
         Warehouse src = warehouse(1L, "Main");
         Warehouse dst = warehouse(2L, "Satellite");
         CreateTransferRequest request = new CreateTransferRequest(
-                1L, 2L, List.of(new TransferItemDTO(100, "B-001", 10)));
+                1L, 2L, List.of(new TransferItemDTO(productId, "B-001", 10)));
 
         when(transferService.createTransfer(eq(1L), eq(2L), any()))
                 .thenReturn(transfer(77L, TransferStatus.PENDING, src, dst));
@@ -103,7 +106,7 @@ class TransferControllerTest {
                 ArgumentCaptor.forClass(List.class);
         verify(transferService).createTransfer(eq(1L), eq(2L), captor.capture());
         assertThat(captor.getValue()).hasSize(1);
-        assertThat(captor.getValue().get(0).productId()).isEqualTo(100);
+        assertThat(captor.getValue().get(0).productId()).isEqualTo(productId);
         assertThat(captor.getValue().get(0).quantity()).isEqualTo(10);
         assertThat(captor.getValue().get(0).batchNumber()).isEqualTo("B-001");
     }

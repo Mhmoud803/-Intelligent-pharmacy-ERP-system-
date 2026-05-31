@@ -13,7 +13,7 @@ import java.math.BigDecimal;
  * Supplier entity - shared across inventory and purchases modules
  */
 @Entity
-@Table(name = "Supplier")
+@Table(name = "supplier")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -43,7 +43,7 @@ public class Supplier {
     private String currency;
 
     @Convert(converter = SupplierStatusConverter.class)
-    @Column(name = "active_status", columnDefinition = "supplier_active_status_t")
+    @Column(name = "active_status")
     private SupplierStatus activeStatus = SupplierStatus.ACTIVE;
 
     @Column(name = "odoo_supplier_id")

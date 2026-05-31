@@ -10,22 +10,24 @@ import org.springframework.data.domain.Pageable;
 import java.time.LocalDate;
 import java.util.List;
 
+import java.util.UUID;
+
 public interface BatchService {
 
-    Page<BatchDto> searchBatches(Integer productId, Integer locationId, StockType stockType,
+    Page<BatchDto> searchBatches(UUID productId, UUID locationId, StockType stockType,
                                  LocalDate expiryBefore, String batchNumber, Pageable pageable);
 
-    List<BatchDto> getAvailableBatchesFefo(Integer productId, Integer locationId);
+    List<BatchDto> getAvailableBatchesFefo(UUID productId, UUID locationId);
 
-    void validateBatchAvailableForSale(Integer batchId);
+    void validateBatchAvailableForSale(UUID batchId);
 
     BatchDto create(UpsertBatchRequest request);
 
-    BatchDto getBatch(Integer batchId);
+    BatchDto getBatch(UUID batchId);
 
-    BatchDto update(Integer batchId, UpsertBatchRequest request);
+    BatchDto update(UUID batchId, UpsertBatchRequest request);
 
-    BatchDto clearBatch(Integer batchId, BatchClearanceRequest request);
+    BatchDto clearBatch(UUID batchId, BatchClearanceRequest request);
 
-    void delete(Integer batchId);
+    void delete(UUID batchId);
 }

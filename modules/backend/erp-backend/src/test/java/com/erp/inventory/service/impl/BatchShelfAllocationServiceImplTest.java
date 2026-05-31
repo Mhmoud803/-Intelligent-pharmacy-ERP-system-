@@ -23,6 +23,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -54,28 +55,35 @@ class BatchShelfAllocationServiceImplTest {
     private Shelf shelf;
     private BatchShelfAllocation allocation;
     private BatchShelfAllocationDto allocationDto;
+    private UUID locationId = UUID.randomUUID();
+    private UUID batchId = UUID.randomUUID();
+    private Integer shelfId = 50;
+    private Integer allocationId = 100;
+    private UUID missingId = UUID.randomUUID();
+    private Integer missingAllocationId = 999;
+    private Integer missingShelfId = 404;
 
     @BeforeEach
     void setUp() {
         Location location = new Location();
-        location.setId(5);
+        location.setId(locationId);
         location.setLocationName("Zone A");
 
         batch = new Batch();
-        batch.setId(100);
+        batch.setId(batchId);
 
         shelf = new Shelf();
-        shelf.setId(50);
+        shelf.setId(shelfId);
         shelf.setLocation(location);
 
         allocation = new BatchShelfAllocation();
-        allocation.setId(9);
+        allocation.setId(allocationId);
         allocation.setBatch(batch);
         allocation.setShelf(shelf);
         allocation.setQuantity(20);
         allocation.setThreshold(5);
 
-        allocationDto = new BatchShelfAllocationDto(9, 100, "B-100", 50, 5, "Zone A", 20, 5);
+        allocationDto = new BatchShelfAllocationDto(allocationId, batchId, "B-100", shelfId, locationId, "Zone A", 20, 5);
     }
 
     @Nested
@@ -85,10 +93,10 @@ class BatchShelfAllocationServiceImplTest {
         @Test
         @DisplayName("returns mapped DTOs for all allocations of a batch")
         void mapsEveryAllocationToDto() {
-            when(allocationRepository.findByBatchId(100)).thenReturn(List.of(allocation));
+            when(allocationRepository.findByBatchId(batchId)).thenReturn(List.of(allocation));
             when(allocationMapper.toDto(allocation)).thenReturn(allocationDto);
 
-            List<BatchShelfAllocationDto> result = service.getAllocationsByBatch(100);
+            List<BatchShelfAllocationDto> result = service.getAllocationsByBatch(batchId);
 
             assertThat(result).containsExactly(allocationDto);
         }
@@ -96,9 +104,9 @@ class BatchShelfAllocationServiceImplTest {
         @Test
         @DisplayName("returns empty list when no allocations exist")
         void returnsEmpty_whenNoAllocations() {
-            when(allocationRepository.findByBatchId(404)).thenReturn(List.of());
+            when(allocationRepository.findByBatchId(missingId)).thenReturn(List.of());
 
-            assertThat(service.getAllocationsByBatch(404)).isEmpty();
+            assertThat(service.getAllocationsByBatch(missingId)).isEmpty();
             verifyNoInteractions(allocationMapper);
         }
     }
@@ -110,20 +118,20 @@ class BatchShelfAllocationServiceImplTest {
         @Test
         @DisplayName("returns DTO when allocation exists")
         void returnsDto_whenFound() {
-            when(allocationRepository.findById(9)).thenReturn(Optional.of(allocation));
+            when(allocationRepository.findById(allocationId)).thenReturn(Optional.of(allocation));
             when(allocationMapper.toDto(allocation)).thenReturn(allocationDto);
 
-            assertThat(service.getAllocation(9)).isEqualTo(allocationDto);
+            assertThat(service.getAllocation(allocationId)).isEqualTo(allocationDto);
         }
 
         @Test
         @DisplayName("throws NotFoundException with id in message when missing")
         void throwsNotFound_whenMissing() {
-            when(allocationRepository.findById(999)).thenReturn(Optional.empty());
+            when(allocationRepository.findById(missingAllocationId)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.getAllocation(999))
+            assertThatThrownBy(() -> service.getAllocation(missingAllocationId))
                     .isInstanceOf(NotFoundException.class)
-                    .hasMessageContaining("999");
+                    .hasMessageContaining(missingAllocationId.toString());
 
             verifyNoInteractions(allocationMapper);
         }
@@ -137,15 +145,15 @@ class BatchShelfAllocationServiceImplTest {
         @DisplayName("persists a new allocation linking the resolved batch and shelf")
         void persistsAllocation() {
             UpsertBatchShelfAllocationRequest request =
-                    new UpsertBatchShelfAllocationRequest(50, 15, 3);
+                    new UpsertBatchShelfAllocationRequest(shelfId, 15, 3);
 
-            when(batchRepository.findById(100)).thenReturn(Optional.of(batch));
-            when(shelfRepository.findById(50)).thenReturn(Optional.of(shelf));
+            when(batchRepository.findById(batchId)).thenReturn(Optional.of(batch));
+            when(shelfRepository.findById(shelfId)).thenReturn(Optional.of(shelf));
             when(allocationRepository.save(any(BatchShelfAllocation.class)))
                     .thenAnswer(inv -> inv.getArgument(0));
             when(allocationMapper.toDto(any(BatchShelfAllocation.class))).thenReturn(allocationDto);
 
-            service.create(100, request);
+            service.create(batchId, request);
 
             ArgumentCaptor<BatchShelfAllocation> captor = ArgumentCaptor.forClass(BatchShelfAllocation.class);
             verify(allocationRepository).save(captor.capture());
@@ -161,13 +169,13 @@ class BatchShelfAllocationServiceImplTest {
         @DisplayName("throws NotFoundException when batch does not exist and does not query shelf")
         void throwsNotFound_whenBatchMissing() {
             UpsertBatchShelfAllocationRequest request =
-                    new UpsertBatchShelfAllocationRequest(50, 15, 3);
-            when(batchRepository.findById(404)).thenReturn(Optional.empty());
+                    new UpsertBatchShelfAllocationRequest(shelfId, 15, 3);
+            when(batchRepository.findById(missingId)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.create(404, request))
+            assertThatThrownBy(() -> service.create(missingId, request))
                     .isInstanceOf(NotFoundException.class)
                     .hasMessageContaining("Batch")
-                    .hasMessageContaining("404");
+                    .hasMessageContaining(missingId.toString());
 
             verify(shelfRepository, never()).findById(any());
             verify(allocationRepository, never()).save(any());
@@ -177,14 +185,14 @@ class BatchShelfAllocationServiceImplTest {
         @DisplayName("throws NotFoundException when shelf does not exist")
         void throwsNotFound_whenShelfMissing() {
             UpsertBatchShelfAllocationRequest request =
-                    new UpsertBatchShelfAllocationRequest(404, 10, null);
-            when(batchRepository.findById(100)).thenReturn(Optional.of(batch));
-            when(shelfRepository.findById(404)).thenReturn(Optional.empty());
+                    new UpsertBatchShelfAllocationRequest(missingShelfId, 10, null);
+            when(batchRepository.findById(batchId)).thenReturn(Optional.of(batch));
+            when(shelfRepository.findById(missingShelfId)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.create(100, request))
+            assertThatThrownBy(() -> service.create(batchId, request))
                     .isInstanceOf(NotFoundException.class)
                     .hasMessageContaining("Shelf")
-                    .hasMessageContaining("404");
+                    .hasMessageContaining(missingShelfId.toString());
 
             verify(allocationRepository, never()).save(any());
         }
@@ -198,12 +206,12 @@ class BatchShelfAllocationServiceImplTest {
         @DisplayName("updates quantity and threshold when shelfId is unchanged")
         void updatesQuantityAndThreshold() {
             UpsertBatchShelfAllocationRequest request =
-                    new UpsertBatchShelfAllocationRequest(50, 77, 8);
+                    new UpsertBatchShelfAllocationRequest(shelfId, 77, 8);
 
-            when(allocationRepository.findById(9)).thenReturn(Optional.of(allocation));
+            when(allocationRepository.findById(allocationId)).thenReturn(Optional.of(allocation));
             when(allocationMapper.toDto(allocation)).thenReturn(allocationDto);
 
-            service.update(100, 9, request);
+            service.update(batchId, allocationId, request);
 
             verify(shelfRepository, never()).findById(any());
             assertThat(allocation.getShelf()).isSameAs(shelf);
@@ -214,16 +222,17 @@ class BatchShelfAllocationServiceImplTest {
         @Test
         @DisplayName("resolves and moves to the new shelf when shelfId changes")
         void movesToNewShelf_whenShelfIdChanges() {
+            Integer otherShelfId = 51;
             Shelf other = new Shelf();
-            other.setId(51);
+            other.setId(otherShelfId);
             UpsertBatchShelfAllocationRequest request =
-                    new UpsertBatchShelfAllocationRequest(51, null, null);
+                    new UpsertBatchShelfAllocationRequest(otherShelfId, null, null);
 
-            when(allocationRepository.findById(9)).thenReturn(Optional.of(allocation));
-            when(shelfRepository.findById(51)).thenReturn(Optional.of(other));
+            when(allocationRepository.findById(allocationId)).thenReturn(Optional.of(allocation));
+            when(shelfRepository.findById(otherShelfId)).thenReturn(Optional.of(other));
             when(allocationMapper.toDto(allocation)).thenReturn(allocationDto);
 
-            service.update(100, 9, request);
+            service.update(batchId, allocationId, request);
 
             assertThat(allocation.getShelf()).isSameAs(other);
             assertThat(allocation.getQuantity())
@@ -235,41 +244,40 @@ class BatchShelfAllocationServiceImplTest {
         @DisplayName("throws NotFoundException when new shelf does not exist")
         void throwsNotFound_whenNewShelfMissing() {
             UpsertBatchShelfAllocationRequest request =
-                    new UpsertBatchShelfAllocationRequest(77, null, null);
+                    new UpsertBatchShelfAllocationRequest(missingShelfId, null, null);
 
-            when(allocationRepository.findById(9)).thenReturn(Optional.of(allocation));
-            when(shelfRepository.findById(77)).thenReturn(Optional.empty());
+            when(allocationRepository.findById(allocationId)).thenReturn(Optional.of(allocation));
+            when(shelfRepository.findById(missingShelfId)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.update(100, 9, request))
+            assertThatThrownBy(() -> service.update(batchId, allocationId, request))
                     .isInstanceOf(NotFoundException.class)
                     .hasMessageContaining("Shelf")
-                    .hasMessageContaining("77");
+                    .hasMessageContaining(missingShelfId.toString());
         }
 
         @Test
         @DisplayName("throws NotFoundException when allocationId does not exist")
         void throwsNotFound_whenAllocationMissing() {
             UpsertBatchShelfAllocationRequest request =
-                    new UpsertBatchShelfAllocationRequest(50, 1, 1);
-            when(allocationRepository.findById(999)).thenReturn(Optional.empty());
+                    new UpsertBatchShelfAllocationRequest(shelfId, 1, 1);
+            when(allocationRepository.findById(missingAllocationId)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.update(100, 999, request))
+            assertThatThrownBy(() -> service.update(batchId, missingAllocationId, request))
                     .isInstanceOf(NotFoundException.class)
-                    .hasMessageContaining("999");
+                    .hasMessageContaining(missingAllocationId.toString());
         }
 
         @Test
         @DisplayName("throws NotFoundException when allocation belongs to a different batch")
         void throwsNotFound_whenBatchMismatch() {
             UpsertBatchShelfAllocationRequest request =
-                    new UpsertBatchShelfAllocationRequest(50, 1, 1);
+                    new UpsertBatchShelfAllocationRequest(shelfId, 1, 1);
 
-            when(allocationRepository.findById(9)).thenReturn(Optional.of(allocation));
+            when(allocationRepository.findById(allocationId)).thenReturn(Optional.of(allocation));
 
-            assertThatThrownBy(() -> service.update(999, 9, request))
-                    .as("allocation.batch.id=100 must not match requested batchId=999")
+            assertThatThrownBy(() -> service.update(missingId, allocationId, request))
                     .isInstanceOf(NotFoundException.class)
-                    .hasMessageContaining("999");
+                    .hasMessageContaining(missingId.toString());
 
             verify(shelfRepository, never()).findById(any());
         }
@@ -282,9 +290,9 @@ class BatchShelfAllocationServiceImplTest {
         @Test
         @DisplayName("deletes when allocation exists and batch matches")
         void deletes_whenBatchMatches() {
-            when(allocationRepository.findById(9)).thenReturn(Optional.of(allocation));
+            when(allocationRepository.findById(allocationId)).thenReturn(Optional.of(allocation));
 
-            service.delete(100, 9);
+            service.delete(batchId, allocationId);
 
             verify(allocationRepository).delete(allocation);
         }
@@ -292,11 +300,11 @@ class BatchShelfAllocationServiceImplTest {
         @Test
         @DisplayName("throws NotFoundException when allocation belongs to a different batch")
         void throwsNotFound_whenBatchMismatch() {
-            when(allocationRepository.findById(9)).thenReturn(Optional.of(allocation));
+            when(allocationRepository.findById(allocationId)).thenReturn(Optional.of(allocation));
 
-            assertThatThrownBy(() -> service.delete(999, 9))
+            assertThatThrownBy(() -> service.delete(missingId, allocationId))
                     .isInstanceOf(NotFoundException.class)
-                    .hasMessageContaining("999");
+                    .hasMessageContaining(missingId.toString());
 
             verify(allocationRepository, never()).delete(any(BatchShelfAllocation.class));
         }
@@ -304,11 +312,11 @@ class BatchShelfAllocationServiceImplTest {
         @Test
         @DisplayName("throws NotFoundException when allocation does not exist")
         void throwsNotFound_whenAllocationMissing() {
-            when(allocationRepository.findById(404)).thenReturn(Optional.empty());
+            when(allocationRepository.findById(missingAllocationId)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.delete(100, 404))
+            assertThatThrownBy(() -> service.delete(batchId, missingAllocationId))
                     .isInstanceOf(NotFoundException.class)
-                    .hasMessageContaining("404");
+                    .hasMessageContaining(missingAllocationId.toString());
 
             verify(allocationRepository, never()).delete(any(BatchShelfAllocation.class));
         }

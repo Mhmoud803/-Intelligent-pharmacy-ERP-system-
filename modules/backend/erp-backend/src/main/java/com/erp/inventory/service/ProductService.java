@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import java.util.List;
+import java.util.UUID;
 
 public interface ProductService {
 
@@ -15,25 +16,25 @@ public interface ProductService {
 
     ProductDto createProduct(CreateProductRequest request);
 
-    ProductDto getProduct(Integer productId);
+    ProductDto getProduct(UUID productId);
 
     ProductDto getProductByName(String name);
 
-    ProductDetailDto getProductDetail(Integer productId);
+    ProductDetailDto getProductDetail(UUID productId);
 
-    ProductDto updateProduct(Integer productId, UpdateProductRequest request);
+    ProductDto updateProduct(UUID productId, UpdateProductRequest request);
 
-    void deleteProduct(Integer productId);
+    void deleteProduct(UUID productId);
 
-    List<CategorySummaryDto> getCategories(Integer productId);
+    List<CategorySummaryDto> getCategories(UUID productId);
 
-    void addCategory(Integer productId, Integer categoryId);
+    void addCategory(UUID productId, Integer categoryId);
 
-    void removeCategory(Integer productId, Integer categoryId);
+    void removeCategory(UUID productId, Integer categoryId);
 
-    List<ProductIngredientDto> getIngredients(Integer productId);
+    List<ProductIngredientDto> getIngredients(UUID productId);
 
-    void addOrUpdateIngredient(Integer productId, Integer ingredientId, Integer amount);
+    void addOrUpdateIngredient(UUID productId, Integer ingredientId, Integer amount);
 
-    void removeIngredient(Integer productId, Integer ingredientId);
+    void removeIngredient(UUID productId, Integer ingredientId);
 }

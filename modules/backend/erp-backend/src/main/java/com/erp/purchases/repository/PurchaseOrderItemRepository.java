@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.UUID;
 
 @Repository
 public interface PurchaseOrderItemRepository extends JpaRepository<PurchaseOrderItem, Long> {
@@ -28,7 +29,7 @@ public interface PurchaseOrderItemRepository extends JpaRepository<PurchaseOrder
                    "VALUES (:poId, :productId, :unitPrice, :quantity, :discount)", 
            nativeQuery = true)
     void insertItem(@Param("poId") Long poId,
-                    @Param("productId") Integer productId,
+                    @Param("productId") UUID productId,
                     @Param("unitPrice") Integer unitPrice,
                     @Param("quantity") Integer quantity,
                     @Param("discount") BigDecimal discount);

@@ -30,6 +30,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -67,13 +68,16 @@ class GoodsReceiptServiceTest {
     private PurchaseOrder approvedPO;
     private Product product;
     private PurchaseOrderItem poItem;
+    private UUID productId = UUID.randomUUID();
+    private UUID locationId = UUID.randomUUID();
+    private UUID product2Id = UUID.randomUUID();
 
     @BeforeEach
     void setUp() {
         warehouse = new Warehouse();
         warehouse.setId(1L);
         warehouse.setName("Main Warehouse");
-        warehouse.setLocationId(10);
+        warehouse.setLocationId(locationId);
 
         approvedPO = new PurchaseOrder();
         approvedPO.setPoId(100L);
@@ -81,12 +85,12 @@ class GoodsReceiptServiceTest {
         approvedPO.setSupplierId(5);
 
         product = new Product();
-        product.setId(42);
+        product.setId(productId);
         product.setName("Paracetamol 500mg");
 
         poItem = new PurchaseOrderItem();
         poItem.setPoId(100L);
-        poItem.setProductId(42);
+        poItem.setProductId(productId);
         poItem.setQuantity(50);
     }
 
@@ -104,7 +108,7 @@ class GoodsReceiptServiceTest {
             when(entityManager.find(PurchaseOrder.class, 100L)).thenReturn(approvedPO);
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
             when(poItemRepository.findByPoId(100L)).thenReturn(List.of(poItem));
-            when(productRepository.findById(42)).thenReturn(Optional.of(product));
+            when(productRepository.findById(productId)).thenReturn(Optional.of(product));
             when(goodsReceiptRepository.save(any(GoodsReceipt.class)))
                     .thenAnswer(inv -> {
                         GoodsReceipt r = inv.getArgument(0);
@@ -127,7 +131,7 @@ class GoodsReceiptServiceTest {
             assertThat(line.getOrderedQuantity()).isEqualTo(50);
             assertThat(line.getGoodsReceipt()).isSameAs(result);
 
-            verify(inventoryService, never()).blockStock(anyInt(), anyInt(), anyLong());
+            verify(inventoryService, never()).blockStock(any(UUID.class), anyInt(), anyLong());
         }
 
         @Test
@@ -138,7 +142,7 @@ class GoodsReceiptServiceTest {
             when(entityManager.find(PurchaseOrder.class, 100L)).thenReturn(approvedPO);
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
             when(poItemRepository.findByPoId(100L)).thenReturn(List.of(poItem));
-            when(productRepository.findById(42)).thenReturn(Optional.of(product));
+            when(productRepository.findById(productId)).thenReturn(Optional.of(product));
             when(goodsReceiptRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
             GoodsReceipt result = service.createReceipt(100L, 1L, null);
@@ -152,17 +156,17 @@ class GoodsReceiptServiceTest {
         void createsOneLinePerItem() {
             PurchaseOrderItem poItem2 = new PurchaseOrderItem();
             poItem2.setPoId(100L);
-            poItem2.setProductId(43);
+            poItem2.setProductId(product2Id);
             poItem2.setQuantity(30);
 
             Product product2 = new Product();
-            product2.setId(43);
+            product2.setId(product2Id);
 
             when(entityManager.find(PurchaseOrder.class, 100L)).thenReturn(approvedPO);
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
             when(poItemRepository.findByPoId(100L)).thenReturn(List.of(poItem, poItem2));
-            when(productRepository.findById(42)).thenReturn(Optional.of(product));
-            when(productRepository.findById(43)).thenReturn(Optional.of(product2));
+            when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+            when(productRepository.findById(product2Id)).thenReturn(Optional.of(product2));
             when(goodsReceiptRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
             GoodsReceipt result = service.createReceipt(100L, 1L, null);
@@ -173,7 +177,7 @@ class GoodsReceiptServiceTest {
                     .containsExactly(50, 30);
             assertThat(result.getLines())
                     .extracting(l -> l.getProduct().getId())
-                    .containsExactly(42, 43);
+                    .containsExactly(productId, product2Id);
         }
 
         @Test
@@ -184,7 +188,7 @@ class GoodsReceiptServiceTest {
             when(entityManager.find(Supplier.class, 5L)).thenReturn(supplier);
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
             when(poItemRepository.findByPoId(100L)).thenReturn(List.of(poItem));
-            when(productRepository.findById(42)).thenReturn(Optional.of(product));
+            when(productRepository.findById(productId)).thenReturn(Optional.of(product));
             when(goodsReceiptRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
             GoodsReceipt result = service.createReceipt(100L, 1L, null);
@@ -261,7 +265,7 @@ class GoodsReceiptServiceTest {
             when(entityManager.find(PurchaseOrder.class, 100L)).thenReturn(approvedPO);
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(warehouse));
             when(poItemRepository.findByPoId(100L)).thenReturn(List.of(poItem));
-            when(productRepository.findById(42)).thenReturn(Optional.empty());
+            when(productRepository.findById(productId)).thenReturn(Optional.empty());
 
             assertThatThrownBy(() -> service.createReceipt(100L, 1L, null))
                     .isInstanceOf(NotFoundException.class)
@@ -302,7 +306,7 @@ class GoodsReceiptServiceTest {
             GoodsReceipt result = service.confirmReceipt(10L);
 
             assertThat(result.getStatus()).isEqualTo(GoodsReceiptStatus.BLOCKED);
-            verify(inventoryService).blockStock(42, 50, 1L);
+            verify(inventoryService).blockStock(productId, 50, 1L);
 
             ArgumentCaptor<GoodsReceipt> captor = ArgumentCaptor.forClass(GoodsReceipt.class);
             verify(goodsReceiptRepository).save(captor.capture());
@@ -313,7 +317,7 @@ class GoodsReceiptServiceTest {
         @DisplayName("calls blockStock once per line with that line's qty")
         void blocksStockForEveryLine() {
             Product product2 = new Product();
-            product2.setId(43);
+            product2.setId(product2Id);
             GoodsReceiptLine line2 = new GoodsReceiptLine();
             line2.setProduct(product2);
             line2.setQtyReceived(30);
@@ -325,8 +329,8 @@ class GoodsReceiptServiceTest {
 
             service.confirmReceipt(10L);
 
-            verify(inventoryService).blockStock(42, 50, 1L);
-            verify(inventoryService).blockStock(43, 30, 1L);
+            verify(inventoryService).blockStock(productId, 50, 1L);
+            verify(inventoryService).blockStock(product2Id, 30, 1L);
         }
 
         @Test
@@ -340,7 +344,7 @@ class GoodsReceiptServiceTest {
                     .hasMessageContaining("BLOCKED")
                     .hasMessageContaining("only PENDING");
 
-            verify(inventoryService, never()).blockStock(anyInt(), anyInt(), anyLong());
+            verify(inventoryService, never()).blockStock(any(UUID.class), anyInt(), anyLong());
             verify(goodsReceiptRepository, never()).save(any());
         }
 
@@ -353,7 +357,7 @@ class GoodsReceiptServiceTest {
             assertThatThrownBy(() -> service.confirmReceipt(10L))
                     .isInstanceOf(InvalidReceiptStateException.class);
 
-            verify(inventoryService, never()).blockStock(anyInt(), anyInt(), anyLong());
+            verify(inventoryService, never()).blockStock(any(UUID.class), anyInt(), anyLong());
         }
 
         @Test
@@ -396,7 +400,7 @@ class GoodsReceiptServiceTest {
         private void doThrowFrom(WarehouseInventoryService svc) {
             org.mockito.Mockito
                     .doThrow(new RuntimeException("boom"))
-                    .when(svc).blockStock(anyInt(), anyInt(), anyLong());
+                    .when(svc).blockStock(any(UUID.class), anyInt(), anyLong());
         }
     }
 

@@ -107,9 +107,30 @@ public class PosProductRepositoryImpl implements PosProductRepositoryCustom {
         return rows.stream().map(this::mapRow).toList();
     }
 
+    private java.util.UUID convertToUuid(Object obj) {
+        if (obj == null) {
+            return null;
+        }
+        if (obj instanceof java.util.UUID) {
+            return (java.util.UUID) obj;
+        }
+        if (obj instanceof byte[] bytes) {
+            if (bytes.length == 16) {
+                java.nio.ByteBuffer byteBuffer = java.nio.ByteBuffer.wrap(bytes);
+                long high = byteBuffer.getLong();
+                long low = byteBuffer.getLong();
+                return new java.util.UUID(high, low);
+            }
+        }
+        if (obj instanceof String str) {
+            return java.util.UUID.fromString(str);
+        }
+        throw new IllegalArgumentException("Cannot convert object to UUID: " + obj.getClass().getName());
+    }
+
     private PosProductStockProjection mapRow(Object[] row) {
         return new PosProductStockRow(
-                row[0] != null ? ((Number) row[0]).intValue() : null,
+                convertToUuid(row[0]),
                 (String) row[1],
                 (String) row[2],
                 row[3] != null ? ((Number) row[3]).intValue() : null,

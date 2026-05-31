@@ -190,7 +190,7 @@ public class DataInitializer implements CommandLineRunner {
         // RFQ must be saved first (done in createRFQ method)
         RFQItem item = new RFQItem();
         item.setRfq(rfq);  // Set parent RFQ reference
-        item.setProductId(productId.intValue());
+        item.setProductId(new java.util.UUID(0L, productId));
         item.setQty(qty);
         
         // Save item - RFQ must already exist to satisfy foreign key constraint

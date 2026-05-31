@@ -25,6 +25,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -63,38 +64,41 @@ class ProductServiceImplTest {
     @InjectMocks
     private ProductServiceImpl productService;
 
+    private UUID productId = UUID.randomUUID();
+    private UUID missingId = UUID.randomUUID();
+
     @Test
     void getProduct_throwsNotFound_whenProductMissing() {
-        when(productRepository.findById(999)).thenReturn(Optional.empty());
+        when(productRepository.findById(missingId)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> productService.getProduct(999))
+        assertThatThrownBy(() -> productService.getProduct(missingId))
                 .isInstanceOf(NotFoundException.class)
-                .hasMessageContaining("999");
+                .hasMessageContaining(missingId.toString());
     }
 
     @Test
     void getProduct_returnsDto_whenFound() {
         Product product = new Product();
-        product.setId(1);
+        product.setId(productId);
         product.setName("Test");
-        when(productRepository.findById(1)).thenReturn(Optional.of(product));
-        ProductDto dto = new ProductDto(1, "Test", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, List.of(), List.of(), null, null);
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+        ProductDto dto = new ProductDto(productId, "Test", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, List.of(), List.of(), null, null);
         when(productMapper.toDto(product)).thenReturn(dto);
 
-        ProductDto result = productService.getProduct(1);
+        ProductDto result = productService.getProduct(productId);
 
-        assertThat(result.id()).isEqualTo(1);
+        assertThat(result.id()).isEqualTo(productId);
         assertThat(result.name()).isEqualTo("Test");
     }
 
     @Test
     void createProduct_savesAndReturnsDto() {
-        CreateProductRequest request = new CreateProductRequest("Aspirin", null, null, null, null, 100, 150, false, false, null, null, null, null, null, 1, null);
+        CreateProductRequest request = new CreateProductRequest("Aspirin", null, null, null, null, 100, 150, false, false, null, null, null, null, null, null, null);
         Product saved = new Product();
-        saved.setId(1);
+        saved.setId(productId);
         saved.setName("Aspirin");
         when(productRepository.save(any(Product.class))).thenReturn(saved);
-        when(productMapper.toDto(saved)).thenReturn(new ProductDto(1, "Aspirin", null, null, null, null, 100, 150, false, false, null, null, null, null, null, null, null, List.of(), List.of(), null, null));
+        when(productMapper.toDto(saved)).thenReturn(new ProductDto(productId, "Aspirin", null, null, null, null, 100, 150, false, false, null, null, null, null, null, null, null, List.of(), List.of(), null, null));
 
         ProductDto result = productService.createProduct(request);
 
@@ -104,10 +108,10 @@ class ProductServiceImplTest {
 
     @Test
     void deleteProduct_throwsWhenProductHasBatches() {
-        when(productRepository.findById(1)).thenReturn(Optional.of(new Product()));
-        when(batchRepository.countByProductId(1)).thenReturn(2L);
+        when(productRepository.findById(productId)).thenReturn(Optional.of(new Product()));
+        when(batchRepository.countByProductId(productId)).thenReturn(2L);
 
-        assertThatThrownBy(() -> productService.deleteProduct(1))
+        assertThatThrownBy(() -> productService.deleteProduct(productId))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("batch");
     }
@@ -115,11 +119,11 @@ class ProductServiceImplTest {
     @Test
     void deleteProduct_deletes_whenNoBatches() {
         Product product = new Product();
-        product.setId(1);
-        when(productRepository.findById(1)).thenReturn(Optional.of(product));
-        when(batchRepository.countByProductId(1)).thenReturn(0L);
+        product.setId(productId);
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+        when(batchRepository.countByProductId(productId)).thenReturn(0L);
 
-        productService.deleteProduct(1);
+        productService.deleteProduct(productId);
 
         verify(productRepository).delete(product);
     }

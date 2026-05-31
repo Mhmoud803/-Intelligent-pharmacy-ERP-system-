@@ -15,6 +15,7 @@ import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -57,7 +58,7 @@ public class StockOrchestrationService {
                 .orElseThrow(() -> new NotFoundException("Stock request not found: " + requestId));
 
         InventoryNode node = request.getNode();
-        Integer productId = request.getProduct().getId();
+        UUID productId = request.getProduct().getId();
         int needed = request.getRequestedQuantity();
         Long warehouseId = node.getWarehouse().getId();
 
@@ -109,7 +110,7 @@ public class StockOrchestrationService {
         stockRequestRepository.save(request);
     }
 
-    private int getWarehouseAvailableSafe(Integer productId, Long warehouseId) {
+    private int getWarehouseAvailableSafe(UUID productId, Long warehouseId) {
         try {
             return warehouseInventoryService.getAvailableStock(productId, warehouseId);
         } catch (Exception e) {
@@ -121,7 +122,7 @@ public class StockOrchestrationService {
      * Find a sibling node under the same warehouse that has surplus stock
      * (available > reorder threshold) sufficient to donate.
      */
-    private Optional<NodeStock> findDonorNode(Integer productId, Long warehouseId,
+    private Optional<NodeStock> findDonorNode(UUID productId, Long warehouseId,
                                                Long excludeNodeId, int needed) {
         int threshold = reorderLevelRepository.findByProductId(productId)
                 .map(ReorderLevel::getReorderThreshold)
@@ -137,7 +138,7 @@ public class StockOrchestrationService {
                 .max(Comparator.comparingInt(NodeStock::getAvailableQuantity));
     }
 
-    private void addNodeStock(Long nodeId, Integer productId, int quantity) {
+    private void addNodeStock(Long nodeId, UUID productId, int quantity) {
         NodeStock stock = nodeStockRepository.findByNodeIdAndProductId(nodeId, productId)
                 .orElseGet(() -> {
                     InventoryNode node = nodeRepository.findById(nodeId)

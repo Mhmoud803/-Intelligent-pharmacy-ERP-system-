@@ -1,7 +1,9 @@
 package com.erp.inventory.repository;
 
+import java.util.UUID;
+
 record PosProductStockRow(
-        Integer productId,
+        UUID productId,
         String name,
         String barcode,
         Integer sellingPrice,
@@ -9,7 +11,7 @@ record PosProductStockRow(
 ) implements PosProductStockProjection {
 
     @Override
-    public Integer getProductId() {
+    public UUID getProductId() {
         return productId;
     }
 

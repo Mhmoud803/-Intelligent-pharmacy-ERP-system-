@@ -3,10 +3,12 @@ package com.erp.warehouse.dto;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+import java.util.UUID;
+
 public record WarehousePurchaseOrderDTO(
     Long id,
     Long warehouseId,
-    Integer productId,
+    UUID productId,
     String productName,
     Integer requestedQty,
     String status,

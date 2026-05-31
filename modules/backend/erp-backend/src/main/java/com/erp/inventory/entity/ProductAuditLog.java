@@ -23,7 +23,7 @@ public class ProductAuditLog {
     private Long id;
 
     @Column(name = "product_id", nullable = false)
-    private Integer productId;
+    private java.util.UUID productId;
 
     @Column(name = "user_id")
     private Integer userId;

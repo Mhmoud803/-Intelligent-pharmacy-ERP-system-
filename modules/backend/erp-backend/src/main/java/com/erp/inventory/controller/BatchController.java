@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.time.LocalDate;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/inventory/batches")
@@ -30,8 +31,8 @@ public class BatchController {
 
     @GetMapping
     public Page<BatchDto> searchBatches(
-            @RequestParam(value = "productId", required = false) Integer productId,
-            @RequestParam(value = "locationId", required = false) Integer locationId,
+            @RequestParam(value = "productId", required = false) UUID productId,
+            @RequestParam(value = "locationId", required = false) UUID locationId,
             @RequestParam(value = "stockType", required = false) StockType stockType,
             @RequestParam(value = "expiryBefore", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate expiryBefore,
             @RequestParam(value = "batchNumber", required = false) String batchNumber,
@@ -51,14 +52,14 @@ public class BatchController {
 
     @GetMapping("/fefo-available")
     public List<BatchDto> getAvailableBatchesFefo(
-            @RequestParam("productId") Integer productId,
-            @RequestParam("locationId") Integer locationId) {
+            @RequestParam("productId") UUID productId,
+            @RequestParam("locationId") UUID locationId) {
         return batchService.getAvailableBatchesFefo(productId, locationId);
     }
 
     @GetMapping("/{batchId}/sale-validations")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void validateBatchForSale(@PathVariable Integer batchId) {
+    public void validateBatchForSale(@PathVariable UUID batchId) {
         batchService.validateBatchAvailableForSale(batchId);
     }
 
@@ -69,25 +70,25 @@ public class BatchController {
     }
 
     @GetMapping("/{batchId}")
-    public BatchDto getBatch(@PathVariable Integer batchId) {
+    public BatchDto getBatch(@PathVariable UUID batchId) {
         return batchService.getBatch(batchId);
     }
 
     @PatchMapping("/{batchId}")
-    public BatchDto updateBatch(@PathVariable Integer batchId,
+    public BatchDto updateBatch(@PathVariable UUID batchId,
             @Valid @RequestBody UpsertBatchRequest request) {
         return batchService.update(batchId, request);
     }
 
     @PostMapping("/{batchId}/clearance")
-    public BatchDto clearBatch(@PathVariable Integer batchId,
+    public BatchDto clearBatch(@PathVariable UUID batchId,
                               @Valid @RequestBody BatchClearanceRequest request) {
         return batchService.clearBatch(batchId, request);
     }
 
     @DeleteMapping("/{batchId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteBatch(@PathVariable Integer batchId) {
+    public void deleteBatch(@PathVariable UUID batchId) {
         batchService.delete(batchId);
     }
 }

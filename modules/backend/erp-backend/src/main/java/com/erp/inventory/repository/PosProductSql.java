@@ -9,20 +9,11 @@ final class PosProductSql {
     }
 
     static final String AVAILABLE_STOCK = """
-            COALESCE(
-                NULLIF((
-                    SELECT COALESCE(SUM(sl.on_hand_quantity), 0)
-                    FROM location_stock_level sl
-                    WHERE sl.product_id = p.product_id
-                      AND LOWER(sl.stock_type) IN ('available', 'sellable')
-                ), 0),
-                (
-                    SELECT COALESCE(SUM(b.quantity), 0)
-                    FROM batches b
-                    WHERE b.product_id = p.product_id
-                      AND LOWER(COALESCE(b.stock_type, 'available')) IN ('available', 'sellable')
-                      AND (b.expiry_date IS NULL OR b.expiry_date >= CURRENT_DATE)
-                )
+            (
+                SELECT COALESCE(SUM(sl.on_hand_quantity), 0)
+                FROM stock_level sl
+                WHERE sl.product_id = p.product_id
+                  AND LOWER(sl.stock_type) IN ('available', 'sellable')
             )
             """;
 

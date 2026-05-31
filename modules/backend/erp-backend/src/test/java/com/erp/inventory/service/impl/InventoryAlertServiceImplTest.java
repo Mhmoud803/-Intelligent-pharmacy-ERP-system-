@@ -19,6 +19,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -40,12 +41,15 @@ class InventoryAlertServiceImplTest {
     @InjectMocks
     private InventoryAlertServiceImpl alertService;
 
+    private UUID productId = UUID.randomUUID();
+    private UUID batchId = UUID.randomUUID();
+
     @Test
     void getAlerts_returnsAllWhenUnreadOnlyFalse() {
         InventoryAlert a = new InventoryAlert();
         a.setId(1L);
         a.setAlertType("LOW_STOCK");
-        a.setProductId(10);
+        a.setProductId(productId);
         a.setMessage("Low stock");
         a.setReadFlag(false);
         a.setCreatedAt(Instant.now());
@@ -55,7 +59,7 @@ class InventoryAlertServiceImplTest {
 
         assertThat(result).hasSize(1);
         assertThat(result.get(0).alertType()).isEqualTo("LOW_STOCK");
-        assertThat(result.get(0).productId()).isEqualTo(10);
+        assertThat(result.get(0).productId()).isEqualTo(productId);
     }
 
     @Test
@@ -70,13 +74,13 @@ class InventoryAlertServiceImplTest {
     @Test
     void refreshAlerts_deletesAllThenCreatesLowStockAndNearExpiry() {
         when(lowStockService.getLowStockProducts(null, null, null)).thenReturn(List.of(
-                new LowStockProductDto(1, "P", "SKU", null, null, null, null, 2, 10, 10, null, null, false)));
+                new LowStockProductDto(productId, "P", "SKU", null, null, null, null, 2, 10, 10, null, null, false)));
         Batch batch = new Batch();
-        batch.setId(5);
+        batch.setId(batchId);
         batch.setBatchNumber("B-1");
         batch.setExpiryDate(LocalDate.now().plusDays(14));
         Product p = new Product();
-        p.setId(1);
+        p.setId(productId);
         p.setName("P");
         batch.setProduct(p);
         when(batchRepository.findByExpiryDateBetween(any(LocalDate.class), any(LocalDate.class)))

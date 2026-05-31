@@ -1,15 +1,16 @@
 package com.erp.inventory.dto;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 /**
  * DTO for replenishment request response
  */
 public record ReplenishmentRequestDto(
     Long id,
-    Integer productId,
+    UUID productId,
     String productName,
-    Integer locationId,
+    UUID locationId,
     String locationName,
     Integer supplierId,
     String supplierName,

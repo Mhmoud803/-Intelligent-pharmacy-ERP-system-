@@ -11,5 +11,5 @@ public interface GoodsReceiptLineRepository extends JpaRepository<GoodsReceiptLi
 
     List<GoodsReceiptLine> findByGoodsReceiptId(Long goodsReceiptId);
 
-    List<GoodsReceiptLine> findByProductId(Integer productId);
+    List<GoodsReceiptLine> findByProductId(java.util.UUID productId);
 }

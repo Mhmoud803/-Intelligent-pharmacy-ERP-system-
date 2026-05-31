@@ -26,6 +26,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -47,7 +48,7 @@ public class PosCheckoutServiceImpl implements PosCheckoutService {
         List<CheckoutDeduction> deductions = inventoryIntegrationService.deductForCheckout(
                 cart.items(), location.getId());
 
-        Map<Integer, CheckoutDeduction> deductionByProduct = deductions.stream()
+        Map<UUID, CheckoutDeduction> deductionByProduct = deductions.stream()
                 .collect(Collectors.toMap(CheckoutDeduction::productId, Function.identity()));
 
         SaleTransaction sale = buildSale(cart, location, deductionByProduct);
@@ -65,7 +66,7 @@ public class PosCheckoutServiceImpl implements PosCheckoutService {
     private SaleTransaction buildSale(
             CartDTO cart,
             Location location,
-            Map<Integer, CheckoutDeduction> deductionByProduct) {
+            Map<UUID, CheckoutDeduction> deductionByProduct) {
 
         SaleTransaction sale = new SaleTransaction();
         sale.setLocation(location);

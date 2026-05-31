@@ -25,7 +25,7 @@ class MeasurementUnitControllerIntegrationTest {
 
     @Test
     void list_returnsArray() throws Exception {
-        mockMvc.perform(get("/api/measurement-units"))
+        mockMvc.perform(get("/api/inventory/measurement-units"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray());
     }
@@ -33,7 +33,7 @@ class MeasurementUnitControllerIntegrationTest {
     @Test
     void create_thenGetAndDelete() throws Exception {
         String body = "{\"name\":\"Tablet\",\"code\":\"TAB\",\"isBaseUnit\":true,\"conversionFactor\":null,\"description\":\"Tablets\"}";
-        var createResult = mockMvc.perform(post("/api/measurement-units")
+        var createResult = mockMvc.perform(post("/api/inventory/measurement-units")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isCreated())
@@ -42,21 +42,21 @@ class MeasurementUnitControllerIntegrationTest {
                 .andReturn();
         int id = objectMapper.readTree(createResult.getResponse().getContentAsString()).get("id").asInt();
 
-        mockMvc.perform(get("/api/measurement-units/" + id))
+        mockMvc.perform(get("/api/inventory/measurement-units/" + id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Tablet"));
 
         String updateBody = "{\"name\":\"Tablets\",\"code\":\"TAB\",\"isBaseUnit\":true,\"conversionFactor\":null,\"description\":\"Updated\"}";
-        mockMvc.perform(patch("/api/measurement-units/" + id)
+        mockMvc.perform(patch("/api/inventory/measurement-units/" + id)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(updateBody))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Tablets"));
 
-        mockMvc.perform(delete("/api/measurement-units/" + id))
+        mockMvc.perform(delete("/api/inventory/measurement-units/" + id))
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/api/measurement-units/" + id))
+        mockMvc.perform(get("/api/inventory/measurement-units/" + id))
                 .andExpect(status().isNotFound());
     }
 }

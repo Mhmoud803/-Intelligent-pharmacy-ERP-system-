@@ -24,6 +24,7 @@ import NodeStockPage from './modules/warehouse/pages/NodeStockPage';
 import StockRequestsPage from './modules/warehouse/pages/StockRequestsPage';
 import { InventoryReceivingPage } from './modules/inventory/InventoryReceivingPage';
 import { WarehouseDispatchesPage } from './modules/warehouse/pages/WarehouseDispatchesPage';
+import AssignEmployee from './modules/admin/pages/AssignEmployee';
 
 import { queryClient } from './lib/query/config';
 
@@ -71,6 +72,10 @@ function App() {
                 <Route path="nodes/:nodeId/stock" element={<NodeStockPage />} />
                 <Route path="requests" element={<StockRequestsPage />} />
               </Route>
+            </Route>
+
+            <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'GENERAL_MANAGER', 'ROLE_ADMIN', 'ROLE_GENERAL_MANAGER']} />}>
+              <Route path="/admin/assign-employee" element={<AssignEmployee />} />
             </Route>
           </Routes>
         </BrowserRouter>

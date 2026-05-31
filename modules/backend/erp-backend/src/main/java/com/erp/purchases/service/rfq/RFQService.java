@@ -108,14 +108,14 @@ public class RFQService {
                 .orElseThrow(() -> new ResourceNotFoundException("RFQ not found with id: " + rfqId));
 
         // Business Rule: Product cannot be duplicated inside same RFQ
-        if (rfqItemRepository.existsByRfq_RfqIdAndProductId(rfqId, request.getProductId().intValue())) {
+        if (rfqItemRepository.existsByRfq_RfqIdAndProductId(rfqId, request.getProductId())) {
             throw new BusinessException("Product with ID " + request.getProductId() +
                     " already exists in this RFQ");
         }
 
         RFQItem item = new RFQItem();
         item.setRfq(rfq);
-        item.setProductId(request.getProductId().intValue());
+        item.setProductId(request.getProductId());
         item.setQty(request.getQty());
 
         RFQItem saved = rfqItemRepository.save(item);
@@ -624,7 +624,7 @@ public class RFQService {
 
     private BigDecimal resolveFallbackUnitPrice(String productId) {
         try {
-            Integer productPk = Integer.valueOf(productId);
+            java.util.UUID productPk = java.util.UUID.fromString(productId);
             return productRepository.findById(productPk)
                     .map(product -> {
                         BigDecimal cost = toBigDecimal(product.getCost());
@@ -638,7 +638,7 @@ public class RFQService {
                         return BigDecimal.ONE;
                     })
                     .orElse(BigDecimal.ONE);
-        } catch (NumberFormatException ignored) {
+        } catch (Exception ignored) {
             return BigDecimal.ONE;
         }
     }
@@ -838,7 +838,7 @@ public class RFQService {
         
         // Handle null productId safely and fetch product details
         if (item.getProductId() != null) {
-            dto.setProductId(item.getProductId().longValue());
+            dto.setProductId(item.getProductId());
             
             // Fetch product details from database
             productRepository.findById(item.getProductId()).ifPresentOrElse(

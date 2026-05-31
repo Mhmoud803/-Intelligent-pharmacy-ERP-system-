@@ -23,6 +23,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -42,6 +43,7 @@ class TransferServiceTest {
     private Warehouse source;
     private Warehouse destination;
     private Product product;
+    private UUID productId = UUID.randomUUID();
 
     @BeforeEach
     void setUp() {
@@ -54,7 +56,7 @@ class TransferServiceTest {
         destination.setName("Dest WH");
 
         product = new Product();
-        product.setId(42);
+        product.setId(productId);
         product.setName("Paracetamol");
     }
 
@@ -71,8 +73,8 @@ class TransferServiceTest {
         void shouldCreateTransfer_whenStockAvailable() {
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(source));
             when(warehouseRepository.findById(2L)).thenReturn(Optional.of(destination));
-            when(inventoryService.getAvailableStock(42, 1L)).thenReturn(100);
-            when(productRepository.findById(42)).thenReturn(Optional.of(product));
+            when(inventoryService.getAvailableStock(productId, 1L)).thenReturn(100);
+            when(productRepository.findById(productId)).thenReturn(Optional.of(product));
             when(transferRepository.save(any(WarehouseTransfer.class)))
                     .thenAnswer(inv -> {
                         WarehouseTransfer t = inv.getArgument(0);
@@ -80,7 +82,7 @@ class TransferServiceTest {
                         return t;
                     });
 
-            List<TransferItemInput> items = List.of(new TransferItemInput(42, 50, "BATCH-001"));
+            List<TransferItemInput> items = List.of(new TransferItemInput(productId, 50, "BATCH-001"));
             WarehouseTransfer result = service.createTransfer(1L, 2L, items);
 
             assertNotNull(result);
@@ -96,9 +98,9 @@ class TransferServiceTest {
         void shouldThrow_whenInsufficientStock() {
             when(warehouseRepository.findById(1L)).thenReturn(Optional.of(source));
             when(warehouseRepository.findById(2L)).thenReturn(Optional.of(destination));
-            when(inventoryService.getAvailableStock(42, 1L)).thenReturn(10);
+            when(inventoryService.getAvailableStock(productId, 1L)).thenReturn(10);
 
-            List<TransferItemInput> items = List.of(new TransferItemInput(42, 50, null));
+            List<TransferItemInput> items = List.of(new TransferItemInput(productId, 50, null));
 
             assertThrows(InsufficientStockException.class,
                     () -> service.createTransfer(1L, 2L, items));
@@ -108,7 +110,7 @@ class TransferServiceTest {
         @Test
         @DisplayName("should throw when source equals destination")
         void shouldThrow_whenSameWarehouse() {
-            List<TransferItemInput> items = List.of(new TransferItemInput(42, 10, null));
+            List<TransferItemInput> items = List.of(new TransferItemInput(productId, 10, null));
 
             assertThrows(IllegalArgumentException.class,
                     () -> service.createTransfer(1L, 1L, items));
@@ -119,7 +121,7 @@ class TransferServiceTest {
         void shouldThrow_whenSourceNotFound() {
             when(warehouseRepository.findById(99L)).thenReturn(Optional.empty());
 
-            List<TransferItemInput> items = List.of(new TransferItemInput(42, 10, null));
+            List<TransferItemInput> items = List.of(new TransferItemInput(productId, 10, null));
 
             assertThrows(Exception.class,
                     () -> service.createTransfer(99L, 2L, items));
@@ -160,8 +162,8 @@ class TransferServiceTest {
             WarehouseTransfer result = service.dispatchTransfer(10L);
 
             assertEquals(TransferStatus.IN_TRANSIT, result.getStatus());
-            verify(inventoryService).decreaseAvailableStock(42, 50, 1L);
-            verify(movementService).recordMovement(1L, 2L, 42, 50);
+            verify(inventoryService).decreaseAvailableStock(productId, 50, 1L);
+            verify(movementService).recordMovement(1L, 2L, productId, 50);
         }
 
         @Test
@@ -172,7 +174,7 @@ class TransferServiceTest {
 
             assertThrows(InvalidTransferStateException.class,
                     () -> service.dispatchTransfer(10L));
-            verify(inventoryService, never()).decreaseAvailableStock(anyInt(), anyInt(), anyLong());
+            verify(inventoryService, never()).decreaseAvailableStock(any(UUID.class), anyInt(), anyLong());
         }
 
         @Test
@@ -219,7 +221,7 @@ class TransferServiceTest {
             WarehouseTransfer result = service.receiveTransfer(10L);
 
             assertEquals(TransferStatus.COMPLETED, result.getStatus());
-            verify(inventoryService).increaseAvailableStock(42, 50, 2L);
+            verify(inventoryService).increaseAvailableStock(productId, 50, 2L);
         }
 
         @Test
@@ -230,7 +232,7 @@ class TransferServiceTest {
 
             assertThrows(InvalidTransferStateException.class,
                     () -> service.receiveTransfer(10L));
-            verify(inventoryService, never()).increaseAvailableStock(anyInt(), anyInt(), anyLong());
+            verify(inventoryService, never()).increaseAvailableStock(any(UUID.class), anyInt(), anyLong());
         }
     }
 

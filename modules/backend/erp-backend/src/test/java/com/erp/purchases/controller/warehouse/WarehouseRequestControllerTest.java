@@ -13,6 +13,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.ResponseEntity;
 
 import java.util.List;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -32,11 +33,13 @@ class WarehouseRequestControllerTest {
         controller = new WarehouseRequestController(service);
     }
 
+    private UUID productId = UUID.randomUUID();
+
     private WarehouseRequestDTO sample(long id, String status) {
         WarehouseRequestDTO dto = new WarehouseRequestDTO();
         dto.setId(id);
         dto.setStatus(status);
-        dto.setProductId(1);
+        dto.setProductId(productId);
         dto.setProductName("Amoxicillin 500mg");
         dto.setRequestedQty(100);
         return dto;

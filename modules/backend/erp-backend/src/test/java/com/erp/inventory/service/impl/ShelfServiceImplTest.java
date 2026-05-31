@@ -20,6 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -48,10 +49,14 @@ class ShelfServiceImplTest {
     private Shelf shelfA;
     private ShelfDto shelfADto;
 
+    private UUID storeRoomId = UUID.randomUUID();
+    private UUID missingId = UUID.randomUUID();
+    private UUID newLocationId = UUID.randomUUID();
+
     @BeforeEach
     void setUp() {
         storeRoom = new Location();
-        storeRoom.setId(5);
+        storeRoom.setId(storeRoomId);
         storeRoom.setLocationName("Store Room A");
 
         shelfA = new Shelf();
@@ -60,7 +65,7 @@ class ShelfServiceImplTest {
         shelfA.setOnHandQty(50);
         shelfA.setDispatchMethod("FIFO");
 
-        shelfADto = new ShelfDto(100, 5, "Store Room A", 50, "FIFO");
+        shelfADto = new ShelfDto(100, storeRoomId, "Store Room A", 50, "FIFO");
     }
 
     @Nested
@@ -70,10 +75,10 @@ class ShelfServiceImplTest {
         @Test
         @DisplayName("returns mapped DTO list for the location")
         void returnsMappedList() {
-            when(shelfRepository.findByLocationId(5)).thenReturn(List.of(shelfA));
+            when(shelfRepository.findByLocationId(storeRoomId)).thenReturn(List.of(shelfA));
             when(shelfMapper.toDto(shelfA)).thenReturn(shelfADto);
 
-            List<ShelfDto> result = service.getShelvesByLocation(5);
+            List<ShelfDto> result = service.getShelvesByLocation(storeRoomId);
 
             assertThat(result).containsExactly(shelfADto);
         }
@@ -81,9 +86,9 @@ class ShelfServiceImplTest {
         @Test
         @DisplayName("returns empty list when no shelves at location")
         void returnsEmpty_whenNone() {
-            when(shelfRepository.findByLocationId(42)).thenReturn(List.of());
+            when(shelfRepository.findByLocationId(missingId)).thenReturn(List.of());
 
-            assertThat(service.getShelvesByLocation(42)).isEmpty();
+            assertThat(service.getShelvesByLocation(missingId)).isEmpty();
             verifyNoInteractions(shelfMapper);
         }
     }
@@ -123,7 +128,7 @@ class ShelfServiceImplTest {
         void createsShelf_withResolvedLocation() {
             UpsertShelfRequest request = new UpsertShelfRequest(null, 25, "LIFO");
 
-            when(locationRepository.findById(5)).thenReturn(Optional.of(storeRoom));
+            when(locationRepository.findById(storeRoomId)).thenReturn(Optional.of(storeRoom));
             when(shelfRepository.save(any(Shelf.class))).thenAnswer(inv -> {
                 Shelf saved = inv.getArgument(0);
                 saved.setId(200);
@@ -131,7 +136,7 @@ class ShelfServiceImplTest {
             });
             when(shelfMapper.toDto(any(Shelf.class))).thenReturn(shelfADto);
 
-            service.create(5, request);
+            service.create(storeRoomId, request);
 
             ArgumentCaptor<Shelf> captor = ArgumentCaptor.forClass(Shelf.class);
             verify(shelfRepository).save(captor.capture());
@@ -146,11 +151,11 @@ class ShelfServiceImplTest {
         @DisplayName("throws NotFoundException when target location does not exist")
         void throwsNotFound_whenLocationMissing() {
             UpsertShelfRequest request = new UpsertShelfRequest(null, 10, "FIFO");
-            when(locationRepository.findById(404)).thenReturn(Optional.empty());
+            when(locationRepository.findById(missingId)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.create(404, request))
+            assertThatThrownBy(() -> service.create(missingId, request))
                     .isInstanceOf(NotFoundException.class)
-                    .hasMessageContaining("404");
+                    .hasMessageContaining(missingId.toString());
 
             verify(shelfRepository, never()).save(any());
         }
@@ -164,11 +169,11 @@ class ShelfServiceImplTest {
         @DisplayName("moves shelf to a new location when locationId changes")
         void movesLocation_whenChanged() {
             Location newLocation = new Location();
-            newLocation.setId(8);
-            UpsertShelfRequest request = new UpsertShelfRequest(8, null, null);
+            newLocation.setId(newLocationId);
+            UpsertShelfRequest request = new UpsertShelfRequest(newLocationId, null, null);
 
             when(shelfRepository.findById(100)).thenReturn(Optional.of(shelfA));
-            when(locationRepository.findById(8)).thenReturn(Optional.of(newLocation));
+            when(locationRepository.findById(newLocationId)).thenReturn(Optional.of(newLocation));
             when(shelfMapper.toDto(shelfA)).thenReturn(shelfADto);
 
             service.update(100, request);
@@ -179,7 +184,7 @@ class ShelfServiceImplTest {
         @Test
         @DisplayName("does not re-query the location when locationId equals the current one")
         void skipsLocationLookup_whenSameId() {
-            UpsertShelfRequest request = new UpsertShelfRequest(5, 77, "FEFO");
+            UpsertShelfRequest request = new UpsertShelfRequest(storeRoomId, 77, "FEFO");
 
             when(shelfRepository.findById(100)).thenReturn(Optional.of(shelfA));
             when(shelfMapper.toDto(shelfA)).thenReturn(shelfADto);
@@ -221,13 +226,13 @@ class ShelfServiceImplTest {
         @Test
         @DisplayName("throws NotFoundException when new locationId does not exist")
         void throwsNotFound_whenNewLocationMissing() {
-            UpsertShelfRequest request = new UpsertShelfRequest(42, null, null);
+            UpsertShelfRequest request = new UpsertShelfRequest(newLocationId, null, null);
             when(shelfRepository.findById(100)).thenReturn(Optional.of(shelfA));
-            when(locationRepository.findById(42)).thenReturn(Optional.empty());
+            when(locationRepository.findById(newLocationId)).thenReturn(Optional.empty());
 
             assertThatThrownBy(() -> service.update(100, request))
                     .isInstanceOf(NotFoundException.class)
-                    .hasMessageContaining("42");
+                    .hasMessageContaining(newLocationId.toString());
         }
     }
 

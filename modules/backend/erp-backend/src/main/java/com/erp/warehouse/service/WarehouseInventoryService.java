@@ -14,6 +14,8 @@ import com.erp.warehouse.repo.WarehouseRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.UUID;
+
 /**
  * Bridge between the Warehouse module and the Inventory module.
  * All stock mutations from warehouse workflows go through this service
@@ -48,8 +50,8 @@ public class WarehouseInventoryService {
     /**
      * Place received stock into BLOCKED status (pending inspection).
      */
-    public void blockStock(Integer productId, Integer quantity, Long warehouseId) {
-        Integer locationId = resolveLocationId(warehouseId);
+    public void blockStock(UUID productId, Integer quantity, Long warehouseId) {
+        UUID locationId = resolveLocationId(warehouseId);
         StockLevel level = getOrCreate(productId, locationId, STOCK_TYPE_BLOCKED);
         level.setOnHandQuantity(level.getOnHandQuantity() + quantity);
         stockLevelRepository.save(level);
@@ -58,8 +60,8 @@ public class WarehouseInventoryService {
     /**
      * Inspection passed — move stock from BLOCKED to AVAILABLE.
      */
-    public void releaseBlockedStock(Integer productId, Integer quantity, Long warehouseId) {
-        Integer locationId = resolveLocationId(warehouseId);
+    public void releaseBlockedStock(UUID productId, Integer quantity, Long warehouseId) {
+        UUID locationId = resolveLocationId(warehouseId);
 
         StockLevel blocked = findLevel(productId, locationId, STOCK_TYPE_BLOCKED);
         assertSufficientStock(blocked, quantity, "blocked");
@@ -74,8 +76,8 @@ public class WarehouseInventoryService {
     /**
      * Inspection failed — remove BLOCKED stock (returned to supplier).
      */
-    public void removeBlockedStock(Integer productId, Integer quantity, Long warehouseId) {
-        Integer locationId = resolveLocationId(warehouseId);
+    public void removeBlockedStock(UUID productId, Integer quantity, Long warehouseId) {
+        UUID locationId = resolveLocationId(warehouseId);
         StockLevel blocked = findLevel(productId, locationId, STOCK_TYPE_BLOCKED);
         assertSufficientStock(blocked, quantity, "blocked");
         blocked.setOnHandQuantity(blocked.getOnHandQuantity() - quantity);
@@ -85,8 +87,8 @@ public class WarehouseInventoryService {
     /**
      * Decrease AVAILABLE stock (e.g. transfer dispatch from source warehouse).
      */
-    public void decreaseAvailableStock(Integer productId, Integer quantity, Long warehouseId) {
-        Integer locationId = resolveLocationId(warehouseId);
+    public void decreaseAvailableStock(UUID productId, Integer quantity, Long warehouseId) {
+        UUID locationId = resolveLocationId(warehouseId);
         StockLevel available = findLevel(productId, locationId, STOCK_TYPE_AVAILABLE);
         assertSufficientStock(available, quantity, "available");
         available.setOnHandQuantity(available.getOnHandQuantity() - quantity);
@@ -96,8 +98,8 @@ public class WarehouseInventoryService {
     /**
      * Increase AVAILABLE stock (e.g. transfer received at destination warehouse).
      */
-    public void increaseAvailableStock(Integer productId, Integer quantity, Long warehouseId) {
-        Integer locationId = resolveLocationId(warehouseId);
+    public void increaseAvailableStock(UUID productId, Integer quantity, Long warehouseId) {
+        UUID locationId = resolveLocationId(warehouseId);
         StockLevel available = getOrCreate(productId, locationId, STOCK_TYPE_AVAILABLE);
         available.setOnHandQuantity(available.getOnHandQuantity() + quantity);
         stockLevelRepository.save(available);
@@ -107,8 +109,8 @@ public class WarehouseInventoryService {
      * Read current AVAILABLE stock for a product at a warehouse.
      */
     @Transactional(readOnly = true)
-    public int getAvailableStock(Integer productId, Long warehouseId) {
-        Integer locationId = resolveLocationId(warehouseId);
+    public int getAvailableStock(UUID productId, Long warehouseId) {
+        UUID locationId = resolveLocationId(warehouseId);
         return stockLevelRepository.findByProductIdAndLocationIdAndStockType(productId, locationId, STOCK_TYPE_AVAILABLE)
                 .map(StockLevel::getOnHandQuantity)
                 .orElse(0);
@@ -116,7 +118,7 @@ public class WarehouseInventoryService {
 
     // ── internal helpers ────────────────────────────────────────
 
-    Integer resolveLocationId(Long warehouseId) {
+    UUID resolveLocationId(Long warehouseId) {
         Warehouse wh = warehouseRepository.findById(warehouseId)
                 .orElseThrow(() -> new WarehouseNotFoundException(
                         "Warehouse not found: " + warehouseId));
@@ -128,14 +130,14 @@ public class WarehouseInventoryService {
         return wh.getLocationId();
     }
 
-    private StockLevel findLevel(Integer productId, Integer locationId, String stockType) {
+    private StockLevel findLevel(UUID productId, UUID locationId, String stockType) {
         return stockLevelRepository.findByProductIdAndLocationIdAndStockType(productId, locationId, stockType)
                 .orElseThrow(() -> new NotFoundException(
                         "No " + stockType + " stock for product " + productId
                                 + " at location " + locationId));
     }
 
-    private StockLevel getOrCreate(Integer productId, Integer locationId, String stockType) {
+    private StockLevel getOrCreate(UUID productId, UUID locationId, String stockType) {
         return stockLevelRepository.findByProductIdAndLocationIdAndStockType(productId, locationId, stockType)
                 .orElseGet(() -> {
                     Product product = productRepository.findById(productId)

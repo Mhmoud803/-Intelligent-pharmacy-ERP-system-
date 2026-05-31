@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-@Repository
+@Repository("warehouseStockRequestRepository")
 public interface StockRequestRepository extends JpaRepository<StockRequest, Long> {
 
     List<StockRequest> findByNodeId(Long nodeId);

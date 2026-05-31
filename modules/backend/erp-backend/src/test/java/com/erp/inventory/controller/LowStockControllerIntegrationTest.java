@@ -59,7 +59,7 @@ class LowStockControllerIntegrationTest {
     @Test
     void refreshAlerts_returns204OrHandlesRollback() throws Exception {
         try {
-            int status = mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/inventory/alerts/refresh").param("nearExpiryDays", "90"))
+            int status = mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/inventory/alerts/sync").param("nearExpiryDays", "90"))
                     .andReturn()
                     .getResponse()
                     .getStatus();

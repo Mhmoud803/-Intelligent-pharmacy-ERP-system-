@@ -11,6 +11,7 @@ import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Function;
 
 @Component
@@ -38,12 +39,22 @@ public class JwtUtil {
      * Generate a token given a username and a list of roles.
      */
     public String generateToken(String username, List<String> roles) {
+        return generateToken(username, roles, null);
+    }
+
+    public String generateToken(String username, List<String> roles, UUID locationId) {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + expirationMs);
 
-        return Jwts.builder()
+        var builder = Jwts.builder()
                 .subject(username)
-                .claim("roles", roles)
+                .claim("roles", roles);
+
+        if (locationId != null) {
+            builder.claim("locationId", locationId.toString());
+        }
+
+        return builder
                 .issuedAt(now)
                 .expiration(expiryDate)
                 .signWith(secretKey)
@@ -63,6 +74,14 @@ public class JwtUtil {
     @SuppressWarnings("unchecked")
     public List<String> extractRoles(String token) {
         return extractClaim(token, claims -> claims.get("roles", List.class));
+    }
+
+    /**
+     * Extract the locationId from a token.
+     */
+    public UUID extractLocationId(String token) {
+        String locationStr = extractClaim(token, claims -> claims.get("locationId", String.class));
+        return locationStr != null ? UUID.fromString(locationStr) : null;
     }
 
     /**

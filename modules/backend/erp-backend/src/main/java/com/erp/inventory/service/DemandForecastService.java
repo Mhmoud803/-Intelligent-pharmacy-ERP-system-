@@ -19,6 +19,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import java.time.Duration;
+import java.util.UUID;
 
 @Service
 public class DemandForecastService {
@@ -121,7 +122,7 @@ public class DemandForecastService {
                 .block();
     }
 
-    public com.erp.inventory.dto.ReplenishmentRequestDto createReplenishmentFromForecast(Integer productId, Integer suggestedQty, Integer locationId) {
+    public com.erp.inventory.dto.ReplenishmentRequestDto createReplenishmentFromForecast(UUID productId, Integer suggestedQty, UUID locationId) {
         com.erp.inventory.dto.CreateReplenishmentRequest request = new com.erp.inventory.dto.CreateReplenishmentRequest(
             productId,
             suggestedQty,

@@ -3,6 +3,7 @@ package com.erp.inventory.service;
 import com.erp.inventory.dto.InventoryAlertDto;
 
 import java.util.List;
+import java.util.UUID;
 
 public interface InventoryAlertService {
 
@@ -12,5 +13,5 @@ public interface InventoryAlertService {
 
     void markAsRead(Long alertId);
 
-    void createUrgentPosAlert(Integer productId, Integer missingQty);
+    void createUrgentPosAlert(UUID productId, Integer missingQty);
 }

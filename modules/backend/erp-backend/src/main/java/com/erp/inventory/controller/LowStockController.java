@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/inventory")
@@ -46,7 +47,7 @@ public class LowStockController {
     public ResponseEntity<List<LowStockProductDto>> getLowStockProducts(
             @RequestParam(value = "search", required = false) String search,
             @RequestParam(value = "categoryId", required = false) Integer categoryId,
-            @RequestParam(value = "locationId", required = false) Integer locationId) {
+            @RequestParam(value = "locationId", required = false) UUID locationId) {
         
         List<LowStockProductDto> lowStockProducts = lowStockService.getLowStockProducts(search, categoryId, locationId);
         return ResponseEntity.ok(lowStockProducts);
@@ -76,8 +77,8 @@ public class LowStockController {
      */
     @GetMapping("/replenishment-requests/check")
     public ResponseEntity<Map<String, Boolean>> checkOpenRequest(
-            @RequestParam("productId") Integer productId,
-            @RequestParam(value = "locationId", required = false) Integer locationId) {
+            @RequestParam("productId") UUID productId,
+            @RequestParam(value = "locationId", required = false) UUID locationId) {
         
         boolean hasOpen = lowStockService.hasOpenRequest(productId, locationId);
         return ResponseEntity.ok(Map.of("hasOpenRequest", hasOpen));

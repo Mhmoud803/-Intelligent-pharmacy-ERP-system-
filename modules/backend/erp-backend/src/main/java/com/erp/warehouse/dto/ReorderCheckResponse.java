@@ -1,7 +1,9 @@
 package com.erp.warehouse.dto;
 
+import java.util.UUID;
+
 public record ReorderCheckResponse(
-        Integer productId,
+        UUID productId,
         Long warehouseId,
         boolean needsReorder,
         int currentThreshold

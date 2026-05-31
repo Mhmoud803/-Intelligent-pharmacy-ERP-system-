@@ -1,8 +1,6 @@
 package com.erp.inventory.entity;
 
-import com.erp.inventory.enums.StockType;
 import com.erp.inventory.entity.Product;
-import com.erp.inventory.entity.Location;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -10,6 +8,7 @@ import lombok.Setter;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -19,24 +18,15 @@ import java.util.Set;
 public class Batch {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "batch_id")
-    private Integer id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "batch_id", updatable = false, nullable = false)
+    private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "location_id", nullable = false)
-    private Location location;
 
-    @Convert(converter = com.erp.inventory.converter.StockTypeConverter.class)
-    @Column(name = "stock_type")
-    private StockType stockType;
-
-    @Column(name = "quantity")
-    private Integer quantity;
 
     @Column(name = "batch_number", length = 50)
     private String batchNumber;

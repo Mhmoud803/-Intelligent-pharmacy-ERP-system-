@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/warehouse/nodes")
@@ -63,7 +64,7 @@ public class NodeController {
 
     @PostMapping("/{id}/low-stock-checks/{productId}")
     public ResponseEntity<StockRequestResponse> checkLowStock(
-            @PathVariable Long id, @PathVariable Integer productId) {
+            @PathVariable Long id, @PathVariable UUID productId) {
         StockRequest request = nodeService.checkAndRequestStock(id, productId);
         if (request == null) {
             return ResponseEntity.ok().build();

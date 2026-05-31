@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -194,7 +195,7 @@ public class TransferService {
      * Input record for transfer line items.
      */
     public record TransferItemInput(
-            Integer productId,
+            UUID productId,
             Integer quantity,
             String batchNumber
     ) {}

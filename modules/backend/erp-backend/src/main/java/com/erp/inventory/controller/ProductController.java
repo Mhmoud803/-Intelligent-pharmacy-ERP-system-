@@ -18,6 +18,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/inventory/products")
@@ -67,61 +68,61 @@ public class ProductController {
     }
 
     @GetMapping("/{productId}")
-    public ProductDto getProduct(@PathVariable Integer productId) {
+    public ProductDto getProduct(@PathVariable UUID productId) {
         return productService.getProduct(productId);
     }
 
     @GetMapping("/{productId}/detail")
-    public ProductDetailDto getProductDetail(@PathVariable Integer productId) {
+    public ProductDetailDto getProductDetail(@PathVariable UUID productId) {
         return productService.getProductDetail(productId);
     }
 
     @PatchMapping("/{productId}")
-    public ProductDto updateProduct(@PathVariable Integer productId,
+    public ProductDto updateProduct(@PathVariable UUID productId,
             @Valid @RequestBody UpdateProductRequest request) {
         return productService.updateProduct(productId, request);
     }
 
     @DeleteMapping("/{productId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteProduct(@PathVariable Integer productId) {
+    public void deleteProduct(@PathVariable UUID productId) {
         productService.deleteProduct(productId);
     }
 
     @GetMapping("/{productId}/categories")
-    public List<CategorySummaryDto> getProductCategories(@PathVariable Integer productId) {
+    public List<CategorySummaryDto> getProductCategories(@PathVariable UUID productId) {
         return productService.getCategories(productId);
     }
 
     @PostMapping("/{productId}/categories")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void addProductCategory(@PathVariable Integer productId,
+    public void addProductCategory(@PathVariable UUID productId,
             @Valid @RequestBody AttachCategoryRequest request) {
         productService.addCategory(productId, request.categoryId());
     }
 
     @DeleteMapping("/{productId}/categories/{catId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void removeProductCategory(@PathVariable Integer productId,
+    public void removeProductCategory(@PathVariable UUID productId,
             @PathVariable Integer catId) {
         productService.removeCategory(productId, catId);
     }
 
     @GetMapping("/{productId}/ingredients")
-    public List<ProductIngredientDto> getProductIngredients(@PathVariable Integer productId) {
+    public List<ProductIngredientDto> getProductIngredients(@PathVariable UUID productId) {
         return productService.getIngredients(productId);
     }
 
     @PostMapping("/{productId}/ingredients")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void addOrUpdateProductIngredient(@PathVariable Integer productId,
+    public void addOrUpdateProductIngredient(@PathVariable UUID productId,
             @Valid @RequestBody UpsertProductIngredientRequest request) {
         productService.addOrUpdateIngredient(productId, request.ingredientId(), request.amount());
     }
 
     @PatchMapping("/{productId}/ingredients/{ingredientId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void updateProductIngredient(@PathVariable Integer productId,
+    public void updateProductIngredient(@PathVariable UUID productId,
             @PathVariable Integer ingredientId,
             @Valid @RequestBody UpsertProductIngredientRequest request) {
         productService.addOrUpdateIngredient(productId, ingredientId, request.amount());
@@ -129,7 +130,7 @@ public class ProductController {
 
     @DeleteMapping("/{productId}/ingredients/{ingredientId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteProductIngredient(@PathVariable Integer productId,
+    public void deleteProductIngredient(@PathVariable UUID productId,
             @PathVariable Integer ingredientId) {
         productService.removeIngredient(productId, ingredientId);
     }

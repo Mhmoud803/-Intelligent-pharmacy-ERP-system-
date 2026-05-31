@@ -15,6 +15,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -38,11 +39,15 @@ class OdooProductSyncServiceTest {
     private Product localNoBarcode;
     private Product localNoOdooMatch;
 
+    private UUID id1 = UUID.randomUUID();
+    private UUID id2 = UUID.randomUUID();
+    private UUID id3 = UUID.randomUUID();
+
     @BeforeEach
     void setUp() {
-        localMatch = product(1, "111222333", null);
-        localNoBarcode = product(2, null, null);
-        localNoOdooMatch = product(3, "999888777", null);
+        localMatch = product(id1, "111222333", null);
+        localNoBarcode = product(id2, null, null);
+        localNoOdooMatch = product(id3, "999888777", null);
     }
 
     @Test
@@ -71,7 +76,7 @@ class OdooProductSyncServiceTest {
 
         List<Product> saved = captor.getValue();
         assertThat(saved).hasSize(1);
-        assertThat(saved.getFirst().getId()).isEqualTo(1);
+        assertThat(saved.getFirst().getId()).isEqualTo(id1);
         assertThat(saved.getFirst().getOdooProductId()).isEqualTo(101);
     }
 
@@ -92,7 +97,7 @@ class OdooProductSyncServiceTest {
         verify(productRepository, never()).saveAll(any());
     }
 
-    private static Product product(int id, String barcode, Integer odooProductId) {
+    private static Product product(UUID id, String barcode, Integer odooProductId) {
         Product product = new Product();
         product.setId(id);
         product.setName("Product-" + id);

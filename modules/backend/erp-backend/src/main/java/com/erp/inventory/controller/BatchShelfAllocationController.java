@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/inventory/batches/{batchId}/shelves")
@@ -21,25 +22,25 @@ public class BatchShelfAllocationController {
     }
 
     @GetMapping
-    public List<BatchShelfAllocationDto> getAllocations(@PathVariable Integer batchId) {
+    public List<BatchShelfAllocationDto> getAllocations(@PathVariable UUID batchId) {
         return allocationService.getAllocationsByBatch(batchId);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public BatchShelfAllocationDto createAllocation(@PathVariable Integer batchId,
+    public BatchShelfAllocationDto createAllocation(@PathVariable UUID batchId,
             @Valid @RequestBody UpsertBatchShelfAllocationRequest request) {
         return allocationService.create(batchId, request);
     }
 
     @GetMapping("/{allocationId}")
-    public BatchShelfAllocationDto getAllocation(@PathVariable Integer batchId,
+    public BatchShelfAllocationDto getAllocation(@PathVariable UUID batchId,
             @PathVariable Integer allocationId) {
         return allocationService.getAllocation(allocationId);
     }
 
     @PatchMapping("/{allocationId}")
-    public BatchShelfAllocationDto updateAllocation(@PathVariable Integer batchId,
+    public BatchShelfAllocationDto updateAllocation(@PathVariable UUID batchId,
             @PathVariable Integer allocationId,
             @Valid @RequestBody UpsertBatchShelfAllocationRequest request) {
         return allocationService.update(batchId, allocationId, request);
@@ -47,7 +48,7 @@ public class BatchShelfAllocationController {
 
     @DeleteMapping("/{allocationId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteAllocation(@PathVariable Integer batchId,
+    public void deleteAllocation(@PathVariable UUID batchId,
             @PathVariable Integer allocationId) {
         allocationService.delete(batchId, allocationId);
     }

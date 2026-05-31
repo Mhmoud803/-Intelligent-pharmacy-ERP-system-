@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/inventory/locations")
@@ -36,19 +37,19 @@ public class LocationController {
     }
 
     @GetMapping("/{locationId}")
-    public LocationDto getLocation(@PathVariable Integer locationId) {
+    public LocationDto getLocation(@PathVariable UUID locationId) {
         return locationService.getLocation(locationId);
     }
 
     @PatchMapping("/{locationId}")
-    public LocationDto updateLocation(@PathVariable Integer locationId,
+    public LocationDto updateLocation(@PathVariable UUID locationId,
             @Valid @RequestBody UpsertLocationRequest request) {
         return locationService.update(locationId, request);
     }
 
     @DeleteMapping("/{locationId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteLocation(@PathVariable Integer locationId) {
+    public void deleteLocation(@PathVariable UUID locationId) {
         locationService.delete(locationId);
     }
 }

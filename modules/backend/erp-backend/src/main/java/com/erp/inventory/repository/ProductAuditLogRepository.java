@@ -8,5 +8,5 @@ import org.springframework.data.domain.Pageable;
 import java.util.List;
 
 public interface ProductAuditLogRepository extends JpaRepository<ProductAuditLog, Long> {
-    List<ProductAuditLog> findByProductIdOrderByCreatedAtDesc(Integer productId, Pageable pageable);
+    List<ProductAuditLog> findByProductIdOrderByCreatedAtDesc(java.util.UUID productId, Pageable pageable);
 }

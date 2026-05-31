@@ -8,7 +8,9 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import java.util.List;
 
-public interface LocationRepository extends JpaRepository<Location, Integer>, JpaSpecificationExecutor<Location> {
+import java.util.UUID;
+
+public interface LocationRepository extends JpaRepository<Location, UUID>, JpaSpecificationExecutor<Location> {
 
     List<Location> findByLocationType(LocationType type);
 

@@ -1,8 +1,10 @@
 package com.erp.inventory.dto;
 
+import java.util.UUID;
+
 public record ShelfDto(
                 Integer id,
-                Integer locationId,
+                UUID locationId,
                 String locationName,
                 Integer onHandQty,
                 String dispatchMethod) {

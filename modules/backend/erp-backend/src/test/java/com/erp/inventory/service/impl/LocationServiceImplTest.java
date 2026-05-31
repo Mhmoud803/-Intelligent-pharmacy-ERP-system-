@@ -21,6 +21,7 @@ import org.springframework.data.jpa.domain.Specification;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -45,17 +46,22 @@ class LocationServiceImplTest {
 
     private Location warehouse;
     private LocationDto warehouseDto;
+    
+    private UUID warehouseId = UUID.randomUUID();
+    private UUID parentId = UUID.randomUUID();
+    private UUID missingId = UUID.randomUUID();
+    private UUID newParentId = UUID.randomUUID();
 
     @BeforeEach
     void setUp() {
         warehouse = new Location();
-        warehouse.setId(10);
+        warehouse.setId(warehouseId);
         warehouse.setLocationName("Main Warehouse");
         warehouse.setLocationType(LocationType.WAREHOUSE);
         warehouse.setStatus(LocationStatus.ACTIVE);
         warehouse.setIsDirectToMain(Boolean.TRUE);
 
-        warehouseDto = new LocationDto(10, "Main Warehouse", LocationType.WAREHOUSE,
+        warehouseDto = new LocationDto(warehouseId, "Main Warehouse", LocationType.WAREHOUSE,
                 null, null, Boolean.TRUE, null, LocationStatus.ACTIVE);
     }
 
@@ -102,7 +108,7 @@ class LocationServiceImplTest {
 
             when(locationRepository.save(any(Location.class))).thenAnswer(inv -> {
                 Location saved = inv.getArgument(0);
-                saved.setId(55);
+                saved.setId(UUID.randomUUID());
                 return saved;
             });
             when(locationMapper.toDto(any(Location.class))).thenReturn(warehouseDto);
@@ -141,13 +147,13 @@ class LocationServiceImplTest {
         @DisplayName("resolves and sets parent when parentLocationId is provided")
         void resolvesParent() {
             Location parent = new Location();
-            parent.setId(7);
+            parent.setId(parentId);
             parent.setLocationName("HQ");
 
             UpsertLocationRequest request = new UpsertLocationRequest(
-                    "Child", LocationType.ZONE, 7, null, null, null);
+                    "Child", LocationType.ZONE, parentId, null, null, null);
 
-            when(locationRepository.findById(7)).thenReturn(Optional.of(parent));
+            when(locationRepository.findById(parentId)).thenReturn(Optional.of(parent));
             when(locationRepository.save(any(Location.class))).thenAnswer(inv -> inv.getArgument(0));
             when(locationMapper.toDto(any(Location.class))).thenReturn(warehouseDto);
 
@@ -162,14 +168,14 @@ class LocationServiceImplTest {
         @DisplayName("throws NotFoundException when parentLocationId does not exist")
         void throwsWhenParentMissing() {
             UpsertLocationRequest request = new UpsertLocationRequest(
-                    "Orphan", LocationType.ZONE, 999, null, null, null);
+                    "Orphan", LocationType.ZONE, missingId, null, null, null);
 
-            when(locationRepository.findById(999)).thenReturn(Optional.empty());
+            when(locationRepository.findById(missingId)).thenReturn(Optional.empty());
 
             assertThatThrownBy(() -> service.create(request))
                     .isInstanceOf(NotFoundException.class)
                     .hasMessageContaining("Parent")
-                    .hasMessageContaining("999");
+                    .hasMessageContaining(missingId.toString());
 
             verify(locationRepository, never()).save(any());
         }
@@ -182,20 +188,20 @@ class LocationServiceImplTest {
         @Test
         @DisplayName("returns DTO when found")
         void returnsDto_whenFound() {
-            when(locationRepository.findById(10)).thenReturn(Optional.of(warehouse));
+            when(locationRepository.findById(warehouseId)).thenReturn(Optional.of(warehouse));
             when(locationMapper.toDto(warehouse)).thenReturn(warehouseDto);
 
-            assertThat(service.getLocation(10)).isEqualTo(warehouseDto);
+            assertThat(service.getLocation(warehouseId)).isEqualTo(warehouseDto);
         }
 
         @Test
         @DisplayName("throws NotFoundException with id in message when missing")
         void throwsNotFound_whenMissing() {
-            when(locationRepository.findById(404)).thenReturn(Optional.empty());
+            when(locationRepository.findById(missingId)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.getLocation(404))
+            assertThatThrownBy(() -> service.getLocation(missingId))
                     .isInstanceOf(NotFoundException.class)
-                    .hasMessageContaining("404");
+                    .hasMessageContaining(missingId.toString());
 
             verifyNoInteractions(locationMapper);
         }
@@ -211,11 +217,11 @@ class LocationServiceImplTest {
             UpsertLocationRequest request = new UpsertLocationRequest(
                     "Renamed", null, null, null, null, null);
 
-            when(locationRepository.findById(10)).thenReturn(Optional.of(warehouse));
+            when(locationRepository.findById(warehouseId)).thenReturn(Optional.of(warehouse));
             when(locationRepository.save(any(Location.class))).thenAnswer(inv -> inv.getArgument(0));
             when(locationMapper.toDto(any(Location.class))).thenReturn(warehouseDto);
 
-            service.update(10, request);
+            service.update(warehouseId, request);
 
             assertThat(warehouse.getLocationName()).isEqualTo("Renamed");
             assertThat(warehouse.getLocationType())
@@ -228,17 +234,17 @@ class LocationServiceImplTest {
         @DisplayName("resolves and replaces parent when parentLocationId is non-null")
         void replacesParent_whenProvided() {
             Location newParent = new Location();
-            newParent.setId(99);
+            newParent.setId(newParentId);
 
             UpsertLocationRequest request = new UpsertLocationRequest(
-                    null, null, 99, null, null, null);
+                    null, null, newParentId, null, null, null);
 
-            when(locationRepository.findById(10)).thenReturn(Optional.of(warehouse));
-            when(locationRepository.findById(99)).thenReturn(Optional.of(newParent));
+            when(locationRepository.findById(warehouseId)).thenReturn(Optional.of(warehouse));
+            when(locationRepository.findById(newParentId)).thenReturn(Optional.of(newParent));
             when(locationRepository.save(any(Location.class))).thenAnswer(inv -> inv.getArgument(0));
             when(locationMapper.toDto(any(Location.class))).thenReturn(warehouseDto);
 
-            service.update(10, request);
+            service.update(warehouseId, request);
 
             assertThat(warehouse.getParentLocation()).isSameAs(newParent);
             verify(locationRepository, times(2)).findById(any());
@@ -248,14 +254,14 @@ class LocationServiceImplTest {
         @DisplayName("throws NotFoundException when resolving a non-existent new parent")
         void throwsNotFound_whenNewParentMissing() {
             UpsertLocationRequest request = new UpsertLocationRequest(
-                    null, null, 777, null, null, null);
+                    null, null, missingId, null, null, null);
 
-            when(locationRepository.findById(10)).thenReturn(Optional.of(warehouse));
-            when(locationRepository.findById(777)).thenReturn(Optional.empty());
+            when(locationRepository.findById(warehouseId)).thenReturn(Optional.of(warehouse));
+            when(locationRepository.findById(missingId)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.update(10, request))
+            assertThatThrownBy(() -> service.update(warehouseId, request))
                     .isInstanceOf(NotFoundException.class)
-                    .hasMessageContaining("777");
+                    .hasMessageContaining(missingId.toString());
 
             verify(locationRepository, never()).save(any());
         }
@@ -265,11 +271,11 @@ class LocationServiceImplTest {
         void throwsNotFound_whenLocationMissing() {
             UpsertLocationRequest request = new UpsertLocationRequest(
                     "X", null, null, null, null, null);
-            when(locationRepository.findById(404)).thenReturn(Optional.empty());
+            when(locationRepository.findById(missingId)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.update(404, request))
+            assertThatThrownBy(() -> service.update(missingId, request))
                     .isInstanceOf(NotFoundException.class)
-                    .hasMessageContaining("404");
+                    .hasMessageContaining(missingId.toString());
 
             verify(locationRepository, never()).save(any());
         }
@@ -282,9 +288,9 @@ class LocationServiceImplTest {
         @Test
         @DisplayName("deletes entity when found")
         void deletes_whenFound() {
-            when(locationRepository.findById(10)).thenReturn(Optional.of(warehouse));
+            when(locationRepository.findById(warehouseId)).thenReturn(Optional.of(warehouse));
 
-            service.delete(10);
+            service.delete(warehouseId);
 
             verify(locationRepository).delete(warehouse);
         }
@@ -292,11 +298,11 @@ class LocationServiceImplTest {
         @Test
         @DisplayName("throws NotFoundException when missing and does not delete")
         void throwsNotFound_whenMissing() {
-            when(locationRepository.findById(404)).thenReturn(Optional.empty());
+            when(locationRepository.findById(missingId)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.delete(404))
+            assertThatThrownBy(() -> service.delete(missingId))
                     .isInstanceOf(NotFoundException.class)
-                    .hasMessageContaining("404");
+                    .hasMessageContaining(missingId.toString());
 
             verify(locationRepository, never()).delete(any(Location.class));
         }

@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.UUID;
 
 @Service
 public class MissingProductService {
@@ -45,7 +46,7 @@ public class MissingProductService {
     }
 
     @Transactional
-    public MissingProductLogDto resolveMissingProduct(Integer id, Integer productId) {
+    public MissingProductLogDto resolveMissingProduct(Integer id, UUID productId, UUID defaultLocationId) {
         MissingProductLog log = repository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Missing product log not found with ID: " + id));
         
@@ -53,7 +54,7 @@ public class MissingProductService {
         if (productId != null) {
             com.erp.inventory.dto.UpsertStockLevelRequest stockReq = new com.erp.inventory.dto.UpsertStockLevelRequest(
                 productId,
-                1, // default location
+                defaultLocationId,
                 "AVAILABLE",
                 0,
                 "STANDARD"

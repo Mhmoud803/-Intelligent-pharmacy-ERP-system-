@@ -26,14 +26,14 @@ class ShelfControllerIntegrationTest {
     @Test
     void getShelvesByLocation_returnsArray() throws Exception {
         String locBody = "{\"locationName\":\"Shelf Test Loc\",\"locationType\":\"WAREHOUSE\",\"parentLocationId\":null,\"isDirectToMain\":false,\"address\":\"\",\"status\":\"ACTIVE\"}";
-        var locResult = mockMvc.perform(post("/api/locations")
+        var locResult = mockMvc.perform(post("/api/inventory/locations")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(locBody))
                 .andExpect(status().isCreated())
                 .andReturn();
-        int locationId = objectMapper.readTree(locResult.getResponse().getContentAsString()).get("id").asInt();
+        String locationId = objectMapper.readTree(locResult.getResponse().getContentAsString()).get("id").asText();
 
-        mockMvc.perform(get("/api/locations/" + locationId + "/shelves"))
+        mockMvc.perform(get("/api/inventory/locations/" + locationId + "/shelves"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray());
     }
@@ -41,15 +41,15 @@ class ShelfControllerIntegrationTest {
     @Test
     void createShelf_thenGetAndDelete() throws Exception {
         String locBody = "{\"locationName\":\"Shelf Create Loc\",\"locationType\":\"STORE\",\"parentLocationId\":null,\"isDirectToMain\":false,\"address\":\"\",\"status\":\"ACTIVE\"}";
-        var locResult = mockMvc.perform(post("/api/locations")
+        var locResult = mockMvc.perform(post("/api/inventory/locations")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(locBody))
                 .andExpect(status().isCreated())
                 .andReturn();
-        int locationId = objectMapper.readTree(locResult.getResponse().getContentAsString()).get("id").asInt();
+        String locationId = objectMapper.readTree(locResult.getResponse().getContentAsString()).get("id").asText();
 
-        String shelfBody = "{\"locationId\":" + locationId + ",\"onHandQty\":0,\"dispatchMethod\":\"FIFO\"}";
-        var shelfResult = mockMvc.perform(post("/api/locations/" + locationId + "/shelves")
+        String shelfBody = "{\"locationId\":\"" + locationId + "\",\"onHandQty\":0,\"dispatchMethod\":\"FIFO\"}";
+        var shelfResult = mockMvc.perform(post("/api/inventory/locations/" + locationId + "/shelves")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(shelfBody))
                 .andExpect(status().isCreated())
@@ -57,10 +57,10 @@ class ShelfControllerIntegrationTest {
                 .andReturn();
         int shelfId = objectMapper.readTree(shelfResult.getResponse().getContentAsString()).get("id").asInt();
 
-        mockMvc.perform(get("/api/shelves/" + shelfId))
+        mockMvc.perform(get("/api/inventory/shelves/" + shelfId))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(delete("/api/shelves/" + shelfId))
+        mockMvc.perform(delete("/api/inventory/shelves/" + shelfId))
                 .andExpect(status().isNoContent());
     }
 }

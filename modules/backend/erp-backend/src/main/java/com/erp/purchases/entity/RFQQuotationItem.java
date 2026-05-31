@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 /**
  * Entity representing a line item in a supplier quotation
@@ -30,7 +31,7 @@ public class RFQQuotationItem {
     private String productName;
 
     @Column(name = "product_id")
-    private Integer productId;
+    private UUID productId;
 
     @Column(name = "quantity")
     private Integer quantity;

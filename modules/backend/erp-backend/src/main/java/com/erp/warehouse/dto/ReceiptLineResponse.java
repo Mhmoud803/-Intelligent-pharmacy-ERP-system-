@@ -2,9 +2,11 @@ package com.erp.warehouse.dto;
 
 import java.time.LocalDate;
 
+import java.util.UUID;
+
 public record ReceiptLineResponse(
         Long id,
-        Integer productId,
+        UUID productId,
         String productName,
         Integer orderedQuantity,
         Integer qtyReceived,

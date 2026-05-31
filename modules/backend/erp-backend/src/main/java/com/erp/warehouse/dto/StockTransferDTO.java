@@ -6,15 +6,17 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 
+import java.util.UUID;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class StockTransferDTO {
     private Long id;
-    private Integer productId;
+    private UUID productId;
     private String productName;
     private Long sourceWarehouseId;
-    private Integer destinationInventoryId;
+    private UUID destinationInventoryId;
     private Integer transferredQty;
     private String status;
     private LocalDate transferDate;

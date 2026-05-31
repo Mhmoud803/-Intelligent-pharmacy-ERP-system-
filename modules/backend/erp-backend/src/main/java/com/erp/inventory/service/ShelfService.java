@@ -5,13 +5,15 @@ import com.erp.inventory.dto.UpsertShelfRequest;
 
 import java.util.List;
 
+import java.util.UUID;
+
 public interface ShelfService {
 
-    List<ShelfDto> getShelvesByLocation(Integer locationId);
+    List<ShelfDto> getShelvesByLocation(UUID locationId);
 
     ShelfDto getShelf(Integer shelfId);
 
-    ShelfDto create(Integer locationId, UpsertShelfRequest request);
+    ShelfDto create(UUID locationId, UpsertShelfRequest request);
 
     ShelfDto update(Integer shelfId, UpsertShelfRequest request);
 

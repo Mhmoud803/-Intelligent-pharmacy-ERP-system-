@@ -21,6 +21,7 @@ import org.springframework.http.ResponseEntity;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -99,8 +100,9 @@ class RFQControllerTest {
     @Test
     @DisplayName("POST /api/rfq/{id}/items → 201 with created item DTO")
     void addItemToRFQ_returns201() {
+        UUID productId = UUID.randomUUID();
         RFQItemCreateRequest request = new RFQItemCreateRequest(
-                5L, 100, new BigDecimal("12.50"));
+                productId, 100, new BigDecimal("12.50"));
         RFQItemDTO item = new RFQItemDTO();
         item.setRfqItemId(1L);
         when(rfqService.addItemToRFQ(eq(42L), any(RFQItemCreateRequest.class)))

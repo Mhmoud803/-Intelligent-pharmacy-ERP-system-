@@ -15,6 +15,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -34,16 +35,20 @@ class DeficiencyReportServiceImplTest {
 
     @Test
     void generateReport_returnsLowStockAndNearExpiry() {
+        UUID productId = UUID.randomUUID();
+        UUID locationId = UUID.randomUUID();
+        UUID batchId = UUID.randomUUID();
+
         List<LowStockProductDto> lowStock = List.of(
-                new LowStockProductDto(1, "P1", "SKU", null, null, null, null, 2, 10, 10, null, null, false));
+                new LowStockProductDto(productId, "P1", "SKU", null, null, locationId, null, 2, 10, 10, null, null, false));
         when(lowStockService.getLowStockProducts(null, null, null)).thenReturn(lowStock);
         Batch batch = new Batch();
-        batch.setId(10);
+        batch.setId(batchId);
         batch.setBatchNumber("B-001");
         batch.setExpiryDate(LocalDate.now().plusDays(30));
-        batch.setQuantity(50);
+        
         Product p = new Product();
-        p.setId(1);
+        p.setId(productId);
         p.setName("P1");
         batch.setProduct(p);
         when(batchRepository.findByExpiryDateBetween(any(LocalDate.class), any(LocalDate.class)))
@@ -52,10 +57,10 @@ class DeficiencyReportServiceImplTest {
         DeficiencyReportDto result = deficiencyReportService.generateReport(90);
 
         assertThat(result.lowStockProducts()).hasSize(1);
-        assertThat(result.lowStockProducts().get(0).productId()).isEqualTo(1);
+        assertThat(result.lowStockProducts().get(0).productId()).isEqualTo(productId);
         assertThat(result.nearExpiryBatches()).hasSize(1);
         NearExpiryBatchDto ne = result.nearExpiryBatches().get(0);
-        assertThat(ne.batchId()).isEqualTo(10);
+        assertThat(ne.batchId()).isEqualTo(batchId);
         assertThat(ne.productName()).isEqualTo("P1");
         assertThat(ne.batchNumber()).isEqualTo("B-001");
         assertThat(result.generatedAt()).isNotNull();

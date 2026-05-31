@@ -6,15 +6,17 @@ import com.erp.inventory.dto.ReplenishmentRequestDto;
 
 import java.util.List;
 
+import java.util.UUID;
+
 public interface LowStockService {
 
-    List<LowStockProductDto> getLowStockProducts(String search, Integer categoryId, Integer locationId);
+    List<LowStockProductDto> getLowStockProducts(String search, Integer categoryId, UUID locationId);
 
     ReplenishmentRequestDto createReplenishmentRequest(CreateReplenishmentRequest request);
 
     ReplenishmentRequestDto getReplenishmentRequest(Long id);
 
-    boolean hasOpenRequest(Integer productId, Integer locationId);
+    boolean hasOpenRequest(UUID productId, UUID locationId);
 
     /**
      * Update replenishment request status with allowed transitions:

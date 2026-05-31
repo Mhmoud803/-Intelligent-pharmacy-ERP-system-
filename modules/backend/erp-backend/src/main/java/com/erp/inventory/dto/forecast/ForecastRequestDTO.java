@@ -6,14 +6,16 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
+import java.util.UUID;
+
 public record ForecastRequestDTO(
         @NotNull
         @JsonProperty("productId")
-        Integer productId,
+        UUID productId,
 
         @NotNull
         @JsonProperty("inventoryId")
-        Integer inventoryId,
+        UUID inventoryId,
 
         @Min(1)
         @Max(26)

@@ -9,12 +9,18 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class BatchMapperTest {
 
     private BatchMapper mapper;
+
+    private UUID batchId1 = UUID.randomUUID();
+    private UUID batchId2 = UUID.randomUUID();
+    private UUID batchId3 = UUID.randomUUID();
+    private UUID productId = UUID.randomUUID();
 
     @BeforeEach
     void setUp() {
@@ -29,17 +35,11 @@ class BatchMapperTest {
     @Test
     void toDto_mapsBasicFields() {
         Product p = new Product();
-        p.setId(10);
+        p.setId(productId);
         p.setName("Product A");
-        Location loc = new Location();
-        loc.setId(20);
-        loc.setLocationName("WH1");
         Batch batch = new Batch();
-        batch.setId(1);
+        batch.setId(batchId1);
         batch.setProduct(p);
-        batch.setLocation(loc);
-        batch.setStockType(StockType.AVAILABLE);
-        batch.setQuantity(100);
         batch.setBatchNumber("B-001");
         batch.setCost(50);
         batch.setExpiryDate(LocalDate.of(2026, 6, 30));
@@ -47,13 +47,9 @@ class BatchMapperTest {
         BatchDto dto = mapper.toDto(batch);
 
         assertThat(dto).isNotNull();
-        assertThat(dto.id()).isEqualTo(1);
-        assertThat(dto.productId()).isEqualTo(10);
+        assertThat(dto.id()).isEqualTo(batchId1);
+        assertThat(dto.productId()).isEqualTo(productId);
         assertThat(dto.productName()).isEqualTo("Product A");
-        assertThat(dto.locationId()).isEqualTo(20);
-        assertThat(dto.locationName()).isEqualTo("WH1");
-        assertThat(dto.stockType()).isEqualTo(StockType.AVAILABLE);
-        assertThat(dto.quantity()).isEqualTo(100);
         assertThat(dto.batchNumber()).isEqualTo("B-001");
         assertThat(dto.cost()).isEqualTo(50);
         assertThat(dto.expiryDate()).isEqualTo(LocalDate.of(2026, 6, 30));
@@ -62,19 +58,16 @@ class BatchMapperTest {
     @Test
     void toDto_mapsParentBatchIdWhenSet() {
         Batch parent = new Batch();
-        parent.setId(99);
+        parent.setId(batchId2);
         Product p = new Product();
-        p.setId(1);
-        Location loc = new Location();
-        loc.setId(2);
+        p.setId(productId);
         Batch batch = new Batch();
-        batch.setId(100);
+        batch.setId(batchId3);
         batch.setProduct(p);
-        batch.setLocation(loc);
         batch.setParentBatch(parent);
 
         BatchDto dto = mapper.toDto(batch);
 
-        assertThat(dto.parentBatchId()).isEqualTo(99);
+        assertThat(dto.parentBatchId()).isEqualTo(batchId2);
     }
 }
