@@ -13,7 +13,7 @@ import java.util.UUID;
  * Maps to the "PO_items" table in database
  */
 @Entity
-@Table(name = "\"PO_items\"")
+@Table(name = "po_items")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

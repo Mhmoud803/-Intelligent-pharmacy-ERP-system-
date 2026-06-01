@@ -77,7 +77,7 @@ public class EndToEndFulfillmentIntegrationTest {
     private StockTransferRepository stockTransferRepository;
 
     @Autowired
-    private PharmacyInventoryRepository pharmacyInventoryRepository;
+    private BatchRepository batchRepository;
 
     @Autowired
     private WarehouseStockRepository warehouseStockRepository;
@@ -214,11 +214,9 @@ public class EndToEndFulfillmentIntegrationTest {
         stockRequest = stockRequestRepository.findById(stockRequest.getId()).orElseThrow();
         assertThat(stockRequest.getCurrentState()).isEqualTo(RequestState.COMPLETED);
 
-        // Verify quantity is now in branch PharmacyInventory
-        List<PharmacyInventory> branchInv = pharmacyInventoryRepository.findAvailableByProductAndLocationOrderByExpiryAsc(
-                product.getId(),
-                branchLocation.getId()
-        );
+        // Verify quantity is now in branch Batch
+        List<Batch> branchInv = batchRepository.findByLocationIdAndQuantityGreaterThanZero(branchLocation.getId())
+                .stream().filter(b -> b.getProduct().getId().equals(product.getId())).toList();
         assertThat(branchInv).isNotEmpty();
         assertThat(branchInv.get(0).getQuantity()).isEqualTo(50);
     }

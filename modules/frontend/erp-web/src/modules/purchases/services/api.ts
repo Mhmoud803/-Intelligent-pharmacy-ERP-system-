@@ -544,6 +544,20 @@ export const purchaseOrderAPI = {
   getById: async (id: string): Promise<PO> => {
     const response = await apiClient.get<PO>(`/purchases/orders/${id}`);
     return response.data;
+  },
+
+  // Get returned POs
+  getReturnedPOs: async (): Promise<PO[]> => {
+    const response = await apiClient.get<PO[]>('/purchases/orders/returned');
+    return response.data;
+  },
+
+  // Handle supplier return response
+  handleSupplierReturnResponse: async (poId: number, outcome: 'ACCEPTED' | 'REPLACEMENT' | 'REJECTED'): Promise<PO> => {
+    const response = await apiClient.post<PO>(`/purchases/orders/${poId}/supplier-return-response`, null, {
+      params: { outcome }
+    });
+    return response.data;
   }
 };
 

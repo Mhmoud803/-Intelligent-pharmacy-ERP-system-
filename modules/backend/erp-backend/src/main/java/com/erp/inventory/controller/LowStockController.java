@@ -47,7 +47,7 @@ public class LowStockController {
     public ResponseEntity<List<LowStockProductDto>> getLowStockProducts(
             @RequestParam(value = "search", required = false) String search,
             @RequestParam(value = "categoryId", required = false) Integer categoryId,
-            @RequestParam(value = "locationId", required = false) UUID locationId) {
+            @RequestParam(value = "locationId", required = true) UUID locationId) {
         
         List<LowStockProductDto> lowStockProducts = lowStockService.getLowStockProducts(search, categoryId, locationId);
         return ResponseEntity.ok(lowStockProducts);

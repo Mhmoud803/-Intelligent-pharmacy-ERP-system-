@@ -68,6 +68,10 @@ public class LowStockServiceImpl implements LowStockService {
     @Override
     @Transactional(readOnly = true)
     public List<LowStockProductDto> getLowStockProducts(String search, Integer categoryId, UUID locationId) {
+        if (locationId == null) {
+            throw new IllegalArgumentException("Location ID is required to fetch low stock alerts safely.");
+        }
+
         StringBuilder sql = new StringBuilder(LOW_STOCK_SQL);
         List<Object> args = new ArrayList<>();
 
@@ -82,10 +86,8 @@ public class LowStockServiceImpl implements LowStockService {
             sql.append(" AND c.cat_id = ? ");
             args.add(categoryId);
         }
-        if (locationId != null) {
-            sql.append(" AND sl.location_id = ? ");
-            args.add(locationId);
-        }
+        sql.append(" AND sl.location_id = ? ");
+        args.add(locationId);
         sql.append(" ORDER BY (COALESCE(sl.on_hand_quantity, 0) * 1.0 / NULLIF(COALESCE(p.safety_stock_min, (SELECT safety_stock_min FROM products WHERE product_id = p.product_id), 10), 0)) ASC");
 
         return jdbcTemplate.query(sql.toString(), (rs, rowNum) -> new LowStockProductDto(

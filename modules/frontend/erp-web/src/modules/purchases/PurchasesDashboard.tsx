@@ -9,7 +9,7 @@ import { WarehouseRequests } from './components/WarehouseRequests';
 import { SupplierAnalytics } from './components/SupplierAnalytics';
 import { SupplyChainReports } from './components/SupplyChainReports';
 import { PurchaseReturnsPage } from './pages/PurchaseReturnsPage';
-import SupplierReturnsPage from './pages/SupplierReturnsPage';
+
 
 export default function PurchasesDashboard() {
   const [activePage, setActivePage] = useState('dashboard');
@@ -30,8 +30,7 @@ export default function PurchasesDashboard() {
         return <SupplyChainReports />;
       case 'returns':
         return <PurchaseReturnsPage />;
-      case 'supplier-returns':
-        return <SupplierReturnsPage />;
+
       default:
         return <PurchasesDashboardComponent setActivePage={setActivePage} />;
     }

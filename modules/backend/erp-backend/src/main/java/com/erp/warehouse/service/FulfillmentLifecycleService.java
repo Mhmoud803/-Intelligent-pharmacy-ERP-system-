@@ -2,7 +2,6 @@ package com.erp.warehouse.service;
 
 import com.erp.inventory.entity.Batch;
 import com.erp.inventory.entity.Location;
-import com.erp.inventory.entity.PharmacyInventory;
 import com.erp.inventory.entity.WarehouseStock;
 import com.erp.inventory.entity.StockRequest;
 import com.erp.inventory.enums.RequestEvent;
@@ -39,7 +38,6 @@ public class FulfillmentLifecycleService {
     private final StockRequestRepository stockRequestRepository;
     private final StockRequestService stockRequestService;
     private final WarehouseStockRepository warehouseStockRepository;
-    private final PharmacyInventoryRepository pharmacyInventoryRepository;
     private final BatchRepository batchRepository;
     private final PurchaseOrderRepository purchaseOrderRepository;
     private final LocationRepository locationRepository;
@@ -69,19 +67,33 @@ public class FulfillmentLifecycleService {
             batch = productBatches.get(0);
         }
 
-        // Add to PharmacyInventory
         final UUID destLocId = transfer.getDestinationInventoryId();
-        final UUID finalBatchId = batch.getId();
-        PharmacyInventory pi = pharmacyInventoryRepository.findByLocationIdAndBatchId(destLocId, finalBatchId)
+        
+        // Add to location directly on the batch
+        if (batch.getLocation() == null) {
+            batch.setLocation(locationRepository.getReferenceById(destLocId));
+            batch.setQuantity((batch.getQuantity() != null ? batch.getQuantity() : 0) + transfer.getQuantityTransferred());
+            batchRepository.save(batch);
+        } else if (!batch.getLocation().getId().equals(destLocId)) {
+            // Create a child batch for this new location
+            final Batch finalSourceBatch = batch;
+            Batch childBatch = batchRepository.findByParentBatchIdAndLocationId(batch.getId(), destLocId)
                 .orElseGet(() -> {
-                    PharmacyInventory newPi = new PharmacyInventory();
-                    newPi.setLocation(locationRepository.getReferenceById(destLocId));
-                    newPi.setBatch(batchRepository.getReferenceById(finalBatchId));
-                    newPi.setQuantity(0);
-                    return newPi;
+                    Batch b = new Batch();
+                    b.setProduct(finalSourceBatch.getProduct());
+                    b.setBatchNumber(finalSourceBatch.getBatchNumber());
+                    b.setExpiryDate(finalSourceBatch.getExpiryDate());
+                    b.setParentBatch(finalSourceBatch);
+                    b.setLocation(locationRepository.getReferenceById(destLocId));
+                    b.setQuantity(0);
+                    return b;
                 });
-        pi.setQuantity(pi.getQuantity() + transfer.getQuantityTransferred());
-        pharmacyInventoryRepository.save(pi);
+            childBatch.setQuantity(childBatch.getQuantity() + transfer.getQuantityTransferred());
+            batchRepository.save(childBatch);
+        } else {
+            batch.setQuantity(batch.getQuantity() + transfer.getQuantityTransferred());
+            batchRepository.save(batch);
+        }
 
         // Update StockRequest
         List<StockRequest> requests = stockRequestRepository.findByRfqId(null); // Just load all and filter

@@ -25,14 +25,20 @@ public class ExternalPOReceivingController {
     }
 
     @PostMapping("/{poId}/accept")
-    public ResponseEntity<Void> acceptPO(@PathVariable Long poId, @RequestParam UUID locationId) {
-        receivingService.acceptPO(poId, locationId);
+    public ResponseEntity<Void> acceptPO(@PathVariable Long poId, @RequestBody com.erp.warehouse.dto.BatchReceiptRequestDTO request) {
+        receivingService.acceptPO(poId, request);
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/{poId}/decline")
     public ResponseEntity<Void> declinePO(@PathVariable Long poId) {
         receivingService.declinePO(poId);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/{poId}/mark-damaged")
+    public ResponseEntity<Void> markAsDamaged(@PathVariable Long poId, @RequestBody com.erp.warehouse.dto.BatchReceiptRequestDTO request) {
+        receivingService.markAsDamaged(poId, request);
         return ResponseEntity.ok().build();
     }
 }

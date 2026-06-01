@@ -10,6 +10,7 @@ public record StockLevelDto(
         String locationName,
         String stockType,
         Integer onHandQuantity,
+        Integer totalValidQuantity,
         String dispatchMethod
 ) {
 }

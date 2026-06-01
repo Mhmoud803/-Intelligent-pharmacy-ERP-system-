@@ -66,5 +66,11 @@ public class PurchaseOrderController {
         PurchaseOrderDTO po = purchaseOrderService.cancelPurchaseOrder(id);
         return ResponseEntity.ok(po);
     }
+
+    @PostMapping("/{id}/supplier-return-response")
+    public ResponseEntity<PurchaseOrderDTO> handleSupplierReturnResponse(@PathVariable Long id, @RequestParam String outcome) {
+        PurchaseOrderDTO po = purchaseOrderService.handleSupplierReturnResponse(id, outcome);
+        return ResponseEntity.ok(po);
+    }
 }
 

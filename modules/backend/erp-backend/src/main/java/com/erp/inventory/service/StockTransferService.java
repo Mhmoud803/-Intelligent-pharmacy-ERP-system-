@@ -2,13 +2,9 @@ package com.erp.inventory.service;
 
 import com.erp.inventory.entity.Batch;
 import com.erp.inventory.entity.Location;
-import com.erp.inventory.entity.PharmacyInventory;
-import com.erp.inventory.entity.WarehouseStock;
 import com.erp.inventory.exception.InsufficientStockException;
 import com.erp.inventory.repository.BatchRepository;
 import com.erp.inventory.repository.LocationRepository;
-import com.erp.inventory.repository.PharmacyInventoryRepository;
-import com.erp.inventory.repository.WarehouseStockRepository;
 import com.erp.security.annotation.BypassTenantFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,8 +16,6 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class StockTransferService {
 
-    private final WarehouseStockRepository warehouseStockRepository;
-    private final PharmacyInventoryRepository pharmacyInventoryRepository;
     private final LocationRepository locationRepository;
     private final BatchRepository batchRepository;
 
@@ -38,30 +32,40 @@ public class StockTransferService {
             throw new IllegalArgumentException("Transfer quantity must be greater than zero.");
         }
 
-        // 1. Deduct from Source (Warehouse)
-        WarehouseStock sourceStock = warehouseStockRepository.findByLocationIdAndBatchId(fromLocationId, batchId)
-                .orElseThrow(() -> new InsufficientStockException("Stock not found at source location for the given batch."));
+        // 1. Deduct from Source
+        Batch sourceBatch = batchRepository.findById(batchId)
+                .orElseThrow(() -> new InsufficientStockException("Stock not found for the given batch."));
 
-        if (sourceStock.getQuantity() < quantity) {
-            throw new InsufficientStockException(
-                    "Insufficient stock. Available: " + sourceStock.getQuantity() + ", Requested: " + quantity);
+        if (!sourceBatch.getLocation().getId().equals(fromLocationId)) {
+             throw new IllegalArgumentException("Batch is not located at the source location.");
         }
 
-        sourceStock.setQuantity(sourceStock.getQuantity() - quantity);
-        warehouseStockRepository.save(sourceStock);
+        if (sourceBatch.getQuantity() < quantity) {
+            throw new InsufficientStockException(
+                    "Insufficient stock. Available: " + sourceBatch.getQuantity() + ", Requested: " + quantity);
+        }
 
-        // 2. Upsert to Target (Pharmacy)
-        PharmacyInventory targetStock = pharmacyInventoryRepository.findByLocationIdAndBatchId(toLocationId, batchId)
+        sourceBatch.setQuantity(sourceBatch.getQuantity() - quantity);
+        batchRepository.save(sourceBatch);
+
+        // 2. Upsert to Target (Find a child batch with same attributes at target location, or create one)
+        Batch targetBatch = batchRepository.findByParentBatchIdAndLocationId(batchId, toLocationId)
                 .orElseGet(() -> {
-                    PharmacyInventory newStock = new PharmacyInventory();
-                    // Using getReferenceById avoids a DB lookup, just creates a proxy reference
-                    newStock.setLocation(locationRepository.getReferenceById(toLocationId));
-                    newStock.setBatch(batchRepository.getReferenceById(batchId));
-                    newStock.setQuantity(0);
-                    return newStock;
+                    Batch newBatch = new Batch();
+                    newBatch.setProduct(sourceBatch.getProduct());
+                    newBatch.setLocation(locationRepository.getReferenceById(toLocationId));
+                    newBatch.setBatchNumber(sourceBatch.getBatchNumber());
+                    newBatch.setCost(sourceBatch.getCost());
+                    newBatch.setSupplierId(sourceBatch.getSupplierId());
+                    newBatch.setManufacturingDate(sourceBatch.getManufacturingDate());
+                    newBatch.setExpiryDate(sourceBatch.getExpiryDate());
+                    newBatch.setReceivingDate(sourceBatch.getReceivingDate());
+                    newBatch.setParentBatch(sourceBatch);
+                    newBatch.setQuantity(0);
+                    return newBatch;
                 });
 
-        targetStock.setQuantity(targetStock.getQuantity() + quantity);
-        pharmacyInventoryRepository.save(targetStock);
+        targetBatch.setQuantity(targetBatch.getQuantity() + quantity);
+        batchRepository.save(targetBatch);
     }
 }

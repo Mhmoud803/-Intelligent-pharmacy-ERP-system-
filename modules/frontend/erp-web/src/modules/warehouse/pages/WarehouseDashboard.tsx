@@ -128,12 +128,11 @@ export default function WarehouseDashboard() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
 
           {/* ── Card 1: Receipts ─────────────────── */}
-          <button
-            onClick={() => navigate('/warehouse/receipts')}
-            className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 text-right hover:border-blue-300 hover:shadow-md transition-all group"
+          <div
+            className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 text-right transition-all"
           >
             <div className="flex items-center justify-between mb-4">
-              <div className="p-3 rounded-lg bg-blue-100 group-hover:bg-blue-200 transition-colors">
+              <div className="p-3 rounded-lg bg-blue-100 transition-colors">
                 <ClipboardCheck className="w-6 h-6 text-blue-700" />
               </div>
               <span className="text-xs text-gray-400">انقر للتفاصيل</span>
@@ -163,7 +162,7 @@ export default function WarehouseDashboard() {
                 <span className="font-semibold text-red-700 bg-red-50 px-2 py-0.5 rounded-full text-xs">{data.receipts.rejected}</span>
               </div>
             </div>
-          </button>
+          </div>
 
           {/* ── Card 2: Transfers ────────────────── */}
           <button
@@ -281,7 +280,6 @@ export default function WarehouseDashboard() {
         <h2 className="text-lg font-semibold text-gray-900 mb-4">إجراءات سريعة</h2>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           {[
-            { title: 'استلام بضائع', desc: 'إنشاء سجل استلام من أمر شراء', icon: ClipboardCheck, path: '/warehouse/receipts', border: 'border-blue-200 hover:border-blue-400 hover:bg-blue-50' },
             { title: 'تحويل منتجات', desc: 'نقل منتجات بين المستودعات', icon: ArrowRightLeft, path: '/warehouse/transfers', border: 'border-green-200 hover:border-green-400 hover:bg-green-50' },
             { title: 'إدارة الفروع', desc: 'عرض فروع الصيدليات ومخزونها', icon: Building2, path: '/warehouse/nodes', border: 'border-purple-200 hover:border-purple-400 hover:bg-purple-50' },
             { title: 'مستويات المخزون', desc: 'التحقق من حدود إعادة الطلب', icon: Package, path: '/warehouse/reorder', border: 'border-amber-200 hover:border-amber-400 hover:bg-amber-50' },

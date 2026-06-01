@@ -46,14 +46,16 @@ public class ExternalPOReceivingService {
 
     @Transactional(readOnly = true)
     public List<PurchaseOrderDTO> getPOsReadyForReceiving() {
-        return purchaseOrderRepository.findByStatus(PurchaseOrderStatus.READY_FOR_RECEIVING)
-                .stream()
+        return purchaseOrderRepository.findAll().stream()
+                .filter(po -> po.getStatus() == PurchaseOrderStatus.READY_FOR_RECEIVING ||
+                              po.getStatus() == PurchaseOrderStatus.AWAITING_REPLACEMENT ||
+                              po.getStatus() == PurchaseOrderStatus.VENDOR_REJECTED_RETURN)
                 .map(po -> purchaseOrderService.getPurchaseOrderById(po.getPoId()))
                 .collect(Collectors.toList());
     }
 
     @Transactional
-    public void acceptPO(Long poId, UUID mainWarehouseLocationId) {
+    public void acceptPO(Long poId, com.erp.warehouse.dto.BatchReceiptRequestDTO request) {
         PurchaseOrder po = purchaseOrderRepository.findById(poId)
                 .orElseThrow(() -> new RuntimeException("PO not found"));
 
@@ -62,6 +64,8 @@ public class ExternalPOReceivingService {
         }
 
         PurchaseOrderDTO poDto = purchaseOrderService.getPurchaseOrderById(poId);
+
+        UUID mainWarehouseLocationId = UUID.fromString(request.getLocationId());
 
         for (PurchaseOrderItemDTO item : poDto.getItems()) {
             UUID productId = item.getProductId();
@@ -83,10 +87,22 @@ public class ExternalPOReceivingService {
 
             Batch newBatch = new Batch();
             newBatch.setProduct(stockLevel.getProduct());
-            newBatch.setBatchNumber("BATCH-" + po.getPoNumber() + "-" + productId.toString().substring(0, 4));
+            
+            String batchNum = request.getBatchNumber();
+            if (batchNum == null || batchNum.trim().isEmpty()) {
+                batchNum = "BATCH-" + po.getPoNumber() + "-" + productId.toString().substring(0, 4);
+            }
+            newBatch.setBatchNumber(batchNum);
+            
             newBatch.setReceivingDate(LocalDate.now());
-            newBatch.setExpiryDate(LocalDate.now().plusYears(1));
+            newBatch.setExpiryDate(request.getExpiryDate() != null ? request.getExpiryDate() : LocalDate.now().plusYears(1));
+            newBatch.setManufacturingDate(request.getProductionDate());
             newBatch.setCost(item.getUnitPrice() != null ? item.getUnitPrice().intValue() : 0);
+            
+            if (po.getSupplierId() != null) {
+                newBatch.setSupplierId(po.getSupplierId().intValue());
+            }
+
             batchRepository.save(newBatch);
         }
 
@@ -104,6 +120,62 @@ public class ExternalPOReceivingService {
         }
 
         po.setStatus(PurchaseOrderStatus.RETURNED_TO_SUPPLIER);
+        purchaseOrderRepository.save(po);
+    }
+
+    @Transactional
+    public void markAsDamaged(Long poId, com.erp.warehouse.dto.BatchReceiptRequestDTO request) {
+        PurchaseOrder po = purchaseOrderRepository.findById(poId)
+                .orElseThrow(() -> new RuntimeException("PO not found"));
+
+        if (po.getStatus() != PurchaseOrderStatus.VENDOR_REJECTED_RETURN) {
+            throw new IllegalStateException("Only VENDOR_REJECTED_RETURN POs can be marked as damaged");
+        }
+
+        PurchaseOrderDTO poDto = purchaseOrderService.getPurchaseOrderById(poId);
+
+        UUID mainWarehouseLocationId = UUID.fromString(request.getLocationId());
+
+        for (PurchaseOrderItemDTO item : poDto.getItems()) {
+            UUID productId = item.getProductId();
+            int qty = item.getQuantity();
+
+            StockLevel stockLevel = stockLevelRepository.findByProductIdAndLocationId(productId, mainWarehouseLocationId)
+                    .orElseGet(() -> {
+                        StockLevel newLevel = new StockLevel();
+                        newLevel.setProduct(productRepository.getReferenceById(productId));
+                        newLevel.setLocation(locationRepository.getReferenceById(mainWarehouseLocationId));
+                        newLevel.setOnHandQuantity(0);
+                        newLevel.setMinStockLevel(0);
+                        newLevel.setStockType("DAMAGED"); // Set explicitly to DAMAGED
+                        return newLevel;
+                    });
+
+            stockLevel.setOnHandQuantity(stockLevel.getOnHandQuantity() + qty);
+            stockLevelRepository.save(stockLevel);
+
+            Batch newBatch = new Batch();
+            newBatch.setProduct(stockLevel.getProduct());
+            
+            String batchNum = request.getBatchNumber();
+            if (batchNum == null || batchNum.trim().isEmpty()) {
+                batchNum = "DMG-" + po.getPoNumber() + "-" + productId.toString().substring(0, 4);
+            }
+            newBatch.setBatchNumber(batchNum);
+            
+            newBatch.setReceivingDate(LocalDate.now());
+            newBatch.setExpiryDate(request.getExpiryDate() != null ? request.getExpiryDate() : LocalDate.now().plusYears(1));
+            newBatch.setManufacturingDate(request.getProductionDate());
+            newBatch.setCost(item.getUnitPrice() != null ? item.getUnitPrice().intValue() : 0);
+            
+            if (po.getSupplierId() != null) {
+                newBatch.setSupplierId(po.getSupplierId().intValue());
+            }
+
+            batchRepository.save(newBatch);
+        }
+
+        po.setStatus(PurchaseOrderStatus.RECEIVED_AS_DAMAGED);
         purchaseOrderRepository.save(po);
     }
 }

@@ -23,7 +23,6 @@ export function Sidebar({ activePage, setActivePage }: SidebarProps) {
     { id: 'purchase-orders', label: 'أوامر الشراء', icon: ShoppingCart },
     { id: 'suppliers', label: 'تحليل الموردين', icon: Users },
     { id: 'returns', label: 'المرتجعات', icon: Undo2 },
-    { id: 'supplier-returns', label: 'مرفوضات المستودع', icon: ClipboardX },
   ];
 
   return (

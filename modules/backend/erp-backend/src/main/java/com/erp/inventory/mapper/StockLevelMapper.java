@@ -10,6 +10,10 @@ import java.util.UUID;
 public class StockLevelMapper {
 
     public StockLevelDto toDto(StockLevel entity) {
+        return toDto(entity, null);
+    }
+
+    public StockLevelDto toDto(StockLevel entity, Integer totalValidQuantity) {
         if (entity == null) return null;
         return new StockLevelDto(
                 entity.getId(),
@@ -19,6 +23,7 @@ public class StockLevelMapper {
                 entity.getLocation().getLocationName(),
                 entity.getStockType(),
                 entity.getOnHandQuantity(),
+                totalValidQuantity,
                 entity.getDispatchMethod()
         );
     }

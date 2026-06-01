@@ -682,7 +682,7 @@ function StockLevelRow({ level, dispatchMethodLabels }: StockLevelRowProps) {
           </div>
         ) : (
           <span className="text-xl font-medium text-gray-900">
-            {level.onHandQuantity.toLocaleString()}
+            {level.totalValidQuantity !== undefined ? level.totalValidQuantity.toLocaleString() : level.onHandQuantity.toLocaleString()}
           </span>
         )}
       </td>

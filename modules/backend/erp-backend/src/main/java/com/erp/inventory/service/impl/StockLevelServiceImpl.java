@@ -12,6 +12,7 @@ import com.erp.inventory.repository.LocationRepository;
 import com.erp.inventory.repository.ProductRepository;
 import com.erp.inventory.repository.StockLevelRepository;
 import com.erp.inventory.repository.StockLevelTransactionRepository;
+import com.erp.inventory.repository.BatchRepository;
 import com.erp.inventory.service.StockLevelService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,17 +28,20 @@ public class StockLevelServiceImpl implements StockLevelService {
     private final StockLevelTransactionRepository stockLevelTransactionRepository;
     private final ProductRepository productRepository;
     private final LocationRepository locationRepository;
+    private final BatchRepository batchRepository;
     private final StockLevelMapper stockLevelMapper;
 
     public StockLevelServiceImpl(StockLevelRepository stockLevelRepository,
                                  StockLevelTransactionRepository stockLevelTransactionRepository,
                                  ProductRepository productRepository,
                                  LocationRepository locationRepository,
+                                 BatchRepository batchRepository,
                                  StockLevelMapper stockLevelMapper) {
         this.stockLevelRepository = stockLevelRepository;
         this.stockLevelTransactionRepository = stockLevelTransactionRepository;
         this.productRepository = productRepository;
         this.locationRepository = locationRepository;
+        this.batchRepository = batchRepository;
         this.stockLevelMapper = stockLevelMapper;
     }
 
@@ -55,7 +59,10 @@ public class StockLevelServiceImpl implements StockLevelService {
         } else {
             stockLevels = stockLevelRepository.findAll();
         }
-        return stockLevels.stream().map(stockLevelMapper::toDto).toList();
+        return stockLevels.stream().map(sl -> {
+            Integer totalValidQuantity = batchRepository.calculateTotalValidQuantity(sl.getLocation().getId(), sl.getProduct().getId());
+            return stockLevelMapper.toDto(sl, totalValidQuantity);
+        }).toList();
     }
 
     @Override

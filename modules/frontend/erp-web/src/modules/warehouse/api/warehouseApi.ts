@@ -270,16 +270,29 @@ export const purchaseOrdersApi = {
   },
 };
 
+export interface BatchReceiptRequest {
+  locationId: string;
+  expiryDate: string; // YYYY-MM-DD
+  productionDate?: string; // YYYY-MM-DD
+  batchNumber?: string;
+}
+
 export const externalPOReceivingApi = {
   getPOsReadyForReceiving: async (): Promise<PurchaseOrderDTO[]> => {
-    const { data } = await apiClient.get<PurchaseOrderDTO[]>('/warehouse/receiving/pos');
-    return data;
+    const response = await apiClient.get<PurchaseOrderDTO[]>('/warehouse/receiving/pos');
+    return response.data;
   },
-  acceptPO: async (poId: number, locationId: string): Promise<void> => {
-    await apiClient.post(`/warehouse/receiving/pos/${poId}/accept`, null, { params: { locationId } });
+
+  acceptPO: async (poId: number, payload: BatchReceiptRequest): Promise<void> => {
+    await apiClient.post(`/warehouse/receiving/pos/${poId}/accept`, payload);
   },
+
   declinePO: async (poId: number): Promise<void> => {
     await apiClient.post(`/warehouse/receiving/pos/${poId}/decline`);
+  },
+
+  markAsDamaged: async (poId: number, payload: BatchReceiptRequest): Promise<void> => {
+    await apiClient.post(`/warehouse/receiving/pos/${poId}/mark-damaged`, payload);
   }
 };
 

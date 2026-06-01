@@ -25,7 +25,7 @@ public interface PurchaseOrderItemRepository extends JpaRepository<PurchaseOrder
      */
     @Modifying
     @Transactional
-    @Query(value = "INSERT INTO \"PO_items\" (po_id, prod_id, unit_price, qty_orderd, discount) " +
+    @Query(value = "INSERT INTO po_items (po_id, prod_id, unit_price, qty_orderd, discount) " +
                    "VALUES (:poId, :productId, :unitPrice, :quantity, :discount)", 
            nativeQuery = true)
     void insertItem(@Param("poId") Long poId,
@@ -39,6 +39,6 @@ public interface PurchaseOrderItemRepository extends JpaRepository<PurchaseOrder
      */
     @Modifying
     @Transactional
-    @Query(value = "DELETE FROM \"PO_items\" WHERE po_id = :poId", nativeQuery = true)
+    @Query(value = "DELETE FROM po_items WHERE po_id = :poId", nativeQuery = true)
     void deleteByPoId(@Param("poId") Long poId);
 }

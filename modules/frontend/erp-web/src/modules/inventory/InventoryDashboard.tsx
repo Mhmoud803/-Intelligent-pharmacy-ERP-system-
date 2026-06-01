@@ -25,6 +25,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { InventoryReceivingPage } from './InventoryReceivingPage';
 
 import MissingItemsPage from './pages/MissingItemsPage';
+import InventoryBatchesReadOnlyPage from './pages/InventoryBatchesReadOnlyPage';
 
 type Page = 
   | 'products'
@@ -36,7 +37,8 @@ type Page =
   | 'low-stock-alerts'
   | 'receiving'
   | 'demand-forecast'
-  | 'missing-items';
+  | 'missing-items'
+  | 'batches';
 
 export default function InventoryDashboard() {
   const [currentPage, setCurrentPage] = useState<Page>('products');
@@ -52,6 +54,7 @@ export default function InventoryDashboard() {
   const stockMenu = [
     { id: 'stock-management', label: 'إدارة المخزون', icon: Archive },
     { id: 'receiving', label: 'استلام البضاعة', icon: PackageOpen },
+    { id: 'batches', label: 'مراقبة التشغيلات', icon: Layers },
     { id: 'low-stock-alerts', label: 'تنبيهات نقص المخزون', icon: AlertTriangle },
     { id: 'demand-forecast', label: 'التنبؤ الذكي بالطلب', icon: Sparkles },
     { id: 'missing-items', label: 'كراسة النواقص', icon: AlertTriangle },
@@ -137,6 +140,14 @@ export default function InventoryDashboard() {
           <ErrorBoundary fallbackMessage="خطأ في تحميل كراسة النواقص">
             <div className="p-6">
               <MissingItemsPage />
+            </div>
+          </ErrorBoundary>
+        );
+      case 'batches':
+        return (
+          <ErrorBoundary fallbackMessage="خطأ في تحميل مراقبة التشغيلات">
+            <div className="p-6">
+              <InventoryBatchesReadOnlyPage />
             </div>
           </ErrorBoundary>
         );

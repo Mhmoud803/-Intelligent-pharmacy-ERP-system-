@@ -2,12 +2,10 @@ package com.erp.pos.service;
 
 import com.erp.inventory.entity.Batch;
 import com.erp.inventory.entity.Location;
-import com.erp.inventory.entity.PharmacyInventory;
 import com.erp.inventory.entity.Product;
 import com.erp.inventory.exception.NotFoundException;
 import com.erp.inventory.repository.BatchRepository;
 import com.erp.inventory.repository.LocationRepository;
-import com.erp.inventory.repository.PharmacyInventoryRepository;
 import com.erp.inventory.repository.ProductRepository;
 import com.erp.inventory.repository.StockLevelRepository;
 import com.erp.pos.dto.CartItemDTO;
@@ -28,7 +26,6 @@ public class InventoryIntegrationServiceImpl implements InventoryIntegrationServ
     private final ProductRepository productRepository;
     private final BatchRepository batchRepository;
     private final StockLevelRepository stockLevelRepository;
-    private final PharmacyInventoryRepository pharmacyInventoryRepository;
     private final LocationRepository locationRepository;
 
     @Override
@@ -56,8 +53,25 @@ public class InventoryIntegrationServiceImpl implements InventoryIntegrationServ
         stockLevel.setOnHandQuantity(stockLevel.getOnHandQuantity() - quantityNeeded);
         stockLevelRepository.save(stockLevel);
 
-        List<Batch> batches = batchRepository.findByProductId(product.getId());
+        List<Batch> batches = batchRepository.findByProductIdAndLocationIdAndQuantityGreaterThanOrderByExpiryDateAsc(product.getId(), locationId, 0);
+        
         UUID primaryBatchId = batches.isEmpty() ? null : batches.get(0).getId();
+        int remaining = quantityNeeded;
+        
+        for (Batch batch : batches) {
+            if (remaining <= 0) break;
+            
+            int toDeduct = Math.min(batch.getQuantity(), remaining);
+            batch.setQuantity(batch.getQuantity() - toDeduct);
+            batchRepository.save(batch);
+            
+            remaining -= toDeduct;
+        }
+        
+        if (remaining > 0) {
+            throw new InsufficientStockException(
+                    "Data inconsistency: physical batches do not have enough total quantity for product " + product.getName());
+        }
 
         return primaryBatchId;
     }
@@ -78,14 +92,9 @@ public class InventoryIntegrationServiceImpl implements InventoryIntegrationServ
             batch.setProduct(product);
             batch.setBatchNumber(item.getBatchNumber());
             batch.setExpiryDate(item.getExpiryDate());
-            Batch savedBatch = batchRepository.save(batch);
-            
-            // Add to PharmacyInventory
-            PharmacyInventory pi = new PharmacyInventory();
-            pi.setLocation(loc);
-            pi.setBatch(savedBatch);
-            pi.setQuantity(item.getReceivedQuantity());
-            pharmacyInventoryRepository.save(pi);
+            batch.setLocation(loc);
+            batch.setQuantity(item.getReceivedQuantity());
+            batchRepository.save(batch);
         }
     }
 }

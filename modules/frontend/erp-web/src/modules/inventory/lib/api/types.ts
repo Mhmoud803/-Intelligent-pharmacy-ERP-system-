@@ -253,9 +253,10 @@ export interface StockLevel {
   productName?: string;
   locationId: string;
   locationName?: string;
-  stockType: string;
+  stockType: StockType;
   onHandQuantity: number;
-  dispatchMethod?: string;
+  totalValidQuantity?: number;
+  dispatchMethod: DispenseMethod;
   status?: 'normal' | 'low' | 'critical';
   reorderQty?: number;
   updatedAt?: string;

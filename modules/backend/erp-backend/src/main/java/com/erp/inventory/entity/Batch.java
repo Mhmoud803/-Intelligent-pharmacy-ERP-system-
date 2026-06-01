@@ -1,6 +1,7 @@
 package com.erp.inventory.entity;
 
 import com.erp.inventory.entity.Product;
+import com.erp.inventory.entity.Location;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -25,6 +26,13 @@ public class Batch {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "location_id")
+    private Location location;
+
+    @Column(name = "quantity", nullable = false)
+    private Integer quantity = 0;
 
 
 

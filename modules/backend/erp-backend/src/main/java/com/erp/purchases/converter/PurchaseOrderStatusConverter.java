@@ -29,6 +29,14 @@ public class PurchaseOrderStatusConverter implements AttributeConverter<Purchase
                 return "RECEIVED";
             case RETURNED_TO_SUPPLIER:
                 return "RETURNED_TO_SUPPLIER";
+            case RETURN_ACCEPTED:
+                return "RETURN_ACCEPTED";
+            case AWAITING_REPLACEMENT:
+                return "AWAITING_REPLACEMENT";
+            case VENDOR_REJECTED_RETURN:
+                return "VENDOR_REJECTED_RETURN";
+            case RECEIVED_AS_DAMAGED:
+                return "RECEIVED_AS_DAMAGED";
             case APPROVED:
                 return "APPROVED";
             case CONVERTED:
@@ -60,6 +68,14 @@ public class PurchaseOrderStatusConverter implements AttributeConverter<Purchase
                 return PurchaseOrderStatus.RECEIVED;
             case "RETURNED_TO_SUPPLIER":
                 return PurchaseOrderStatus.RETURNED_TO_SUPPLIER;
+            case "RETURN_ACCEPTED":
+                return PurchaseOrderStatus.RETURN_ACCEPTED;
+            case "AWAITING_REPLACEMENT":
+                return PurchaseOrderStatus.AWAITING_REPLACEMENT;
+            case "VENDOR_REJECTED_RETURN":
+                return PurchaseOrderStatus.VENDOR_REJECTED_RETURN;
+            case "RECEIVED_AS_DAMAGED":
+                return PurchaseOrderStatus.RECEIVED_AS_DAMAGED;
             case "APPROVED":
                 return PurchaseOrderStatus.APPROVED;
             case "REJECTED":

@@ -179,6 +179,33 @@ public class PurchaseOrderService {
         return mapToDTO(saved);
     }
 
+    @Transactional
+    public PurchaseOrderDTO handleSupplierReturnResponse(Long poId, String outcome) {
+        PurchaseOrder po = purchaseOrderRepository.findById(poId)
+                .orElseThrow(() -> new ResourceNotFoundException("Purchase Order not found with id: " + poId));
+        
+        if (po.getStatus() != PurchaseOrderStatus.RETURNED_TO_SUPPLIER) {
+            throw new IllegalStateException("Only RETURNED_TO_SUPPLIER POs can receive supplier return response");
+        }
+
+        switch (outcome) {
+            case "ACCEPTED":
+                po.setStatus(PurchaseOrderStatus.RETURN_ACCEPTED);
+                break;
+            case "REPLACEMENT":
+                po.setStatus(PurchaseOrderStatus.AWAITING_REPLACEMENT);
+                break;
+            case "REJECTED":
+                po.setStatus(PurchaseOrderStatus.VENDOR_REJECTED_RETURN);
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown outcome: " + outcome);
+        }
+
+        purchaseOrderRepository.save(po);
+        return getPurchaseOrderById(poId);
+    }
+
     private PurchaseOrderDTO mapToDTO(PurchaseOrder po) {
         PurchaseOrderDTO dto = new PurchaseOrderDTO();
         

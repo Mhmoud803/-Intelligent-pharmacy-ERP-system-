@@ -9,6 +9,12 @@ import type {
 } from './types';
 
 export const batchesApi = {
+  // Get active batches by location
+  getActiveBatchesByLocation: async (locationId: string): Promise<Batch[]> => {
+    const { data } = await apiClient.get<Batch[]>(`/inventory/active-batches?locationId=${locationId}`);
+    return data;
+  },
+
   // Get paginated and filtered batches
   getAll: async (filters?: BatchFilters): Promise<PaginatedResponse<Batch>> => {
     const { data } = await apiClient.get<PaginatedResponse<Batch>>('/inventory/batches', {

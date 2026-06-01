@@ -92,7 +92,7 @@ class StockLevelServiceImplTest {
         stockLevel.setDispatchMethod("FIFO");
 
         dto = new StockLevelDto(stockLevelId, productId, "Paracetamol 500mg", locationId, "Main Warehouse",
-                "normal", 100, "FIFO");
+                "normal", 100, 100, "FIFO");
     }
 
     @Nested

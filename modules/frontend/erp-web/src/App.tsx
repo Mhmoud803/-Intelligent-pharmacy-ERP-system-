@@ -10,6 +10,7 @@ import RootRedirect from './modules/auth/components/RootRedirect';
 import PortalPage from './modules/auth/pages/PortalPage';
 
 import InventoryDashboard from './modules/inventory/InventoryDashboard';
+import InventoryBatchesReadOnlyPage from './modules/inventory/pages/InventoryBatchesReadOnlyPage';
 import PurchasesDashboard from './modules/purchases/PurchasesDashboard';
 import PosScreen from './modules/pos/PosScreen';
 import FinancialDashboard from './modules/financial/FinancialDashboard';
@@ -54,6 +55,7 @@ function App() {
             <Route element={<ProtectedRoute allowedRoles={['INVENTORY_MANAGER', 'GENERAL_MANAGER', 'ADMIN']} />}>
               <Route path="/inventory" element={<InventoryDashboard />} />
               <Route path="/inventory/dashboard" element={<Navigate to="/inventory" replace />} />
+              <Route path="/inventory/batches" element={<InventoryBatchesReadOnlyPage />} />
             </Route>
 
             <Route element={<ProtectedRoute allowedRoles={['PURCHASES_OFFICER', 'GENERAL_MANAGER', 'ADMIN']} />}>

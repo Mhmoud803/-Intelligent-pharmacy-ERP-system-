@@ -19,7 +19,8 @@ export function LowStockAlerts() {
   const [searchText, setSearchText] = useState('');
   const [showFilters, setShowFilters] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('');
-  const [selectedLocation, setSelectedLocation] = useState<string>('');
+  
+  const activeLocationId = localStorage.getItem('active_branch_id') || '22222222-2222-2222-2222-222222222222';
 
   // Debounced search
   const useDebounce = <T,>(value: T, delay: number): T => {
@@ -37,7 +38,7 @@ export function LowStockAlerts() {
   const filters: LowStockFilters = {
     search: debouncedSearch || undefined,
     categoryId: selectedCategory ? parseInt(selectedCategory) : undefined,
-    locationId: selectedLocation || undefined,
+    locationId: activeLocationId,
   };
 
   // Fetch low stock products
@@ -82,7 +83,6 @@ export function LowStockAlerts() {
 
   const resetFilters = () => {
     setSelectedCategory('');
-    setSelectedLocation('');
     setSearchText('');
   };
 
@@ -181,22 +181,6 @@ export function LowStockAlerts() {
                   {categories.map((category) => (
                     <option key={category.id} value={category.id}>
                       {category.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm text-gray-700 mb-2">الموقع</label>
-                <select
-                  value={selectedLocation}
-                  onChange={(e) => setSelectedLocation(e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="">كل المواقع</option>
-                  {locations.map((location) => (
-                    <option key={location.id} value={location.id}>
-                      {location.locationName}
                     </option>
                   ))}
                 </select>

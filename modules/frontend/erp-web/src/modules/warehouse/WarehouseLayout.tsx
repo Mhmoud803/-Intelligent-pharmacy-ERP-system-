@@ -21,7 +21,7 @@ import { useLogout } from '../auth/useLogout';
 
 const menuItems = [
   { id: 'dashboard', path: '/warehouse', label: 'لوحة التحكم', icon: LayoutDashboard },
-  { id: 'receipts', path: '/warehouse/receipts', label: 'استلام البضائع (الداخلية)', icon: ClipboardCheck },
+
   { id: 'supplier-receipts', path: '/warehouse/supplier-receipts', label: 'استلام بضائع الموردين', icon: ShoppingCart },
   { id: 'transfers', path: '/warehouse/transfers', label: 'التحويلات', icon: ArrowRightLeft },
   { id: 'dispatches', path: '/warehouse/dispatches', label: 'مراقبة الصادرات', icon: Truck },
