@@ -1,3 +1,6 @@
+-- Drop and recreate stock_request table with proper UUID types
+DROP TABLE IF EXISTS stock_request CASCADE;
+
 CREATE TABLE stock_request (
     id UUID PRIMARY KEY,
     product_id UUID NOT NULL,
