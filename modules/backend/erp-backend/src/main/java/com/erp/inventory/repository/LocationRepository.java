@@ -17,4 +17,6 @@ public interface LocationRepository extends JpaRepository<Location, UUID>, JpaSp
     List<Location> findByStatus(LocationStatus status);
 
     List<Location> findByLocationTypeAndStatus(LocationType type, LocationStatus status);
+
+    List<Location> findByParentLocation_IdAndLocationType(UUID parentId, LocationType type);
 }

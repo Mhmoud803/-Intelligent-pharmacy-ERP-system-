@@ -19,7 +19,7 @@ import WarehouseLayout from './modules/warehouse/WarehouseLayout';
 import WarehouseDashboard from './modules/warehouse/pages/WarehouseDashboard';
 import ReceiptsPage from './modules/warehouse/pages/ReceiptsPage';
 import SupplierReceiptsPage from './modules/warehouse/pages/SupplierReceiptsPage';
-import NodesPage from './modules/warehouse/pages/NodesPage';
+import WarehouseBranchesPage from './modules/warehouse/pages/WarehouseBranchesPage';
 import NodeStockPage from './modules/warehouse/pages/NodeStockPage';
 import StockRequestsPage from './modules/warehouse/pages/StockRequestsPage';
 import { InventoryReceivingPage } from './modules/inventory/InventoryReceivingPage';
@@ -74,7 +74,7 @@ function App() {
                 <Route path="receipts" element={<ReceiptsPage />} />
                 <Route path="supplier-receipts" element={<SupplierReceiptsPage />} />
                 <Route path="dispatches" element={<WarehouseDispatchesPage />} />
-                <Route path="nodes" element={<NodesPage />} />
+                <Route path="nodes" element={<WarehouseBranchesPage />} />
                 <Route path="nodes/:nodeId/stock" element={<NodeStockPage />} />
                 <Route path="requests" element={<StockRequestsPage />} />
                 <Route path="returns" element={<WarehouseReturnsPage />} />

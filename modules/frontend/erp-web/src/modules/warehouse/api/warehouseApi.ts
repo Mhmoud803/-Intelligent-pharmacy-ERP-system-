@@ -476,6 +476,31 @@ export const nodesApi = {
   },
 };
 
+// ==================== Warehouse Branches APIs ====================
+
+export interface WarehouseBranchDto {
+  branchId: string;
+  branchName: string;
+  posId: string;
+  createdAt: string;
+}
+
+export const warehouseBranchesApi = {
+  getBranches: async (activeWarehouseId: string): Promise<WarehouseBranchDto[]> => {
+    const { data } = await apiClient.get<WarehouseBranchDto[]>('/warehouse/branches', {
+      headers: { 'X-Active-Warehouse-Id': activeWarehouseId }
+    });
+    return data;
+  },
+  createBranch: async (activeWarehouseId: string, name: string): Promise<WarehouseBranchDto> => {
+    const { data } = await apiClient.post<WarehouseBranchDto>('/warehouse/branches', 
+      { name, parentWarehouseId: activeWarehouseId }, 
+      { headers: { 'X-Active-Warehouse-Id': activeWarehouseId } }
+    );
+    return data;
+  }
+};
+
 // ==================== Warehouse Return APIs ====================
 
 export interface WarehouseReturnItem {
