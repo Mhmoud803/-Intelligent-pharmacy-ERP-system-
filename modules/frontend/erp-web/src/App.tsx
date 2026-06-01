@@ -19,8 +19,6 @@ import WarehouseLayout from './modules/warehouse/WarehouseLayout';
 import WarehouseDashboard from './modules/warehouse/pages/WarehouseDashboard';
 import ReceiptsPage from './modules/warehouse/pages/ReceiptsPage';
 import SupplierReceiptsPage from './modules/warehouse/pages/SupplierReceiptsPage';
-import TransfersPage from './modules/warehouse/pages/TransfersPage';
-import ReorderPage from './modules/warehouse/pages/ReorderPage';
 import NodesPage from './modules/warehouse/pages/NodesPage';
 import NodeStockPage from './modules/warehouse/pages/NodeStockPage';
 import StockRequestsPage from './modules/warehouse/pages/StockRequestsPage';
@@ -30,6 +28,7 @@ import AssignEmployee from './modules/admin/pages/AssignEmployee';
 import { PurchaseReturnsPage } from './modules/purchases/pages/PurchaseReturnsPage';
 import { WarehouseReturnsPage } from './modules/warehouse/pages/WarehouseReturnsPage';
 import { ProductRequestsPage } from './modules/warehouse/pages/ProductRequestsPage';
+import WarehouseStockPage from './modules/warehouse/pages/WarehouseStockPage';
 
 import { queryClient } from './lib/query/config';
 
@@ -71,11 +70,10 @@ function App() {
             <Route element={<ProtectedRoute allowedRoles={['WAREHOUSE_CLERK', 'GENERAL_MANAGER', 'ADMIN']} />}>
               <Route path="/warehouse" element={<WarehouseLayout />}>
                 <Route index element={<WarehouseDashboard />} />
+                <Route path="stock" element={<WarehouseStockPage />} />
                 <Route path="receipts" element={<ReceiptsPage />} />
                 <Route path="supplier-receipts" element={<SupplierReceiptsPage />} />
-                <Route path="transfers" element={<TransfersPage />} />
                 <Route path="dispatches" element={<WarehouseDispatchesPage />} />
-                <Route path="reorder" element={<ReorderPage />} />
                 <Route path="nodes" element={<NodesPage />} />
                 <Route path="nodes/:nodeId/stock" element={<NodeStockPage />} />
                 <Route path="requests" element={<StockRequestsPage />} />

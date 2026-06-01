@@ -3,8 +3,6 @@ import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
   ClipboardCheck,
-  ArrowRightLeft,
-  RefreshCw,
   Warehouse,
   Menu,
   X,
@@ -16,16 +14,15 @@ import {
   Undo2,
   PackagePlus,
   ShoppingCart,
+  Boxes,
 } from 'lucide-react';
 import { useLogout } from '../auth/useLogout';
 
 const menuItems = [
   { id: 'dashboard', path: '/warehouse', label: 'لوحة التحكم', icon: LayoutDashboard },
-
+  { id: 'stock', path: '/warehouse/stock', label: 'مخزون المستودع', icon: Boxes },
   { id: 'supplier-receipts', path: '/warehouse/supplier-receipts', label: 'استلام بضائع الموردين', icon: ShoppingCart },
-  { id: 'transfers', path: '/warehouse/transfers', label: 'التحويلات', icon: ArrowRightLeft },
   { id: 'dispatches', path: '/warehouse/dispatches', label: 'مراقبة الصادرات', icon: Truck },
-  { id: 'reorder', path: '/warehouse/reorder', label: 'إعادة الطلب', icon: RefreshCw },
   { id: 'nodes', path: '/warehouse/nodes', label: 'إدارة الفروع', icon: Building2 },
   { id: 'requests', path: '/warehouse/requests', label: 'طلبات التعبئة', icon: ListChecks },
   { id: 'returns', path: '/warehouse/returns', label: 'المرتجعات', icon: Undo2 },

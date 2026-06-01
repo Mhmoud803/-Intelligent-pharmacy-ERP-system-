@@ -14,7 +14,6 @@ import {
   Truck,
   ListChecks,
   ShoppingCart,
-  Package,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { dashboardApi, type DashboardData } from '../api/warehouseApi';
@@ -164,16 +163,12 @@ export default function WarehouseDashboard() {
             </div>
           </div>
 
-          {/* ── Card 2: Transfers ────────────────── */}
-          <button
-            onClick={() => navigate('/warehouse/transfers')}
-            className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 text-right hover:border-green-300 hover:shadow-md transition-all group"
-          >
+          {/* ── Card 2: Transfers (summary only) ─── */}
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 text-right">
             <div className="flex items-center justify-between mb-4">
-              <div className="p-3 rounded-lg bg-green-100 group-hover:bg-green-200 transition-colors">
+              <div className="p-3 rounded-lg bg-green-100">
                 <ArrowRightLeft className="w-6 h-6 text-green-700" />
               </div>
-              <span className="text-xs text-gray-400">انقر للتفاصيل</span>
             </div>
             <p className="text-sm text-gray-500 mb-1">التحويلات</p>
             <p className="text-3xl font-bold text-gray-900 mb-4">{data.transfers.inTransit + data.transfers.completed}</p>
@@ -193,7 +188,7 @@ export default function WarehouseDashboard() {
                 <span className="font-semibold text-green-700 bg-green-50 px-2 py-0.5 rounded-full text-xs">{data.transfers.completed}</span>
               </div>
             </div>
-          </button>
+          </div>
 
           {/* ── Card 3: Stock Requests ───────────── */}
           <button
@@ -278,11 +273,9 @@ export default function WarehouseDashboard() {
       {/* Quick Actions */}
       <div>
         <h2 className="text-lg font-semibold text-gray-900 mb-4">إجراءات سريعة</h2>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[
-            { title: 'تحويل منتجات', desc: 'نقل منتجات بين المستودعات', icon: ArrowRightLeft, path: '/warehouse/transfers', border: 'border-green-200 hover:border-green-400 hover:bg-green-50' },
             { title: 'إدارة الفروع', desc: 'عرض فروع الصيدليات ومخزونها', icon: Building2, path: '/warehouse/nodes', border: 'border-purple-200 hover:border-purple-400 hover:bg-purple-50' },
-            { title: 'مستويات المخزون', desc: 'التحقق من حدود إعادة الطلب', icon: Package, path: '/warehouse/reorder', border: 'border-amber-200 hover:border-amber-400 hover:bg-amber-50' },
           ].map((action) => {
             const Icon = action.icon;
             return (
