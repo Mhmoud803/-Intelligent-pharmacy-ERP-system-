@@ -58,7 +58,7 @@ class PosControllerIntegrationTest {
     @org.junit.jupiter.api.Disabled("Disabled because security filters are bypassed in test profile context")
     void checkout_Unauthenticated_Returns401() throws Exception {
         CartItemDTO item = new CartItemDTO(productId, 2);
-        CartDTO cart = new CartDTO(List.of(item), "CASH");
+        CartDTO cart = new CartDTO(List.of(item), "CASH", null);
 
         mockMvc.perform(post("/api/pos/checkout")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -71,7 +71,7 @@ class PosControllerIntegrationTest {
     @WithMockUser(roles = "WAREHOUSE_CLERK")
     void checkout_WrongRole_Returns403() throws Exception {
         CartItemDTO item = new CartItemDTO(productId, 2);
-        CartDTO cart = new CartDTO(List.of(item), "CASH");
+        CartDTO cart = new CartDTO(List.of(item), "CASH", null);
 
         mockMvc.perform(post("/api/pos/checkout")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -82,7 +82,7 @@ class PosControllerIntegrationTest {
     @Test
     @WithMockUser(roles = "PHARMACIST")
     void search_CorrectRole_Returns200() throws Exception {
-        when(posProductService.searchProducts(eq("panadol"), any()))
+        when(posProductService.searchProducts(eq("panadol"), any(), any()))
                 .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
 
         mockMvc.perform(get("/api/inventory/pos-products/search")
@@ -97,7 +97,7 @@ class PosControllerIntegrationTest {
     @WithMockUser(roles = "PHARMACIST")
     void searchProducts_ValidQuery_ReturnsProductList() throws Exception {
         PosProductResponseDTO product = new PosProductResponseDTO(productId, "Panadol", "123456", 50, 10);
-        when(posProductService.searchProducts(eq("panadol"), any()))
+        when(posProductService.searchProducts(eq("panadol"), any(), any()))
                 .thenReturn(new PageImpl<>(List.of(product), PageRequest.of(0, 20), 1));
 
         mockMvc.perform(get("/api/inventory/pos-products/search")
@@ -112,7 +112,7 @@ class PosControllerIntegrationTest {
     @WithMockUser(roles = "PHARMACIST")
     void checkout_InsufficientStock_Returns400() throws Exception {
         CartItemDTO item = new CartItemDTO(productId, 10);
-        CartDTO cart = new CartDTO(List.of(item), "CASH");
+        CartDTO cart = new CartDTO(List.of(item), "CASH", null);
 
         when(posCheckoutService.checkout(any(CartDTO.class)))
                 .thenThrow(new InsufficientStockException("Not enough stock for Panadol"));
@@ -131,7 +131,7 @@ class PosControllerIntegrationTest {
     @WithMockUser(roles = "PHARMACIST")
     void checkout_ValidCart_ReturnsReceipt() throws Exception {
         CartItemDTO item = new CartItemDTO(productId, 2);
-        CartDTO cart = new CartDTO(List.of(item), "CARD");
+        CartDTO cart = new CartDTO(List.of(item), "CARD", null);
 
         ReceiptResponseDTO receipt = new ReceiptResponseDTO(100L, new BigDecimal("150.00"), LocalDateTime.now());
         when(posCheckoutService.checkout(any(CartDTO.class))).thenReturn(receipt);

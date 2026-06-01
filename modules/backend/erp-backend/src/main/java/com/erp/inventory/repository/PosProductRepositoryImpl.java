@@ -19,25 +19,29 @@ public class PosProductRepositoryImpl implements PosProductRepositoryCustom {
     private EntityManager entityManager;
 
     @Override
-    public Optional<PosProductStockProjection> findInStockByBarcode(String barcode) {
+    public Optional<PosProductStockProjection> findInStockByBarcode(String barcode, java.util.UUID locationId) {
         Query query = entityManager.createNativeQuery(
-                PosProductSql.POS_PRODUCT_SELECT + " AND p.barcode = :barcode LIMIT 1");
+                PosProductSql.getPosProductSelect(locationId) + " AND p.barcode = :barcode LIMIT 1");
         query.setParameter("barcode", barcode);
+        if (locationId != null) query.setParameter("locationId", locationId);
         return mapRows(query).stream().findFirst();
     }
 
     @Override
-    public Page<PosProductStockProjection> searchInStockByName(String namePattern, Pageable pageable) {
-        String where = PosProductSql.IN_STOCK_WHERE + " AND LOWER(p.name) LIKE LOWER(:namePattern)";
+    public Page<PosProductStockProjection> searchInStockByName(String namePattern, java.util.UUID locationId, Pageable pageable) {
+        String where = PosProductSql.getInStockWhere(locationId) + " AND LOWER(p.name) LIKE LOWER(:namePattern)";
         return queryPage(
-                PosProductSql.POS_PRODUCT_SELECT + " AND LOWER(p.name) LIKE LOWER(:namePattern) ORDER BY p.name ASC",
+                PosProductSql.getPosProductSelect(locationId) + " AND LOWER(p.name) LIKE LOWER(:namePattern) ORDER BY p.name ASC",
                 PosProductSql.countWhere(where),
                 pageable,
-                q -> q.setParameter("namePattern", namePattern));
+                q -> {
+                    q.setParameter("namePattern", namePattern);
+                    if (locationId != null) q.setParameter("locationId", locationId);
+                });
     }
 
     @Override
-    public Page<PosProductStockProjection> findRecentlySoldInStock(Pageable pageable) {
+    public Page<PosProductStockProjection> findRecentlySoldInStock(java.util.UUID locationId, Pageable pageable) {
         String sql = """
                 SELECT p.product_id    AS productId,
                        p.name          AS name,
@@ -55,7 +59,7 @@ public class PosProductRepositoryImpl implements PosProductRepositoryCustom {
                 ) recent ON recent.product_id = p.product_id
                 WHERE %s
                 ORDER BY recent.last_sold_at DESC
-                """.formatted(PosProductSql.AVAILABLE_STOCK, PosProductSql.IN_STOCK_WHERE);
+                """.formatted(PosProductSql.getAvailableStockSql(locationId), PosProductSql.getInStockWhere(locationId));
 
         String countSql = """
                 SELECT COUNT(*)
@@ -68,18 +72,22 @@ public class PosProductRepositoryImpl implements PosProductRepositoryCustom {
                     GROUP BY sti.product_id
                 ) recent ON recent.product_id = p.product_id
                 WHERE %s
-                """.formatted(PosProductSql.IN_STOCK_WHERE);
+                """.formatted(PosProductSql.getInStockWhere(locationId));
 
-        return queryPage(sql, countSql, pageable, q -> {});
+        return queryPage(sql, countSql, pageable, q -> {
+            if (locationId != null) q.setParameter("locationId", locationId);
+        });
     }
 
     @Override
-    public Page<PosProductStockProjection> findAllInStock(Pageable pageable) {
+    public Page<PosProductStockProjection> findAllInStock(java.util.UUID locationId, Pageable pageable) {
         return queryPage(
-                PosProductSql.POS_PRODUCT_SELECT + " ORDER BY p.name ASC",
-                PosProductSql.COUNT_IN_STOCK,
+                PosProductSql.getPosProductSelect(locationId) + " ORDER BY p.name ASC",
+                PosProductSql.getCountInStock(locationId),
                 pageable,
-                q -> {});
+                q -> {
+                    if (locationId != null) q.setParameter("locationId", locationId);
+                });
     }
 
     private Page<PosProductStockProjection> queryPage(

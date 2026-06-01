@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { PlusCircle, Search, AlertCircle, CheckCircle, Package } from 'lucide-react';
 import { toast } from 'sonner';
-import { fetchPendingMissingItems, resolveMissingItem, MissingProductLog } from '../lib/api/missing-items';
-import { productsApi } from '../lib/api/products';
-import { categoriesApi } from '../lib/api/categories';
+import { fetchPendingMissingItems, resolveMissingItem, MissingProductLog, createProductAdditionRequest } from '../lib/api/missing-items';
 import type { Category } from '../lib/api/types';
 
 export default function MissingItemsPage() {
@@ -14,7 +12,6 @@ export default function MissingItemsPage() {
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<MissingProductLog | null>(null);
-  const [categories, setCategories] = useState<Category[]>([]);
   
   // Form State
   const [formData, setFormData] = useState({
@@ -29,7 +26,6 @@ export default function MissingItemsPage() {
 
   useEffect(() => {
     loadItems();
-    loadCategories();
   }, []);
 
   const loadItems = async () => {
@@ -44,14 +40,6 @@ export default function MissingItemsPage() {
     }
   };
 
-  const loadCategories = async () => {
-    try {
-      const data = await categoriesApi.getAll();
-      setCategories(data);
-    } catch (error) {
-      console.error('Failed to load categories', error);
-    }
-  };
 
   const openModal = (item: MissingProductLog) => {
     setSelectedItem(item);
@@ -77,32 +65,21 @@ export default function MissingItemsPage() {
     
     setIsSubmitting(true);
     try {
-      // 1. Create Product
-      const newProduct = await productsApi.create({
-        name: formData.name,
-        barcode: formData.barcode || undefined,
-        scientificName: formData.scientificName || undefined,
-        cost: formData.cost ? parseInt(formData.cost) : 0,
-        sellingPrice: formData.sellingPrice ? parseInt(formData.sellingPrice) : 0,
-        isDrug: true,
-        controlledSubstance: false,
-        safetyStockMin: 10,
-        reorderQuantity: 20
+      const activeInventoryId = localStorage.getItem('active_branch_id') || '11111111-1111-1111-1111-111111111111'; // Fallback UUID
+      
+      await createProductAdditionRequest({
+        missingLogId: selectedItem.id,
+        requestedName: formData.name,
+        description: `Requested by Pharmacy. Scientific Name: ${formData.scientificName || 'N/A'}, Barcode: ${formData.barcode || 'N/A'}`,
+        requestingLocationId: activeInventoryId
       });
 
-      // 2. Attach Category (if selected)
-      if (formData.categoryId) {
-        await productsApi.addCategory(newProduct.id.toString(), formData.categoryId);
-      }
-
-      // 3. Resolve Missing Item Log & Trigger Backend Stock Initialization
-      await resolveMissingItem(selectedItem.id, newProduct.id);
-
-      toast.success('تم تعريف الصنف وحل المشكلة بنجاح');
+      toast.success('تم إرسال طلب إضافة الصنف إلى المستودع بنجاح');
+      // Remove from pending view locally until resolved by warehouse
       setItems(items.filter(i => i.id !== selectedItem.id));
       closeModal();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'حدث خطأ أثناء تعريف المنتج');
+      toast.error(error?.response?.data?.message || 'حدث خطأ أثناء إرسال الطلب');
     } finally {
       setIsSubmitting(false);
     }
@@ -176,7 +153,7 @@ export default function MissingItemsPage() {
                       className="inline-flex items-center gap-2 px-4 py-2 bg-amber-100 text-amber-700 hover:bg-amber-200 rounded-lg font-semibold transition-colors text-sm"
                     >
                       <PlusCircle className="w-4 h-4" />
-                      تعريف وإضافة للمخزن
+                      إرسال طلب إضافة صنف
                     </button>
                   </td>
                 </tr>
@@ -193,7 +170,7 @@ export default function MissingItemsPage() {
             <div className="px-6 py-4 bg-amber-500 text-white flex justify-between items-center">
               <h2 className="text-xl font-bold flex items-center gap-2">
                 <Package className="w-6 h-6" />
-                تعريف صنف جديد
+                طلب إضافة صنف
               </h2>
             </div>
             
@@ -217,19 +194,6 @@ export default function MissingItemsPage() {
                       onChange={e => setFormData({...formData, name: e.target.value})}
                       className="w-full border-gray-300 rounded-lg shadow-sm focus:border-amber-500 focus:ring-amber-500"
                     />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-1">التصنيف</label>
-                    <select
-                      value={formData.categoryId}
-                      onChange={e => setFormData({...formData, categoryId: e.target.value})}
-                      className="w-full border-gray-300 rounded-lg shadow-sm focus:border-amber-500 focus:ring-amber-500"
-                    >
-                      <option value="">-- اختر التصنيف --</option>
-                      {categories.map(cat => (
-                        <option key={cat.id} value={cat.id}>{cat.name}</option>
-                      ))}
-                    </select>
                   </div>
                   <div>
                     <label className="block text-sm font-bold text-gray-700 mb-1">الباركود</label>
@@ -288,7 +252,7 @@ export default function MissingItemsPage() {
                 disabled={isSubmitting}
                 className="px-6 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 font-bold shadow-sm transition-colors flex items-center gap-2"
               >
-                {isSubmitting ? 'جاري الحفظ...' : 'حفظ الصنف وحل المشكلة'}
+                {isSubmitting ? 'جاري الإرسال...' : 'إرسال الطلب للمستودع'}
               </button>
             </div>
           </div>

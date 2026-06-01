@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@RestController
+@RestController("warehouseGoodsReceiptController")
 @RequestMapping("/api/warehouse/receipts")
 @CrossOrigin(origins = "*")
 public class GoodsReceiptController {

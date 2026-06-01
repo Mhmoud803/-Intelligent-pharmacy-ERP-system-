@@ -1,5 +1,11 @@
 import apiClient from './client';
-import type { InventoryDashboardStats } from './types';
+export interface InventoryDashboardStats {
+  totalProducts: number;
+  lowStockItems: number;
+  outOfStockItems: number;
+  totalValue: number;
+  expiringBatches: number;
+}
 
 export const dashboardApi = {
   getStats: async (nearExpiryDays?: number): Promise<InventoryDashboardStats> => {

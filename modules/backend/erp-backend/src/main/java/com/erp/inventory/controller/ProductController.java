@@ -32,7 +32,7 @@ public class ProductController {
     }
 
     @GetMapping("/lookup")
-    public java.util.List<com.erp.common.dto.LookupDto> getProductLookups() {
+    public java.util.List<com.erp.common.dto.UUIDLookupDto> getProductLookups() {
         return productService.findAllLookups();
     }
 
@@ -58,6 +58,7 @@ public class ProductController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_MANAGER')")
     public ProductDto createProduct(@Valid @RequestBody CreateProductRequest request) {
         return productService.createProduct(request);
     }

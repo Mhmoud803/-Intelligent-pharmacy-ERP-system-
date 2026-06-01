@@ -6,6 +6,8 @@ import {
   Users,
   Warehouse,
   FileBarChart,
+  Undo2,
+  ClipboardX,
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -20,7 +22,8 @@ export function Sidebar({ activePage, setActivePage }: SidebarProps) {
     { id: 'quotations', label: 'عروض الأسعار', icon: FileText },
     { id: 'purchase-orders', label: 'أوامر الشراء', icon: ShoppingCart },
     { id: 'suppliers', label: 'تحليل الموردين', icon: Users },
-    { id: 'reports', label: 'التقارير', icon: FileBarChart },
+    { id: 'returns', label: 'المرتجعات', icon: Undo2 },
+    { id: 'supplier-returns', label: 'مرفوضات المستودع', icon: ClipboardX },
   ];
 
   return (

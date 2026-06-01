@@ -65,7 +65,7 @@ export function SuppliersTable() {
       setError(null);
       const data = await supplierAPI.getAll();
       // Map API data to frontend format
-      const mappedSuppliers = data.map((apiSupplier) => mapAPIToFrontend(apiSupplier));
+      const mappedSuppliers = data.map((apiSupplier: any) => mapAPIToFrontend(apiSupplier));
       setSuppliers(mappedSuppliers);
     } catch (err: any) {
       setError(err?.error || "Failed to fetch suppliers");
@@ -84,7 +84,7 @@ export function SuppliersTable() {
         searchName || undefined,
         searchPhone || undefined
       );
-      const mappedSuppliers = data.map((apiSupplier) => mapAPIToFrontend(apiSupplier));
+      const mappedSuppliers = data.map((apiSupplier: any) => mapAPIToFrontend(apiSupplier));
       setSuppliers(mappedSuppliers);
     } catch (err: any) {
       setError(err?.error || "Failed to search suppliers");
@@ -283,7 +283,7 @@ export function SuppliersTable() {
                         variant="ghost"
                         size="sm"
                         className="gap-2 hover:bg-cyan-50 hover:text-cyan-600"
-                        onClick={(e) => {
+                        onClick={(e: any) => {
                           e.stopPropagation();
                           handleViewSupplier(supplier);
                         }}

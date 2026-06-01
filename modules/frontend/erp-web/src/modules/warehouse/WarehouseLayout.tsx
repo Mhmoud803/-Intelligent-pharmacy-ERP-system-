@@ -13,17 +13,23 @@ import {
   ListChecks,
   Truck,
   LogOut,
+  Undo2,
+  PackagePlus,
+  ShoppingCart,
 } from 'lucide-react';
 import { useLogout } from '../auth/useLogout';
 
 const menuItems = [
   { id: 'dashboard', path: '/warehouse', label: 'لوحة التحكم', icon: LayoutDashboard },
-  { id: 'receipts', path: '/warehouse/receipts', label: 'استلام البضائع', icon: ClipboardCheck },
+  { id: 'receipts', path: '/warehouse/receipts', label: 'استلام البضائع (الداخلية)', icon: ClipboardCheck },
+  { id: 'supplier-receipts', path: '/warehouse/supplier-receipts', label: 'استلام بضائع الموردين', icon: ShoppingCart },
   { id: 'transfers', path: '/warehouse/transfers', label: 'التحويلات', icon: ArrowRightLeft },
   { id: 'dispatches', path: '/warehouse/dispatches', label: 'مراقبة الصادرات', icon: Truck },
   { id: 'reorder', path: '/warehouse/reorder', label: 'إعادة الطلب', icon: RefreshCw },
   { id: 'nodes', path: '/warehouse/nodes', label: 'إدارة الفروع', icon: Building2 },
   { id: 'requests', path: '/warehouse/requests', label: 'طلبات التعبئة', icon: ListChecks },
+  { id: 'returns', path: '/warehouse/returns', label: 'المرتجعات', icon: Undo2 },
+  { id: 'product-requests', path: '/warehouse/product-requests', label: 'طلبات الأصناف', icon: PackagePlus },
 ];
 
 export default function WarehouseLayout() {

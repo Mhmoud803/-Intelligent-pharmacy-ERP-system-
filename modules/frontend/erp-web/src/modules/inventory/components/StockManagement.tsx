@@ -10,7 +10,6 @@ import {
   Package,
   Calendar,
   MapPin,
-  DollarSign,
   AlertTriangle,
   Filter,
   TrendingUp,
@@ -26,7 +25,10 @@ interface StockManagementProps {
 }
 
 export function StockManagement({ onNavigate }: StockManagementProps) {
-  const [activeTab, setActiveTab] = useState<Tab>('batches');
+  const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [searchText, setSearchText] = useState('');
+  
+  const CURRENT_LOCATION_ID = "22222222-2222-2222-2222-222222222222";
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [showFilters, setShowFilters] = useState(false);
@@ -44,63 +46,20 @@ export function StockManagement({ onNavigate }: StockManagementProps) {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl mb-1">إدارة المخزون</h1>
-          <p className="text-gray-600">إدارة الدفعات ومستويات المخزون</p>
-        </div>
-        <button
-          onClick={() => setShowCreateDialog(true)}
-          className="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl hover:bg-blue-700 transition-colors shadow-lg shadow-blue-600/30"
-        >
-          <Plus className="w-5 h-5" />
-          <span>{activeTab === 'batches' ? 'دفعة جديدة' : 'مستوى جديد'}</span>
-        </button>
-      </div>
-
-      {/* Tabs */}
-      <div className="border-b border-gray-200">
-        <div className="flex gap-8">
-          <button
-            onClick={() => setActiveTab('batches')}
-            className={`pb-4 px-2 border-b-2 transition-colors flex items-center gap-2 ${activeTab === 'batches'
-              ? 'border-blue-600 text-blue-600'
-              : 'border-transparent text-gray-600 hover:text-gray-900'
-              }`}
-          >
-            <Package className="w-5 h-5" />
-            <span>الدفعات</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('stock-levels')}
-            className={`pb-4 px-2 border-b-2 transition-colors flex items-center gap-2 ${activeTab === 'stock-levels'
-              ? 'border-blue-600 text-blue-600'
-              : 'border-transparent text-gray-600 hover:text-gray-900'
-              }`}
-          >
-            <Archive className="w-5 h-5" />
-            <span>مستويات المخزون</span>
-          </button>
+          <p className="text-gray-600">إدارة مستويات المخزون للفرع الحالي</p>
         </div>
       </div>
 
-      {/* Tab Content */}
-      {activeTab === 'batches' ? (
-        <BatchesTab
-          searchText={searchText}
-          setSearchText={setSearchText}
-          showFilters={showFilters}
-          setShowFilters={setShowFilters}
-          onNavigate={onNavigate}
-        />
-      ) : (
-        <StockLevelsTab
-          searchText={searchText}
-          setSearchText={setSearchText}
-        />
-      )}
+      {/* Content */}
+      <StockLevelsTab
+        searchText={searchText}
+        setSearchText={setSearchText}
+      />
 
       {/* Create Dialog */}
       {showCreateDialog && (
         <CreateDialog
-          type={activeTab}
+          type="stock-levels"
           onClose={() => setShowCreateDialog(false)}
         />
       )}
@@ -377,7 +336,7 @@ function BatchesTab({
                     </td>
                     <td className="px-6 py-4">
                       <span className="font-medium text-gray-900">
-                        {batch.quantity.toLocaleString()}
+                        {0 /* batch.quantity removed */.toLocaleString()}
                       </span>
                     </td>
                     <td className="px-6 py-4">

@@ -23,7 +23,7 @@ public class WarehouseStockController {
      * restricted to the user's bound ThreadLocal locationId.
      */
     @GetMapping
-    @PreAuthorize("hasAnyRole('WAREHOUSE_CLERK', 'INVENTORY_MANAGER')")
+    @PreAuthorize("hasAnyRole('WAREHOUSE_CLERK', 'INVENTORY_MANAGER', 'GENERAL_MANAGER', 'ADMIN')")
     public ResponseEntity<List<WarehouseStock>> getWarehouseStock() {
         return ResponseEntity.ok(warehouseStockRepository.findAll());
     }

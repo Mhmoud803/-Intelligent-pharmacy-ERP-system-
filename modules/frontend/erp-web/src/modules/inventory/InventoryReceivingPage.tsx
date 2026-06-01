@@ -12,10 +12,10 @@ export const InventoryReceivingPage: React.FC = () => {
   const [transfers, setTransfers] = useState<StockTransfer[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [actionLoading, setActionLoading] = useState<number | null>(null);
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
 
-  // We need the location ID to fetch incoming transfers. Hardcoded to 1 for this demo
-  const locationId = 1;
+  // We need the location ID to fetch incoming transfers. Hardcoded to a valid UUID for this demo
+  const locationId = "22222222-2222-2222-2222-222222222222";
 
   const fetchTransfers = useCallback(async () => {
     try {
@@ -36,7 +36,7 @@ export const InventoryReceivingPage: React.FC = () => {
     fetchTransfers();
   }, [fetchTransfers]);
 
-  const handleAccept = async (id: number) => {
+  const handleAccept = async (id: string) => {
     try {
       setActionLoading(id);
       await transfersApi.acceptTransfer(id);
@@ -49,7 +49,7 @@ export const InventoryReceivingPage: React.FC = () => {
     }
   };
 
-  const handleDeny = async (id: number) => {
+  const handleDeny = async (id: string) => {
     try {
       setActionLoading(id);
       await transfersApi.denyTransfer(id);
@@ -130,7 +130,7 @@ export const InventoryReceivingPage: React.FC = () => {
                         {transfer.sourceWarehouseId ? `مستودع #${transfer.sourceWarehouseId}` : 'المستودع الرئيسي'}
                       </td>
                       <td className="px-6 py-4 text-sm font-bold text-gray-900">
-                        {transfer.transferredQty || transfer.quantityTransferred} <span className="text-gray-500 font-normal">وحدة</span>
+                        {transfer.transferredQty || (transfer as any).quantityTransferred} <span className="text-gray-500 font-normal">وحدة</span>
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-700">{transfer.transferDate}</td>
                       <td className="px-6 py-4 text-center">

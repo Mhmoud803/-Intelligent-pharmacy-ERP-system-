@@ -89,6 +89,13 @@ public class WarehouseInventoryService {
      */
     public void decreaseAvailableStock(UUID productId, Integer quantity, Long warehouseId) {
         UUID locationId = resolveLocationId(warehouseId);
+        decreaseAvailableStockByLocation(productId, quantity, locationId);
+    }
+
+    /**
+     * Decrease AVAILABLE stock directly by location UUID (e.g. Purchase Returns).
+     */
+    public void decreaseAvailableStockByLocation(UUID productId, Integer quantity, UUID locationId) {
         StockLevel available = findLevel(productId, locationId, STOCK_TYPE_AVAILABLE);
         assertSufficientStock(available, quantity, "available");
         available.setOnHandQuantity(available.getOnHandQuantity() - quantity);
@@ -100,6 +107,13 @@ public class WarehouseInventoryService {
      */
     public void increaseAvailableStock(UUID productId, Integer quantity, Long warehouseId) {
         UUID locationId = resolveLocationId(warehouseId);
+        increaseAvailableStockByLocation(productId, quantity, locationId);
+    }
+
+    /**
+     * Increase AVAILABLE stock directly by location UUID (e.g. Warehouse Returns).
+     */
+    public void increaseAvailableStockByLocation(UUID productId, Integer quantity, UUID locationId) {
         StockLevel available = getOrCreate(productId, locationId, STOCK_TYPE_AVAILABLE);
         available.setOnHandQuantity(available.getOnHandQuantity() + quantity);
         stockLevelRepository.save(available);

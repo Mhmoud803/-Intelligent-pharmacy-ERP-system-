@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import { FileText, CheckCircle, Send, Plus, X, Loader2, AlertCircle, Package, Upload, ChevronDown, ChevronUp, Truck, FileCheck, FileX, Brain, Sparkles } from 'lucide-react';
+import { FileText, CheckCircle, Send, Plus, X, Loader2, AlertCircle, Package, Upload, ChevronDown, ChevronUp, Truck, FileCheck, FileX, Brain, Sparkles, Edit2 } from 'lucide-react';
 import { rfqAPI, RFQ, RFQRecommendationResponse } from '../services/api';
 import { toast } from 'sonner';
 import { RFQPDFUploadModal } from './RFQPDFUploadModal';
+import { RFQManualEntryModal } from './RFQManualEntryModal';
 import Select from 'react-select';
 import { useQuery } from '@tanstack/react-query';
 import { supplierAPI } from '../services/api';
@@ -17,13 +18,14 @@ export function PriceQuotations() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [uploadingRFQId, setUploadingRFQId] = useState<number | null>(null);
+  const [manualEntryRFQId, setManualEntryRFQId] = useState<number | null>(null);
   const [recommendingRFQId, setRecommendingRFQId] = useState<number | null>(null);
   const [recommendations, setRecommendations] = useState<Record<number, RFQRecommendationResponse>>({});
   const [recommendationErrors, setRecommendationErrors] = useState<Record<number, string>>({});
   const [newRFQ, setNewRFQ] = useState({
     userId: 1, // Default user ID
     supplierIds: [] as number[],
-    items: [{ productId: 0, qty: 0, unitPrice: 0 }]
+    items: [{ productId: "", qty: 0, unitPrice: 0 }]
   });
   
   const { data: suppliersLookup = [], isLoading: loadingSuppliers } = useQuery({
@@ -86,7 +88,7 @@ export function PriceQuotations() {
     try {
       setLoading(true);
       // Validate items
-      const validItems = newRFQ.items.filter(item => item.productId > 0 && item.qty > 0);
+      const validItems = newRFQ.items.filter((item: any) => item.productId && item.productId !== "" && item.qty > 0);
       if (validItems.length === 0) {
         toast.error("يجب إضافة منتج واحد على الأقل");
         return;
@@ -112,7 +114,7 @@ export function PriceQuotations() {
       setNewRFQ({
         userId: 1,
         supplierIds: [],
-        items: [{ productId: 0, qty: 0, unitPrice: 0 }]
+        items: [{ productId: "", qty: 0, unitPrice: 0 }]
       });
       fetchRFQs();
     } catch (err: any) {
@@ -126,19 +128,19 @@ export function PriceQuotations() {
   const addItemRow = () => {
     setNewRFQ({
       ...newRFQ,
-      items: [...newRFQ.items, { productId: 0, qty: 0, unitPrice: 0 }]
+      items: [...newRFQ.items, { productId: "", qty: 0, unitPrice: 0 }]
     });
   };
 
   const removeItemRow = (index: number) => {
     const newItems = newRFQ.items.filter((_, i) => i !== index);
     if (newItems.length === 0) {
-      newItems.push({ productId: 0, qty: 0, unitPrice: 0 });
+      newItems.push({ productId: "", qty: 0, unitPrice: 0 });
     }
     setNewRFQ({ ...newRFQ, items: newItems });
   };
 
-  const updateItem = (index: number, field: 'productId' | 'qty' | 'unitPrice', value: number) => {
+  const updateItem = (index: number, field: 'productId' | 'qty' | 'unitPrice', value: any) => {
     const newItems = [...newRFQ.items];
     newItems[index] = { ...newItems[index], [field]: value };
     setNewRFQ({ ...newRFQ, items: newItems });
@@ -290,7 +292,7 @@ export function PriceQuotations() {
             setNewRFQ({
               userId: 1,
               supplierIds: [],
-              items: [{ productId: 0, qty: 0, unitPrice: 0 }]
+              items: [{ productId: "", qty: 0, unitPrice: 0 }]
             });
           }}
           className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors shadow-lg"
@@ -473,6 +475,16 @@ export function PriceQuotations() {
                   )}
                   {quotation.rfqId && (
                     <button
+                      onClick={() => setManualEntryRFQId(quotation.rfqId)}
+                      className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors flex items-center gap-2"
+                      title="إدخال عرض سعر يدوياً"
+                    >
+                      <Edit2 className="w-4 h-4" />
+                      إدخال يدوي
+                    </button>
+                  )}
+                  {quotation.rfqId && (
+                    <button
                       onClick={() => handleRunRecommendation(quotation.rfqId)}
                       disabled={recommendingRFQId === quotation.rfqId || quotation.responsesReceived <= 0}
                       title={quotation.responsesReceived <= 0 ? 'ارفع عروض الموردين أولاً' : 'تشغيل التوصية'}
@@ -570,13 +582,13 @@ export function PriceQuotations() {
                 <div className="space-y-3">
                   {newRFQ.items.map((item, index) => (
                     <div key={index} className="grid grid-cols-12 gap-2 items-end p-3 bg-gray-50 rounded-lg">
-                      <div className="col-span-4">
+                      <div className="col-span-7">
                         <label className="text-xs text-gray-600 mb-1 block">المنتج</label>
                         <Select
                           options={productOptions}
                           isLoading={loadingProducts}
                           value={productOptions.find(o => o.value === item.productId) || null}
-                          onChange={(option) => updateItem(index, 'productId', option ? option.value : 0)}
+                          onChange={(option) => updateItem(index, 'productId', option ? option.value : "")}
                           placeholder="اختر المنتج..."
                           className="react-select-container text-sm"
                           classNamePrefix="react-select"
@@ -587,19 +599,8 @@ export function PriceQuotations() {
                         <input
                           type="number"
                           value={item.qty || ''}
-                          onChange={(e) => updateItem(index, 'qty', parseInt(e.target.value) || 0)}
+                          onChange={(e) => updateItem(index, 'qty', e.target.value || 0)}
                           placeholder="Quantity"
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-sm"
-                        />
-                      </div>
-                      <div className="col-span-3">
-                        <label className="text-xs text-gray-600 mb-1 block">السعر (اختياري)</label>
-                        <input
-                          type="number"
-                          step="0.01"
-                          value={item.unitPrice || ''}
-                          onChange={(e) => updateItem(index, 'unitPrice', parseFloat(e.target.value) || 0)}
-                          placeholder="Price"
                           className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 text-sm"
                         />
                       </div>
@@ -632,7 +633,7 @@ export function PriceQuotations() {
                     setNewRFQ({
                       userId: 1,
                       supplierIds: [],
-                      items: [{ productId: 0, qty: 0, unitPrice: 0 }]
+                      items: [{ productId: "", qty: 0, unitPrice: 0 }]
                     });
                   }}
                   className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
@@ -1001,6 +1002,23 @@ export function PriceQuotations() {
             setUploadingRFQId(null);
             fetchRFQs();
           }}
+        />
+      )}
+
+      {/* Manual Entry Modal */}
+      {manualEntryRFQId && (
+        <RFQManualEntryModal
+          rfqId={manualEntryRFQId}
+          isOpen={true}
+          onClose={() => setManualEntryRFQId(null)}
+          onSuccess={fetchRFQs}
+          supplierOptions={supplierOptions}
+          initialItems={
+            rfqs.find((r) => r.rfqId === manualEntryRFQId)?.items.map((i) => ({
+              productName: i.productName,
+              qty: i.qty,
+            })) || []
+          }
         />
       )}
     </div>

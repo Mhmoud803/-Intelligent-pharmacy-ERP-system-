@@ -25,7 +25,7 @@ public class Product {
     @Column(name = "product_id", updatable = false, nullable = false)
     private UUID id;
 
-    @Column(name = "name", length = 40, nullable = false)
+    @Column(name = "name", length = 255, nullable = false)
     private String name;
 
     @Column(name = "barcode", length = 130)
@@ -38,7 +38,7 @@ public class Product {
     @Column(name = "sku", length = 64)
     private String sku;
 
-    @Column(name = "scientific_name", length = 40)
+    @Column(name = "scientific_name", length = 255)
     private String scientificName;
 
     @Column(name = "description")

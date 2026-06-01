@@ -1,0 +1,646 @@
+src/App.tsx(25,1): error TS6133: 'InventoryReceivingPage' is declared but its value is never read.
+src/components/ui/accordion.tsx(4,37): error TS2307: Cannot find module '@radix-ui/react-accordion@1.2.3' or its corresponding type declarations.
+src/components/ui/accordion.tsx(5,33): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/components/ui/alert-dialog.tsx(4,39): error TS2307: Cannot find module '@radix-ui/react-alert-dialog@1.1.6' or its corresponding type declarations.
+src/components/ui/alert.tsx(2,40): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/components/ui/aspect-ratio.tsx(3,39): error TS2307: Cannot find module '@radix-ui/react-aspect-ratio@1.1.2' or its corresponding type declarations.
+src/components/ui/avatar.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-avatar@1.1.3' or its corresponding type declarations.
+src/components/ui/badge.tsx(2,22): error TS2307: Cannot find module '@radix-ui/react-slot@1.1.2' or its corresponding type declarations.
+src/components/ui/badge.tsx(3,40): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/components/ui/breadcrumb.tsx(2,22): error TS2307: Cannot find module '@radix-ui/react-slot@1.1.2' or its corresponding type declarations.
+src/components/ui/breadcrumb.tsx(3,46): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/components/ui/button.tsx(2,22): error TS2307: Cannot find module '@radix-ui/react-slot@1.1.2' or its corresponding type declarations.
+src/components/ui/button.tsx(3,40): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/components/ui/calendar.tsx(4,43): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/components/ui/calendar.tsx(5,27): error TS2307: Cannot find module 'react-day-picker@8.10.1' or its corresponding type declarations.
+src/components/ui/calendar.tsx(63,22): error TS7031: Binding element 'className' implicitly has an 'any' type.
+src/components/ui/calendar.tsx(66,23): error TS7031: Binding element 'className' implicitly has an 'any' type.
+src/components/ui/carousel.tsx(6,8): error TS2307: Cannot find module 'embla-carousel-react@8.6.0' or its corresponding type declarations.
+src/components/ui/carousel.tsx(7,39): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/components/ui/chart.tsx(4,36): error TS2307: Cannot find module 'recharts@2.15.2' or its corresponding type declarations.
+src/components/ui/chart.tsx(182,23): error TS7006: Parameter 'item' implicitly has an 'any' type.
+src/components/ui/chart.tsx(182,29): error TS7006: Parameter 'index' implicitly has an 'any' type.
+src/components/ui/chart.tsx(278,21): error TS7006: Parameter 'item' implicitly has an 'any' type.
+src/components/ui/checkbox.tsx(4,36): error TS2307: Cannot find module '@radix-ui/react-checkbox@1.1.4' or its corresponding type declarations.
+src/components/ui/checkbox.tsx(5,27): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/components/ui/collapsible.tsx(3,39): error TS2307: Cannot find module '@radix-ui/react-collapsible@1.1.3' or its corresponding type declarations.
+src/components/ui/command.tsx(4,45): error TS2307: Cannot find module 'cmdk@1.1.1' or its corresponding type declarations.
+src/components/ui/command.tsx(5,28): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/components/ui/context-menu.tsx(4,39): error TS2307: Cannot find module '@radix-ui/react-context-menu@2.2.6' or its corresponding type declarations.
+src/components/ui/context-menu.tsx(5,57): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/components/ui/dialog.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-dialog@1.1.6' or its corresponding type declarations.
+src/components/ui/dialog.tsx(5,23): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/components/ui/drawer.tsx(4,43): error TS2307: Cannot find module 'vaul@1.1.2' or its corresponding type declarations.
+src/components/ui/dropdown-menu.tsx(4,40): error TS2307: Cannot find module '@radix-ui/react-dropdown-menu@2.1.6' or its corresponding type declarations.
+src/components/ui/dropdown-menu.tsx(5,57): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/components/ui/form.tsx(4,33): error TS2307: Cannot find module '@radix-ui/react-label@2.1.2' or its corresponding type declarations.
+src/components/ui/form.tsx(5,22): error TS2307: Cannot find module '@radix-ui/react-slot@1.1.2' or its corresponding type declarations.
+src/components/ui/form.tsx(14,8): error TS2307: Cannot find module 'react-hook-form@7.55.0' or its corresponding type declarations.
+src/components/ui/hover-card.tsx(4,37): error TS2307: Cannot find module '@radix-ui/react-hover-card@1.1.6' or its corresponding type declarations.
+src/components/ui/input-otp.tsx(4,43): error TS2307: Cannot find module 'input-otp@1.4.2' or its corresponding type declarations.
+src/components/ui/input-otp.tsx(5,27): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/components/ui/input-otp.tsx(47,61): error TS2339: Property 'slots' does not exist on type '{}'.
+src/components/ui/label.tsx(4,33): error TS2307: Cannot find module '@radix-ui/react-label@2.1.2' or its corresponding type declarations.
+src/components/ui/menubar.tsx(4,35): error TS2307: Cannot find module '@radix-ui/react-menubar@1.1.6' or its corresponding type declarations.
+src/components/ui/menubar.tsx(5,57): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/components/ui/navigation-menu.tsx(2,42): error TS2307: Cannot find module '@radix-ui/react-navigation-menu@1.2.5' or its corresponding type declarations.
+src/components/ui/navigation-menu.tsx(3,21): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/components/ui/navigation-menu.tsx(4,33): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/components/ui/pagination.tsx(6,8): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/components/ui/pagination.tsx(75,7): error TS2783: 'size' is specified more than once, so this usage will be overwritten.
+src/components/ui/pagination.tsx(92,7): error TS2783: 'size' is specified more than once, so this usage will be overwritten.
+src/components/ui/popover.tsx(4,35): error TS2307: Cannot find module '@radix-ui/react-popover@1.1.6' or its corresponding type declarations.
+src/components/ui/progress.tsx(4,36): error TS2307: Cannot find module '@radix-ui/react-progress@1.1.2' or its corresponding type declarations.
+src/components/ui/radio-group.tsx(4,38): error TS2307: Cannot find module '@radix-ui/react-radio-group@1.2.3' or its corresponding type declarations.
+src/components/ui/radio-group.tsx(5,28): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/components/ui/resizable.tsx(4,34): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/components/ui/resizable.tsx(5,37): error TS2307: Cannot find module 'react-resizable-panels@2.1.7' or its corresponding type declarations.
+src/components/ui/scroll-area.tsx(4,38): error TS2307: Cannot find module '@radix-ui/react-scroll-area@1.2.3' or its corresponding type declarations.
+src/components/ui/select.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-select@2.1.6' or its corresponding type declarations.
+src/components/ui/select.tsx(9,8): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/components/ui/separator.tsx(4,37): error TS2307: Cannot find module '@radix-ui/react-separator@1.1.2' or its corresponding type declarations.
+src/components/ui/sheet.tsx(4,33): error TS2307: Cannot find module '@radix-ui/react-dialog@1.1.6' or its corresponding type declarations.
+src/components/ui/sheet.tsx(5,23): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/components/ui/sidebar.tsx(4,22): error TS2307: Cannot find module '@radix-ui/react-slot@1.1.2' or its corresponding type declarations.
+src/components/ui/sidebar.tsx(5,35): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/components/ui/sidebar.tsx(6,31): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/components/ui/sidebar.tsx(270,17): error TS7006: Parameter 'event' implicitly has an 'any' type.
+src/components/ui/slider.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-slider@1.2.3' or its corresponding type declarations.
+src/components/ui/sonner.tsx(3,26): error TS2307: Cannot find module 'next-themes@0.4.6' or its corresponding type declarations.
+src/components/ui/sonner.tsx(4,49): error TS2307: Cannot find module 'sonner@2.0.3' or its corresponding type declarations.
+src/components/ui/switch.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-switch@1.1.3' or its corresponding type declarations.
+src/components/ui/tabs.tsx(4,32): error TS2307: Cannot find module '@radix-ui/react-tabs@1.1.3' or its corresponding type declarations.
+src/components/ui/toggle-group.tsx(4,39): error TS2307: Cannot find module '@radix-ui/react-toggle-group@1.1.2' or its corresponding type declarations.
+src/components/ui/toggle-group.tsx(5,35): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/components/ui/toggle.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-toggle@1.1.2' or its corresponding type declarations.
+src/components/ui/toggle.tsx(5,40): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/components/ui/tooltip.tsx(4,35): error TS2307: Cannot find module '@radix-ui/react-tooltip@1.1.8' or its corresponding type declarations.
+src/modules/auth/AuthContext.tsx(1,8): error TS6133: 'React' is declared but its value is never read.
+src/modules/auth/AuthContext.tsx(3,1): error TS6133: 'queryClient' is declared but its value is never read.
+src/modules/auth/components/ProtectedRoute.tsx(1,1): error TS6133: 'React' is declared but its value is never read.
+src/modules/auth/components/RequireRole.tsx(1,8): error TS6133: 'React' is declared but its value is never read.
+src/modules/auth/pages/UnauthorizedPage.tsx(1,1): error TS6133: 'React' is declared but its value is never read.
+src/modules/financial/FinancialDashboard.tsx(889,79): error TS2345: Argument of type '(cur: string | null) => number | null' is not assignable to parameter of type 'SetStateAction<string | null>'.
+  Type '(cur: string | null) => number | null' is not assignable to type '(prevState: string | null) => string | null'.
+    Type 'number | null' is not assignable to type 'string | null'.
+      Type 'number' is not assignable to type 'string'.
+src/modules/financial/FinancialDashboard.tsx(889,88): error TS2367: This comparison appears to be unintentional because the types 'string | null' and 'number' have no overlap.
+src/modules/financial/FinancialDashboard.tsx(892,44): error TS2367: This comparison appears to be unintentional because the types 'string | null' and 'number' have no overlap.
+src/modules/financial/FinancialDashboard.tsx(897,36): error TS2367: This comparison appears to be unintentional because the types 'string | null' and 'number' have no overlap.
+src/modules/financial/FinancialDashboard.tsx(1083,81): error TS2345: Argument of type '(current: string | null) => number | null' is not assignable to parameter of type 'SetStateAction<string | null>'.
+  Type '(current: string | null) => number | null' is not assignable to type '(prevState: string | null) => string | null'.
+    Type 'number | null' is not assignable to type 'string | null'.
+      Type 'number' is not assignable to type 'string'.
+src/modules/financial/FinancialDashboard.tsx(1083,95): error TS2367: This comparison appears to be unintentional because the types 'string | null' and 'number' have no overlap.
+src/modules/financial/FinancialDashboard.tsx(1084,26): error TS2367: This comparison appears to be unintentional because the types 'string | null' and 'number' have no overlap.
+src/modules/financial/FinancialDashboard.tsx(1086,24): error TS2367: This comparison appears to be unintentional because the types 'string | null' and 'number' have no overlap.
+src/modules/financial/FinancialDashboard.tsx(1125,84): error TS2345: Argument of type '(current: string | null) => number | null' is not assignable to parameter of type 'SetStateAction<string | null>'.
+  Type '(current: string | null) => number | null' is not assignable to type '(prevState: string | null) => string | null'.
+    Type 'number | null' is not assignable to type 'string | null'.
+      Type 'number' is not assignable to type 'string'.
+src/modules/financial/FinancialDashboard.tsx(1125,98): error TS2367: This comparison appears to be unintentional because the types 'string | null' and 'number' have no overlap.
+src/modules/financial/FinancialDashboard.tsx(1126,26): error TS2367: This comparison appears to be unintentional because the types 'string | null' and 'number' have no overlap.
+src/modules/financial/FinancialDashboard.tsx(1128,24): error TS2367: This comparison appears to be unintentional because the types 'string | null' and 'number' have no overlap.
+src/modules/inventory/BatchDetailDynamic.tsx(21,8): error TS2307: Cannot find module '../lib/query' or its corresponding type declarations.
+src/modules/inventory/BatchDetailDynamic.tsx(22,44): error TS2307: Cannot find module '../lib/utils' or its corresponding type declarations.
+src/modules/inventory/BatchDetailDynamic.tsx(23,43): error TS2307: Cannot find module '../lib/api/types' or its corresponding type declarations.
+src/modules/inventory/BatchDetailDynamic.tsx(85,44): error TS7006: Parameter 'sum' implicitly has an 'any' type.
+src/modules/inventory/BatchDetailDynamic.tsx(85,49): error TS7006: Parameter 'a' implicitly has an 'any' type.
+src/modules/inventory/BatchDetailDynamic.tsx(369,35): error TS7006: Parameter 'allocation' implicitly has an 'any' type.
+src/modules/inventory/CategoriesIngredientsDynamic.tsx(181,36): error TS7006: Parameter 'cat' implicitly has an 'any' type.
+src/modules/inventory/CategoriesIngredientsDynamic.tsx(183,20): error TS7006: Parameter 'category' implicitly has an 'any' type.
+src/modules/inventory/CategoriesIngredientsDynamic.tsx(292,39): error TS7006: Parameter 'ing' implicitly has an 'any' type.
+src/modules/inventory/CategoriesIngredientsDynamic.tsx(294,22): error TS7006: Parameter 'ingredient' implicitly has an 'any' type.
+src/modules/inventory/InventoryReceivingPage.tsx(133,62): error TS2339: Property 'quantityTransferred' does not exist on type 'StockTransfer'.
+src/modules/inventory/LocationsListDynamic.tsx(22,8): error TS2307: Cannot find module '../lib/query' or its corresponding type declarations.
+src/modules/inventory/LocationsListDynamic.tsx(23,61): error TS2307: Cannot find module '../lib/api/types' or its corresponding type declarations.
+src/modules/inventory/LocationsListDynamic.tsx(54,31): error TS7006: Parameter 'l' implicitly has an 'any' type.
+src/modules/inventory/LocationsListDynamic.tsx(61,31): error TS7006: Parameter 'l' implicitly has an 'any' type.
+src/modules/inventory/LocationsListDynamic.tsx(68,32): error TS7006: Parameter 'sum' implicitly has an 'any' type.
+src/modules/inventory/LocationsListDynamic.tsx(68,37): error TS7006: Parameter 'l' implicitly has an 'any' type.
+src/modules/inventory/LocationsListDynamic.tsx(228,31): error TS7006: Parameter 'location' implicitly has an 'any' type.
+src/modules/inventory/ProductDetail.tsx(88,9): error TS2353: Object literal may only specify known properties, and 'productId' does not exist in type '{ id: string; data: any; }'.
+src/modules/inventory/ProductDetail.tsx(526,36): error TS7006: Parameter 'category' implicitly has an 'any' type.
+src/modules/inventory/ProductDetail.tsx(572,49): error TS7006: Parameter 'cat' implicitly has an 'any' type.
+src/modules/inventory/ProductDetail.tsx(583,67): error TS2322: Type 'string' is not assignable to type 'number'.
+src/modules/inventory/ProductDetail.tsx(629,37): error TS7006: Parameter 'ingredient' implicitly has an 'any' type.
+src/modules/inventory/ProductDetail.tsx(701,52): error TS7006: Parameter 'ing' implicitly has an 'any' type.
+src/modules/inventory/StockManagement.tsx(13,3): error TS6133: 'DollarSign' is declared but its value is never read.
+src/modules/inventory/StockManagement.tsx(20,28): error TS2307: Cannot find module '@/lib/api/types' or its corresponding type declarations.
+src/modules/inventory/StockManagement.tsx(155,37): error TS7006: Parameter 'batch' implicitly has an 'any' type.
+src/modules/inventory/StockManagement.tsx(167,46): error TS7006: Parameter 'b' implicitly has an 'any' type.
+src/modules/inventory/StockManagement.tsx(168,49): error TS7006: Parameter 'b' implicitly has an 'any' type.
+src/modules/inventory/StockManagement.tsx(354,38): error TS7006: Parameter 'batch' implicitly has an 'any' type.
+src/modules/inventory/StockManagementDynamic.tsx(28,8): error TS2307: Cannot find module '../lib/query' or its corresponding type declarations.
+src/modules/inventory/StockManagementDynamic.tsx(29,44): error TS2307: Cannot find module '../lib/utils' or its corresponding type declarations.
+src/modules/inventory/StockManagementDynamic.tsx(30,67): error TS2307: Cannot find module '../lib/api/types' or its corresponding type declarations.
+src/modules/inventory/StockManagementDynamic.tsx(178,41): error TS7006: Parameter 'batch' implicitly has an 'any' type.
+src/modules/inventory/StockManagementDynamic.tsx(188,49): error TS7006: Parameter 'b' implicitly has an 'any' type.
+src/modules/inventory/StockManagementDynamic.tsx(189,52): error TS7006: Parameter 'b' implicitly has an 'any' type.
+src/modules/inventory/StockManagementDynamic.tsx(311,33): error TS7006: Parameter 'product' implicitly has an 'any' type.
+src/modules/inventory/StockManagementDynamic.tsx(325,35): error TS7006: Parameter 'location' implicitly has an 'any' type.
+src/modules/inventory/StockManagementDynamic.tsx(416,31): error TS7006: Parameter 'batch' implicitly has an 'any' type.
+src/modules/inventory/StockManagementDynamic.tsx(630,33): error TS7006: Parameter 'level' implicitly has an 'any' type.
+src/modules/inventory/StockManagementDynamic.tsx(863,31): error TS7006: Parameter 'product' implicitly has an 'any' type.
+src/modules/inventory/StockManagementDynamic.tsx(883,33): error TS7006: Parameter 'location' implicitly has an 'any' type.
+src/modules/inventory/UnitsSuppliersDynamic.tsx(141,43): error TS7006: Parameter 'unit' implicitly has an 'any' type.
+src/modules/inventory/UnitsSuppliersDynamic.tsx(186,33): error TS7006: Parameter 'unit' implicitly has an 'any' type.
+src/modules/inventory/UnitsSuppliersDynamic.tsx(293,35): error TS7006: Parameter 'supplier' implicitly has an 'any' type.
+src/modules/inventory/UnitsSuppliersDynamic.tsx(373,13): error TS2353: Object literal may only specify known properties, and 'unitId' does not exist in type '{ id: string; data: any; }'.
+src/modules/inventory/UnitsSuppliersDynamic.tsx(393,13): error TS2353: Object literal may only specify known properties, and 'supplierId' does not exist in type '{ id: string; data: any; }'.
+src/modules/inventory/components/BatchDetailDynamic.tsx(157,20): error TS2339: Property 'locationName' does not exist on type 'Batch'.
+src/modules/inventory/components/BatchDetailDynamic.tsx(220,61): error TS2339: Property 'locationName' does not exist on type 'Batch'.
+src/modules/inventory/components/BatchDetailDynamic.tsx(456,60): error TS2339: Property 'locationId' does not exist on type 'Batch'.
+src/modules/inventory/components/BatchDetailDynamic.tsx(482,11): error TS2322: Type 'number' is not assignable to type 'string'.
+src/modules/inventory/components/DemandForecast.tsx(212,45): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+src/modules/inventory/components/DemandForecast.tsx(232,52): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+src/modules/inventory/components/LocationDetail.tsx(451,46): error TS2322: Type '{ locationId: number; onHandQty: number; dispatchMethod: string; }' is not assignable to type 'UpsertShelfRequest'.
+  Types of property 'locationId' are incompatible.
+    Type 'number' is not assignable to type 'string'.
+src/modules/inventory/components/LocationDetail.tsx(504,59): error TS2322: Type 'string' is not assignable to type 'number'.
+src/modules/inventory/components/LocationsListDynamic.tsx(398,69): error TS2322: Type '{ locationName: string; locationType: LocationType; status: LocationStatus; address: string | undefined; parentLocationId: number | null; isDirectToMain: boolean; }' is not assignable to type 'UpsertLocationRequest'.
+  Types of property 'parentLocationId' are incompatible.
+    Type 'number | null' is not assignable to type 'string | null | undefined'.
+      Type 'number' is not assignable to type 'string'.
+src/modules/inventory/components/LocationsListDynamic.tsx(400,42): error TS2345: Argument of type '{ locationName: string; locationType: LocationType; status: LocationStatus; address: string | undefined; parentLocationId: number | null; isDirectToMain: boolean; }' is not assignable to parameter of type 'UpsertLocationRequest'.
+  Types of property 'parentLocationId' are incompatible.
+    Type 'number | null' is not assignable to type 'string | null | undefined'.
+      Type 'number' is not assignable to type 'string'.
+src/modules/inventory/components/LowStockAlerts.tsx(40,5): error TS2322: Type 'number | undefined' is not assignable to type 'string | undefined'.
+  Type 'number' is not assignable to type 'string'.
+src/modules/inventory/components/ProductDetail.tsx(728,89): error TS2322: Type 'string' is not assignable to type 'number'.
+src/modules/inventory/components/ProductsList.tsx(469,27): error TS2345: Argument of type '{ name: string; barcode: string; sku: string; scientificName: string; description: string; cost: number; sellingPrice: number; isDrug: boolean; controlledSubstance: boolean; primaryCategoryId?: string | undefined; }' is not assignable to parameter of type 'CreateProductRequest'.
+  Types of property 'primaryCategoryId' are incompatible.
+    Type 'string | undefined' is not assignable to type 'number | undefined'.
+      Type 'string' is not assignable to type 'number'.
+src/modules/inventory/components/StockManagement.tsx(13,3): error TS6133: 'DollarSign' is declared but its value is never read.
+src/modules/inventory/components/StockManagement.tsx(20,28): error TS2307: Cannot find module '@/lib/api/types' or its corresponding type declarations.
+src/modules/inventory/components/StockManagementDynamic.tsx(469,44): error TS2339: Property 'locationName' does not exist on type 'Batch'.
+src/modules/inventory/components/StockManagementDynamic.tsx(659,9): error TS2322: Type 'number' is not assignable to type 'string'.
+src/modules/inventory/components/StockManagementDynamic.tsx(660,9): error TS2322: Type 'number' is not assignable to type 'string'.
+src/modules/inventory/components/StockManagementDynamic.tsx(774,24): error TS2339: Property 'locationId' does not exist on type 'Batch'.
+src/modules/inventory/components/StockManagementDynamic.tsx(777,22): error TS2339: Property 'quantity' does not exist on type 'Batch'.
+src/modules/inventory/components/examples/ProductsListExample.tsx(19,46): error TS2307: Cannot find module '@/lib/api' or its corresponding type declarations.
+src/modules/inventory/components/examples/ProductsListExample.tsx(69,7): error TS2353: Object literal may only specify known properties, and 'productId' does not exist in type '{ id: string; data: any; }'.
+src/modules/inventory/components/ui/accordion.tsx(4,37): error TS2307: Cannot find module '@radix-ui/react-accordion@1.2.3' or its corresponding type declarations.
+src/modules/inventory/components/ui/accordion.tsx(5,33): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/components/ui/alert-dialog.tsx(4,39): error TS2307: Cannot find module '@radix-ui/react-alert-dialog@1.1.6' or its corresponding type declarations.
+src/modules/inventory/components/ui/alert.tsx(2,40): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/inventory/components/ui/aspect-ratio.tsx(3,39): error TS2307: Cannot find module '@radix-ui/react-aspect-ratio@1.1.2' or its corresponding type declarations.
+src/modules/inventory/components/ui/avatar.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-avatar@1.1.3' or its corresponding type declarations.
+src/modules/inventory/components/ui/badge.tsx(2,22): error TS2307: Cannot find module '@radix-ui/react-slot@1.1.2' or its corresponding type declarations.
+src/modules/inventory/components/ui/badge.tsx(3,40): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/inventory/components/ui/breadcrumb.tsx(2,22): error TS2307: Cannot find module '@radix-ui/react-slot@1.1.2' or its corresponding type declarations.
+src/modules/inventory/components/ui/breadcrumb.tsx(3,46): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/components/ui/button.tsx(2,22): error TS2307: Cannot find module '@radix-ui/react-slot@1.1.2' or its corresponding type declarations.
+src/modules/inventory/components/ui/button.tsx(3,40): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/inventory/components/ui/calendar.tsx(4,43): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/components/ui/calendar.tsx(5,27): error TS2307: Cannot find module 'react-day-picker@8.10.1' or its corresponding type declarations.
+src/modules/inventory/components/ui/calendar.tsx(63,22): error TS7031: Binding element 'className' implicitly has an 'any' type.
+src/modules/inventory/components/ui/calendar.tsx(66,23): error TS7031: Binding element 'className' implicitly has an 'any' type.
+src/modules/inventory/components/ui/carousel.tsx(6,8): error TS2307: Cannot find module 'embla-carousel-react@8.6.0' or its corresponding type declarations.
+src/modules/inventory/components/ui/carousel.tsx(7,39): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/components/ui/chart.tsx(4,36): error TS2307: Cannot find module 'recharts@2.15.2' or its corresponding type declarations.
+src/modules/inventory/components/ui/chart.tsx(182,23): error TS7006: Parameter 'item' implicitly has an 'any' type.
+src/modules/inventory/components/ui/chart.tsx(182,29): error TS7006: Parameter 'index' implicitly has an 'any' type.
+src/modules/inventory/components/ui/chart.tsx(278,21): error TS7006: Parameter 'item' implicitly has an 'any' type.
+src/modules/inventory/components/ui/checkbox.tsx(4,36): error TS2307: Cannot find module '@radix-ui/react-checkbox@1.1.4' or its corresponding type declarations.
+src/modules/inventory/components/ui/checkbox.tsx(5,27): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/components/ui/collapsible.tsx(3,39): error TS2307: Cannot find module '@radix-ui/react-collapsible@1.1.3' or its corresponding type declarations.
+src/modules/inventory/components/ui/command.tsx(4,45): error TS2307: Cannot find module 'cmdk@1.1.1' or its corresponding type declarations.
+src/modules/inventory/components/ui/command.tsx(5,28): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/components/ui/context-menu.tsx(4,39): error TS2307: Cannot find module '@radix-ui/react-context-menu@2.2.6' or its corresponding type declarations.
+src/modules/inventory/components/ui/context-menu.tsx(5,57): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/components/ui/dialog.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-dialog@1.1.6' or its corresponding type declarations.
+src/modules/inventory/components/ui/dialog.tsx(5,23): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/components/ui/drawer.tsx(4,43): error TS2307: Cannot find module 'vaul@1.1.2' or its corresponding type declarations.
+src/modules/inventory/components/ui/dropdown-menu.tsx(4,40): error TS2307: Cannot find module '@radix-ui/react-dropdown-menu@2.1.6' or its corresponding type declarations.
+src/modules/inventory/components/ui/dropdown-menu.tsx(5,57): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/components/ui/form.tsx(4,33): error TS2307: Cannot find module '@radix-ui/react-label@2.1.2' or its corresponding type declarations.
+src/modules/inventory/components/ui/form.tsx(5,22): error TS2307: Cannot find module '@radix-ui/react-slot@1.1.2' or its corresponding type declarations.
+src/modules/inventory/components/ui/form.tsx(14,8): error TS2307: Cannot find module 'react-hook-form@7.55.0' or its corresponding type declarations.
+src/modules/inventory/components/ui/hover-card.tsx(4,37): error TS2307: Cannot find module '@radix-ui/react-hover-card@1.1.6' or its corresponding type declarations.
+src/modules/inventory/components/ui/input-otp.tsx(4,43): error TS2307: Cannot find module 'input-otp@1.4.2' or its corresponding type declarations.
+src/modules/inventory/components/ui/input-otp.tsx(5,27): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/components/ui/input-otp.tsx(47,61): error TS2339: Property 'slots' does not exist on type '{}'.
+src/modules/inventory/components/ui/label.tsx(4,33): error TS2307: Cannot find module '@radix-ui/react-label@2.1.2' or its corresponding type declarations.
+src/modules/inventory/components/ui/menubar.tsx(4,35): error TS2307: Cannot find module '@radix-ui/react-menubar@1.1.6' or its corresponding type declarations.
+src/modules/inventory/components/ui/menubar.tsx(5,57): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/components/ui/navigation-menu.tsx(2,42): error TS2307: Cannot find module '@radix-ui/react-navigation-menu@1.2.5' or its corresponding type declarations.
+src/modules/inventory/components/ui/navigation-menu.tsx(3,21): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/inventory/components/ui/navigation-menu.tsx(4,33): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/components/ui/pagination.tsx(6,8): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/components/ui/pagination.tsx(75,7): error TS2783: 'size' is specified more than once, so this usage will be overwritten.
+src/modules/inventory/components/ui/pagination.tsx(92,7): error TS2783: 'size' is specified more than once, so this usage will be overwritten.
+src/modules/inventory/components/ui/popover.tsx(4,35): error TS2307: Cannot find module '@radix-ui/react-popover@1.1.6' or its corresponding type declarations.
+src/modules/inventory/components/ui/progress.tsx(4,36): error TS2307: Cannot find module '@radix-ui/react-progress@1.1.2' or its corresponding type declarations.
+src/modules/inventory/components/ui/radio-group.tsx(4,38): error TS2307: Cannot find module '@radix-ui/react-radio-group@1.2.3' or its corresponding type declarations.
+src/modules/inventory/components/ui/radio-group.tsx(5,28): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/components/ui/resizable.tsx(4,34): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/components/ui/resizable.tsx(5,37): error TS2307: Cannot find module 'react-resizable-panels@2.1.7' or its corresponding type declarations.
+src/modules/inventory/components/ui/scroll-area.tsx(4,38): error TS2307: Cannot find module '@radix-ui/react-scroll-area@1.2.3' or its corresponding type declarations.
+src/modules/inventory/components/ui/select.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-select@2.1.6' or its corresponding type declarations.
+src/modules/inventory/components/ui/select.tsx(9,8): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/components/ui/separator.tsx(4,37): error TS2307: Cannot find module '@radix-ui/react-separator@1.1.2' or its corresponding type declarations.
+src/modules/inventory/components/ui/sheet.tsx(4,33): error TS2307: Cannot find module '@radix-ui/react-dialog@1.1.6' or its corresponding type declarations.
+src/modules/inventory/components/ui/sheet.tsx(5,23): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/components/ui/sidebar.tsx(4,22): error TS2307: Cannot find module '@radix-ui/react-slot@1.1.2' or its corresponding type declarations.
+src/modules/inventory/components/ui/sidebar.tsx(5,35): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/inventory/components/ui/sidebar.tsx(6,31): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/components/ui/sidebar.tsx(270,17): error TS7006: Parameter 'event' implicitly has an 'any' type.
+src/modules/inventory/components/ui/slider.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-slider@1.2.3' or its corresponding type declarations.
+src/modules/inventory/components/ui/sonner.tsx(3,26): error TS2307: Cannot find module 'next-themes@0.4.6' or its corresponding type declarations.
+src/modules/inventory/components/ui/sonner.tsx(4,49): error TS2307: Cannot find module 'sonner@2.0.3' or its corresponding type declarations.
+src/modules/inventory/components/ui/switch.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-switch@1.1.3' or its corresponding type declarations.
+src/modules/inventory/components/ui/tabs.tsx(4,32): error TS2307: Cannot find module '@radix-ui/react-tabs@1.1.3' or its corresponding type declarations.
+src/modules/inventory/components/ui/toggle-group.tsx(4,39): error TS2307: Cannot find module '@radix-ui/react-toggle-group@1.1.2' or its corresponding type declarations.
+src/modules/inventory/components/ui/toggle-group.tsx(5,35): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/inventory/components/ui/toggle.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-toggle@1.1.2' or its corresponding type declarations.
+src/modules/inventory/components/ui/toggle.tsx(5,40): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/inventory/components/ui/tooltip.tsx(4,35): error TS2307: Cannot find module '@radix-ui/react-tooltip@1.1.8' or its corresponding type declarations.
+src/modules/inventory/examples/ProductsListExample.tsx(19,46): error TS2307: Cannot find module '@/lib/api' or its corresponding type declarations.
+src/modules/inventory/examples/ProductsListExample.tsx(69,7): error TS2353: Object literal may only specify known properties, and 'productId' does not exist in type '{ id: string; data: any; }'.
+src/modules/inventory/lib/api/client.ts(1,44): error TS6133: 'InternalAxiosRequestConfig' is declared but its value is never read.
+src/modules/inventory/lib/api/dashboard.ts(2,15): error TS2305: Module '"./types"' has no exported member 'InventoryDashboardStats'.
+src/modules/inventory/lib/api/ingredients.ts(5,3): error TS6196: 'PaginatedResponse' is declared but never used.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(28,7): error TS2322: Type '"store"' is not assignable to type 'StockType | undefined'.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(75,28): error TS2339: Property 'batchCode' does not exist on type 'Partial<UpsertBatchRequest>'.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(76,45): error TS2345: Argument of type '"batchCode"' is not assignable to parameter of type 'keyof UpsertBatchRequest'.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(92,28): error TS2339: Property 'receivedQty' does not exist on type 'Partial<UpsertBatchRequest>'.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(93,45): error TS2345: Argument of type '"receivedQty"' is not assignable to parameter of type 'keyof UpsertBatchRequest'.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(152,7): error TS2353: Object literal may only specify known properties, and 'locationId' does not exist in type 'Partial<UpsertBatchRequest>'.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(154,24): error TS2339: Property 'batchCode' does not exist on type 'Batch'.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(155,26): error TS2339: Property 'receivedQty' does not exist on type 'Batch'.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(156,24): error TS2339: Property 'unitPrice' does not exist on type 'Batch'.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(157,30): error TS2551: Property 'manufactureDate' does not exist on type 'Batch'. Did you mean 'manufacturingDate'?
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(159,26): error TS2339: Property 'receiptDate' does not exist on type 'Batch'.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(258,26): error TS2339: Property 'batchCode' does not exist on type 'Batch'.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(260,26): error TS2339: Property 'receivedQty' does not exist on type 'Batch'.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(279,17): error TS18048: 'data.page' is possibly 'undefined'.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(291,23): error TS18048: 'data.page' is possibly 'undefined'.
+src/modules/inventory/lib/validation/schemas.ts(165,40): error TS2339: Property 'locationId' does not exist on type 'Partial<UpsertBatchRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(166,47): error TS2339: Property 'quantity' does not exist on type 'Partial<UpsertBatchRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(215,48): error TS2339: Property 'price' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(220,43): error TS2339: Property 'genericName' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(222,45): error TS2339: Property 'concentration' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(224,27): error TS2339: Property 'categoryId' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(224,56): error TS2339: Property 'categoryId' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(225,27): error TS2339: Property 'supplierId' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(225,56): error TS2339: Property 'supplierId' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(228,37): error TS2339: Property 'isControlled' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(230,27): error TS2339: Property 'reorderQty' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(230,65): error TS2339: Property 'reorderQty' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(231,25): error TS2339: Property 'minStock' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(231,67): error TS2339: Property 'minStock' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(232,30): error TS2339: Property 'minCycleStock' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(232,77): error TS2339: Property 'minCycleStock' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(262,12): error TS2339: Property 'price' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(262,41): error TS2339: Property 'price' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(262,80): error TS2339: Property 'price' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(265,12): error TS2339: Property 'genericName' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(265,47): error TS2339: Property 'genericName' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(265,81): error TS2339: Property 'genericName' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(267,12): error TS2339: Property 'concentration' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(267,49): error TS2339: Property 'concentration' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(267,85): error TS2339: Property 'concentration' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(269,12): error TS2339: Property 'categoryId' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(269,46): error TS2339: Property 'categoryId' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(269,64): error TS2339: Property 'categoryId' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(269,93): error TS2339: Property 'categoryId' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(270,12): error TS2339: Property 'supplierId' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(270,46): error TS2339: Property 'supplierId' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(270,64): error TS2339: Property 'supplierId' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(270,93): error TS2339: Property 'supplierId' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(272,12): error TS2339: Property 'isControlled' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(272,48): error TS2339: Property 'isControlled' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(272,76): error TS2339: Property 'isControlled' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(273,12): error TS2339: Property 'reorderQty' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(273,46): error TS2339: Property 'reorderQty' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(273,64): error TS2339: Property 'reorderQty' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(273,102): error TS2339: Property 'reorderQty' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(274,12): error TS2339: Property 'minStock' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(274,44): error TS2339: Property 'minStock' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(274,60): error TS2339: Property 'minStock' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(274,102): error TS2339: Property 'minStock' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(275,12): error TS2339: Property 'minCycleStock' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(275,49): error TS2339: Property 'minCycleStock' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(275,70): error TS2339: Property 'minCycleStock' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(275,117): error TS2339: Property 'minCycleStock' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(285,44): error TS2339: Property 'name' does not exist on type 'Partial<UpsertLocationRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(288,34): error TS2339: Property 'type' does not exist on type 'Partial<UpsertLocationRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(294,25): error TS2339: Property 'parentId' does not exist on type 'Partial<UpsertLocationRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(294,52): error TS2339: Property 'parentId' does not exist on type 'Partial<UpsertLocationRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(295,26): error TS2339: Property 'isPrimary' does not exist on type 'Partial<UpsertLocationRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(295,65): error TS2339: Property 'isPrimary' does not exist on type 'Partial<UpsertLocationRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(318,10): error TS2352: Conversion of type 'Partial<{ shelfId: number; quantity: number; threshold: number | undefined; }>' to type 'UpsertBatchShelfAllocationRequest' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Types of property 'shelfId' are incompatible.
+    Type 'number | undefined' is not comparable to type 'string'.
+      Type 'number' is not comparable to type 'string'.
+src/modules/inventory/lib/validation/schemas.ts(360,53): error TS2339: Property 'currentQty' does not exist on type 'Partial<UpsertStockLevelRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(362,24): error TS2339: Property 'batchId' does not exist on type 'Partial<UpsertStockLevelRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(362,50): error TS2339: Property 'batchId' does not exist on type 'Partial<UpsertStockLevelRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(363,24): error TS2339: Property 'shelfId' does not exist on type 'Partial<UpsertStockLevelRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(363,50): error TS2339: Property 'shelfId' does not exist on type 'Partial<UpsertStockLevelRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(365,44): error TS2339: Property 'dispenseMethod' does not exist on type 'Partial<UpsertStockLevelRequest>'.
+src/modules/inventory/pages/MissingItemsPage.tsx(89,9): error TS2353: Object literal may only specify known properties, and 'reorderQuantity' does not exist in type 'CreateProductRequest'.
+src/modules/inventory/ui/accordion.tsx(4,37): error TS2307: Cannot find module '@radix-ui/react-accordion@1.2.3' or its corresponding type declarations.
+src/modules/inventory/ui/accordion.tsx(5,33): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/ui/alert-dialog.tsx(4,39): error TS2307: Cannot find module '@radix-ui/react-alert-dialog@1.1.6' or its corresponding type declarations.
+src/modules/inventory/ui/alert.tsx(2,40): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/inventory/ui/aspect-ratio.tsx(3,39): error TS2307: Cannot find module '@radix-ui/react-aspect-ratio@1.1.2' or its corresponding type declarations.
+src/modules/inventory/ui/avatar.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-avatar@1.1.3' or its corresponding type declarations.
+src/modules/inventory/ui/badge.tsx(2,22): error TS2307: Cannot find module '@radix-ui/react-slot@1.1.2' or its corresponding type declarations.
+src/modules/inventory/ui/badge.tsx(3,40): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/inventory/ui/breadcrumb.tsx(2,22): error TS2307: Cannot find module '@radix-ui/react-slot@1.1.2' or its corresponding type declarations.
+src/modules/inventory/ui/breadcrumb.tsx(3,46): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/ui/button.tsx(2,22): error TS2307: Cannot find module '@radix-ui/react-slot@1.1.2' or its corresponding type declarations.
+src/modules/inventory/ui/button.tsx(3,40): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/inventory/ui/calendar.tsx(4,43): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/ui/calendar.tsx(5,27): error TS2307: Cannot find module 'react-day-picker@8.10.1' or its corresponding type declarations.
+src/modules/inventory/ui/calendar.tsx(63,22): error TS7031: Binding element 'className' implicitly has an 'any' type.
+src/modules/inventory/ui/calendar.tsx(66,23): error TS7031: Binding element 'className' implicitly has an 'any' type.
+src/modules/inventory/ui/carousel.tsx(6,8): error TS2307: Cannot find module 'embla-carousel-react@8.6.0' or its corresponding type declarations.
+src/modules/inventory/ui/carousel.tsx(7,39): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/ui/chart.tsx(4,36): error TS2307: Cannot find module 'recharts@2.15.2' or its corresponding type declarations.
+src/modules/inventory/ui/chart.tsx(182,23): error TS7006: Parameter 'item' implicitly has an 'any' type.
+src/modules/inventory/ui/chart.tsx(182,29): error TS7006: Parameter 'index' implicitly has an 'any' type.
+src/modules/inventory/ui/chart.tsx(278,21): error TS7006: Parameter 'item' implicitly has an 'any' type.
+src/modules/inventory/ui/checkbox.tsx(4,36): error TS2307: Cannot find module '@radix-ui/react-checkbox@1.1.4' or its corresponding type declarations.
+src/modules/inventory/ui/checkbox.tsx(5,27): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/ui/collapsible.tsx(3,39): error TS2307: Cannot find module '@radix-ui/react-collapsible@1.1.3' or its corresponding type declarations.
+src/modules/inventory/ui/command.tsx(4,45): error TS2307: Cannot find module 'cmdk@1.1.1' or its corresponding type declarations.
+src/modules/inventory/ui/command.tsx(5,28): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/ui/context-menu.tsx(4,39): error TS2307: Cannot find module '@radix-ui/react-context-menu@2.2.6' or its corresponding type declarations.
+src/modules/inventory/ui/context-menu.tsx(5,57): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/ui/dialog.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-dialog@1.1.6' or its corresponding type declarations.
+src/modules/inventory/ui/dialog.tsx(5,23): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/ui/drawer.tsx(4,43): error TS2307: Cannot find module 'vaul@1.1.2' or its corresponding type declarations.
+src/modules/inventory/ui/dropdown-menu.tsx(4,40): error TS2307: Cannot find module '@radix-ui/react-dropdown-menu@2.1.6' or its corresponding type declarations.
+src/modules/inventory/ui/dropdown-menu.tsx(5,57): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/ui/form.tsx(4,33): error TS2307: Cannot find module '@radix-ui/react-label@2.1.2' or its corresponding type declarations.
+src/modules/inventory/ui/form.tsx(5,22): error TS2307: Cannot find module '@radix-ui/react-slot@1.1.2' or its corresponding type declarations.
+src/modules/inventory/ui/form.tsx(14,8): error TS2307: Cannot find module 'react-hook-form@7.55.0' or its corresponding type declarations.
+src/modules/inventory/ui/hover-card.tsx(4,37): error TS2307: Cannot find module '@radix-ui/react-hover-card@1.1.6' or its corresponding type declarations.
+src/modules/inventory/ui/input-otp.tsx(4,43): error TS2307: Cannot find module 'input-otp@1.4.2' or its corresponding type declarations.
+src/modules/inventory/ui/input-otp.tsx(5,27): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/ui/input-otp.tsx(47,61): error TS2339: Property 'slots' does not exist on type '{}'.
+src/modules/inventory/ui/label.tsx(4,33): error TS2307: Cannot find module '@radix-ui/react-label@2.1.2' or its corresponding type declarations.
+src/modules/inventory/ui/menubar.tsx(4,35): error TS2307: Cannot find module '@radix-ui/react-menubar@1.1.6' or its corresponding type declarations.
+src/modules/inventory/ui/menubar.tsx(5,57): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/ui/navigation-menu.tsx(2,42): error TS2307: Cannot find module '@radix-ui/react-navigation-menu@1.2.5' or its corresponding type declarations.
+src/modules/inventory/ui/navigation-menu.tsx(3,21): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/inventory/ui/navigation-menu.tsx(4,33): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/ui/pagination.tsx(6,8): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/ui/pagination.tsx(75,7): error TS2783: 'size' is specified more than once, so this usage will be overwritten.
+src/modules/inventory/ui/pagination.tsx(92,7): error TS2783: 'size' is specified more than once, so this usage will be overwritten.
+src/modules/inventory/ui/popover.tsx(4,35): error TS2307: Cannot find module '@radix-ui/react-popover@1.1.6' or its corresponding type declarations.
+src/modules/inventory/ui/progress.tsx(4,36): error TS2307: Cannot find module '@radix-ui/react-progress@1.1.2' or its corresponding type declarations.
+src/modules/inventory/ui/radio-group.tsx(4,38): error TS2307: Cannot find module '@radix-ui/react-radio-group@1.2.3' or its corresponding type declarations.
+src/modules/inventory/ui/radio-group.tsx(5,28): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/ui/resizable.tsx(4,34): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/ui/resizable.tsx(5,37): error TS2307: Cannot find module 'react-resizable-panels@2.1.7' or its corresponding type declarations.
+src/modules/inventory/ui/scroll-area.tsx(4,38): error TS2307: Cannot find module '@radix-ui/react-scroll-area@1.2.3' or its corresponding type declarations.
+src/modules/inventory/ui/select.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-select@2.1.6' or its corresponding type declarations.
+src/modules/inventory/ui/select.tsx(9,8): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/ui/separator.tsx(4,37): error TS2307: Cannot find module '@radix-ui/react-separator@1.1.2' or its corresponding type declarations.
+src/modules/inventory/ui/sheet.tsx(4,33): error TS2307: Cannot find module '@radix-ui/react-dialog@1.1.6' or its corresponding type declarations.
+src/modules/inventory/ui/sheet.tsx(5,23): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/ui/sidebar.tsx(4,22): error TS2307: Cannot find module '@radix-ui/react-slot@1.1.2' or its corresponding type declarations.
+src/modules/inventory/ui/sidebar.tsx(5,35): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/inventory/ui/sidebar.tsx(6,31): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/inventory/ui/sidebar.tsx(270,17): error TS7006: Parameter 'event' implicitly has an 'any' type.
+src/modules/inventory/ui/slider.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-slider@1.2.3' or its corresponding type declarations.
+src/modules/inventory/ui/sonner.tsx(3,26): error TS2307: Cannot find module 'next-themes@0.4.6' or its corresponding type declarations.
+src/modules/inventory/ui/sonner.tsx(4,49): error TS2307: Cannot find module 'sonner@2.0.3' or its corresponding type declarations.
+src/modules/inventory/ui/switch.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-switch@1.1.3' or its corresponding type declarations.
+src/modules/inventory/ui/tabs.tsx(4,32): error TS2307: Cannot find module '@radix-ui/react-tabs@1.1.3' or its corresponding type declarations.
+src/modules/inventory/ui/toggle-group.tsx(4,39): error TS2307: Cannot find module '@radix-ui/react-toggle-group@1.1.2' or its corresponding type declarations.
+src/modules/inventory/ui/toggle-group.tsx(5,35): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/inventory/ui/toggle.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-toggle@1.1.2' or its corresponding type declarations.
+src/modules/inventory/ui/toggle.tsx(5,40): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/inventory/ui/tooltip.tsx(4,35): error TS2307: Cannot find module '@radix-ui/react-tooltip@1.1.8' or its corresponding type declarations.
+src/modules/pos/PosScreen.tsx(15,3): error TS6133: 'ArrowRight' is declared but its value is never read.
+src/modules/pos/PosScreen.tsx(219,32): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/modules/pos/PosScreen.tsx(230,30): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/modules/pos/PosScreen.tsx(246,36): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/modules/pos/PosScreen.tsx(258,45): error TS2367: This comparison appears to be unintentional because the types 'number' and 'string' have no overlap.
+src/modules/pos/PosScreen.tsx(471,63): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/modules/pos/PosScreen.tsx(776,50): error TS2345: Argument of type 'string | 1' is not assignable to parameter of type 'SetStateAction<number>'.
+  Type 'string' is not assignable to type 'SetStateAction<number>'.
+src/modules/purchases/ChartsSection.tsx(70,25): error TS6133: 'name' is declared but its value is never read.
+src/modules/purchases/GoodsReceipt.tsx(326,71): error TS2339: Property 'rejectionReason' does not exist on type '{ name: string; ordered: number; received: number; batch: string; lotNumber: string; expiry: string; packaging: string; temperature: string; tempCompliance: boolean; status: string; }'.
+src/modules/purchases/PurchaseOrderDashboard.tsx(1,8): error TS6133: 'React' is declared but its value is never read.
+src/modules/purchases/PurchaseOrderDashboard.tsx(1,27): error TS6133: 'useEffect' is declared but its value is never read.
+src/modules/purchases/PurchaseOrderDashboard.tsx(182,25): error TS2322: Type 'string | 0' is not assignable to type 'number'.
+  Type 'string' is not assignable to type 'number'.
+src/modules/purchases/PurchaseOrderDashboard.tsx(291,21): error TS2322: Type 'string | 0' is not assignable to type 'number'.
+  Type 'string' is not assignable to type 'number'.
+src/modules/purchases/PurchaseOrders.tsx(2,74): error TS6133: 'DollarSign' is declared but its value is never read.
+src/modules/purchases/PurchaseOrders.tsx(3,51): error TS2307: Cannot find module '../services/api' or its corresponding type declarations.
+src/modules/purchases/PurchaseOrders.tsx(27,24): error TS7006: Parameter 'po' implicitly has an 'any' type.
+src/modules/purchases/PurchaseOrders.tsx(50,39): error TS7006: Parameter 'sum' implicitly has an 'any' type.
+src/modules/purchases/PurchaseOrders.tsx(50,44): error TS7006: Parameter 'item' implicitly has an 'any' type.
+src/modules/purchases/PurchaseOrders.tsx(60,24): error TS7006: Parameter 'item' implicitly has an 'any' type.
+src/modules/purchases/PurchaseOrders.tsx(209,19): error TS6133: 'StatusIcon' is declared but its value is never read.
+src/modules/purchases/RecentOrdersTable.tsx(1,1): error TS6133: 'React' is declared but its value is never read.
+src/modules/purchases/ReturnsManagement.tsx(2,21): error TS6133: 'AlertCircle' is declared but its value is never read.
+src/modules/purchases/ReturnsManagement.tsx(5,10): error TS6133: 'selectedReturn' is declared but its value is never read.
+src/modules/purchases/ReturnsTable.tsx(1,46): error TS6133: 'XCircle' is declared but its value is never read.
+src/modules/purchases/SupplierAnalytics.tsx(1,71): error TS6133: 'AlertTriangle' is declared but its value is never read.
+src/modules/purchases/SupplierAnalytics.tsx(2,10): error TS6133: 'BarChart' is declared but its value is never read.
+src/modules/purchases/SupplierAnalytics.tsx(2,20): error TS6133: 'Bar' is declared but its value is never read.
+src/modules/purchases/SuppliersTable.tsx(17,54): error TS2307: Cannot find module '../services/api' or its corresponding type declarations.
+src/modules/purchases/SuppliersTable.tsx(68,41): error TS7006: Parameter 'apiSupplier' implicitly has an 'any' type.
+src/modules/purchases/SuppliersTable.tsx(87,41): error TS7006: Parameter 'apiSupplier' implicitly has an 'any' type.
+src/modules/purchases/SuppliersTable.tsx(286,35): error TS7006: Parameter 'e' implicitly has an 'any' type.
+src/modules/purchases/TopNav.tsx(62,9): error TS6133: 'getNotificationColor' is declared but its value is never read.
+src/modules/purchases/WarehouseRequests.tsx(2,48): error TS6133: 'FileText' is declared but its value is never read.
+src/modules/purchases/WarehouseRequests.tsx(2,63): error TS6133: 'AlertCircle' is declared but its value is never read.
+src/modules/purchases/WarehouseRequests.tsx(4,55): error TS2307: Cannot find module '../services/api' or its corresponding type declarations.
+src/modules/purchases/components/ChartsSection.tsx(70,25): error TS6133: 'name' is declared but its value is never read.
+src/modules/purchases/components/GoodsReceipt.tsx(326,71): error TS2339: Property 'rejectionReason' does not exist on type '{ name: string; ordered: number; received: number; batch: string; lotNumber: string; expiry: string; packaging: string; temperature: string; tempCompliance: boolean; status: string; }'.
+src/modules/purchases/components/PriceQuotations.tsx(160,28): error TS2345: Argument of type 'number' is not assignable to parameter of type 'SetStateAction<string | null>'.
+src/modules/purchases/components/PriceQuotations.tsx(466,56): error TS2345: Argument of type 'number' is not assignable to parameter of type 'SetStateAction<string | null>'.
+src/modules/purchases/components/PriceQuotations.tsx(477,33): error TS2367: This comparison appears to be unintentional because the types 'string | null' and 'number' have no overlap.
+src/modules/purchases/components/PriceQuotations.tsx(485,24): error TS2367: This comparison appears to be unintentional because the types 'string | null' and 'number' have no overlap.
+src/modules/purchases/components/PriceQuotations.tsx(590,69): error TS2345: Argument of type 'string | 0' is not assignable to parameter of type 'number'.
+  Type 'string' is not assignable to type 'number'.
+src/modules/purchases/components/PriceQuotations.tsx(871,54): error TS2345: Argument of type 'number' is not assignable to parameter of type 'SetStateAction<string | null>'.
+src/modules/purchases/components/PriceQuotations.tsx(879,29): error TS2367: This comparison appears to be unintentional because the types 'string | null' and 'number' have no overlap.
+src/modules/purchases/components/PriceQuotations.tsx(882,20): error TS2367: This comparison appears to be unintentional because the types 'string | null' and 'number' have no overlap.
+src/modules/purchases/components/PriceQuotations.tsx(997,11): error TS2322: Type 'string' is not assignable to type 'number'.
+src/modules/purchases/components/PurchaseOrders.tsx(2,74): error TS6133: 'DollarSign' is declared but its value is never read.
+src/modules/purchases/components/PurchaseOrders.tsx(36,48): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/modules/purchases/components/PurchaseOrders.tsx(260,19): error TS6133: 'StatusIcon' is declared but its value is never read.
+src/modules/purchases/components/RFQPDFUploadModal.tsx(2,66): error TS6133: 'Edit2' is declared but its value is never read.
+src/modules/purchases/components/RFQPDFUploadModal.tsx(2,73): error TS6133: 'Save' is declared but its value is never read.
+src/modules/purchases/components/RecentOrdersTable.tsx(1,1): error TS6133: 'React' is declared but its value is never read.
+src/modules/purchases/components/ReturnsManagement.tsx(2,21): error TS6133: 'AlertCircle' is declared but its value is never read.
+src/modules/purchases/components/ReturnsManagement.tsx(5,10): error TS6133: 'selectedReturn' is declared but its value is never read.
+src/modules/purchases/components/ReturnsTable.tsx(1,46): error TS6133: 'XCircle' is declared but its value is never read.
+src/modules/purchases/components/SuppliersTable.tsx(281,35): error TS7006: Parameter 'e' implicitly has an 'any' type.
+src/modules/purchases/components/TopNav.tsx(64,9): error TS6133: 'getNotificationColor' is declared but its value is never read.
+src/modules/purchases/components/WarehouseRequests.tsx(2,48): error TS6133: 'FileText' is declared but its value is never read.
+src/modules/purchases/components/WarehouseRequests.tsx(2,63): error TS6133: 'AlertCircle' is declared but its value is never read.
+src/modules/purchases/components/WarehouseRequests.tsx(37,43): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/modules/purchases/components/WarehouseRequests.tsx(65,61): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/modules/purchases/components/WarehouseRequests.tsx(84,9): error TS6133: 'getPriorityColor' is declared but its value is never read.
+src/modules/purchases/components/ui/accordion.tsx(4,37): error TS2307: Cannot find module '@radix-ui/react-accordion@1.2.3' or its corresponding type declarations.
+src/modules/purchases/components/ui/accordion.tsx(5,33): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/components/ui/alert-dialog.tsx(4,39): error TS2307: Cannot find module '@radix-ui/react-alert-dialog@1.1.6' or its corresponding type declarations.
+src/modules/purchases/components/ui/alert.tsx(2,40): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/purchases/components/ui/aspect-ratio.tsx(3,39): error TS2307: Cannot find module '@radix-ui/react-aspect-ratio@1.1.2' or its corresponding type declarations.
+src/modules/purchases/components/ui/avatar.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-avatar@1.1.3' or its corresponding type declarations.
+src/modules/purchases/components/ui/badge.tsx(2,22): error TS2307: Cannot find module '@radix-ui/react-slot@1.1.2' or its corresponding type declarations.
+src/modules/purchases/components/ui/badge.tsx(3,40): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/purchases/components/ui/breadcrumb.tsx(2,22): error TS2307: Cannot find module '@radix-ui/react-slot@1.1.2' or its corresponding type declarations.
+src/modules/purchases/components/ui/breadcrumb.tsx(3,46): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/components/ui/button.tsx(2,22): error TS2307: Cannot find module '@radix-ui/react-slot@1.1.2' or its corresponding type declarations.
+src/modules/purchases/components/ui/button.tsx(3,40): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/purchases/components/ui/calendar.tsx(4,43): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/components/ui/calendar.tsx(5,27): error TS2307: Cannot find module 'react-day-picker@8.10.1' or its corresponding type declarations.
+src/modules/purchases/components/ui/calendar.tsx(63,22): error TS7031: Binding element 'className' implicitly has an 'any' type.
+src/modules/purchases/components/ui/calendar.tsx(66,23): error TS7031: Binding element 'className' implicitly has an 'any' type.
+src/modules/purchases/components/ui/carousel.tsx(6,8): error TS2307: Cannot find module 'embla-carousel-react@8.6.0' or its corresponding type declarations.
+src/modules/purchases/components/ui/carousel.tsx(7,39): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/components/ui/chart.tsx(4,36): error TS2307: Cannot find module 'recharts@2.15.2' or its corresponding type declarations.
+src/modules/purchases/components/ui/chart.tsx(182,23): error TS7006: Parameter 'item' implicitly has an 'any' type.
+src/modules/purchases/components/ui/chart.tsx(182,29): error TS7006: Parameter 'index' implicitly has an 'any' type.
+src/modules/purchases/components/ui/chart.tsx(278,21): error TS7006: Parameter 'item' implicitly has an 'any' type.
+src/modules/purchases/components/ui/checkbox.tsx(4,36): error TS2307: Cannot find module '@radix-ui/react-checkbox@1.1.4' or its corresponding type declarations.
+src/modules/purchases/components/ui/checkbox.tsx(5,27): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/components/ui/collapsible.tsx(3,39): error TS2307: Cannot find module '@radix-ui/react-collapsible@1.1.3' or its corresponding type declarations.
+src/modules/purchases/components/ui/command.tsx(4,45): error TS2307: Cannot find module 'cmdk@1.1.1' or its corresponding type declarations.
+src/modules/purchases/components/ui/command.tsx(5,28): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/components/ui/context-menu.tsx(4,39): error TS2307: Cannot find module '@radix-ui/react-context-menu@2.2.6' or its corresponding type declarations.
+src/modules/purchases/components/ui/context-menu.tsx(5,57): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/components/ui/dialog.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-dialog@1.1.6' or its corresponding type declarations.
+src/modules/purchases/components/ui/dialog.tsx(5,23): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/components/ui/drawer.tsx(4,43): error TS2307: Cannot find module 'vaul@1.1.2' or its corresponding type declarations.
+src/modules/purchases/components/ui/dropdown-menu.tsx(4,40): error TS2307: Cannot find module '@radix-ui/react-dropdown-menu@2.1.6' or its corresponding type declarations.
+src/modules/purchases/components/ui/dropdown-menu.tsx(5,57): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/components/ui/form.tsx(4,33): error TS2307: Cannot find module '@radix-ui/react-label@2.1.2' or its corresponding type declarations.
+src/modules/purchases/components/ui/form.tsx(5,22): error TS2307: Cannot find module '@radix-ui/react-slot@1.1.2' or its corresponding type declarations.
+src/modules/purchases/components/ui/form.tsx(14,8): error TS2307: Cannot find module 'react-hook-form@7.55.0' or its corresponding type declarations.
+src/modules/purchases/components/ui/hover-card.tsx(4,37): error TS2307: Cannot find module '@radix-ui/react-hover-card@1.1.6' or its corresponding type declarations.
+src/modules/purchases/components/ui/input-otp.tsx(4,43): error TS2307: Cannot find module 'input-otp@1.4.2' or its corresponding type declarations.
+src/modules/purchases/components/ui/input-otp.tsx(5,27): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/components/ui/input-otp.tsx(47,61): error TS2339: Property 'slots' does not exist on type '{}'.
+src/modules/purchases/components/ui/label.tsx(4,33): error TS2307: Cannot find module '@radix-ui/react-label@2.1.2' or its corresponding type declarations.
+src/modules/purchases/components/ui/menubar.tsx(4,35): error TS2307: Cannot find module '@radix-ui/react-menubar@1.1.6' or its corresponding type declarations.
+src/modules/purchases/components/ui/menubar.tsx(5,57): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/components/ui/navigation-menu.tsx(2,42): error TS2307: Cannot find module '@radix-ui/react-navigation-menu@1.2.5' or its corresponding type declarations.
+src/modules/purchases/components/ui/navigation-menu.tsx(3,21): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/purchases/components/ui/navigation-menu.tsx(4,33): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/components/ui/pagination.tsx(6,8): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/components/ui/pagination.tsx(75,7): error TS2783: 'size' is specified more than once, so this usage will be overwritten.
+src/modules/purchases/components/ui/pagination.tsx(92,7): error TS2783: 'size' is specified more than once, so this usage will be overwritten.
+src/modules/purchases/components/ui/popover.tsx(4,35): error TS2307: Cannot find module '@radix-ui/react-popover@1.1.6' or its corresponding type declarations.
+src/modules/purchases/components/ui/progress.tsx(4,36): error TS2307: Cannot find module '@radix-ui/react-progress@1.1.2' or its corresponding type declarations.
+src/modules/purchases/components/ui/radio-group.tsx(4,38): error TS2307: Cannot find module '@radix-ui/react-radio-group@1.2.3' or its corresponding type declarations.
+src/modules/purchases/components/ui/radio-group.tsx(5,28): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/components/ui/resizable.tsx(4,34): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/components/ui/resizable.tsx(5,37): error TS2307: Cannot find module 'react-resizable-panels@2.1.7' or its corresponding type declarations.
+src/modules/purchases/components/ui/scroll-area.tsx(4,38): error TS2307: Cannot find module '@radix-ui/react-scroll-area@1.2.3' or its corresponding type declarations.
+src/modules/purchases/components/ui/select.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-select@2.1.6' or its corresponding type declarations.
+src/modules/purchases/components/ui/select.tsx(9,8): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/components/ui/separator.tsx(4,37): error TS2307: Cannot find module '@radix-ui/react-separator@1.1.2' or its corresponding type declarations.
+src/modules/purchases/components/ui/sheet.tsx(4,33): error TS2307: Cannot find module '@radix-ui/react-dialog@1.1.6' or its corresponding type declarations.
+src/modules/purchases/components/ui/sheet.tsx(5,23): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/components/ui/sidebar.tsx(4,22): error TS2307: Cannot find module '@radix-ui/react-slot@1.1.2' or its corresponding type declarations.
+src/modules/purchases/components/ui/sidebar.tsx(5,35): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/purchases/components/ui/sidebar.tsx(6,31): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/components/ui/sidebar.tsx(270,17): error TS7006: Parameter 'event' implicitly has an 'any' type.
+src/modules/purchases/components/ui/slider.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-slider@1.2.3' or its corresponding type declarations.
+src/modules/purchases/components/ui/sonner.tsx(3,26): error TS2307: Cannot find module 'next-themes@0.4.6' or its corresponding type declarations.
+src/modules/purchases/components/ui/sonner.tsx(4,49): error TS2307: Cannot find module 'sonner@2.0.3' or its corresponding type declarations.
+src/modules/purchases/components/ui/switch.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-switch@1.1.3' or its corresponding type declarations.
+src/modules/purchases/components/ui/tabs.tsx(4,32): error TS2307: Cannot find module '@radix-ui/react-tabs@1.1.3' or its corresponding type declarations.
+src/modules/purchases/components/ui/toggle-group.tsx(4,39): error TS2307: Cannot find module '@radix-ui/react-toggle-group@1.1.2' or its corresponding type declarations.
+src/modules/purchases/components/ui/toggle-group.tsx(5,35): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/purchases/components/ui/toggle.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-toggle@1.1.2' or its corresponding type declarations.
+src/modules/purchases/components/ui/toggle.tsx(5,40): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/purchases/components/ui/tooltip.tsx(4,35): error TS2307: Cannot find module '@radix-ui/react-tooltip@1.1.8' or its corresponding type declarations.
+src/modules/purchases/ui/accordion.tsx(4,37): error TS2307: Cannot find module '@radix-ui/react-accordion@1.2.3' or its corresponding type declarations.
+src/modules/purchases/ui/accordion.tsx(5,33): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/ui/alert-dialog.tsx(4,39): error TS2307: Cannot find module '@radix-ui/react-alert-dialog@1.1.6' or its corresponding type declarations.
+src/modules/purchases/ui/alert.tsx(2,40): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/purchases/ui/aspect-ratio.tsx(3,39): error TS2307: Cannot find module '@radix-ui/react-aspect-ratio@1.1.2' or its corresponding type declarations.
+src/modules/purchases/ui/avatar.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-avatar@1.1.3' or its corresponding type declarations.
+src/modules/purchases/ui/badge.tsx(2,22): error TS2307: Cannot find module '@radix-ui/react-slot@1.1.2' or its corresponding type declarations.
+src/modules/purchases/ui/badge.tsx(3,40): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/purchases/ui/breadcrumb.tsx(2,22): error TS2307: Cannot find module '@radix-ui/react-slot@1.1.2' or its corresponding type declarations.
+src/modules/purchases/ui/breadcrumb.tsx(3,46): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/ui/button.tsx(2,22): error TS2307: Cannot find module '@radix-ui/react-slot@1.1.2' or its corresponding type declarations.
+src/modules/purchases/ui/button.tsx(3,40): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/purchases/ui/calendar.tsx(4,43): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/ui/calendar.tsx(5,27): error TS2307: Cannot find module 'react-day-picker@8.10.1' or its corresponding type declarations.
+src/modules/purchases/ui/calendar.tsx(63,22): error TS7031: Binding element 'className' implicitly has an 'any' type.
+src/modules/purchases/ui/calendar.tsx(66,23): error TS7031: Binding element 'className' implicitly has an 'any' type.
+src/modules/purchases/ui/carousel.tsx(6,8): error TS2307: Cannot find module 'embla-carousel-react@8.6.0' or its corresponding type declarations.
+src/modules/purchases/ui/carousel.tsx(7,39): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/ui/chart.tsx(4,36): error TS2307: Cannot find module 'recharts@2.15.2' or its corresponding type declarations.
+src/modules/purchases/ui/chart.tsx(182,23): error TS7006: Parameter 'item' implicitly has an 'any' type.
+src/modules/purchases/ui/chart.tsx(182,29): error TS7006: Parameter 'index' implicitly has an 'any' type.
+src/modules/purchases/ui/chart.tsx(278,21): error TS7006: Parameter 'item' implicitly has an 'any' type.
+src/modules/purchases/ui/checkbox.tsx(4,36): error TS2307: Cannot find module '@radix-ui/react-checkbox@1.1.4' or its corresponding type declarations.
+src/modules/purchases/ui/checkbox.tsx(5,27): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/ui/collapsible.tsx(3,39): error TS2307: Cannot find module '@radix-ui/react-collapsible@1.1.3' or its corresponding type declarations.
+src/modules/purchases/ui/command.tsx(4,45): error TS2307: Cannot find module 'cmdk@1.1.1' or its corresponding type declarations.
+src/modules/purchases/ui/command.tsx(5,28): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/ui/context-menu.tsx(4,39): error TS2307: Cannot find module '@radix-ui/react-context-menu@2.2.6' or its corresponding type declarations.
+src/modules/purchases/ui/context-menu.tsx(5,57): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/ui/dialog.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-dialog@1.1.6' or its corresponding type declarations.
+src/modules/purchases/ui/dialog.tsx(5,23): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/ui/drawer.tsx(4,43): error TS2307: Cannot find module 'vaul@1.1.2' or its corresponding type declarations.
+src/modules/purchases/ui/dropdown-menu.tsx(4,40): error TS2307: Cannot find module '@radix-ui/react-dropdown-menu@2.1.6' or its corresponding type declarations.
+src/modules/purchases/ui/dropdown-menu.tsx(5,57): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/ui/form.tsx(4,33): error TS2307: Cannot find module '@radix-ui/react-label@2.1.2' or its corresponding type declarations.
+src/modules/purchases/ui/form.tsx(5,22): error TS2307: Cannot find module '@radix-ui/react-slot@1.1.2' or its corresponding type declarations.
+src/modules/purchases/ui/form.tsx(14,8): error TS2307: Cannot find module 'react-hook-form@7.55.0' or its corresponding type declarations.
+src/modules/purchases/ui/hover-card.tsx(4,37): error TS2307: Cannot find module '@radix-ui/react-hover-card@1.1.6' or its corresponding type declarations.
+src/modules/purchases/ui/input-otp.tsx(4,43): error TS2307: Cannot find module 'input-otp@1.4.2' or its corresponding type declarations.
+src/modules/purchases/ui/input-otp.tsx(5,27): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/ui/input-otp.tsx(47,61): error TS2339: Property 'slots' does not exist on type '{}'.
+src/modules/purchases/ui/label.tsx(4,33): error TS2307: Cannot find module '@radix-ui/react-label@2.1.2' or its corresponding type declarations.
+src/modules/purchases/ui/menubar.tsx(4,35): error TS2307: Cannot find module '@radix-ui/react-menubar@1.1.6' or its corresponding type declarations.
+src/modules/purchases/ui/menubar.tsx(5,57): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/ui/navigation-menu.tsx(2,42): error TS2307: Cannot find module '@radix-ui/react-navigation-menu@1.2.5' or its corresponding type declarations.
+src/modules/purchases/ui/navigation-menu.tsx(3,21): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/purchases/ui/navigation-menu.tsx(4,33): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/ui/pagination.tsx(6,8): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/ui/pagination.tsx(75,7): error TS2783: 'size' is specified more than once, so this usage will be overwritten.
+src/modules/purchases/ui/pagination.tsx(92,7): error TS2783: 'size' is specified more than once, so this usage will be overwritten.
+src/modules/purchases/ui/popover.tsx(4,35): error TS2307: Cannot find module '@radix-ui/react-popover@1.1.6' or its corresponding type declarations.
+src/modules/purchases/ui/progress.tsx(4,36): error TS2307: Cannot find module '@radix-ui/react-progress@1.1.2' or its corresponding type declarations.
+src/modules/purchases/ui/radio-group.tsx(4,38): error TS2307: Cannot find module '@radix-ui/react-radio-group@1.2.3' or its corresponding type declarations.
+src/modules/purchases/ui/radio-group.tsx(5,28): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/ui/resizable.tsx(4,34): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/ui/resizable.tsx(5,37): error TS2307: Cannot find module 'react-resizable-panels@2.1.7' or its corresponding type declarations.
+src/modules/purchases/ui/scroll-area.tsx(4,38): error TS2307: Cannot find module '@radix-ui/react-scroll-area@1.2.3' or its corresponding type declarations.
+src/modules/purchases/ui/select.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-select@2.1.6' or its corresponding type declarations.
+src/modules/purchases/ui/select.tsx(9,8): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/ui/separator.tsx(4,37): error TS2307: Cannot find module '@radix-ui/react-separator@1.1.2' or its corresponding type declarations.
+src/modules/purchases/ui/sheet.tsx(4,33): error TS2307: Cannot find module '@radix-ui/react-dialog@1.1.6' or its corresponding type declarations.
+src/modules/purchases/ui/sheet.tsx(5,23): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/ui/sidebar.tsx(4,22): error TS2307: Cannot find module '@radix-ui/react-slot@1.1.2' or its corresponding type declarations.
+src/modules/purchases/ui/sidebar.tsx(5,35): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/purchases/ui/sidebar.tsx(6,31): error TS2307: Cannot find module 'lucide-react@0.487.0' or its corresponding type declarations.
+src/modules/purchases/ui/sidebar.tsx(270,17): error TS7006: Parameter 'event' implicitly has an 'any' type.
+src/modules/purchases/ui/slider.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-slider@1.2.3' or its corresponding type declarations.
+src/modules/purchases/ui/sonner.tsx(3,26): error TS2307: Cannot find module 'next-themes@0.4.6' or its corresponding type declarations.
+src/modules/purchases/ui/sonner.tsx(4,49): error TS2307: Cannot find module 'sonner@2.0.3' or its corresponding type declarations.
+src/modules/purchases/ui/switch.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-switch@1.1.3' or its corresponding type declarations.
+src/modules/purchases/ui/tabs.tsx(4,32): error TS2307: Cannot find module '@radix-ui/react-tabs@1.1.3' or its corresponding type declarations.
+src/modules/purchases/ui/toggle-group.tsx(4,39): error TS2307: Cannot find module '@radix-ui/react-toggle-group@1.1.2' or its corresponding type declarations.
+src/modules/purchases/ui/toggle-group.tsx(5,35): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/purchases/ui/toggle.tsx(4,34): error TS2307: Cannot find module '@radix-ui/react-toggle@1.1.2' or its corresponding type declarations.
+src/modules/purchases/ui/toggle.tsx(5,40): error TS2307: Cannot find module 'class-variance-authority@0.7.1' or its corresponding type declarations.
+src/modules/purchases/ui/tooltip.tsx(4,35): error TS2307: Cannot find module '@radix-ui/react-tooltip@1.1.8' or its corresponding type declarations.
+src/modules/warehouse/api/warehouseApi.ts(392,11): error TS6133: 'data' is declared but its value is never read.
+src/modules/warehouse/api/warehouseApi.ts(396,11): error TS6133: 'data' is declared but its value is never read.
+src/modules/warehouse/pages/NodeStockPage.tsx(154,93): error TS2551: Property 'requestedQuantity' does not exist on type 'InventoryWarehouseRequest'. Did you mean 'requestedQty'?
+src/modules/warehouse/pages/NodeStockPage.tsx(161,23): error TS2339: Property 'sourceDescription' does not exist on type 'InventoryWarehouseRequest'.
+src/modules/warehouse/pages/NodeStockPage.tsx(162,67): error TS2339: Property 'sourceDescription' does not exist on type 'InventoryWarehouseRequest'.
+src/modules/warehouse/pages/ReceiptsPage.tsx(1,8): error TS6133: 'React' is declared but its value is never read.
+src/modules/warehouse/pages/ReorderPage.test.tsx(50,9): error TS2367: This comparison appears to be unintentional because the types 'string' and 'number' have no overlap.

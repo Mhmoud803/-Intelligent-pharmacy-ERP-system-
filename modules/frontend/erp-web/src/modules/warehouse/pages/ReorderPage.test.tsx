@@ -21,8 +21,8 @@ vi.mock('../api/warehouseApi', () => ({
 import ReorderPage from './ReorderPage';
 
 const NODES = [
-  { id: 1, name: 'فرع القاهرة', code: 'CAI', type: 'BRANCH' },
-  { id: 2, name: 'فرع الإسكندرية', code: 'ALX', type: 'BRANCH' },
+  { id: '1', name: 'فرع القاهرة', code: 'CAI', type: 'BRANCH' },
+  { id: '2', name: 'فرع الإسكندرية', code: 'ALX', type: 'BRANCH' },
 ];
 
 const STOCK_NODE_1 = [
@@ -46,8 +46,8 @@ const STOCK_NODE_1 = [
 
 beforeEach(() => {
   nodesApiMock.getAll.mockResolvedValue(NODES);
-  nodesApiMock.getStock.mockImplementation(async (id: number) => {
-    if (id === 1) return STOCK_NODE_1;
+  nodesApiMock.getStock.mockImplementation(async (id: string) => {
+    if (id === '1') return STOCK_NODE_1;
     return []; // node 2 empty
   });
 });

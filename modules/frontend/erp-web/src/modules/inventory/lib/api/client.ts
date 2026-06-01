@@ -1,4 +1,4 @@
-import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'axios';
+import axios, { AxiosError, AxiosInstance } from 'axios';
 import { setupAuthInterceptor } from '../../../auth/authInterceptor';
 
 // Base API URL - Updated to point to monolithic backend

@@ -1,5 +1,5 @@
-import { Star, TrendingUp, TrendingDown, Package, Clock, CheckCircle, AlertTriangle } from 'lucide-react';
-import { BarChart, Bar, LineChart, Line, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { Star, TrendingUp, TrendingDown, Package, Clock, CheckCircle } from 'lucide-react';
+import { LineChart, Line, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 export function SupplierAnalytics() {
   const suppliers = [

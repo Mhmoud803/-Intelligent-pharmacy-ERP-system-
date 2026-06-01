@@ -36,11 +36,12 @@ public class PosProductController {
     @GetMapping("/search")
     public Page<PosProductResponseDTO> search(
             @RequestParam(value = "query", required = false) String query,
+            @RequestParam(value = "locationId", required = false) java.util.UUID locationId,
             @RequestParam(value = "page", defaultValue = "0") int page,
             @RequestParam(value = "size", defaultValue = "20") int size) {
 
         int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
         Pageable pageable = PageRequest.of(Math.max(page, 0), safeSize);
-        return posProductService.searchProducts(query, pageable);
+        return posProductService.searchProducts(query, locationId, pageable);
     }
 }

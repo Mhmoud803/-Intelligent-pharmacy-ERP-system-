@@ -16,8 +16,8 @@ import apiClient from './client';
 
 // ── Request / response contracts (snake_case to match the API) ───────────────
 export interface ForecastRequest {
-  productId: number;
-  inventoryId: number;
+  productId: string;
+  inventoryId: string;
   weeks_ahead: number;
   safety_stock_weeks: number;
 }
@@ -218,7 +218,7 @@ export const demandForecastApi = {
   /**
    * Request warehouse replenishment based on forecast
    */
-  requestForecastReplenishment: async (productId: number, suggestedQty: number, locationId: number): Promise<void> => {
+  requestForecastReplenishment: async (productId: string, suggestedQty: number, locationId: string): Promise<void> => {
     try {
       await apiClient.post('/inventory/forecast/replenish', {
         productId,

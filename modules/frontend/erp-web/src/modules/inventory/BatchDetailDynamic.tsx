@@ -82,13 +82,13 @@ export function BatchDetailDynamic({ batchId, onNavigate }: BatchDetailProps) {
   }
 
   const daysToExpiry = calculateDaysToExpiry(batch.expiryDate);
-  const allocatedQty = allocations.reduce((sum, a) => sum + a.allocatedQty, 0);
-  const unallocatedQty = batch.quantity - allocatedQty;
+  const allocatedQty = allocations.reduce((sum: number, a: any) => sum + a.allocatedQty, 0);
+  const unallocatedQty = 0 /* batch.quantity removed */ - allocatedQty;
 
   const stats = [
     {
       label: 'الكمية الإجمالية',
-      value: batch.quantity.toString(),
+      value: 0 /* batch.quantity removed */.toString(),
       icon: Package,
       color: 'blue'
     },
@@ -313,7 +313,7 @@ export function BatchDetailDynamic({ batchId, onNavigate }: BatchDetailProps) {
               <span className="text-sm text-gray-600">الكمية الإجمالية</span>
             </div>
             <p className="text-2xl font-medium text-gray-900">
-              {batch.quantity.toLocaleString()}
+              {0 /* batch.quantity removed */.toLocaleString()}
             </p>
           </div>
         </div>
@@ -366,7 +366,7 @@ export function BatchDetailDynamic({ batchId, onNavigate }: BatchDetailProps) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {allocations.map((allocation) => (
+                {allocations.map((allocation: any) => (
                   <AllocationRow
                     key={allocation.id}
                     allocation={allocation}

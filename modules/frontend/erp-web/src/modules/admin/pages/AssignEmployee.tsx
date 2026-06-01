@@ -43,6 +43,7 @@ export default function AssignEmployee() {
     register,
     handleSubmit,
     reset,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     defaultValues: {
@@ -63,6 +64,29 @@ export default function AssignEmployee() {
       .finally(() => setLocationsLoading(false));
   }, []);
 
+  const selectedRole = watch('role');
+
+  const isGlobalRole = [
+    'ROLE_ADMIN',
+    'ROLE_GENERAL_MANAGER',
+    'ROLE_FINANCIAL_MANAGER',
+    'ROLE_PURCHASES_OFFICER',
+  ].includes(selectedRole);
+
+  const filteredLocations = locations.filter((loc) => {
+    if (isGlobalRole) return false;
+    
+    const locType = loc.locationType?.toLowerCase() || '';
+    if (selectedRole === 'ROLE_WAREHOUSE_CLERK') {
+      return locType === 'warehouse';
+    }
+    if (selectedRole === 'ROLE_PHARMACIST' || selectedRole === 'ROLE_CASHIER') {
+      return locType === 'pharmacy' || locType === 'branch';
+    }
+    // For INVENTORY_MANAGER or others, show all
+    return true;
+  });
+
   const onSubmit = async (formData: FormData) => {
     try {
       const payload: CreateEmployeeRequest = {
@@ -70,7 +94,7 @@ export default function AssignEmployee() {
         email: formData.email.trim().toLowerCase(),
         plainTextPassword: formData.plainTextPassword,
         role: formData.role,
-        locationId: formData.locationId,
+        locationId: isGlobalRole ? undefined : formData.locationId,
       };
 
       const result = await employeeApi.create(payload);
@@ -245,36 +269,38 @@ export default function AssignEmployee() {
             </div>
 
             {/* Location Dropdown */}
-            <div className="space-y-1.5">
-              <label htmlFor="locationId" className="block text-sm font-semibold text-slate-700">
-                الموقع / الفرع <span className="text-red-500">*</span>
-              </label>
-              <select
-                id="locationId"
-                disabled={locationsLoading}
-                {...register('locationId', { required: 'يجب اختيار الموقع' })}
-                className={`w-full rounded-xl border px-4 py-3 text-slate-900 text-sm transition-all focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent appearance-none cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
-                  errors.locationId ? 'border-red-400 bg-red-50' : 'border-slate-200 bg-slate-50 hover:bg-white'
-                }`}
-              >
-                <option value="">
-                  {locationsLoading ? 'جاري تحميل المواقع...' : '-- اختر الموقع --'}
-                </option>
-                {locations.map((loc) => (
-                  <option key={loc.id} value={loc.id}>
-                    {loc.locationName} {loc.locationType ? `(${loc.locationType})` : ''}
+            {!isGlobalRole && (
+              <div className="space-y-1.5">
+                <label htmlFor="locationId" className="block text-sm font-semibold text-slate-700">
+                  الموقع / الفرع <span className="text-red-500">*</span>
+                </label>
+                <select
+                  id="locationId"
+                  disabled={locationsLoading}
+                  {...register('locationId', { required: isGlobalRole ? false : 'يجب اختيار الموقع' })}
+                  className={`w-full rounded-xl border px-4 py-3 text-slate-900 text-sm transition-all focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent appearance-none cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
+                    errors.locationId ? 'border-red-400 bg-red-50' : 'border-slate-200 bg-slate-50 hover:bg-white'
+                  }`}
+                >
+                  <option value="">
+                    {locationsLoading ? 'جاري تحميل المواقع...' : '-- اختر الموقع --'}
                   </option>
-                ))}
-              </select>
-              {errors.locationId && (
-                <p className="text-xs text-red-500 mt-1">{errors.locationId.message}</p>
-              )}
-              {locations.length === 0 && !locationsLoading && (
-                <p className="text-xs text-amber-600 mt-1">
-                  لا توجد مواقع مسجلة — أضف موقعاً من وحدة المخزون أولاً
-                </p>
-              )}
-            </div>
+                  {filteredLocations.map((loc) => (
+                    <option key={loc.id} value={loc.id}>
+                      {loc.locationName} {loc.locationType ? `(${loc.locationType})` : ''}
+                    </option>
+                  ))}
+                </select>
+                {errors.locationId && (
+                  <p className="text-xs text-red-500 mt-1">{errors.locationId.message}</p>
+                )}
+                {filteredLocations.length === 0 && !locationsLoading && selectedRole !== '' && (
+                  <p className="text-xs text-amber-600 mt-1">
+                    لا توجد مواقع مسجلة لهذا الدور — يرجى إضافة موقع مناسب من وحدة المخزون أولاً
+                  </p>
+                )}
+              </div>
+            )}
 
             {/* Divider */}
             <div className="border-t border-slate-100 pt-2" />

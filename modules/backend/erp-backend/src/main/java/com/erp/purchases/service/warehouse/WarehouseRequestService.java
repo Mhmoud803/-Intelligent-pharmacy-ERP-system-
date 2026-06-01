@@ -259,6 +259,14 @@ public class WarehouseRequestService {
         
         System.out.println("[DEBUG] Created RFQ with id=" + rfqId);
 
+        // Automatically assign all suppliers to the newly created RFQ
+        List<Integer> allSupplierIds = jdbcTemplate.queryForList("SELECT supplier_id FROM \"Supplier\"", Integer.class);
+        for (Integer supplierId : allSupplierIds) {
+            if (supplierId != null) {
+                rfqRepository.insertInvitedSupplier(rfqId, supplierId.longValue());
+            }
+        }
+
         // Create RFQ item from warehouse request
         RFQItem rfqItem = new RFQItem();
         rfqItem.setRfq(savedRFQ);

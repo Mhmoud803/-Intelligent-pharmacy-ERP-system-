@@ -14,7 +14,7 @@ import {
   nodesApi,
   type NodeResponse,
   type NodeStockResponse,
-  type StockRequestResponse,
+  type InventoryWarehouseRequest,
 } from '../api/warehouseApi';
 
 function getErrorMessage(err: any): string {
@@ -37,10 +37,10 @@ export default function NodeStockPage() {
   const [stocks, setStocks] = useState<NodeStockResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [checkingProduct, setCheckingProduct] = useState<number | null>(null);
-  const [lastResult, setLastResult] = useState<StockRequestResponse | null>(null);
+  const [checkingProduct, setCheckingProduct] = useState<string | null>(null);
+  const [lastResult, setLastResult] = useState<InventoryWarehouseRequest | null>(null);
 
-  const id = Number(nodeId);
+  const id = nodeId ? Number(nodeId) : 0;
 
   const fetchData = useCallback(async () => {
     try {
@@ -61,7 +61,7 @@ export default function NodeStockPage() {
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
-  const handleCheckLowStock = async (productId: number) => {
+  const handleCheckLowStock = async (productId: string) => {
     try {
       setCheckingProduct(productId);
       setLastResult(null);
@@ -151,16 +151,14 @@ export default function NodeStockPage() {
             <span className="font-semibold">نتيجة آخر طلب تعبئة</span>
           </div>
           <p className="text-sm">
-            المنتج: <strong>{lastResult.productName}</strong> — الكمية: <strong>{lastResult.requestedQuantity}</strong>
+            المنتج: <strong>{lastResult.productName}</strong> — الكمية: <strong>{lastResult.requestedQty}</strong>
           </p>
           <p className="text-sm mt-1">
             النتيجة: <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${REQUEST_STATUS_CONFIG[lastResult.status]?.style}`}>
               {REQUEST_STATUS_CONFIG[lastResult.status]?.label}
             </span>
           </p>
-          {lastResult.sourceDescription && (
-            <p className="text-sm text-gray-600 mt-1">{lastResult.sourceDescription}</p>
-          )}
+          {/* lastResult.sourceDescription removed */}
         </div>
       )}
 

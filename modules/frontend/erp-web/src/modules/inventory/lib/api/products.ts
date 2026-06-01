@@ -20,8 +20,8 @@ export const productsApi = {
   },
 
   // Get lightweight lookups for dropdowns
-  getLookups: async (): Promise<{ id: number; name: string }[]> => {
-    const { data } = await apiClient.get<{ id: number; name: string }[]>('/inventory/products/lookup');
+  getLookups: async (): Promise<{ id: string; name: string }[]> => {
+    const { data } = await apiClient.get<{ id: string; name: string }[]>('/inventory/products/lookup');
     return data;
   },
 

@@ -29,7 +29,7 @@ apiClient.interceptors.response.use(
 
 export interface ReceiptLineResponse {
   id: number;
-  productId: number;
+  productId: string;
   productName: string;
   orderedQuantity: number | null;
   qtyReceived: number;
@@ -78,7 +78,7 @@ export interface WarehouseResponse {
   name: string;
   location: string | null;
   capacity: number | null;
-  locationId: number | null;
+  locationId: string | null;
 }
 
 export interface ReceiptFilters {
@@ -91,7 +91,7 @@ export interface ReceiptFilters {
 export interface POItemDTO {
   lineId: number;
   poId: number;
-  productId: number;
+  productId: string;
   productName: string;
   productSku: string | null;
   quantity: number;
@@ -109,7 +109,7 @@ export interface PurchaseOrderDTO {
   status: string;
   supplierId: number | null;
   supplierName: string;
-  requestedBy: number | null;
+  requestedBy: string | null;
   requestedByName: string | null;
   items: POItemDTO[];
   itemsCount: number;
@@ -121,10 +121,10 @@ export interface PurchaseOrderDTO {
 
 export interface StockTransfer {
   id: number;
-  productId: number;
+  productId: string;
   productName?: string;
   sourceWarehouseId: number;
-  destinationInventoryId: number;
+  destinationInventoryId: string;
   transferredQty: number;
   status: 'IN_TRANSIT' | 'RECEIVED' | 'DENIED';
   transferDate: string;
@@ -132,7 +132,7 @@ export interface StockTransfer {
 
 export interface TransferItemResponse {
   id: number;
-  productId: number;
+  productId: string;
   productName: string;
   batchNumber: string | null;
   quantity: number;
@@ -151,7 +151,7 @@ export interface TransferResponse {
 }
 
 export interface TransferItemInput {
-  productId: number;
+  productId: string;
   batchNumber?: string;
   quantity: number;
 }
@@ -264,16 +264,29 @@ export const purchaseOrdersApi = {
     return data;
   },
 
-  getById: async (id: number): Promise<PurchaseOrderDTO> => {
+  getById: async (id: string): Promise<PurchaseOrderDTO> => {
     const { data } = await apiClient.get<PurchaseOrderDTO>(`/purchases/orders/${id}`);
     return data;
   },
 };
 
+export const externalPOReceivingApi = {
+  getPOsReadyForReceiving: async (): Promise<PurchaseOrderDTO[]> => {
+    const { data } = await apiClient.get<PurchaseOrderDTO[]>('/warehouse/receiving/pos');
+    return data;
+  },
+  acceptPO: async (poId: number, locationId: string): Promise<void> => {
+    await apiClient.post(`/warehouse/receiving/pos/${poId}/accept`, null, { params: { locationId } });
+  },
+  declinePO: async (poId: number): Promise<void> => {
+    await apiClient.post(`/warehouse/receiving/pos/${poId}/decline`);
+  }
+};
+
 export interface WarehousePurchaseOrderDTO {
   id: number;
   warehouseId: number;
-  productId: number;
+  productId: string;
   productName: string;
   requestedQty: number;
   status: string;
@@ -299,7 +312,7 @@ export const warehousePurchasesApi = {
 // ==================== Product APIs ====================
 
 export interface ProductDTO {
-  id: number;
+  id: string;
   name: string;
   barcode: string | null;
   sku: string | null;
@@ -330,7 +343,7 @@ export interface NodeResponse {
 
 export interface NodeStockResponse {
   id: number;
-  productId: number;
+  productId: string;
   productName: string;
   availableQuantity: number;
   reorderThreshold: number;
@@ -339,7 +352,7 @@ export interface NodeStockResponse {
 
 export interface InventoryWarehouseRequest {
   id: number;
-  productId: number;
+  productId: string;
   productName: string;
   requestedQty: number;
   currentWarehouseStock: number;
@@ -376,7 +389,7 @@ export const nodesApi = {
     return data;
   },
 
-  checkLowStock: async (nodeId: number, productId: number): Promise<InventoryWarehouseRequest | null> => {
+  checkLowStock: async (nodeId: number, productId: string): Promise<InventoryWarehouseRequest | null> => {
     const { data } = await apiClient.post<InventoryWarehouseRequest | null>(
       `/warehouse/nodes/${nodeId}/low-stock-checks/${productId}`
     );
@@ -392,13 +405,83 @@ export const nodesApi = {
     await apiClient.post(`/warehouse/fulfillment/requests/${requestId}/fulfill`);
   },
 
-  requestPurchase: async (productId: number, requestedQty: number): Promise<void> => {
+  requestPurchase: async (productId: string, requestedQty: number): Promise<void> => {
     await apiClient.post('/warehouse/fulfillment/requests/purchase', { productId, requestedQty });
   },
   fetchDispatchedTransfers: async (): Promise<StockTransfer[]> => {
     const { data } = await apiClient.get<StockTransfer[]>('/warehouse/fulfillment/requests/transfers/dispatched');
     return data;
   },
+};
+
+// ==================== Warehouse Return APIs ====================
+
+export interface WarehouseReturnItem {
+  id?: number;
+  productId: string;
+  locationId: string;
+  quantity: number;
+}
+
+export interface WarehouseReturn {
+  id?: number;
+  transferId: number;
+  returnDate?: string;
+  status?: 'UNDER_INSPECTION' | 'QUARANTINE' | 'RETURNED_TO_STOCK';
+  items: WarehouseReturnItem[];
+}
+
+export interface UpdateReturnStatusRequest {
+  status: 'UNDER_INSPECTION' | 'QUARANTINE' | 'RETURNED_TO_STOCK';
+}
+
+export const warehouseReturnAPI = {
+  getAll: async (): Promise<WarehouseReturn[]> => {
+    const { data } = await apiClient.get<WarehouseReturn[]>('/warehouse/returns');
+    return data;
+  },
+
+  create: async (request: WarehouseReturn): Promise<WarehouseReturn> => {
+    const { data } = await apiClient.post<WarehouseReturn>('/warehouse/returns', request);
+    return data;
+  },
+
+  updateStatus: async (id: number, statusReq: UpdateReturnStatusRequest): Promise<WarehouseReturn> => {
+    const { data } = await apiClient.patch<WarehouseReturn>(`/warehouse/returns/${id}/status`, statusReq);
+    return data;
+  }
+};
+
+// ==================== Product Requests APIs ====================
+
+export interface ProductAdditionRequestDTO {
+  id: number;
+  missingLogId?: number;
+  requestedName: string;
+  description?: string;
+  requestingLocationId: string;
+  requestingLocationName?: string;
+  currentAssignedLocationId: string;
+  resolvedProductId?: string;
+  status: 'PENDING' | 'FORWARDED' | 'APPROVED' | 'REJECTED';
+  createdAt: string;
+}
+
+export const productRequestsApi = {
+  getAssignedRequests: async (locationId: string): Promise<ProductAdditionRequestDTO[]> => {
+    const { data } = await apiClient.get<ProductAdditionRequestDTO[]>(`/product-requests/assigned/${locationId}`);
+    return data;
+  },
+  
+  forwardRequest: async (id: number, locationId: string): Promise<ProductAdditionRequestDTO> => {
+    const { data } = await apiClient.put<ProductAdditionRequestDTO>(`/product-requests/${id}/forward?locationId=${locationId}`);
+    return data;
+  },
+
+  approveRequest: async (id: number, locationId: string, productId: string): Promise<ProductAdditionRequestDTO> => {
+    const { data } = await apiClient.post<ProductAdditionRequestDTO>(`/product-requests/${id}/approve?locationId=${locationId}&productId=${productId}`);
+    return data;
+  }
 };
 
 export default apiClient;

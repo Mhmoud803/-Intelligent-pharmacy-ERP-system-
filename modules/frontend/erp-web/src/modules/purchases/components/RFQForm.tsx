@@ -17,12 +17,11 @@ import { supplierAPI } from "../services/api";
 import { productsApi } from "../../inventory/lib/api/products";
 
 interface Option {
-  value: number;
+  value: string | number;
   label: string;
 }
 
 export function RFQForm() {
-  const [selectedVendors, setSelectedVendors] = useState<Option[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Option | null>(null);
   const [deliveryDate, setDeliveryDate] = useState<Date>();
 
@@ -36,12 +35,7 @@ export function RFQForm() {
     queryFn: productsApi.getLookups,
   });
 
-  const supplierOptions: Option[] = suppliersLookup.map(s => ({ value: s.id, label: s.name }));
   const productOptions: Option[] = productsLookup.map(p => ({ value: p.id, label: p.name }));
-
-  const removeVendor = (vendorId: number) => {
-    setSelectedVendors(selectedVendors.filter((v) => v.value !== vendorId));
-  };
 
   return (
     <Card className="p-6 shadow-sm mb-8">
@@ -97,47 +91,7 @@ export function RFQForm() {
           </div>
         </div>
 
-        {/* Vendors */}
-        <div>
-          <Label htmlFor="vendors">Vendors</Label>
-          <div className="mt-2 space-y-3">
-            {/* Selected Vendors as Chips */}
-            {selectedVendors.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {selectedVendors.map((vendor) => (
-                  <div
-                    key={vendor.value}
-                    className="inline-flex items-center gap-2 px-3 py-1.5 bg-cyan-100 text-cyan-700 rounded-full text-sm"
-                  >
-                    <span>{vendor.label}</span>
-                    <button
-                      onClick={() => removeVendor(vendor.value)}
-                      className="hover:bg-cyan-200 rounded-full p-0.5 transition-colors"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-            
-            {/* Vendor Selector */}
-            <Select
-              id="vendors"
-              options={supplierOptions.filter(opt => !selectedVendors.find(v => v.value === opt.value))}
-              value={null}
-              onChange={(val) => {
-                if (val) {
-                  setSelectedVendors([...selectedVendors, val as Option]);
-                }
-              }}
-              isLoading={loadingSuppliers}
-              placeholder="Select vendors..."
-              className="react-select-container"
-              classNamePrefix="react-select"
-            />
-          </div>
-        </div>
+
 
         {/* Expected Delivery Date */}
         <div className="lg:col-span-2">

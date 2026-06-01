@@ -78,14 +78,14 @@ class ProductRepositoryTest {
         // --- 2. Test POS Search Query ---
         
         // Find Panadol (case-insensitive)
-        Page<PosProductStockProjection> panadolResult = posProductRepository.searchInStockByName("%panadol%", PageRequest.of(0, 10));
+        Page<PosProductStockProjection> panadolResult = posProductRepository.searchInStockByName("%panadol%", null, PageRequest.of(0, 10));
         
         assertThat(panadolResult.getContent()).hasSize(1);
         assertThat(panadolResult.getContent().get(0).getName()).isEqualTo("Panadol");
         assertThat(panadolResult.getContent().get(0).getAvailableStock()).isEqualTo(50);
 
         // Verify Aspirin is excluded (zero stock)
-        Page<PosProductStockProjection> aspirinResult = posProductRepository.searchInStockByName("%aspirin%", PageRequest.of(0, 10));
+        Page<PosProductStockProjection> aspirinResult = posProductRepository.searchInStockByName("%aspirin%", null, PageRequest.of(0, 10));
         
         assertThat(aspirinResult.getContent()).isEmpty();
 

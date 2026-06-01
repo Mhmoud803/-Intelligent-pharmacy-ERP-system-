@@ -24,6 +24,7 @@ public class LocationController {
     }
 
     @GetMapping
+    @org.springframework.security.access.prepost.PreAuthorize("isAuthenticated()")
     public List<LocationDto> searchLocations(
             @RequestParam(value = "type", required = false) LocationType type,
             @RequestParam(value = "status", required = false) LocationStatus status) {

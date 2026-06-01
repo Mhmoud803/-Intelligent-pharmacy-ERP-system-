@@ -27,7 +27,7 @@ export interface CreateEmployeeRequest {
   email: string;
   plainTextPassword: string;
   role: RoleType;
-  locationId: string; // UUID string
+  locationId?: string; // UUID string
 }
 
 export interface EmployeeResponse {

@@ -297,7 +297,7 @@ export function LocationDetail({ locationId, onNavigate }: LocationDetailProps) 
               <label className="block text-sm text-gray-600 mb-2">الموقع الرئيسي</label>
               <select
                 value={formData.parentLocationId || ''}
-                onChange={(e) => setFormData({ ...formData, parentLocationId: e.target.value ? Number(e.target.value) : null })}
+                onChange={(e) => setFormData({ ...formData, parentLocationId: e.target.value ? e.target.value : null })}
                 className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="">بدون</option>
@@ -443,8 +443,8 @@ function AddShelfDialog({ locationId, onClose }: { locationId: string; onClose: 
   const handleSave = async () => {
     // Validate form - backend will validate locationId requirement
     const requestData = {
-      locationId: parseInt(locationId),
-      onHandQty: formData.onHandQty,
+      locationId: locationId,
+      onHandQty: Number(formData.onHandQty),
       dispatchMethod: formData.dispatchMethod
     };
 

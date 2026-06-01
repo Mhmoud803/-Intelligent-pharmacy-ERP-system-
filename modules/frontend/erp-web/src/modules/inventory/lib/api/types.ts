@@ -174,7 +174,7 @@ export interface Location {
 export interface UpsertLocationRequest {
   locationName: string;
   locationType: LocationType;
-  parentLocationId?: number | null;
+  parentLocationId?: string | null;
   isDirectToMain?: boolean;
   address?: string;
   status: LocationStatus;
@@ -189,7 +189,7 @@ export interface Shelf {
 }
 
 export interface UpsertShelfRequest {
-  locationId: number;
+  locationId: string;
   onHandQty?: number;
   dispatchMethod?: string;
 }
@@ -201,11 +201,8 @@ export interface Batch {
   id: string;
   productId: string;
   productName?: string;
-  locationId: string;
-  locationName?: string;
-  supplierId?: string;
+  supplierId?: number;
   batchNumber: string;
-  quantity: number;
   cost?: number;
   manufacturingDate?: string;
   expiryDate: string;
@@ -220,10 +217,8 @@ export interface Batch {
 }
 
 export interface UpsertBatchRequest {
-  productId: number;
-  locationId: number;
+  productId: string;
   stockType?: StockType;
-  quantity: number;
   batchNumber?: string;
   cost?: number;
   supplierId?: number;
@@ -232,7 +227,7 @@ export interface UpsertBatchRequest {
   receivingDate?: string;
   alertDate?: string;
   clearanceDate?: string;
-  parentBatchId?: number;
+  parentBatchId?: string;
 }
 
 // Batch Shelf Allocation types
@@ -244,7 +239,7 @@ export interface BatchShelfAllocation {
 }
 
 export interface UpsertBatchShelfAllocationRequest {
-  shelfId: number;
+  shelfId: string;
   quantity: number;
   threshold?: number;
 }
@@ -267,8 +262,8 @@ export interface StockLevel {
 }
 
 export interface UpsertStockLevelRequest {
-  productId: number;
-  locationId: number;
+  productId: string;
+  locationId: string;
   stockType?: string;
   onHandQuantity: number;
   dispatchMethod?: string;
@@ -336,12 +331,12 @@ export interface LocationFilters extends PaginationParams, SortParams {
 
 // Low Stock types
 export interface LowStockProduct {
-  productId: number;
+  productId: string;
   productName: string;
   sku?: string;
   categoryId?: number;
   categoryName?: string;
-  locationId?: number;
+  locationId?: string;
   locationName?: string;
   currentStock: number;
   threshold: number;
@@ -354,22 +349,22 @@ export interface LowStockProduct {
 export interface LowStockFilters {
   search?: string;
   categoryId?: number;
-  locationId?: number;
+  locationId?: string;
 }
 
 export interface CreateReplenishmentRequest {
-  productId: number;
+  productId: string;
   requestedQty: number;
-  locationId?: number;
+  locationId?: string;
   supplierId?: number;
   notes?: string;
 }
 
 export interface ReplenishmentRequest {
-  id: number;
-  productId: number;
+  id: string;
+  productId: string;
   productName: string;
-  locationId?: number;
+  locationId?: string;
   locationName?: string;
   supplierId?: number;
   supplierName?: string;

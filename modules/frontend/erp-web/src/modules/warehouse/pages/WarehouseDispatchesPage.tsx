@@ -105,7 +105,7 @@ export const WarehouseDispatchesPage: React.FC = () => {
                         الفرع #{transfer.destinationInventoryId}
                       </td>
                       <td className="px-6 py-4 text-sm font-bold text-gray-900">
-                        {transfer.transferredQty || transfer.quantityTransferred} <span className="text-gray-500 font-normal">وحدة</span>
+                        {transfer.transferredQty} <span className="text-gray-500 font-normal">وحدة</span>
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-700">{transfer.transferDate}</td>
                       <td className="px-6 py-4">

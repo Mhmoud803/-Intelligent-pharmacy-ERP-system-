@@ -122,8 +122,7 @@ public class LowStockController {
 
     @PatchMapping("/alerts/{id}/read-status")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void markAlertAsRead(@PathVariable Long id) {
+    public void markAlertAsRead(@PathVariable java.util.UUID id) {
         inventoryAlertService.markAsRead(id);
     }
 }
-

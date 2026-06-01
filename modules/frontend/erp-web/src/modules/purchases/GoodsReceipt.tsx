@@ -320,7 +320,7 @@ export function GoodsReceipt() {
                     <XCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
                     <div className="flex-1">
                       <div className="font-medium text-red-900 mb-2">تم رفض الشحنة</div>
-                      {receipt.items.filter(i => i.status === 'rejected').map((item, idx) => (
+                      {receipt.items.filter((i: any) => i.status === 'rejected').map((item: any, idx: number) => (
                         <div key={idx} className="mb-2">
                           <div className="text-sm font-medium text-red-800">{item.name}:</div>
                           <div className="text-sm text-red-700">{item.rejectionReason}</div>

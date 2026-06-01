@@ -11,6 +11,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.UUID;
+
 @Service
 @RequiredArgsConstructor
 public class EmployeeOnboardingService {
@@ -26,9 +28,28 @@ public class EmployeeOnboardingService {
             throw new IllegalArgumentException("Email already exists: " + request.getEmail());
         }
 
-        // Retrieve the location to map the response and ensure it exists
-        Location location = locationRepository.findById(request.getLocationId())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid Location ID: " + request.getLocationId()));
+        // Validate location based on role
+        boolean isGlobalRole = request.getRole() == com.erp.security.model.RoleType.ROLE_FINANCIAL_MANAGER ||
+                request.getRole() == com.erp.security.model.RoleType.ROLE_PURCHASES_OFFICER ||
+                request.getRole() == com.erp.security.model.RoleType.ROLE_ADMIN ||
+                request.getRole() == com.erp.security.model.RoleType.ROLE_GENERAL_MANAGER;
+
+        Location location = null;
+        UUID finalLocationId = null;
+        String locationName = "Global / HQ";
+
+        if (isGlobalRole) {
+            // Global roles do not have a specific location, or default to null
+            finalLocationId = null;
+        } else {
+            if (request.getLocationId() == null) {
+                throw new IllegalArgumentException("Location is required for this role");
+            }
+            location = locationRepository.findById(request.getLocationId())
+                    .orElseThrow(() -> new IllegalArgumentException("Invalid Location ID: " + request.getLocationId()));
+            finalLocationId = location.getId();
+            locationName = location.getLocationName();
+        }
 
         // Create the AuthUser
         AuthUser newUser = AuthUser.builder()
@@ -36,7 +57,7 @@ public class EmployeeOnboardingService {
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPlainTextPassword()))
                 .role(request.getRole())
-                .locationId(location.getId())
+                .locationId(finalLocationId)
                 .build();
 
         // Save
@@ -48,7 +69,7 @@ public class EmployeeOnboardingService {
                 .fullName(newUser.getFullName())
                 .email(newUser.getEmail())
                 .role(newUser.getRole())
-                .locationName(location.getLocationName())
+                .locationName(locationName)
                 .build();
     }
 }

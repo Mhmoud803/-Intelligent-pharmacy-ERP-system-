@@ -47,8 +47,6 @@ export default function InventoryDashboard() {
 
   const masterDataMenu = [
     { id: 'products', label: 'المنتجات', icon: Package },
-    { id: 'categories-ingredients', label: 'التصنيفات والمكونات', icon: Layers },
-    { id: 'units-suppliers', label: 'الوحدات والموردين', icon: Users },
   ];
 
   const stockMenu = [

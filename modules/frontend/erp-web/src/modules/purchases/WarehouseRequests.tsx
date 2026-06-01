@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Package, CheckCircle, XCircle, Clock, FileText, Eye, AlertCircle, Loader2, ArrowRight } from 'lucide-react';
+import { Package, CheckCircle, XCircle, Clock, Eye, Loader2, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { warehouseRequestAPI, WarehouseRequest } from '../services/api';
 

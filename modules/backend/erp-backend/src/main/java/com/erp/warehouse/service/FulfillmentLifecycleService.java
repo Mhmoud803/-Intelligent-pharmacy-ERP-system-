@@ -131,7 +131,7 @@ public class FulfillmentLifecycleService {
                 if (linkedRequest.getPoId() != null) {
                     purchaseOrderRepository.findById(linkedRequest.getPoId()).ifPresent(po -> {
                         if (po.getSupplierId() != null) {
-                            purchaseReturn.setSupplierId(po.getSupplierId().intValue());
+                            purchaseReturn.setSupplierId(po.getSupplierId().longValue());
                         }
                     });
                 }
@@ -142,6 +142,7 @@ public class FulfillmentLifecycleService {
             List<PurchaseReturnItem> items = new ArrayList<>();
             PurchaseReturnItem item = new PurchaseReturnItem();
             item.setProductId(transfer.getProductId());
+            item.setLocationId(transfer.getSourceWarehouse().getLocationId());
             item.setQuantity(transfer.getQuantityTransferred());
             items.add(item);
             purchaseReturn.setItems(items);

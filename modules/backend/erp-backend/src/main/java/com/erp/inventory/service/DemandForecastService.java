@@ -3,6 +3,7 @@ package com.erp.inventory.service;
 import com.erp.inventory.dto.forecast.ForecastHealthResponseDTO;
 import com.erp.inventory.dto.forecast.ForecastProductDetailResponseDTO;
 import com.erp.inventory.dto.forecast.ForecastProductListResponseDTO;
+import com.erp.inventory.dto.forecast.ForecastProductItemDTO;
 import com.erp.inventory.dto.forecast.ForecastRequestDTO;
 import com.erp.inventory.dto.forecast.ForecastResponseDTO;
 import com.erp.inventory.entity.Product;
@@ -95,7 +96,13 @@ public class DemandForecastService {
         Product product = productRepository.findById(request.productId())
                 .orElseThrow(() -> new NotFoundException("Product not found: " + request.productId()));
 
-        String productCode = product.getSku();
+        ForecastProductListResponseDTO aiProducts = listProducts();
+        String productCode = aiProducts.products().stream()
+                .filter(p -> p.itemName() != null && p.itemName().equalsIgnoreCase(product.getName()))
+                .map(ForecastProductItemDTO::productCode)
+                .findFirst()
+                .orElse(product.getSku());
+
         if (productCode == null || productCode.isBlank()) {
             throw new IllegalStateException("Product " + request.productId() + " has no SKU mapped to forecast product code.");
         }

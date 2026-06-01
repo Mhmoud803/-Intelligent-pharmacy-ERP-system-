@@ -59,15 +59,7 @@ export function TopNav() {
 
   const unreadCount = notifications.filter(n => n.unread).length;
 
-  const getNotificationColor = (type: string) => {
-    switch (type) {
-      case 'info': return 'bg-blue-50 border-blue-200';
-      case 'warning': return 'bg-yellow-50 border-yellow-200';
-      case 'success': return 'bg-green-50 border-green-200';
-      case 'error': return 'bg-red-50 border-red-200';
-      default: return 'bg-gray-50 border-gray-200';
-    }
-  };
+
 
   return (
     <div className="bg-white border-b border-gray-200 px-6 py-4 shadow-sm">

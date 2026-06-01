@@ -178,9 +178,9 @@ function CategoriesTab({
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {categoriesData.filter(cat => 
+            {categoriesData.filter((cat: any) => 
               !searchText || cat.name.toLowerCase().includes(searchText.toLowerCase())
-            ).map((category) => (
+            ).map((category: any) => (
               <div
                 key={category.id}
                 className="group p-6 border border-gray-200 rounded-2xl hover:shadow-lg hover:border-blue-200 transition-all bg-gradient-to-br from-white to-gray-50"
@@ -289,9 +289,9 @@ function IngredientsTab({
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {ingredientsData.filter(ing => 
+              {ingredientsData.filter((ing: any) => 
                 !searchText || ing.name.toLowerCase().includes(searchText.toLowerCase())
-              ).map((ingredient) => (
+              ).map((ingredient: any) => (
                 <tr key={ingredient.id} className="hover:bg-gray-50 transition-colors group">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">

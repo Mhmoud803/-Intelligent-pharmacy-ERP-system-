@@ -389,7 +389,7 @@ function CreateTransferModal({
         sourceWarehouseId: Number(sourceWarehouseId),
         destinationWarehouseId: Number(destinationWarehouseId),
         items: items.map((i) => ({
-          productId: Number(i.productId),
+          productId: i.productId,
           batchNumber: i.batchNumber || undefined,
           quantity: Number(i.quantity),
         })),

@@ -17,6 +17,7 @@ import FinancialDashboard from './modules/financial/FinancialDashboard';
 import WarehouseLayout from './modules/warehouse/WarehouseLayout';
 import WarehouseDashboard from './modules/warehouse/pages/WarehouseDashboard';
 import ReceiptsPage from './modules/warehouse/pages/ReceiptsPage';
+import SupplierReceiptsPage from './modules/warehouse/pages/SupplierReceiptsPage';
 import TransfersPage from './modules/warehouse/pages/TransfersPage';
 import ReorderPage from './modules/warehouse/pages/ReorderPage';
 import NodesPage from './modules/warehouse/pages/NodesPage';
@@ -25,6 +26,9 @@ import StockRequestsPage from './modules/warehouse/pages/StockRequestsPage';
 import { InventoryReceivingPage } from './modules/inventory/InventoryReceivingPage';
 import { WarehouseDispatchesPage } from './modules/warehouse/pages/WarehouseDispatchesPage';
 import AssignEmployee from './modules/admin/pages/AssignEmployee';
+import { PurchaseReturnsPage } from './modules/purchases/pages/PurchaseReturnsPage';
+import { WarehouseReturnsPage } from './modules/warehouse/pages/WarehouseReturnsPage';
+import { ProductRequestsPage } from './modules/warehouse/pages/ProductRequestsPage';
 
 import { queryClient } from './lib/query/config';
 
@@ -55,6 +59,7 @@ function App() {
             <Route element={<ProtectedRoute allowedRoles={['PURCHASES_OFFICER', 'GENERAL_MANAGER', 'ADMIN']} />}>
               <Route path="/purchases" element={<PurchasesDashboard />} />
               <Route path="/purchases/dashboard" element={<Navigate to="/purchases" replace />} />
+              <Route path="/purchases/returns" element={<PurchaseReturnsPage />} />
             </Route>
 
             <Route element={<ProtectedRoute allowedRoles={['FINANCIAL_MANAGER', 'ACCOUNTANT', 'GENERAL_MANAGER', 'ADMIN']} />}>
@@ -65,12 +70,15 @@ function App() {
               <Route path="/warehouse" element={<WarehouseLayout />}>
                 <Route index element={<WarehouseDashboard />} />
                 <Route path="receipts" element={<ReceiptsPage />} />
+                <Route path="supplier-receipts" element={<SupplierReceiptsPage />} />
                 <Route path="transfers" element={<TransfersPage />} />
                 <Route path="dispatches" element={<WarehouseDispatchesPage />} />
                 <Route path="reorder" element={<ReorderPage />} />
                 <Route path="nodes" element={<NodesPage />} />
                 <Route path="nodes/:nodeId/stock" element={<NodeStockPage />} />
                 <Route path="requests" element={<StockRequestsPage />} />
+                <Route path="returns" element={<WarehouseReturnsPage />} />
+                <Route path="product-requests" element={<ProductRequestsPage />} />
               </Route>
             </Route>
 

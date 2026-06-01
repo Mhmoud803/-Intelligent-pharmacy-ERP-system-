@@ -217,9 +217,40 @@ public class RFQPDFService {
         RFQ rfq = rfqRepository.findById(rfqId)
                 .orElseThrow(() -> new ResourceNotFoundException("RFQ not found with id: " + rfqId));
 
-        // Create quotation entity
-        RFQQuotation quotation = new RFQQuotation();
-        quotation.setRfq(rfq);
+        // Try to match supplier name to existing supplier in database
+        Integer matchedSupplierId = null;
+        if (extractedData.getSupplierName() != null && !extractedData.getSupplierName().isEmpty()) {
+            matchedSupplierId = findMatchingSupplier(extractedData.getSupplierName());
+            if (matchedSupplierId != null) {
+                logger.info("Matched supplier '{}' to ID {}", extractedData.getSupplierName(), matchedSupplierId);
+            } else {
+                logger.warn("Could not match supplier '{}' to any existing supplier", extractedData.getSupplierName());
+            }
+        }
+
+        // Find existing quotation to override, or create new
+        List<RFQQuotation> existingQuotations = quotationRepository.findByRfq_RfqId(rfqId);
+        RFQQuotation quotation = null;
+
+        for (RFQQuotation q : existingQuotations) {
+            boolean matchById = matchedSupplierId != null && matchedSupplierId.equals(q.getSupplierId());
+            boolean matchByName = q.getSupplierName() != null && q.getSupplierName().equalsIgnoreCase(extractedData.getSupplierName());
+            
+            if (matchById || matchByName) {
+                quotation = q;
+                quotation.getItems().clear(); // Clear old items to replace them
+                logger.info("Overriding existing quotation {} for RFQ {}", quotation.getQuotationId(), rfqId);
+                break;
+            }
+        }
+
+        if (quotation == null) {
+            quotation = new RFQQuotation();
+            quotation.setRfq(rfq);
+            logger.info("Creating new quotation for RFQ {}", rfqId);
+        }
+
+        // Update quotation entity fields
         quotation.setSupplierName(extractedData.getSupplierName());
         quotation.setRfqNumber(extractedData.getRfqNumber());
         quotation.setQuotationDate(extractedData.getQuotationDate());
@@ -229,15 +260,8 @@ public class RFQPDFService {
         quotation.setGrandTotal(extractedData.getGrandTotal());
         quotation.setDeliveryLeadTimeDays(extractedData.getDeliveryLeadTimeDays());
         
-        // Try to match supplier name to existing supplier in database
-        if (extractedData.getSupplierName() != null && !extractedData.getSupplierName().isEmpty()) {
-            Integer matchedSupplierId = findMatchingSupplier(extractedData.getSupplierName());
-            if (matchedSupplierId != null) {
-                quotation.setSupplierId(matchedSupplierId);
-                logger.info("Matched supplier '{}' to ID {}", extractedData.getSupplierName(), matchedSupplierId);
-            } else {
-                logger.warn("Could not match supplier '{}' to any existing supplier", extractedData.getSupplierName());
-            }
+        if (matchedSupplierId != null) {
+            quotation.setSupplierId(matchedSupplierId);
         }
 
         // Create quotation items

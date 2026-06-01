@@ -12,7 +12,6 @@ import {
   Calendar, 
   MapPin, 
   Eye, 
-  ArrowRight, 
   X, 
   Printer, 
   Receipt 
@@ -22,7 +21,7 @@ import { toast } from 'sonner';
 import { logMissingItem, createPosDemandAlert } from '../inventory/lib/api/missing-items';
 
 type Product = {
-  productId: number;
+  productId: string;
   name: string;
   barcode: string;
   sellingPrice: number;
@@ -35,7 +34,7 @@ type CartItem = Product & {
 
 type PosInvoiceItem = {
   saleItemId: number;
-  productId: number;
+  productId: string;
   productName: string;
   quantitySold: number;
   unitPrice: number;
@@ -64,6 +63,7 @@ export const formatEGP = (amount: number) => {
 };
 
 export default function PosScreen() {
+  const CURRENT_LOCATION_ID = "22222222-2222-2222-2222-222222222222";
   const [cart, setCart] = useState<CartItem[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
@@ -109,7 +109,7 @@ export default function PosScreen() {
 
   const fetchProducts = useCallback(async (query: string = '') => {
     try {
-      const response = await apiClient.get(`/inventory/pos-products/search?query=${encodeURIComponent(query)}`);
+      const response = await apiClient.get(`/inventory/pos-products/search?query=${encodeURIComponent(query)}&locationId=${CURRENT_LOCATION_ID}`);
       // Spring Data Page object returns data in .content
       return response.data?.content || response.data || [];
     } catch (error) {
@@ -234,7 +234,7 @@ export default function PosScreen() {
     });
   };
 
-  const updateQuantity = (id: number, delta: number) => {
+  const updateQuantity = (id: string, delta: number) => {
     setCart((prev) =>
       prev
         .map((item) => {
@@ -254,7 +254,7 @@ export default function PosScreen() {
     );
   };
 
-  const removeFromCart = (id: number) => {
+  const removeFromCart = (id: string) => {
     setCart((prev) => prev.filter((item) => item.productId !== id));
   };
 
@@ -265,8 +265,9 @@ export default function PosScreen() {
     try {
       const payload = {
         paymentMethod: "CASH",
+        locationId: CURRENT_LOCATION_ID,
         items: cart.map(item => ({
-          productId: Number(item.productId),
+          productId: item.productId,
           quantity: Number(item.quantity)
         }))
       };

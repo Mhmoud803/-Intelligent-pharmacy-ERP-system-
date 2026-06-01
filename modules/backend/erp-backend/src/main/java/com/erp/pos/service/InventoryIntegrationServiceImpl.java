@@ -9,6 +9,7 @@ import com.erp.inventory.repository.BatchRepository;
 import com.erp.inventory.repository.LocationRepository;
 import com.erp.inventory.repository.PharmacyInventoryRepository;
 import com.erp.inventory.repository.ProductRepository;
+import com.erp.inventory.repository.StockLevelRepository;
 import com.erp.pos.dto.CartItemDTO;
 import com.erp.warehouse.exception.InsufficientStockException;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ public class InventoryIntegrationServiceImpl implements InventoryIntegrationServ
 
     private final ProductRepository productRepository;
     private final BatchRepository batchRepository;
+    private final StockLevelRepository stockLevelRepository;
     private final PharmacyInventoryRepository pharmacyInventoryRepository;
     private final LocationRepository locationRepository;
 
@@ -42,38 +44,20 @@ public class InventoryIntegrationServiceImpl implements InventoryIntegrationServ
     }
 
     private UUID deductFefo(Product product, UUID locationId, int quantityNeeded) {
-        // Fetch available inventory batches from pharmacy_inventory table ordered by expiry FEFO
-        List<PharmacyInventory> inventories = pharmacyInventoryRepository.findAvailableByProductAndLocationOrderByExpiryAsc(
-                product.getId(), locationId);
+        com.erp.inventory.entity.StockLevel stockLevel = stockLevelRepository.findByProductIdAndLocationId(product.getId(), locationId)
+                .orElseThrow(() -> new InsufficientStockException(
+                        "Insufficient stock for product " + product.getName() + " (id=" + product.getId() + ")"));
 
-        int totalAvailableQty = inventories.stream()
-                .mapToInt(PharmacyInventory::getQuantity)
-                .sum();
-
-        if (totalAvailableQty < quantityNeeded) {
+        if (stockLevel.getOnHandQuantity() < quantityNeeded) {
             throw new InsufficientStockException(
                     "Insufficient stock for product " + product.getName() + " (id=" + product.getId() + ")");
         }
 
-        int remaining = quantityNeeded;
-        UUID primaryBatchId = null;
+        stockLevel.setOnHandQuantity(stockLevel.getOnHandQuantity() - quantityNeeded);
+        stockLevelRepository.save(stockLevel);
 
-        for (PharmacyInventory pi : inventories) {
-            if (remaining <= 0) {
-                break;
-            }
-            int onHand = pi.getQuantity();
-            if (onHand <= 0) {
-                continue;
-            }
-            if (primaryBatchId == null) {
-                primaryBatchId = pi.getBatch().getId();
-            }
-            int take = Math.min(onHand, remaining);
-            pi.setQuantity(onHand - take);
-            pharmacyInventoryRepository.save(pi);
-            remaining -= take;
-        }
+        List<Batch> batches = batchRepository.findByProductId(product.getId());
+        UUID primaryBatchId = batches.isEmpty() ? null : batches.get(0).getId();
 
         return primaryBatchId;
     }

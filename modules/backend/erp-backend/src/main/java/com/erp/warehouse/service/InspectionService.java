@@ -213,7 +213,7 @@ public class InspectionService {
             PurchaseReturn purchaseReturn = new PurchaseReturn();
             purchaseReturn.setPoId(receipt.getPurchaseOrder() != null ? receipt.getPurchaseOrder().getPoId() : null);
             purchaseReturn.setGrId(receipt.getId());
-            purchaseReturn.setSupplierId(receipt.getSupplier() != null ? receipt.getSupplier().getSupplierId().intValue() : null);
+            purchaseReturn.setSupplierId(receipt.getSupplier() != null ? receipt.getSupplier().getSupplierId().longValue() : null);
             purchaseReturn.setReason(notes != null ? notes : "Inspection Failed");
             purchaseReturn.setStatus("COMPLETED");
 
@@ -221,6 +221,7 @@ public class InspectionService {
             for (GoodsReceiptLine line : receipt.getLines()) {
                 PurchaseReturnItem item = new PurchaseReturnItem();
                 item.setProductId(line.getProduct().getId());
+                item.setLocationId(receipt.getWarehouse().getLocationId());
                 item.setQuantity(line.getQtyReceived());
                 returnItems.add(item);
             }

@@ -21,6 +21,9 @@ public class PurchaseReturnItem {
     @Column(name = "product_id")
     private UUID productId;
 
+    @Column(name = "location_id")
+    private UUID locationId;
+
     @Column(name = "quantity")
     private Integer quantity;
 }

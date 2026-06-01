@@ -65,13 +65,13 @@ class PosCheckoutServiceTest {
         product.setSellingPrice(25);
         product.setOdooProductId(501);
 
-        cart = new CartDTO(List.of(new CartItemDTO(productId, 2)), "CASH");
+        cart = new CartDTO(List.of(new CartItemDTO(productId, 2)), "CASH", locationId);
     }
 
     @Test
     @DisplayName("successful checkout saves receipt and triggers Odoo sync")
     void checkout_success_savesReceiptAndSyncsToOdoo() {
-        when(locationRepository.findAll()).thenReturn(List.of(location));
+        when(locationRepository.findById(locationId)).thenReturn(Optional.of(location));
         when(inventoryIntegrationService.deductForCheckout(eq(cart.items()), eq(locationId)))
                 .thenReturn(List.of(new CheckoutDeduction(productId, UUID.randomUUID())));
         when(productRepository.findById(productId)).thenReturn(Optional.of(product));
@@ -103,7 +103,7 @@ class PosCheckoutServiceTest {
     @Test
     @DisplayName("insufficient stock does not save receipt or call Odoo sync")
     void checkout_insufficientStock_doesNotSaveOrSync() {
-        when(locationRepository.findAll()).thenReturn(List.of(location));
+        when(locationRepository.findById(locationId)).thenReturn(Optional.of(location));
         when(inventoryIntegrationService.deductForCheckout(anyList(), eq(locationId)))
                 .thenThrow(new InsufficientStockException(
                         "Insufficient stock for product Paracetamol 500mg (id=" + productId + ")"));

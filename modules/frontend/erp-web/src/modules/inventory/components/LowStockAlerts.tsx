@@ -37,7 +37,7 @@ export function LowStockAlerts() {
   const filters: LowStockFilters = {
     search: debouncedSearch || undefined,
     categoryId: selectedCategory ? parseInt(selectedCategory) : undefined,
-    locationId: selectedLocation ? parseInt(selectedLocation) : undefined,
+    locationId: selectedLocation || undefined,
   };
 
   // Fetch low stock products

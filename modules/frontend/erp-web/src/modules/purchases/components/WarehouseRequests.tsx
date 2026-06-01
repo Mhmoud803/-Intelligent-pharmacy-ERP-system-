@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Package, CheckCircle, XCircle, Clock, FileText, Eye, AlertCircle, Loader2, ArrowRight } from 'lucide-react';
+import { Package, CheckCircle, XCircle, Clock, Eye, Loader2, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { warehouseRequestAPI, WarehouseRequest } from '../services/api';
 
@@ -34,7 +34,7 @@ export function WarehouseRequests() {
   const handleApprove = async () => {
     if (selectedRequest) {
       try {
-        await warehouseRequestAPI.approve(selectedRequest.id);
+        await warehouseRequestAPI.approve(selectedRequest.id as string);
         toast.success("Request approved successfully");
         setShowApprovalModal(false);
         setSelectedRequest(null);
@@ -62,7 +62,7 @@ export function WarehouseRequests() {
 
   const handleConvertToRFQ = async (request: WarehouseRequest) => {
     try {
-      const result = await warehouseRequestAPI.convertToRFQ(request.id);
+      const result = await warehouseRequestAPI.convertToRFQ(request.id as string);
       toast.success(`تم تحويل الطلب إلى RFQ بنجاح! رقم RFQ: ${result.rfqId}`);
       fetchWarehouseRequests();
     } catch (err: any) {
@@ -81,14 +81,7 @@ export function WarehouseRequests() {
     }
   };
 
-  const getPriorityColor = (priority: string) => {
-    switch (priority) {
-      case 'عالي': return 'bg-red-100 text-red-700 border border-red-300';
-      case 'متوسط': return 'bg-blue-100 text-blue-700 border border-blue-300';
-      case 'منخفض': return 'bg-gray-100 text-gray-700 border border-gray-300';
-      default: return 'bg-gray-100 text-gray-700 border border-gray-300';
-    }
-  };
+
 
   const getStatusText = (status: string) => {
     switch (status) {

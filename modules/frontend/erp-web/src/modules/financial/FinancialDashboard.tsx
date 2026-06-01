@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ArrowDownLeft, ArrowUpRight, Building2, ChevronDown, ChevronUp, Landmark, Loader2, Package, Receipt, RefreshCw, ShoppingCart, TrendingUp, Wallet, Menu, X, LogOut } from 'lucide-react';
+import { AlertCircle, ArrowDownLeft, ArrowUpRight, Building2, ChevronDown, ChevronUp, Landmark, Loader2, Package, Receipt, RefreshCw, ShoppingCart, TrendingUp, Wallet, Menu, X, LogOut, CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { financialApi, type BankAccount, type FinanceInvoice, type FinancialWorkspace, type JournalEntry, type Period, type PeriodKpi } from './financialApi';
 import { useLogout } from '../auth/useLogout';
+import FinancePOApproval from './components/FinancePOApproval';
 
-type TabKey = 'overview' | 'banks' | 'payables' | 'receivables' | 'pos_invoices' | 'ledger';
+type TabKey = 'overview' | 'banks' | 'payables' | 'receivables' | 'pos_invoices' | 'ledger' | 'po_approval';
 
 const TRANSLATIONS = {
   ar: {
@@ -431,9 +432,9 @@ export default function FinancialDashboard() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [submittingBank, setSubmittingBank] = useState(false);
-  const [expandedPayableId, setExpandedPayableId] = useState<number | null>(null);
-  const [expandedReceivableId, setExpandedReceivableId] = useState<number | null>(null);
-  const [expandedInvoiceId, setExpandedInvoiceId] = useState<number | null>(null);
+  const [expandedPayableId, setExpandedPayableId] = useState<string | null>(null);
+  const [expandedReceivableId, setExpandedReceivableId] = useState<string | null>(null);
+  const [expandedInvoiceId, setExpandedInvoiceId] = useState<string | null>(null);
   const [period, setPeriod] = useState<Period>('month');
   const [periodKpi, setPeriodKpi] = useState<PeriodKpi | null>(null);
   const [periodLoading, setPeriodLoading] = useState(false);
@@ -695,6 +696,17 @@ export default function FinancialDashboard() {
               >
                 <Landmark className="w-5 h-5" />
                 <span className="text-sm">{lang === 'ar' ? 'دفتر الأستاذ' : 'Ledger'}</span>
+              </button>
+              <button
+                onClick={() => setActiveTab('po_approval')}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
+                  activeTab === 'po_approval'
+                    ? 'bg-blue-600 text-white'
+                    : 'text-blue-100 hover:bg-blue-900/50'
+                }`}
+              >
+                <CheckCircle2 className="w-5 h-5" />
+                <span className="text-sm">{lang === 'ar' ? 'اعتماد المشتريات' : 'PO Approval'}</span>
               </button>
             </nav>
           </div>
@@ -1235,6 +1247,7 @@ export default function FinancialDashboard() {
           </div>
         )}
 
+        {activeTab === 'po_approval' && <FinancePOApproval />}
             {/* Footer */}
             <footer className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm mt-6">
               <div className="grid gap-4 md:grid-cols-3">

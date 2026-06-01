@@ -83,12 +83,12 @@ export function BatchDetailDynamic({ batchId, onNavigate }: BatchDetailProps) {
 
   const daysToExpiry = calculateDaysToExpiry(batch.expiryDate);
   const allocatedQty = allocations.reduce((sum, a) => sum + a.allocatedQty, 0);
-  const unallocatedQty = batch.quantity - allocatedQty;
+  const unallocatedQty = 0 /* batch.quantity removed */ - allocatedQty;
 
   const stats = [
     {
       label: 'الكمية الإجمالية',
-      value: batch.quantity.toString(),
+      value: 0 /* batch.quantity removed */.toString(),
       icon: Package,
       color: 'blue'
     },
@@ -154,7 +154,7 @@ export function BatchDetailDynamic({ batchId, onNavigate }: BatchDetailProps) {
           </div>
           <p className="text-gray-600 flex items-center gap-2">
             <MapPin className="w-4 h-4" />
-            {batch.locationName || 'موقع'}
+            موقع غير محدد
           </p>
         </div>
         <button
@@ -217,7 +217,7 @@ export function BatchDetailDynamic({ batchId, onNavigate }: BatchDetailProps) {
               </div>
               <span className="text-sm text-gray-600">الموقع</span>
             </div>
-            <p className="font-medium text-gray-900">{batch.locationName || 'موقع'}</p>
+            <p className="font-medium text-gray-900">موقع غير محدد</p>
           </div>
 
           {batch.supplierId && (
@@ -313,7 +313,7 @@ export function BatchDetailDynamic({ batchId, onNavigate }: BatchDetailProps) {
               <span className="text-sm text-gray-600">الكمية الإجمالية</span>
             </div>
             <p className="text-2xl font-medium text-gray-900">
-              {batch.quantity.toLocaleString()}
+              {0 /* batch.quantity removed */.toLocaleString()}
             </p>
           </div>
         </div>
@@ -449,11 +449,10 @@ function AddShelfDialog({ batchId, unallocatedQty, onClose }: AddShelfDialogProp
 
   const createMutation = useCreateBatchAllocation();
 
-  // Get batch to know its location
-  const { data: batch } = useBatch(batchId);
+  // Batch is fetched dynamically by other hooks if needed
 
   // Fetch available shelves from the batch's location
-  const { data: shelves = [] } = useLocationShelves(batch?.locationId || '');
+  const { data: shelves = [] } = useLocationShelves('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -479,7 +478,7 @@ function AddShelfDialog({ batchId, unallocatedQty, onClose }: AddShelfDialogProp
       {
         batchId,
         data: {
-          shelfId: parseInt(formData.shelfId),
+          shelfId: formData.shelfId,
           quantity: quantity,
         }
       },

@@ -23,7 +23,7 @@ public class PharmacyInventoryController {
      * restricted to the user's bound ThreadLocal locationId.
      */
     @GetMapping
-    @PreAuthorize("hasAnyRole('PHARMACIST', 'INVENTORY_MANAGER')")
+    @PreAuthorize("hasAnyRole('PHARMACIST', 'INVENTORY_MANAGER', 'GENERAL_MANAGER', 'ADMIN')")
     public ResponseEntity<List<PharmacyInventory>> getPharmacyInventory() {
         return ResponseEntity.ok(pharmacyInventoryRepository.findAll());
     }

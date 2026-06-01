@@ -74,7 +74,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<com.erp.common.dto.LookupDto> findAllLookups() {
+    public List<com.erp.common.dto.UUIDLookupDto> findAllLookups() {
         return productRepository.findAllLookups();
     }
 

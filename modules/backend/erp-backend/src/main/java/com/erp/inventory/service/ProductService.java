@@ -9,7 +9,7 @@ import java.util.UUID;
 
 public interface ProductService {
 
-    List<com.erp.common.dto.LookupDto> findAllLookups();
+    List<com.erp.common.dto.UUIDLookupDto> findAllLookups();
 
     Page<ProductDto> searchProducts(String filter, Integer categoryId, Boolean isDrug,
                                     Boolean controlledSubstance, Pageable pageable);

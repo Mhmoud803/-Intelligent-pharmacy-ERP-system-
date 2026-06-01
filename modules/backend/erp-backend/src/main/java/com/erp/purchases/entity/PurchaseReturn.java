@@ -28,7 +28,7 @@ public class PurchaseReturn {
     private Long grId;
 
     @Column(name = "supplier_id")
-    private Integer supplierId;
+    private Long supplierId;
 
     @Column(name = "return_date")
     private LocalDate returnDate = LocalDate.now();

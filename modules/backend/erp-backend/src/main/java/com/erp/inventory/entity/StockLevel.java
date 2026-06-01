@@ -30,6 +30,9 @@ public class StockLevel {
     @Column(name = "on_hand_quantity", nullable = false)
     private Integer onHandQuantity = 0;
 
+    @Column(name = "min_stock_level")
+    private Integer minStockLevel = 0;
+
     @Column(name = "stock_type", nullable = false, length = 50)
     private String stockType = "AVAILABLE";
 

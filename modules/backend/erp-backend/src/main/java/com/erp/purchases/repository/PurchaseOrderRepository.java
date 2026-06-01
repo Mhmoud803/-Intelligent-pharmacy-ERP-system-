@@ -46,5 +46,7 @@ public interface PurchaseOrderRepository extends JpaRepository<PurchaseOrder, Lo
     @Query(value = "UPDATE purchase_order SET status = CAST(:status AS generic_status_t) WHERE po_id = :poId", 
            nativeQuery = true)
     void updateStatusById(@Param("poId") Long poId, @Param("status") String status);
+    
+    java.util.List<PurchaseOrder> findByStatus(com.erp.purchases.enums.PurchaseOrderStatus status);
 }
 

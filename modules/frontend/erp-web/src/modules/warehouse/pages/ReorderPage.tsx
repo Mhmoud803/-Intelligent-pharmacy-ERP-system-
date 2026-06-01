@@ -37,7 +37,7 @@ export default function ReorderPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
-  const [selectedNode, setSelectedNode] = useState<'all' | number>('all');
+  const [selectedNode, setSelectedNode] = useState<'all' | string>('all');
   const [nodes, setNodes] = useState<NodeResponse[]>([]);
 
   const fetchData = useCallback(async () => {
@@ -79,7 +79,7 @@ export default function ReorderPage() {
   const filteredRows = useMemo(() => {
     const term = search.trim().toLowerCase();
     return rows.filter((r) => {
-      if (selectedNode !== 'all' && r.nodeId !== selectedNode) return false;
+      if (selectedNode !== 'all' && String(r.nodeId) !== selectedNode) return false;
       if (!term) return true;
       return (
         r.productName.toLowerCase().includes(term) ||
@@ -162,7 +162,7 @@ export default function ReorderPage() {
         <select
           value={selectedNode}
           onChange={(e) =>
-            setSelectedNode(e.target.value === 'all' ? 'all' : Number(e.target.value))
+            setSelectedNode(e.target.value === 'all' ? 'all' : e.target.value)
           }
           className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white"
         >

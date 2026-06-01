@@ -11,6 +11,7 @@ public record CartDTO(
         @NotEmpty List<@Valid CartItemDTO> items,
         @NotBlank
         @Pattern(regexp = "CASH|CARD", message = "paymentMethod must be CASH or CARD")
-        String paymentMethod
+        String paymentMethod,
+        java.util.UUID locationId
 ) {
 }

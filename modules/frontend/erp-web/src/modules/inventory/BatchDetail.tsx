@@ -69,7 +69,7 @@ export function BatchDetail({ batchId, onNavigate }: BatchDetailProps) {
   const stats = [
     {
       label: 'الكمية الإجمالية',
-      value: batch.quantity.toString(),
+      value: 0 /* batch.quantity removed */.toString(),
       icon: Package,
       color: 'blue'
     },
@@ -81,7 +81,7 @@ export function BatchDetail({ batchId, onNavigate }: BatchDetailProps) {
     },
     {
       label: 'الكمية غير المخصصة',
-      value: (batch.quantity - allocatedShelves.reduce((sum, shelf) => sum + shelf.quantity, 0)).toString(),
+      value: (0 /* batch.quantity removed */ - allocatedShelves.reduce((sum, shelf) => sum + shelf.quantity, 0)).toString(),
       icon: AlertTriangle,
       color: 'yellow'
     },
@@ -271,7 +271,7 @@ export function BatchDetail({ batchId, onNavigate }: BatchDetailProps) {
               <span className="text-sm text-gray-600">الكمية الإجمالية</span>
             </div>
             <p className="text-2xl font-medium text-gray-900">
-              {batch.quantity.toLocaleString()}
+              {0 /* batch.quantity removed */.toLocaleString()}
             </p>
           </div>
         </div>

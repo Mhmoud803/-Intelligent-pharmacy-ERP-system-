@@ -2,7 +2,6 @@ import apiClient from './client';
 import type {
   Ingredient,
   UpsertIngredientRequest,
-  PaginatedResponse,
   IngredientFilters,
 } from './types';
 

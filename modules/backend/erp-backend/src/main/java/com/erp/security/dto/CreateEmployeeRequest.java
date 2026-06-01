@@ -24,6 +24,5 @@ public class CreateEmployeeRequest {
     @NotNull(message = "Role is required")
     private RoleType role;
 
-    @NotNull(message = "Location ID is required")
     private UUID locationId;
 }

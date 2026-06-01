@@ -5,7 +5,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 public record InventoryAlertDto(
-        Long id,
+        UUID id,
         String alertType,
         UUID productId,
         UUID batchId,

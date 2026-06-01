@@ -41,7 +41,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 List<String> roles = jwtUtil.extractRoles(jwt);
                 UUID locationId = jwtUtil.extractLocationId(jwt);
 
-                if (locationId != null) {
+                boolean isGlobalAdmin = roles.contains("ADMIN") || roles.contains("GENERAL_MANAGER");
+
+                if (locationId != null && !isGlobalAdmin) {
                     TenantContext.setLocationId(locationId);
                 }
 

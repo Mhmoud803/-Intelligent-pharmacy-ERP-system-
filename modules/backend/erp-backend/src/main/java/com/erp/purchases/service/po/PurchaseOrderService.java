@@ -47,6 +47,14 @@ public class PurchaseOrderService {
     private final com.erp.warehouse.repo.WarehouseRepository warehouseRepository;
     private final com.erp.warehouse.service.GoodsReceiptService goodsReceiptService;
 
+    @Transactional(readOnly = true)
+    public List<PurchaseOrderDTO> getReturnedPOs() {
+        return purchaseOrderRepository.findByStatus(PurchaseOrderStatus.RETURNED_TO_SUPPLIER)
+                .stream()
+                .map(po -> getPurchaseOrderById(po.getPoId()))
+                .collect(Collectors.toList());
+    }
+
     @Transactional
     public PurchaseOrderDTO createDraftPO(PurchaseOrderRequestDTO request) {
         PurchaseOrder po = new PurchaseOrder();

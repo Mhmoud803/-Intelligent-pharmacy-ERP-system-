@@ -75,7 +75,7 @@ public class InventoryAlertServiceImpl implements InventoryAlertService {
 
     @Override
     @Transactional
-    public void markAsRead(Long alertId) {
+    public void markAsRead(java.util.UUID alertId) {
         alertRepository.findById(alertId).ifPresent(a -> {
             a.setReadFlag(true);
             alertRepository.save(a);

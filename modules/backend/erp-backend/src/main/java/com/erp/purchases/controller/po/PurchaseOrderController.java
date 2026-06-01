@@ -15,7 +15,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/purchases/orders")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('PURCHASES_OFFICER', 'GENERAL_MANAGER')")
+@PreAuthorize("hasAnyRole('PURCHASES_OFFICER', 'GENERAL_MANAGER', 'ADMIN')")
 public class PurchaseOrderController {
 
     private final PurchaseOrderService purchaseOrderService;
@@ -24,6 +24,11 @@ public class PurchaseOrderController {
     public ResponseEntity<List<PurchaseOrderDTO>> getAllPurchaseOrders() {
         List<PurchaseOrderDTO> pos = purchaseOrderService.getAllPurchaseOrders();
         return ResponseEntity.ok(pos);
+    }
+
+    @GetMapping("/returned")
+    public ResponseEntity<List<PurchaseOrderDTO>> getReturnedPOs() {
+        return ResponseEntity.ok(purchaseOrderService.getReturnedPOs());
     }
 
     @GetMapping("/receivable")

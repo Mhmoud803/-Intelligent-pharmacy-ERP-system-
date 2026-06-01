@@ -13,7 +13,7 @@ export const fetchPendingMissingItems = async (): Promise<MissingProductLog[]> =
   return data;
 };
 
-export const resolveMissingItem = async (id: number, productId?: number): Promise<MissingProductLog> => {
+export const resolveMissingItem = async (id: number, productId?: string): Promise<MissingProductLog> => {
   const url = productId 
     ? `/inventory/missing-items/${id}/resolve?productId=${productId}`
     : `/inventory/missing-items/${id}/resolve`;
@@ -27,6 +27,16 @@ export const logMissingItem = async (requestedName: string, requestedQty: number
   return data;
 };
 
-export const createPosDemandAlert = async (productId: number, missingQty: number): Promise<void> => {
+export const createPosDemandAlert = async (productId: string, missingQty: number): Promise<void> => {
   await apiClient.post('/inventory/alerts/pos-demand', { productId, missingQty });
+};
+
+export const createProductAdditionRequest = async (request: {
+  missingLogId?: number;
+  requestedName: string;
+  description?: string;
+  requestingLocationId: string;
+}): Promise<any> => {
+  const { data } = await apiClient.post('/product-requests', request);
+  return data;
 };

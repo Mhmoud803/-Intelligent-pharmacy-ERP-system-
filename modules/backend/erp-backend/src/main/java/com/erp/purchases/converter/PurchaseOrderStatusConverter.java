@@ -21,6 +21,14 @@ public class PurchaseOrderStatusConverter implements AttributeConverter<Purchase
         switch (attribute) {
             case PENDING:
                 return "DRAFT"; // Map PENDING to DRAFT
+            case PENDING_FINANCE_APPROVAL:
+                return "PENDING_FINANCE_APPROVAL";
+            case READY_FOR_RECEIVING:
+                return "READY_FOR_RECEIVING";
+            case RECEIVED:
+                return "RECEIVED";
+            case RETURNED_TO_SUPPLIER:
+                return "RETURNED_TO_SUPPLIER";
             case APPROVED:
                 return "APPROVED";
             case CONVERTED:
@@ -44,6 +52,14 @@ public class PurchaseOrderStatusConverter implements AttributeConverter<Purchase
             case "DRAFT":
             case "OPEN":
                 return PurchaseOrderStatus.PENDING;
+            case "PENDING_FINANCE_APPROVAL":
+                return PurchaseOrderStatus.PENDING_FINANCE_APPROVAL;
+            case "READY_FOR_RECEIVING":
+                return PurchaseOrderStatus.READY_FOR_RECEIVING;
+            case "RECEIVED":
+                return PurchaseOrderStatus.RECEIVED;
+            case "RETURNED_TO_SUPPLIER":
+                return PurchaseOrderStatus.RETURNED_TO_SUPPLIER;
             case "APPROVED":
                 return PurchaseOrderStatus.APPROVED;
             case "REJECTED":

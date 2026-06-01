@@ -15,4 +15,6 @@ public interface StockTransferRepository extends JpaRepository<StockTransfer, Lo
     List<StockTransfer> findByDestinationWarehouseId(Long warehouseId);
     
     List<StockTransfer> findByDestinationInventoryIdAndStatus(UUID destinationInventoryId, String status);
+    
+    List<StockTransfer> findByStatus(String status);
 }

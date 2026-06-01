@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { RotateCcw, AlertCircle, CheckCircle, Clock, FileText, Upload } from 'lucide-react';
+import { AlertTriangle, Search, Filter, RotateCcw, CheckCircle, Clock, FileText, Upload } from 'lucide-react';
 
 export function ReturnsManagement() {
   const [selectedReturn, setSelectedReturn] = useState<any>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [filterStatus, setFilterStatus] = useState('all');
 
   const returns = [
     {

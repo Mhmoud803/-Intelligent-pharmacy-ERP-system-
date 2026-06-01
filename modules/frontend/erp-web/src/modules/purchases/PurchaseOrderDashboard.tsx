@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Plus, PackageCheck, X, FileText, CheckCircle2 } from 'lucide-react';
 
 // --- MOCK DATA ---
@@ -118,7 +118,7 @@ export default function PurchaseOrderDashboard() {
       const payload = {
         supplierId: parseInt(supplierId),
         items: items.map(item => ({
-          productId: parseInt(item.productId),
+          productId: item.productId,
           quantity: item.quantity,
           unitPrice: item.unitPrice,
           discount: 0,
@@ -231,7 +231,7 @@ export default function PurchaseOrderDashboard() {
 
     const handleConfirmReceipt = async () => {
       const payload = {
-        locationId: 1, // Main Warehouse
+        locationId: "11111111-1111-1111-1111-111111111111", // Main Warehouse
         items: receiveItems.map(item => ({
           lineId: item.lineId,
           receivedQuantity: item.receivedQuantity,

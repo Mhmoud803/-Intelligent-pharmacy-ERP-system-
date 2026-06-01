@@ -36,7 +36,6 @@ interface StockManagementProps {
 }
 
 export function StockManagementDynamic({ onNavigate }: StockManagementProps) {
-  const [activeTab, setActiveTab] = useState<Tab>('batches');
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [editingBatch, setEditingBatch] = useState<Batch | null>(null);
   const [searchText, setSearchText] = useState('');
@@ -53,6 +52,8 @@ export function StockManagementDynamic({ onNavigate }: StockManagementProps) {
 
   const debouncedSearch = useDebounce(searchText, 300);
 
+  const CURRENT_LOCATION_ID = "22222222-2222-2222-2222-222222222222";
+
   return (
     <div className="p-6 space-y-6">
       {/* Breadcrumb */}
@@ -66,59 +67,17 @@ export function StockManagementDynamic({ onNavigate }: StockManagementProps) {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl mb-1">إدارة المخزون</h1>
-          <p className="text-gray-600">إدارة الدفعات ومستويات المخزون</p>
-        </div>
-        <button
-          onClick={() => setShowCreateDialog(true)}
-          className="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl hover:bg-blue-700 transition-colors shadow-lg shadow-blue-600/30"
-        >
-          <Plus className="w-5 h-5" />
-          <span>{activeTab === 'batches' ? 'دفعة جديدة' : 'تعديل مخزون'}</span>
-        </button>
-      </div>
-
-      {/* Tabs */}
-      <div className="border-b border-gray-200">
-        <div className="flex gap-8">
-          <button
-            onClick={() => setActiveTab('batches')}
-            className={`pb-4 px-2 border-b-2 transition-colors flex items-center gap-2 ${activeTab === 'batches'
-              ? 'border-blue-600 text-blue-600'
-              : 'border-transparent text-gray-600 hover:text-gray-900'
-              }`}
-          >
-            <Package className="w-5 h-5" />
-            <span>الدفعات</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('stock-levels')}
-            className={`pb-4 px-2 border-b-2 transition-colors flex items-center gap-2 ${activeTab === 'stock-levels'
-              ? 'border-blue-600 text-blue-600'
-              : 'border-transparent text-gray-600 hover:text-gray-900'
-              }`}
-          >
-            <Archive className="w-5 h-5" />
-            <span>مستويات المخزون</span>
-          </button>
+          <p className="text-gray-600">إدارة مستويات المخزون للفرع الحالي</p>
         </div>
       </div>
 
-      {/* Tab Content */}
-      {activeTab === 'batches' ? (
-        <BatchesTab
-          searchText={searchText}
-          setSearchText={setSearchText}
-          debouncedSearch={debouncedSearch}
-          onNavigate={onNavigate}
-          onEdit={(batch) => setEditingBatch(batch)}
-        />
-      ) : (
-        <StockLevelsTab
-          searchText={searchText}
-          setSearchText={setSearchText}
-          debouncedSearch={debouncedSearch}
-        />
-      )}
+      {/* Content */}
+      <StockLevelsTab
+        searchText={searchText}
+        setSearchText={setSearchText}
+        debouncedSearch={debouncedSearch}
+        currentLocationId={CURRENT_LOCATION_ID}
+      />
 
       {/* Create/Edit Dialog */}
       {(showCreateDialog || editingBatch) && (
@@ -466,7 +425,7 @@ function BatchRow({ batch, daysToExpiry, stockTypeLabel, onNavigate, onEdit }: B
       <td className="px-6 py-4">
         <div className="flex items-center gap-2 text-gray-600">
           <MapPin className="w-4 h-4" />
-          <span className="text-sm">{batch.locationName || 'موقع'}</span>
+          <span className="text-sm">موقع غير محدد</span>
         </div>
       </td>
       <td className="px-6 py-4">
@@ -476,7 +435,7 @@ function BatchRow({ batch, daysToExpiry, stockTypeLabel, onNavigate, onEdit }: B
       </td>
       <td className="px-6 py-4">
         <span className="font-medium text-gray-900">
-          {batch.quantity.toLocaleString()}
+          {0 /* batch.quantity removed */.toLocaleString()}
         </span>
       </td>
       <td className="px-6 py-4">
@@ -546,14 +505,17 @@ function BatchRow({ batch, daysToExpiry, stockTypeLabel, onNavigate, onEdit }: B
 function StockLevelsTab({
   searchText,
   setSearchText,
-  debouncedSearch
+  debouncedSearch,
+  currentLocationId
 }: {
   searchText: string;
   setSearchText: (value: string) => void;
   debouncedSearch: string;
+  currentLocationId: string;
 }) {
   const { data: stockLevels = [], isLoading, error } = useStockLevels({
     search: debouncedSearch || undefined,
+    locationId: currentLocationId
   });
 
   const dispatchMethodLabels: Record<DispenseMethod, string> = {
@@ -656,8 +618,8 @@ function StockLevelRow({ level, dispatchMethodLabels }: StockLevelRowProps) {
     updateMutation.mutate({
       id: level.id,
       data: {
-        productId: Number(level.productId),
-        locationId: Number(level.locationId),
+        productId: level.productId,
+        locationId: level.locationId,
         stockType: level.stockType,
         onHandQuantity: parseInt(newQty),
         dispatchMethod: level.dispatchMethod,
@@ -771,10 +733,10 @@ function BatchDialog({
 
   const [formData, setFormData] = useState({
     productId: batch?.productId || '',
-    locationId: batch?.locationId || '',
+    locationId: '',
     supplierId: batch?.supplierId || '',
     batchNumber: batch?.batchNumber || '',
-    quantity: batch?.quantity.toString() || '',
+    quantity: '',
     cost: batch?.cost?.toString() || '',
     manufacturingDate: batch?.manufacturingDate || '',
     expiryDate: batch?.expiryDate || '',
@@ -797,8 +759,8 @@ function BatchDialog({
     const trimmedBatchNumber = formData.batchNumber?.trim();
 
     const data: any = {
-      productId: Number(formData.productId),
-      locationId: Number(formData.locationId),
+      productId: formData.productId,
+      locationId: formData.locationId,
       quantity: parseInt(formData.quantity),
       expiryDate: formData.expiryDate,
       stockType: formData.stockType,

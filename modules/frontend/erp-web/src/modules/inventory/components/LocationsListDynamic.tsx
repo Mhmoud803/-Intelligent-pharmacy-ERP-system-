@@ -389,7 +389,7 @@ function LocationDialog({ location, onClose }: LocationDialogProps) {
       locationType: formData.locationType,
       status: formData.status,
       address: formData.address || undefined,
-      parentLocationId: formData.parentLocationId ? Number(formData.parentLocationId) : null,
+      parentLocationId: formData.parentLocationId || null,
       isDirectToMain: formData.isDirectToMain,
     };
 

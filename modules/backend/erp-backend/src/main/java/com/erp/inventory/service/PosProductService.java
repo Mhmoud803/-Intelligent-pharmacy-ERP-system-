@@ -9,5 +9,5 @@ public interface PosProductService {
     /**
      * POS product lookup: exact barcode, name search, or recently sold / in-stock browse.
      */
-    Page<PosProductResponseDTO> searchProducts(String query, Pageable pageable);
+    Page<PosProductResponseDTO> searchProducts(String query, java.util.UUID locationId, Pageable pageable);
 }

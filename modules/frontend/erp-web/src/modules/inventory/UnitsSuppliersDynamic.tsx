@@ -138,7 +138,7 @@ function UnitsTab({
     }
   };
 
-  const filteredUnits = unitsData?.filter(unit =>
+  const filteredUnits = unitsData?.filter((unit: any) =>
     !searchText || unit.name.toLowerCase().includes(searchText.toLowerCase())
   ) || [];
 
@@ -183,7 +183,7 @@ function UnitsTab({
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredUnits.map((unit) => (
+            {filteredUnits.map((unit: any) => (
               <div
                 key={unit.id}
                 className="group p-6 border border-gray-200 rounded-2xl hover:shadow-lg hover:border-blue-200 transition-all bg-gradient-to-br from-white to-gray-50"
@@ -290,7 +290,7 @@ function SuppliersTab({
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {suppliersData.map((supplier) => (
+              {suppliersData.map((supplier: any) => (
                 <tr key={supplier.id} className="hover:bg-gray-50 transition-colors group">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
@@ -370,7 +370,7 @@ function CreateDialog({ type, editItem, onClose }: { type: Tab; editItem?: any; 
     if (type === 'units') {
       if (editItem) {
         updateUnitMutation.mutate(
-          { unitId: editItem.id.toString(), data: { name: formData.name, code: formData.abbreviation, description: '' } },
+          { id: editItem.id.toString(), data: { name: formData.name, code: formData.abbreviation, description: '' } },
           { onSuccess: () => onClose() }
         );
       } else {
@@ -390,7 +390,7 @@ function CreateDialog({ type, editItem, onClose }: { type: Tab; editItem?: any; 
       
       if (editItem) {
         updateSupplierMutation.mutate(
-          { supplierId: editItem.id.toString(), data: supplierData },
+          { id: parseInt(editItem.id) || editItem.id, data: supplierData },
           { onSuccess: () => onClose() }
         );
       } else {

@@ -43,7 +43,7 @@ const sanitizeString = (value: string | undefined | null): string | undefined =>
  * Validates and converts to positive integer
  */
 const validatePositiveInt = (value: any, fieldName: string): number => {
-  const num = Number(value);
+  const num = value;
   if (isNaN(num) || num <= 0 || !Number.isInteger(num)) {
     throw new ValidationError(`${fieldName} must be a positive integer`, fieldName);
   }
@@ -54,7 +54,7 @@ const validatePositiveInt = (value: any, fieldName: string): number => {
  * Validates and converts to non-negative number
  */
 const validateNonNegativeNumber = (value: any, fieldName: string): number => {
-  const num = Number(value);
+  const num = value;
   if (isNaN(num) || num < 0) {
     throw new ValidationError(`${fieldName} must be a non-negative number`, fieldName);
   }
@@ -157,19 +157,17 @@ const cleanObject = <T extends Record<string, any>>(obj: T): Partial<T> => {
 // Batch Validation
 // ============================================
 
-export const validateBatchRequest = (data: Partial<UpsertBatchRequest>): UpsertBatchRequest => {
+export const validateBatchRequest = (data: Partial<any>): UpsertBatchRequest => {
   const errors: Record<string, string> = {};
 
   try {
     const productId = validateId(data.productId, 'Product');
-    const locationId = validateId(data.locationId, 'Location');
-    const quantity = validatePositiveInt(data.quantity, 'Quantity');
     const expiryDate = validateISODate(data.expiryDate, 'Expiry Date', true)!;
 
     // Optional fields
     const batchNumber = sanitizeString(data.batchNumber);
     const cost = data.cost ? validateNonNegativeNumber(data.cost, 'Cost') : undefined;
-    const supplierId = data.supplierId ? validateId(data.supplierId, 'Supplier') : undefined;
+    const supplierId = data.supplierId ? parseInt(data.supplierId) : undefined;
     const manufacturingDate = validateISODate(data.manufacturingDate, 'Manufacturing Date', false);
     const receivingDate = validateISODate(data.receivingDate, 'Receiving Date', false);
 
@@ -188,8 +186,6 @@ export const validateBatchRequest = (data: Partial<UpsertBatchRequest>): UpsertB
 
     return cleanObject({
       productId,
-      locationId,
-      quantity,
       batchNumber,
       cost,
       supplierId,
@@ -197,7 +193,7 @@ export const validateBatchRequest = (data: Partial<UpsertBatchRequest>): UpsertB
       expiryDate,
       receivingDate,
       stockType,
-    }) as UpsertBatchRequest;
+    }) as unknown as UpsertBatchRequest;
   } catch (error) {
     if (error instanceof ValidationError) {
       throw error;
@@ -210,47 +206,38 @@ export const validateBatchRequest = (data: Partial<UpsertBatchRequest>): UpsertB
 // Product Validation
 // ============================================
 
-export const validateCreateProductRequest = (data: Partial<CreateProductRequest>): CreateProductRequest => {
+export const validateCreateProductRequest = (data: Partial<any>): CreateProductRequest => {
   const name = validateRequiredString(data.name, 'Product Name', 2);
-  const price = validateNonNegativeNumber(data.price, 'Price');
+  const sellingPrice = validateNonNegativeNumber(data.sellingPrice || data.price || 0, 'Price');
 
   // Optional fields
   const barcode = sanitizeString(data.barcode);
   const sku = sanitizeString(data.sku);
-  const genericName = sanitizeString(data.genericName);
+  const scientificName = sanitizeString(data.scientificName || data.genericName);
   const description = sanitizeString(data.description);
-  const concentration = sanitizeString(data.concentration);
+  const cost = data.cost ? validateNonNegativeNumber(data.cost, 'Cost') : undefined;
   const measurementUnitId = data.measurementUnitId ? validateId(data.measurementUnitId, 'Measurement Unit') : undefined;
-  const categoryId = data.categoryId ? validateId(data.categoryId, 'Category') : undefined;
-  const supplierId = data.supplierId ? validateId(data.supplierId, 'Supplier') : undefined;
+  const primaryCategoryId = data.primaryCategoryId ? validatePositiveInt(data.primaryCategoryId, 'Category') : undefined;
 
   const isDrug = Boolean(data.isDrug);
-  const isControlled = Boolean(data.isControlled);
-
-  const reorderQty = data.reorderQty ? validatePositiveInt(data.reorderQty, 'Reorder Quantity') : undefined;
-  const minStock = data.minStock ? validateNonNegativeNumber(data.minStock, 'Minimum Stock') : undefined;
-  const minCycleStock = data.minCycleStock ? validateNonNegativeNumber(data.minCycleStock, 'Min Cycle Stock') : undefined;
+  const controlledSubstance = Boolean(data.controlledSubstance || data.isControlled);
 
   return cleanObject({
     name,
-    price,
+    sellingPrice,
     barcode,
     sku,
-    genericName,
+    scientificName,
     description,
-    concentration,
+    cost,
     measurementUnitId,
-    categoryId,
-    supplierId,
+    primaryCategoryId,
     isDrug,
-    isControlled,
-    reorderQty,
-    minStock,
-    minCycleStock,
+    controlledSubstance,
   }) as CreateProductRequest;
 };
 
-export const validateUpdateProductRequest = (data: Partial<UpdateProductRequest>): UpdateProductRequest => {
+export const validateUpdateProductRequest = (data: Partial<any>): UpdateProductRequest => {
   // For updates, at least one field must be present
   if (Object.keys(data).length === 0) {
     throw new ValidationError('At least one field must be updated');
@@ -259,20 +246,16 @@ export const validateUpdateProductRequest = (data: Partial<UpdateProductRequest>
   const updates: Partial<UpdateProductRequest> = {};
 
   if (data.name !== undefined) updates.name = validateRequiredString(data.name, 'Product Name', 2);
-  if (data.price !== undefined) updates.price = validateNonNegativeNumber(data.price, 'Price');
+  if (data.sellingPrice !== undefined) updates.sellingPrice = validateNonNegativeNumber(data.sellingPrice, 'Price');
   if (data.barcode !== undefined) updates.barcode = sanitizeString(data.barcode);
   if (data.sku !== undefined) updates.sku = sanitizeString(data.sku);
-  if (data.genericName !== undefined) updates.genericName = sanitizeString(data.genericName);
+  if (data.scientificName !== undefined) updates.scientificName = sanitizeString(data.scientificName);
   if (data.description !== undefined) updates.description = sanitizeString(data.description);
-  if (data.concentration !== undefined) updates.concentration = sanitizeString(data.concentration);
+  if (data.cost !== undefined) updates.cost = data.cost ? validateNonNegativeNumber(data.cost, 'Cost') : undefined;
   if (data.measurementUnitId !== undefined) updates.measurementUnitId = data.measurementUnitId ? validateId(data.measurementUnitId, 'Measurement Unit') : undefined;
-  if (data.categoryId !== undefined) updates.categoryId = data.categoryId ? validateId(data.categoryId, 'Category') : undefined;
-  if (data.supplierId !== undefined) updates.supplierId = data.supplierId ? validateId(data.supplierId, 'Supplier') : undefined;
+  if (data.primaryCategoryId !== undefined) updates.primaryCategoryId = data.primaryCategoryId ? validatePositiveInt(data.primaryCategoryId, 'Category') : undefined;
   if (data.isDrug !== undefined) updates.isDrug = Boolean(data.isDrug);
-  if (data.isControlled !== undefined) updates.isControlled = Boolean(data.isControlled);
-  if (data.reorderQty !== undefined) updates.reorderQty = data.reorderQty ? validatePositiveInt(data.reorderQty, 'Reorder Quantity') : undefined;
-  if (data.minStock !== undefined) updates.minStock = data.minStock ? validateNonNegativeNumber(data.minStock, 'Minimum Stock') : undefined;
-  if (data.minCycleStock !== undefined) updates.minCycleStock = data.minCycleStock ? validateNonNegativeNumber(data.minCycleStock, 'Min Cycle Stock') : undefined;
+  if (data.controlledSubstance !== undefined) updates.controlledSubstance = Boolean(data.controlledSubstance);
 
   return cleanObject(updates) as UpdateProductRequest;
 };
@@ -281,27 +264,27 @@ export const validateUpdateProductRequest = (data: Partial<UpdateProductRequest>
 // Location Validation
 // ============================================
 
-export const validateLocationRequest = (data: Partial<UpsertLocationRequest>): UpsertLocationRequest => {
-  const name = validateRequiredString(data.name, 'Location Name', 2);
+export const validateLocationRequest = (data: Partial<any>): UpsertLocationRequest => {
+  const locationName = validateRequiredString(data.locationName || data.name, 'Location Name', 2);
 
   const validTypes = ['warehouse', 'branch', 'external', 'clinic'] as const;
-  const type = validateEnum(data.type, 'Location Type', validTypes, true)!;
+  const locationType = validateEnum(data.locationType || data.type, 'Location Type', validTypes, true)!;
 
   const validStatuses = ['active', 'inactive', 'suspended'] as const;
   const status = validateEnum(data.status, 'Location Status', validStatuses, false) || 'active';
 
   const address = sanitizeString(data.address);
-  const parentId = data.parentId ? validateId(data.parentId, 'Parent Location') : undefined;
-  const isPrimary = data.isPrimary !== undefined ? Boolean(data.isPrimary) : undefined;
+  const parentLocationId = data.parentLocationId || data.parentId ? validateId(data.parentLocationId || data.parentId, 'Parent Location') : undefined;
+  const isDirectToMain = data.isDirectToMain !== undefined ? Boolean(data.isDirectToMain) : undefined;
 
   return cleanObject({
-    name,
-    type,
+    locationName,
+    locationType,
     status,
     address,
-    parentId,
-    isPrimary,
-  }) as UpsertLocationRequest;
+    parentLocationId,
+    isDirectToMain,
+  }) as unknown as UpsertLocationRequest;
 };
 
 // ============================================
@@ -311,7 +294,7 @@ export const validateLocationRequest = (data: Partial<UpsertLocationRequest>): U
 export const validateShelfAllocationRequest = (
   data: Partial<UpsertBatchShelfAllocationRequest>
 ): UpsertBatchShelfAllocationRequest => {
-  const shelfId = validatePositiveInt(data.shelfId, 'Shelf ID');
+  const shelfId = validateId(data.shelfId, 'Shelf ID');
   const quantity = validatePositiveInt(data.quantity, 'Quantity');
   const threshold = data.threshold ? validatePositiveInt(data.threshold, 'Threshold') : undefined;
 
@@ -353,18 +336,17 @@ export const validateProductIngredientRequest = (
   return cleanObject({ ingredientId, quantity: qty, measurementUnitId, active });
 };
 
-export const validateStockLevelRequest = (data: Partial<UpsertStockLevelRequest>): UpsertStockLevelRequest => {
+export const validateStockLevelRequest = (data: Partial<any>): UpsertStockLevelRequest => {
   const productId = validateId(data.productId, 'Product');
   const locationId = validateId(data.locationId, 'Location');
-  const stockType = validateRequiredString(data.stockType, 'Stock Type', 1);
-  const currentQty = validateNonNegativeNumber(data.currentQty, 'Quantity');
+  const stockType = data.stockType ? validateRequiredString(data.stockType, 'Stock Type', 1) : undefined;
+  const onHandQuantity = validateNonNegativeNumber(data.onHandQuantity ?? data.currentQty, 'Quantity');
 
-  const batchId = data.batchId ? validateId(data.batchId, 'Batch') : undefined;
-  const shelfId = data.shelfId ? validateId(data.shelfId, 'Shelf') : undefined;
   const validMethods = ['FEFO', 'FIFO', 'Manual'] as const;
-  const dispenseMethod = validateEnum(data.dispenseMethod, 'Dispense Method', validMethods, false);
+  const dispatchMethod = data.dispatchMethod || data.dispenseMethod;
+  const validatedDispatchMethod = dispatchMethod ? validateEnum(dispatchMethod, 'Dispatch Method', validMethods, false) : undefined;
 
-  return cleanObject({ productId, batchId, locationId, shelfId, stockType, currentQty, dispenseMethod }) as UpsertStockLevelRequest;
+  return cleanObject({ productId, locationId, stockType, onHandQuantity, dispatchMethod: validatedDispatchMethod }) as UpsertStockLevelRequest;
 };
 
 export const validateSupplierRequest = (data: Partial<any>): any => {

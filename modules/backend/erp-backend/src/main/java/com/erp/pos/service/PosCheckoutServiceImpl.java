@@ -43,7 +43,7 @@ public class PosCheckoutServiceImpl implements PosCheckoutService {
 
     @Override
     public ReceiptResponseDTO checkout(CartDTO cart) {
-        Location location = resolveCheckoutLocation();
+        Location location = resolveCheckoutLocation(cart);
 
         List<CheckoutDeduction> deductions = inventoryIntegrationService.deductForCheckout(
                 cart.items(), location.getId());
@@ -125,7 +125,11 @@ public class PosCheckoutServiceImpl implements PosCheckoutService {
                 .build();
     }
 
-    private Location resolveCheckoutLocation() {
+    private Location resolveCheckoutLocation(CartDTO cart) {
+        if (cart.locationId() != null) {
+            return locationRepository.findById(cart.locationId())
+                    .orElseThrow(() -> new NotFoundException("Location not found: " + cart.locationId()));
+        }
         return locationRepository.findAll().stream()
                 .sorted(java.util.Comparator.comparing(Location::getId))
                 .findFirst()

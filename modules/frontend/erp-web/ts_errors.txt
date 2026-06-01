@@ -1,0 +1,195 @@
+src/modules/inventory/BatchDetailDynamic.tsx(21,8): error TS2307: Cannot find module '../lib/query' or its corresponding type declarations.
+src/modules/inventory/BatchDetailDynamic.tsx(22,44): error TS2307: Cannot find module '../lib/utils' or its corresponding type declarations.
+src/modules/inventory/BatchDetailDynamic.tsx(23,43): error TS2307: Cannot find module '../lib/api/types' or its corresponding type declarations.
+src/modules/inventory/BatchDetailDynamic.tsx(85,44): error TS7006: Parameter 'sum' implicitly has an 'any' type.
+src/modules/inventory/BatchDetailDynamic.tsx(85,49): error TS7006: Parameter 'a' implicitly has an 'any' type.
+src/modules/inventory/BatchDetailDynamic.tsx(369,35): error TS7006: Parameter 'allocation' implicitly has an 'any' type.
+src/modules/inventory/CategoriesIngredientsDynamic.tsx(181,36): error TS7006: Parameter 'cat' implicitly has an 'any' type.
+src/modules/inventory/CategoriesIngredientsDynamic.tsx(183,20): error TS7006: Parameter 'category' implicitly has an 'any' type.
+src/modules/inventory/CategoriesIngredientsDynamic.tsx(292,39): error TS7006: Parameter 'ing' implicitly has an 'any' type.
+src/modules/inventory/CategoriesIngredientsDynamic.tsx(294,22): error TS7006: Parameter 'ingredient' implicitly has an 'any' type.
+src/modules/inventory/InventoryReceivingPage.tsx(43,49): error TS2367: This comparison appears to be unintentional because the types 'number' and 'string' have no overlap.
+src/modules/inventory/InventoryReceivingPage.tsx(56,49): error TS2367: This comparison appears to be unintentional because the types 'number' and 'string' have no overlap.
+src/modules/inventory/InventoryReceivingPage.tsx(122,37): error TS2367: This comparison appears to be unintentional because the types 'string | null' and 'number' have no overlap.
+src/modules/inventory/InventoryReceivingPage.tsx(133,62): error TS2339: Property 'quantityTransferred' does not exist on type 'StockTransfer'.
+src/modules/inventory/InventoryReceivingPage.tsx(139,57): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/modules/inventory/InventoryReceivingPage.tsx(151,55): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/modules/inventory/LocationDetail.tsx(52,9): error TS2353: Object literal may only specify known properties, and 'locationId' does not exist in type '{ id: string; data: any; }'.
+src/modules/inventory/LocationDetail.tsx(113,39): error TS7006: Parameter 'acc' implicitly has an 'any' type.
+src/modules/inventory/LocationDetail.tsx(113,44): error TS7006: Parameter 'shelf' implicitly has an 'any' type.
+src/modules/inventory/LocationDetail.tsx(130,34): error TS7006: Parameter 's' implicitly has an 'any' type.
+src/modules/inventory/LocationDetail.tsx(136,29): error TS7006: Parameter 's' implicitly has an 'any' type.
+src/modules/inventory/LocationDetail.tsx(357,29): error TS7006: Parameter 'shelf' implicitly has an 'any' type.
+src/modules/inventory/LocationDetail.tsx(504,59): error TS2322: Type 'string' is not assignable to type 'number'.
+src/modules/inventory/LocationsListDynamic.tsx(22,8): error TS2307: Cannot find module '../lib/query' or its corresponding type declarations.
+src/modules/inventory/LocationsListDynamic.tsx(23,61): error TS2307: Cannot find module '../lib/api/types' or its corresponding type declarations.
+src/modules/inventory/LocationsListDynamic.tsx(54,31): error TS7006: Parameter 'l' implicitly has an 'any' type.
+src/modules/inventory/LocationsListDynamic.tsx(61,31): error TS7006: Parameter 'l' implicitly has an 'any' type.
+src/modules/inventory/LocationsListDynamic.tsx(68,32): error TS7006: Parameter 'sum' implicitly has an 'any' type.
+src/modules/inventory/LocationsListDynamic.tsx(68,37): error TS7006: Parameter 'l' implicitly has an 'any' type.
+src/modules/inventory/LocationsListDynamic.tsx(228,31): error TS7006: Parameter 'location' implicitly has an 'any' type.
+src/modules/inventory/ProductDetail.tsx(62,5): error TS7006: Parameter 'cat' implicitly has an 'any' type.
+src/modules/inventory/ProductDetail.tsx(62,29): error TS7006: Parameter 'c' implicitly has an 'any' type.
+src/modules/inventory/ProductDetail.tsx(65,5): error TS7006: Parameter 'ing' implicitly has an 'any' type.
+src/modules/inventory/ProductDetail.tsx(65,30): error TS7006: Parameter 'i' implicitly has an 'any' type.
+src/modules/inventory/ProductDetail.tsx(88,9): error TS2353: Object literal may only specify known properties, and 'productId' does not exist in type '{ id: string; data: any; }'.
+src/modules/inventory/ProductDetail.tsx(526,36): error TS7006: Parameter 'category' implicitly has an 'any' type.
+src/modules/inventory/ProductDetail.tsx(572,49): error TS7006: Parameter 'cat' implicitly has an 'any' type.
+src/modules/inventory/ProductDetail.tsx(583,67): error TS2322: Type 'string' is not assignable to type 'number'.
+src/modules/inventory/ProductDetail.tsx(629,37): error TS7006: Parameter 'ingredient' implicitly has an 'any' type.
+src/modules/inventory/ProductDetail.tsx(701,52): error TS7006: Parameter 'ing' implicitly has an 'any' type.
+src/modules/inventory/ProductDetail.tsx(724,89): error TS2322: Type 'string' is not assignable to type 'number'.
+src/modules/inventory/ProductsList.tsx(76,63): error TS7006: Parameter 'c' implicitly has an 'any' type.
+src/modules/inventory/ProductsList.tsx(308,44): error TS7006: Parameter 'product' implicitly has an 'any' type.
+src/modules/inventory/ProductsList.tsx(590,61): error TS2322: Type 'string' is not assignable to type 'number'.
+src/modules/inventory/ProductsList.tsx(602,61): error TS2322: Type 'string' is not assignable to type 'number'.
+src/modules/inventory/StockManagement.tsx(13,3): error TS6133: 'DollarSign' is declared but its value is never read.
+src/modules/inventory/StockManagement.tsx(20,28): error TS2307: Cannot find module '@/lib/api/types' or its corresponding type declarations.
+src/modules/inventory/StockManagement.tsx(155,37): error TS7006: Parameter 'batch' implicitly has an 'any' type.
+src/modules/inventory/StockManagement.tsx(167,46): error TS7006: Parameter 'b' implicitly has an 'any' type.
+src/modules/inventory/StockManagement.tsx(168,49): error TS7006: Parameter 'b' implicitly has an 'any' type.
+src/modules/inventory/StockManagement.tsx(354,38): error TS7006: Parameter 'batch' implicitly has an 'any' type.
+src/modules/inventory/StockManagementDynamic.tsx(28,8): error TS2307: Cannot find module '../lib/query' or its corresponding type declarations.
+src/modules/inventory/StockManagementDynamic.tsx(29,44): error TS2307: Cannot find module '../lib/utils' or its corresponding type declarations.
+src/modules/inventory/StockManagementDynamic.tsx(30,67): error TS2307: Cannot find module '../lib/api/types' or its corresponding type declarations.
+src/modules/inventory/StockManagementDynamic.tsx(178,41): error TS7006: Parameter 'batch' implicitly has an 'any' type.
+src/modules/inventory/StockManagementDynamic.tsx(188,49): error TS7006: Parameter 'b' implicitly has an 'any' type.
+src/modules/inventory/StockManagementDynamic.tsx(189,52): error TS7006: Parameter 'b' implicitly has an 'any' type.
+src/modules/inventory/StockManagementDynamic.tsx(311,33): error TS7006: Parameter 'product' implicitly has an 'any' type.
+src/modules/inventory/StockManagementDynamic.tsx(325,35): error TS7006: Parameter 'location' implicitly has an 'any' type.
+src/modules/inventory/StockManagementDynamic.tsx(416,31): error TS7006: Parameter 'batch' implicitly has an 'any' type.
+src/modules/inventory/StockManagementDynamic.tsx(630,33): error TS7006: Parameter 'level' implicitly has an 'any' type.
+src/modules/inventory/StockManagementDynamic.tsx(863,31): error TS7006: Parameter 'product' implicitly has an 'any' type.
+src/modules/inventory/StockManagementDynamic.tsx(883,33): error TS7006: Parameter 'location' implicitly has an 'any' type.
+src/modules/inventory/UnitsSuppliersDynamic.tsx(141,43): error TS7006: Parameter 'unit' implicitly has an 'any' type.
+src/modules/inventory/UnitsSuppliersDynamic.tsx(186,33): error TS7006: Parameter 'unit' implicitly has an 'any' type.
+src/modules/inventory/UnitsSuppliersDynamic.tsx(293,35): error TS7006: Parameter 'supplier' implicitly has an 'any' type.
+src/modules/inventory/UnitsSuppliersDynamic.tsx(373,13): error TS2353: Object literal may only specify known properties, and 'unitId' does not exist in type '{ id: string; data: any; }'.
+src/modules/inventory/UnitsSuppliersDynamic.tsx(393,13): error TS2353: Object literal may only specify known properties, and 'supplierId' does not exist in type '{ id: string; data: any; }'.
+src/modules/inventory/components/BatchDetailDynamic.tsx(157,20): error TS2339: Property 'locationName' does not exist on type 'Batch'.
+src/modules/inventory/components/BatchDetailDynamic.tsx(220,61): error TS2339: Property 'locationName' does not exist on type 'Batch'.
+src/modules/inventory/components/BatchDetailDynamic.tsx(456,60): error TS2339: Property 'locationId' does not exist on type 'Batch'.
+src/modules/inventory/components/BatchDetailDynamic.tsx(482,11): error TS2322: Type 'number' is not assignable to type 'string'.
+src/modules/inventory/components/DemandForecast.tsx(48,5): error TS2322: Type 'number' is not assignable to type 'string'.
+src/modules/inventory/components/DemandForecast.tsx(49,5): error TS2322: Type 'number' is not assignable to type 'string'.
+src/modules/inventory/components/DemandForecast.tsx(105,7): error TS2322: Type 'number' is not assignable to type 'string'.
+src/modules/inventory/components/DemandForecast.tsx(106,7): error TS2322: Type 'number' is not assignable to type 'string'.
+src/modules/inventory/components/DemandForecast.tsx(116,7): error TS2322: Type 'number' is not assignable to type 'string'.
+src/modules/inventory/components/DemandForecast.tsx(117,7): error TS2322: Type 'number' is not assignable to type 'string'.
+src/modules/inventory/components/DemandForecast.tsx(193,15): error TS2322: Type 'string' is not assignable to type 'number'.
+src/modules/inventory/components/DemandForecast.tsx(194,58): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/modules/inventory/components/DemandForecast.tsx(195,56): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/modules/inventory/components/DemandForecast.tsx(212,45): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+src/modules/inventory/components/DemandForecast.tsx(232,52): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+src/modules/inventory/components/DemandForecast.tsx(375,60): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/modules/inventory/components/LocationDetail.tsx(451,46): error TS2322: Type '{ locationId: number; onHandQty: number; dispatchMethod: string; }' is not assignable to type 'UpsertShelfRequest'.
+src/modules/inventory/components/LocationDetail.tsx(504,59): error TS2322: Type 'string' is not assignable to type 'number'.
+src/modules/inventory/components/LocationsListDynamic.tsx(398,69): error TS2322: Type '{ locationName: string; locationType: LocationType; status: LocationStatus; address: string | undefined; parentLocationId: number | null; isDirectToMain: boolean; }' is not assignable to type 'UpsertLocationRequest'.
+src/modules/inventory/components/LocationsListDynamic.tsx(400,42): error TS2345: Argument of type '{ locationName: string; locationType: LocationType; status: LocationStatus; address: string | undefined; parentLocationId: number | null; isDirectToMain: boolean; }' is not assignable to parameter of type 'UpsertLocationRequest'.
+src/modules/inventory/components/LowStockAlerts.tsx(40,5): error TS2322: Type 'number | undefined' is not assignable to type 'string | undefined'.
+src/modules/inventory/components/ProductDetail.tsx(728,89): error TS2322: Type 'string' is not assignable to type 'number'.
+src/modules/inventory/components/ProductsList.tsx(576,61): error TS2322: Type 'string | undefined' is not assignable to type 'number | undefined'.
+src/modules/inventory/components/ProductsList.tsx(604,61): error TS2322: Type 'string' is not assignable to type 'number'.
+src/modules/inventory/components/ProductsList.tsx(616,61): error TS2322: Type 'string' is not assignable to type 'number'.
+src/modules/inventory/components/StockManagement.tsx(13,3): error TS6133: 'DollarSign' is declared but its value is never read.
+src/modules/inventory/components/StockManagement.tsx(20,28): error TS2307: Cannot find module '@/lib/api/types' or its corresponding type declarations.
+src/modules/inventory/components/StockManagementDynamic.tsx(469,44): error TS2339: Property 'locationName' does not exist on type 'Batch'.
+src/modules/inventory/components/StockManagementDynamic.tsx(659,9): error TS2322: Type 'number' is not assignable to type 'string'.
+src/modules/inventory/components/StockManagementDynamic.tsx(660,9): error TS2322: Type 'number' is not assignable to type 'string'.
+src/modules/inventory/components/StockManagementDynamic.tsx(774,24): error TS2339: Property 'locationId' does not exist on type 'Batch'.
+src/modules/inventory/components/StockManagementDynamic.tsx(777,22): error TS2339: Property 'quantity' does not exist on type 'Batch'.
+src/modules/inventory/components/examples/ProductsListExample.tsx(19,46): error TS2307: Cannot find module '@/lib/api' or its corresponding type declarations.
+src/modules/inventory/components/examples/ProductsListExample.tsx(69,7): error TS2353: Object literal may only specify known properties, and 'productId' does not exist in type '{ id: string; data: any; }'.
+src/modules/inventory/examples/ProductsListExample.tsx(19,46): error TS2307: Cannot find module '@/lib/api' or its corresponding type declarations.
+src/modules/inventory/examples/ProductsListExample.tsx(69,7): error TS2353: Object literal may only specify known properties, and 'productId' does not exist in type '{ id: string; data: any; }'.
+src/modules/inventory/lib/api/client.ts(1,44): error TS6133: 'InternalAxiosRequestConfig' is declared but its value is never read.
+src/modules/inventory/lib/api/dashboard.ts(2,15): error TS2305: Module '"./types"' has no exported member 'InventoryDashboardStats'.
+src/modules/inventory/lib/api/ingredients.ts(5,3): error TS6196: 'PaginatedResponse' is declared but never used.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(28,7): error TS2322: Type '"store"' is not assignable to type 'StockType | undefined'.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(75,28): error TS2339: Property 'batchCode' does not exist on type 'Partial<UpsertBatchRequest>'.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(76,45): error TS2345: Argument of type '"batchCode"' is not assignable to parameter of type 'keyof UpsertBatchRequest'.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(92,28): error TS2339: Property 'receivedQty' does not exist on type 'Partial<UpsertBatchRequest>'.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(93,45): error TS2345: Argument of type '"receivedQty"' is not assignable to parameter of type 'keyof UpsertBatchRequest'.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(152,7): error TS2353: Object literal may only specify known properties, and 'locationId' does not exist in type 'Partial<UpsertBatchRequest>'.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(154,24): error TS2339: Property 'batchCode' does not exist on type 'Batch'.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(155,26): error TS2339: Property 'receivedQty' does not exist on type 'Batch'.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(156,24): error TS2339: Property 'unitPrice' does not exist on type 'Batch'.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(157,30): error TS2551: Property 'manufactureDate' does not exist on type 'Batch'. Did you mean 'manufacturingDate'?
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(159,26): error TS2339: Property 'receiptDate' does not exist on type 'Batch'.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(258,26): error TS2339: Property 'batchCode' does not exist on type 'Batch'.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(260,26): error TS2339: Property 'receivedQty' does not exist on type 'Batch'.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(279,17): error TS18048: 'data.page' is possibly 'undefined'.
+src/modules/inventory/lib/examples/SafeBatchCRUD.example.tsx(291,23): error TS18048: 'data.page' is possibly 'undefined'.
+src/modules/inventory/lib/validation/schemas.ts(165,40): error TS2339: Property 'locationId' does not exist on type 'Partial<UpsertBatchRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(166,47): error TS2339: Property 'quantity' does not exist on type 'Partial<UpsertBatchRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(215,48): error TS2339: Property 'price' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(220,43): error TS2339: Property 'genericName' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(222,45): error TS2339: Property 'concentration' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(224,27): error TS2339: Property 'categoryId' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(224,56): error TS2339: Property 'categoryId' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(225,27): error TS2339: Property 'supplierId' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(225,56): error TS2339: Property 'supplierId' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(228,37): error TS2339: Property 'isControlled' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(230,27): error TS2339: Property 'reorderQty' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(230,65): error TS2339: Property 'reorderQty' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(231,25): error TS2339: Property 'minStock' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(231,67): error TS2339: Property 'minStock' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(232,30): error TS2339: Property 'minCycleStock' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(232,77): error TS2339: Property 'minCycleStock' does not exist on type 'Partial<CreateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(262,12): error TS2339: Property 'price' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(262,41): error TS2339: Property 'price' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(262,80): error TS2339: Property 'price' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(265,12): error TS2339: Property 'genericName' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(265,47): error TS2339: Property 'genericName' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(265,81): error TS2339: Property 'genericName' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(267,12): error TS2339: Property 'concentration' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(267,49): error TS2339: Property 'concentration' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(267,85): error TS2339: Property 'concentration' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(269,12): error TS2339: Property 'categoryId' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(269,46): error TS2339: Property 'categoryId' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(269,64): error TS2339: Property 'categoryId' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(269,93): error TS2339: Property 'categoryId' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(270,12): error TS2339: Property 'supplierId' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(270,46): error TS2339: Property 'supplierId' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(270,64): error TS2339: Property 'supplierId' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(270,93): error TS2339: Property 'supplierId' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(272,12): error TS2339: Property 'isControlled' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(272,48): error TS2339: Property 'isControlled' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(272,76): error TS2339: Property 'isControlled' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(273,12): error TS2339: Property 'reorderQty' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(273,46): error TS2339: Property 'reorderQty' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(273,64): error TS2339: Property 'reorderQty' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(273,102): error TS2339: Property 'reorderQty' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(274,12): error TS2339: Property 'minStock' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(274,44): error TS2339: Property 'minStock' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(274,60): error TS2339: Property 'minStock' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(274,102): error TS2339: Property 'minStock' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(275,12): error TS2339: Property 'minCycleStock' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(275,49): error TS2339: Property 'minCycleStock' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(275,70): error TS2339: Property 'minCycleStock' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(275,117): error TS2339: Property 'minCycleStock' does not exist on type 'Partial<UpdateProductRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(285,44): error TS2339: Property 'name' does not exist on type 'Partial<UpsertLocationRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(288,34): error TS2339: Property 'type' does not exist on type 'Partial<UpsertLocationRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(294,25): error TS2339: Property 'parentId' does not exist on type 'Partial<UpsertLocationRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(294,52): error TS2339: Property 'parentId' does not exist on type 'Partial<UpsertLocationRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(295,26): error TS2339: Property 'isPrimary' does not exist on type 'Partial<UpsertLocationRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(295,65): error TS2339: Property 'isPrimary' does not exist on type 'Partial<UpsertLocationRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(318,10): error TS2352: Conversion of type 'Partial<{ shelfId: number; quantity: number; threshold: number | undefined; }>' to type 'UpsertBatchShelfAllocationRequest' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+src/modules/inventory/lib/validation/schemas.ts(360,53): error TS2339: Property 'currentQty' does not exist on type 'Partial<UpsertStockLevelRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(362,24): error TS2339: Property 'batchId' does not exist on type 'Partial<UpsertStockLevelRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(362,50): error TS2339: Property 'batchId' does not exist on type 'Partial<UpsertStockLevelRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(363,24): error TS2339: Property 'shelfId' does not exist on type 'Partial<UpsertStockLevelRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(363,50): error TS2339: Property 'shelfId' does not exist on type 'Partial<UpsertStockLevelRequest>'.
+src/modules/inventory/lib/validation/schemas.ts(365,44): error TS2339: Property 'dispenseMethod' does not exist on type 'Partial<UpsertStockLevelRequest>'.
+src/modules/inventory/pages/MissingItemsPage.tsx(89,9): error TS2353: Object literal may only specify known properties, and 'safetyStockMin' does not exist in type 'CreateProductRequest'.
+src/modules/inventory/pages/MissingItemsPage.tsx(99,49): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+src/modules/warehouse/api/warehouseApi.ts(392,11): error TS6133: 'data' is declared but its value is never read.
+src/modules/warehouse/api/warehouseApi.ts(396,11): error TS6133: 'data' is declared but its value is never read.
+src/modules/warehouse/pages/NodeStockPage.tsx(17,8): error TS2614: Module '"../api/warehouseApi"' has no exported member 'StockRequestResponse'. Did you mean to use 'import StockRequestResponse from "../api/warehouseApi"' instead?
+src/modules/warehouse/pages/NodeStockPage.tsx(50,26): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/modules/warehouse/pages/NodeStockPage.tsx(51,27): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/modules/warehouse/pages/NodeStockPage.tsx(66,26): error TS2345: Argument of type 'number' is not assignable to parameter of type 'SetStateAction<string | null>'.
+src/modules/warehouse/pages/NodeStockPage.tsx(68,51): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/modules/warehouse/pages/NodeStockPage.tsx(207,60): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+src/modules/warehouse/pages/ReceiptsPage.tsx(1,8): error TS6133: 'React' is declared but its value is never read.
+src/modules/warehouse/pages/ReorderPage.test.tsx(50,9): error TS2367: This comparison appears to be unintentional because the types 'string' and 'number' have no overlap.

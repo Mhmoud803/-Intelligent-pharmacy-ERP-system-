@@ -39,24 +39,27 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .exceptionHandling(exception -> exception
                         .authenticationEntryPoint(jwtAuthenticationEntryPoint)
-                        .accessDeniedHandler(customAccessDeniedHandler)
-                )
+                        .accessDeniedHandler(customAccessDeniedHandler))
                 .sessionManagement(session -> session
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                )
+                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-                        .requestMatchers("/api/pos/**").hasAnyRole("PHARMACIST", "GENERAL_MANAGER")
+                        .requestMatchers("/api/pos/**").hasAnyRole("PHARMACIST", "GENERAL_MANAGER", "ADMIN")
                         .requestMatchers("/api/inventory/pos-products/**")
-                            .hasAnyRole("PHARMACIST", "INVENTORY_MANAGER", "GENERAL_MANAGER")
-                        .requestMatchers("/api/warehouse/**").hasAnyRole("WAREHOUSE_CLERK", "GENERAL_MANAGER")
-                        .requestMatchers("/api/inventory/**").hasAnyRole("INVENTORY_MANAGER", "GENERAL_MANAGER")
-                        .requestMatchers("/api/purchases/**").hasAnyRole("PURCHASES_OFFICER", "GENERAL_MANAGER")
-                        .anyRequest().authenticated()
-                );
+                        .hasAnyRole("PHARMACIST", "INVENTORY_MANAGER", "GENERAL_MANAGER", "ADMIN")
+                        .requestMatchers("/api/warehouse/**").hasAnyRole("WAREHOUSE_CLERK", "GENERAL_MANAGER", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/inventory/locations").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/inventory/products/lookup").authenticated()
+                        .requestMatchers("/api/inventory/**")
+                        .hasAnyRole("INVENTORY_MANAGER", "GENERAL_MANAGER", "ADMIN")
+                        .requestMatchers("/api/purchases/**")
+                        .hasAnyRole("PURCHASES_OFFICER", "GENERAL_MANAGER", "ADMIN")
+                        .requestMatchers("/api/finance/**")
+                        .hasAnyRole("FINANCIAL_MANAGER", "GENERAL_MANAGER", "ADMIN")
+                        .anyRequest().authenticated());
 
         http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
@@ -68,9 +71,9 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration)
+            throws Exception {
         return authenticationConfiguration.getAuthenticationManager();
     }
 }

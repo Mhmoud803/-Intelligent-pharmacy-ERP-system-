@@ -135,7 +135,7 @@ export const supplierAPI = {
   },
 
   // Get supplier by ID
-  getById: async (id: number): Promise<Supplier> => {
+  getById: async (id: string): Promise<Supplier> => {
     const response = await apiClient.get<Supplier>(`/purchases/suppliers/${id}`);
     return response.data;
   },
@@ -368,7 +368,7 @@ export const rfqAPI = {
   },
 
   // Get RFQ by ID
-  getById: async (id: number): Promise<RFQ> => {
+  getById: async (id: string): Promise<RFQ> => {
     const response = await apiClient.get<RFQ>(`/purchases/rfqs/${id}`);
     return response.data;
   },
@@ -406,7 +406,7 @@ export const rfqAPI = {
   uploadPDF: async (rfqId: number, file: File): Promise<ExtractedRFQ> => {
     const formData = new FormData();
     formData.append('file', file);
-    const response = await apiClient.post<ExtractedRFQ>(`/purchases/rfqs/${rfqId}/upload-pdf`, formData, {
+    const response = await apiClient.post<ExtractedRFQ>(`/rfq/${rfqId}/upload-pdf`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
@@ -416,7 +416,7 @@ export const rfqAPI = {
 
   // Confirm and save extracted RFQ data
   confirmExtraction: async (rfqId: number, data: ExtractedRFQ): Promise<any> => {
-    const response = await apiClient.post(`/purchases/rfqs/${rfqId}/confirm-extraction`, data);
+    const response = await apiClient.post(`/rfq/${rfqId}/confirm-extraction`, data);
     return response.data;
   },
 
@@ -541,7 +541,7 @@ export const purchaseOrderAPI = {
   },
 
   // Get purchase order by ID
-  getById: async (id: number): Promise<PO> => {
+  getById: async (id: string): Promise<PO> => {
     const response = await apiClient.get<PO>(`/purchases/orders/${id}`);
     return response.data;
   }
@@ -585,13 +585,13 @@ export const warehouseRequestAPI = {
   },
 
   // Get warehouse request by ID
-  getById: async (id: number): Promise<WarehouseRequest> => {
+  getById: async (id: string): Promise<WarehouseRequest> => {
     const response = await apiClient.get<WarehouseRequest>(`/warehouse-requests/${id}`);
     return response.data;
   },
 
   // Approve warehouse request
-  approve: async (id: number): Promise<WarehouseRequest> => {
+  approve: async (id: string): Promise<WarehouseRequest> => {
     const response = await apiClient.post<WarehouseRequest>(`/warehouse-requests/${id}/approve`);
     return response.data;
   },
@@ -603,8 +603,40 @@ export const warehouseRequestAPI = {
   },
 
   // Convert warehouse request to RFQ
-  convertToRFQ: async (id: number): Promise<WarehouseRequest> => {
+  convertToRFQ: async (id: string): Promise<WarehouseRequest> => {
     const response = await apiClient.post<WarehouseRequest>(`/warehouse-requests/${id}/convert-to-rfq`);
+    return response.data;
+  }
+};
+
+// ==================== Purchase Return APIs ====================
+
+export interface PurchaseReturnItem {
+  id?: number;
+  productId: string;
+  locationId: string;
+  quantity: number;
+}
+
+export interface PurchaseReturn {
+  id?: number;
+  poId: number;
+  grId?: number;
+  supplierId: number;
+  returnDate?: string;
+  reason: string;
+  status?: string;
+  items: PurchaseReturnItem[];
+}
+
+export const purchaseReturnAPI = {
+  getAll: async (): Promise<PurchaseReturn[]> => {
+    const response = await apiClient.get<PurchaseReturn[]>('/purchases/returns');
+    return response.data;
+  },
+
+  create: async (data: PurchaseReturn): Promise<PurchaseReturn> => {
+    const response = await apiClient.post<PurchaseReturn>('/purchases/returns', data);
     return response.data;
   }
 };

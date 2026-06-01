@@ -7,11 +7,11 @@ import java.util.Optional;
 
 public interface PosProductRepositoryCustom {
 
-    Optional<PosProductStockProjection> findInStockByBarcode(String barcode);
+    Optional<PosProductStockProjection> findInStockByBarcode(String barcode, java.util.UUID locationId);
 
-    Page<PosProductStockProjection> searchInStockByName(String namePattern, Pageable pageable);
+    Page<PosProductStockProjection> searchInStockByName(String namePattern, java.util.UUID locationId, Pageable pageable);
 
-    Page<PosProductStockProjection> findRecentlySoldInStock(Pageable pageable);
+    Page<PosProductStockProjection> findRecentlySoldInStock(java.util.UUID locationId, Pageable pageable);
 
-    Page<PosProductStockProjection> findAllInStock(Pageable pageable);
+    Page<PosProductStockProjection> findAllInStock(java.util.UUID locationId, Pageable pageable);
 }

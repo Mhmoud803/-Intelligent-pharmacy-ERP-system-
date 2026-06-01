@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ShoppingCart, FileText, Truck, AlertCircle, CheckCircle, Clock, DollarSign, Loader2 } from 'lucide-react';
+import { ShoppingCart, FileText, Truck, AlertCircle, CheckCircle, Clock, Loader2 } from 'lucide-react';
 import { purchaseOrderAPI, rfqAPI, PO, RFQ } from '../services/api';
 import { toast } from 'sonner';
 
@@ -24,7 +24,7 @@ export function PurchaseOrders() {
       
       // For each PO, fetch the related RFQ to get items and supplier info
       const ordersWithDetails = await Promise.all(
-        pos.map(async (po) => {
+        pos.map(async (po: any) => {
           try {
             const rfq = await rfqAPI.getById(po.rfqId);
             return mapPOToOrder(po, rfq);
@@ -47,7 +47,7 @@ export function PurchaseOrders() {
 
   const mapPOToOrder = (po: PO, rfq: RFQ | null): any => {
     const items = rfq?.items || [];
-    const totalAmount = items.reduce((sum, item) => sum + ((item.unitPrice || 0) * item.qty), 0);
+    const totalAmount = items.reduce((sum: number, item: any) => sum + ((item.unitPrice || 0) * item.qty), 0);
     const discount = totalAmount * 0.05; // 5% default discount
     const finalAmount = totalAmount - discount;
 
@@ -57,7 +57,7 @@ export function PurchaseOrders() {
       rfqId: po.rfqId,
       pfqId: `RFQ-${po.rfqId}`,
       supplier: rfq?.supplierName || 'Unknown Supplier',
-      items: items.map(item => ({
+      items: items.map((item: any) => ({
         name: `Product ${item.productId}`,
         quantity: item.qty,
         unitPrice: item.unitPrice || 0,
@@ -207,6 +207,7 @@ export function PurchaseOrders() {
         ) : (
           filteredOrders.map((order) => {
             const StatusIcon = getStatusIcon(order.status);
+            // using StatusIcon below 
             
             return (
               <div key={order.id} className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all overflow-hidden border border-gray-200">
@@ -214,6 +215,7 @@ export function PurchaseOrders() {
                   <div className="flex items-start justify-between mb-4">
                     <div>
                       <div className="flex items-center gap-3 mb-2">
+                        <StatusIcon className="w-5 h-5 text-gray-500" />
                         <span className="font-bold text-gray-900 text-lg">{order.id}</span>
                         <span className={`inline-flex px-3 py-1 rounded-full text-xs border ${getStatusColor(order.status)}`}>
                           {order.statusText}

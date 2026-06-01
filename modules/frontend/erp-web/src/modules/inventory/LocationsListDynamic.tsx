@@ -51,21 +51,21 @@ export function LocationsListDynamic({ onNavigate }: LocationsListProps) {
     },
     {
       label: 'الفروع',
-      value: locations.filter(l => l.locationType === 'branch').length.toString(),
+      value: locations.filter((l: any) => l.locationType === 'branch').length.toString(),
       icon: Building2,
       color: 'green',
       subtext: 'فرع نشط'
     },
     {
       label: 'المستودعات',
-      value: locations.filter(l => l.locationType === 'warehouse').length.toString(),
+      value: locations.filter((l: any) => l.locationType === 'warehouse').length.toString(),
       icon: Warehouse,
       color: 'purple',
       subtext: 'مستودع نشط'
     },
     {
       label: 'إجمالي الأرفف',
-      value: locations.reduce((sum, l) => sum + (l.shelfCount || 0), 0).toString(),
+      value: locations.reduce((sum: number, l: any) => sum + (l.shelfCount || 0), 0).toString(),
       icon: CheckCircle,
       color: 'orange',
       subtext: 'رف مخصص'
@@ -225,7 +225,7 @@ export function LocationsListDynamic({ onNavigate }: LocationsListProps) {
         {!isLoading && !error && locations.length > 0 && (
           <div className="p-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {locations.map((location) => {
+              {locations.map((location: any) => {
                 const IconComponent = typeIcons[location.locationType] || MapPin;
                 
                 return (

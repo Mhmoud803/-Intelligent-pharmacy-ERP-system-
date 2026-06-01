@@ -44,10 +44,12 @@ class InventoryAlertServiceImplTest {
     private UUID productId = UUID.randomUUID();
     private UUID batchId = UUID.randomUUID();
 
+    private UUID alertId = UUID.randomUUID();
+
     @Test
     void getAlerts_returnsAllWhenUnreadOnlyFalse() {
         InventoryAlert a = new InventoryAlert();
-        a.setId(1L);
+        a.setId(alertId);
         a.setAlertType("LOW_STOCK");
         a.setProductId(productId);
         a.setMessage("Low stock");
@@ -95,11 +97,11 @@ class InventoryAlertServiceImplTest {
     @Test
     void markAsRead_setsReadFlagWhenAlertExists() {
         InventoryAlert a = new InventoryAlert();
-        a.setId(1L);
+        a.setId(alertId);
         a.setReadFlag(false);
-        when(alertRepository.findById(1L)).thenReturn(Optional.of(a));
+        when(alertRepository.findById(alertId)).thenReturn(Optional.of(a));
 
-        alertService.markAsRead(1L);
+        alertService.markAsRead(alertId);
 
         verify(alertRepository).save(a);
         assertThat(a.getReadFlag()).isTrue();
@@ -107,10 +109,11 @@ class InventoryAlertServiceImplTest {
 
     @Test
     void markAsRead_doesNothingWhenAlertMissing() {
-        when(alertRepository.findById(999L)).thenReturn(Optional.empty());
+        UUID missingId = UUID.randomUUID();
+        when(alertRepository.findById(missingId)).thenReturn(Optional.empty());
 
-        alertService.markAsRead(999L);
+        alertService.markAsRead(missingId);
 
-        verify(alertRepository).findById(999L);
+        verify(alertRepository).findById(missingId);
     }
 }

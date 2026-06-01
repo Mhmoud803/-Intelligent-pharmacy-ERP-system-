@@ -32,8 +32,8 @@ public class LowStockServiceImpl implements LowStockService {
             sl.location_id,
             l.location_name,
             COALESCE(sl.on_hand_quantity, 0) AS current_stock,
-            COALESCE(p.safety_stock_min, (SELECT safety_stock_min FROM "Products" WHERE product_id = p.product_id), 10) AS threshold,
-            COALESCE(p.reorder_quantity, (SELECT reorder_quantity FROM "Products" WHERE product_id = p.product_id),
+            COALESCE(p.safety_stock_min, (SELECT safety_stock_min FROM products WHERE product_id = p.product_id), 10) AS threshold,
+            COALESCE(p.reorder_quantity, (SELECT reorder_quantity FROM products WHERE product_id = p.product_id),
                 GREATEST(COALESCE(p.safety_stock_min, 10) - COALESCE(sl.on_hand_quantity, 0), 10)) AS suggested_reorder_qty,
             sp.supplier_id,
             s.supplier_name,
@@ -49,10 +49,10 @@ public class LowStockServiceImpl implements LowStockService {
         LEFT JOIN product_category pc ON p.product_id = pc.product_id
         LEFT JOIN categories c ON pc.category_id = c.cat_id
         LEFT JOIN "Supplier_Product" sp ON p.product_id = sp.product_id
-        LEFT JOIN "Supplier" s ON sp.supplier_id = s.supplier_id
+        LEFT JOIN supplier s ON sp.supplier_id = s.supplier_id
         WHERE COALESCE(sl.on_hand_quantity, 0) < COALESCE(
             p.safety_stock_min,
-            (SELECT safety_stock_min FROM "Products" WHERE product_id = p.product_id),
+            (SELECT safety_stock_min FROM products WHERE product_id = p.product_id),
             10
         )
         """;
@@ -86,7 +86,7 @@ public class LowStockServiceImpl implements LowStockService {
             sql.append(" AND sl.location_id = ? ");
             args.add(locationId);
         }
-        sql.append(" ORDER BY (COALESCE(sl.on_hand_quantity, 0) * 1.0 / NULLIF(COALESCE(p.safety_stock_min, (SELECT safety_stock_min FROM \"Products\" WHERE product_id = p.product_id), 10), 0)) ASC");
+        sql.append(" ORDER BY (COALESCE(sl.on_hand_quantity, 0) * 1.0 / NULLIF(COALESCE(p.safety_stock_min, (SELECT safety_stock_min FROM products WHERE product_id = p.product_id), 10), 0)) ASC");
 
         return jdbcTemplate.query(sql.toString(), (rs, rowNum) -> new LowStockProductDto(
                 rs.getObject("product_id", UUID.class),

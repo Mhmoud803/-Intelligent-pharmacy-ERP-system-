@@ -332,7 +332,7 @@ export function RFQPDFUploadModal({ rfqId, isOpen, onClose, onSuccess }: RFQPDFU
                       type="number"
                       min="0"
                       value={extractedData.deliveryLeadTimeDays || ''}
-                      onChange={(e) => updateField('deliveryLeadTimeDays', parseInt(e.target.value) || 0)}
+                      onChange={(e) => updateField('deliveryLeadTimeDays', e.target.value || 0)}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg"
                     />
                   ) : (
@@ -374,7 +374,7 @@ export function RFQPDFUploadModal({ rfqId, isOpen, onClose, onSuccess }: RFQPDFU
                               <input
                                 type="number"
                                 value={item.quantity}
-                                onChange={(e) => updateItem(index, 'quantity', parseInt(e.target.value) || 0)}
+                                onChange={(e) => updateItem(index, 'quantity', e.target.value || 0)}
                                 className="w-full px-2 py-1 border border-gray-300 rounded"
                               />
                             ) : (

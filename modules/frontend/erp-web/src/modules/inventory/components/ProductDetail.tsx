@@ -392,7 +392,7 @@ export function ProductDetail({ productId, onNavigate }: ProductDetailProps) {
                     type="number"
                     step="0.01"
                     value={formData.sellingPrice || 0}
-                    onChange={(e) => setFormData({ ...formData, sellingPrice: Number(e.target.value) })}
+                    onChange={(e) => setFormData({ ...formData, sellingPrice: e.target.value })}
                     className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 ) : (
@@ -408,7 +408,7 @@ export function ProductDetail({ productId, onNavigate }: ProductDetailProps) {
                   <input
                     type="number"
                     value={formData.reorderQty || 0}
-                    onChange={(e) => setFormData({ ...formData, reorderQty: Number(e.target.value) })}
+                    onChange={(e) => setFormData({ ...formData, reorderQty: e.target.value })}
                     className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 ) : (
@@ -424,7 +424,7 @@ export function ProductDetail({ productId, onNavigate }: ProductDetailProps) {
                   <input
                     type="number"
                     value={formData.minCyclicStock || 0}
-                    onChange={(e) => setFormData({ ...formData, minCyclicStock: Number(e.target.value) })}
+                    onChange={(e) => setFormData({ ...formData, minCyclicStock: e.target.value })}
                     className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 ) : (
@@ -442,7 +442,7 @@ export function ProductDetail({ productId, onNavigate }: ProductDetailProps) {
                   <input
                     type="number"
                     value={formData.minSafetyStock || 0}
-                    onChange={(e) => setFormData({ ...formData, minSafetyStock: Number(e.target.value) })}
+                    onChange={(e) => setFormData({ ...formData, minSafetyStock: e.target.value })}
                     className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 ) : (
@@ -526,7 +526,7 @@ export function ProductDetail({ productId, onNavigate }: ProductDetailProps) {
                   <h3 className="text-lg">تصنيفات المنتج</h3>
                 </div>
                 <div className="space-y-3">
-                  {categories.map((category) => (
+                  {categories.map((category: any) => (
                     <div
                       key={category.id}
                       className="flex items-center justify-between p-4 bg-blue-50 border border-blue-100 rounded-xl group hover:bg-blue-100 transition-colors"
@@ -572,7 +572,7 @@ export function ProductDetail({ productId, onNavigate }: ProductDetailProps) {
                       }}
                       className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 h-48"
                     >
-                      {availableCategories.map((cat) => (
+                      {availableCategories.map((cat: any) => (
                         <option key={cat.id} value={cat.id}>
                           {cat.name}
                         </option>
@@ -582,7 +582,7 @@ export function ProductDetail({ productId, onNavigate }: ProductDetailProps) {
                   <button
                     onClick={() => {
                       if (selectedCategories.length > 0) {
-                        selectedCategories.forEach(categoryId => {
+                        selectedCategories.forEach((categoryId: string) => {
                           addCategoryMutation.mutate({ productId, categoryId });
                         });
                         setSelectedCategories([]);
@@ -629,7 +629,7 @@ export function ProductDetail({ productId, onNavigate }: ProductDetailProps) {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
-                  {ingredients.map((ingredient) => (
+                  {ingredients.map((ingredient: any) => (
                     <tr key={ingredient.ingredientId} className="hover:bg-gray-50 transition-colors">
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
@@ -702,7 +702,7 @@ export function ProductDetail({ productId, onNavigate }: ProductDetailProps) {
                         required
                       >
                         <option value="">اختر المكوِّن</option>
-                        {availableIngredients.map((ing) => (
+                        {availableIngredients.map((ing: any) => (
                           <option key={ing.id} value={ing.id}>
                             {ing.name}
                           </option>
@@ -725,7 +725,7 @@ export function ProductDetail({ productId, onNavigate }: ProductDetailProps) {
                       <input
                         type="number"
                         value={ingredientFormData.amount}
-                        onChange={(e) => setIngredientFormData({ ...ingredientFormData, amount: Number(e.target.value) })}
+                        onChange={(e) => setIngredientFormData({ ...ingredientFormData, amount: parseFloat(e.target.value) || 0 })}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                         placeholder="أدخل الكمية"
                         min="0"

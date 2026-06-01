@@ -25,7 +25,7 @@ import jakarta.persistence.EntityManager;
 import java.time.LocalDateTime;
 import java.util.List;
 
-@Service
+@Service("warehouseGoodsReceiptService")
 @Transactional
 public class GoodsReceiptService {
 

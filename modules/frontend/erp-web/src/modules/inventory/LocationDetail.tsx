@@ -49,7 +49,7 @@ export function LocationDetail({ locationId, onNavigate }: LocationDetailProps) 
 
   const handleSave = () => {
     updateMutation.mutate(
-      { locationId, data: formData },
+      { id: locationId, data: formData },
       {
         onSuccess: () => {
           setIsEditing(false);
@@ -110,7 +110,7 @@ export function LocationDetail({ locationId, onNavigate }: LocationDetailProps) 
   const shelves = shelvesData;
 
   // Calculate stats - no capacity field in backend
-  const totalStored = shelves.reduce((acc, shelf) => acc + (shelf.onHandQty || 0), 0);
+  const totalStored = shelves.reduce((acc: number, shelf: any) => acc + (shelf.onHandQty || 0), 0);
 
   const stats = [
     {
@@ -127,13 +127,13 @@ export function LocationDetail({ locationId, onNavigate }: LocationDetailProps) 
     },
     {
       label: 'طرق الصرف المستخدمة',
-      value: new Set(shelves.map(s => s.dispatchMethod).filter(Boolean)).size.toString(),
+      value: new Set(shelves.map((s: any) => s.dispatchMethod).filter(Boolean)).size.toString(),
       icon: Building2,
       color: 'purple'
     },
     {
       label: 'الأرفف النشطة',
-      value: shelves.filter(s => (s.onHandQty || 0) > 0).length.toString(),
+      value: shelves.filter((s: any) => (s.onHandQty || 0) > 0).length.toString(),
       icon: AlertCircle,
       color: 'orange'
     }
@@ -297,7 +297,7 @@ export function LocationDetail({ locationId, onNavigate }: LocationDetailProps) 
               <label className="block text-sm text-gray-600 mb-2">الموقع الرئيسي</label>
               <select
                 value={formData.parentLocationId || ''}
-                onChange={(e) => setFormData({ ...formData, parentLocationId: e.target.value ? Number(e.target.value) : null })}
+                onChange={(e) => setFormData({ ...formData, parentLocationId: e.target.value ? e.target.value : null })}
                 className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="">بدون</option>
@@ -354,7 +354,7 @@ export function LocationDetail({ locationId, onNavigate }: LocationDetailProps) 
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {shelves.map((shelf) => {
+              {shelves.map((shelf: any) => {
                 const onHandQty = shelf.onHandQty || 0;
                 const dispatchMethod = shelf.dispatchMethod || '-';
 
@@ -443,7 +443,7 @@ function AddShelfDialog({ locationId, onClose }: { locationId: string; onClose: 
   const handleSave = async () => {
     // Validate form - backend will validate locationId requirement
     const requestData = {
-      locationId: parseInt(locationId),
+      locationId: locationId,
       onHandQty: formData.onHandQty,
       dispatchMethod: formData.dispatchMethod
     };

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { 
   ClipboardCheck, 
   Loader2, 
@@ -147,7 +147,6 @@ export default function ReceiptsPage() {
               <thead className="bg-gray-50 border-b border-gray-200">
                 <tr>
                   <th className="px-6 py-4 text-sm font-semibold text-gray-600">رقم أمر الشراء (PO)</th>
-                  <th className="px-6 py-4 text-sm font-semibold text-gray-600">المورد</th>
                   <th className="px-6 py-4 text-sm font-semibold text-gray-600">الصنف</th>
                   <th className="px-6 py-4 text-sm font-semibold text-gray-600">الكمية المطلوبة</th>
                   <th className="px-6 py-4 text-sm font-semibold text-gray-600">تاريخ الطلب</th>
@@ -160,7 +159,6 @@ export default function ReceiptsPage() {
                   return (
                     <tr key={po.id} className="hover:bg-gray-50 transition-colors">
                       <td className="px-6 py-4 text-sm font-medium text-gray-900">PO-{po.id}</td>
-                      <td className="px-6 py-4 text-sm text-gray-700">مورد #{po.supplierId}</td>
                       <td className="px-6 py-4 text-sm font-bold text-gray-900">{po.productName}</td>
                       <td className="px-6 py-4 text-sm font-bold text-gray-900">
                         {po.requestedQty} <span className="text-gray-500 font-normal">وحدة</span>

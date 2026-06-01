@@ -15,8 +15,8 @@ public interface ProductRepository extends JpaRepository<Product, UUID>, JpaSpec
 
     List<Product> findByOdooProductIdIsNull();
 
-    @org.springframework.data.jpa.repository.Query("SELECT new com.erp.common.dto.LookupDto(p.id, p.name) FROM InventoryProduct p ORDER BY p.name ASC")
-    List<com.erp.common.dto.LookupDto> findAllLookups();
+    @org.springframework.data.jpa.repository.Query("SELECT new com.erp.common.dto.UUIDLookupDto(p.id, p.name) FROM InventoryProduct p ORDER BY p.name ASC")
+    List<com.erp.common.dto.UUIDLookupDto> findAllLookups();
 }
 
 

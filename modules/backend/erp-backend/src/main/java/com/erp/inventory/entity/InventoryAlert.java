@@ -18,9 +18,9 @@ import java.time.Instant;
 public class InventoryAlert {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "id", updatable = false, nullable = false)
+    private java.util.UUID id;
 
     @Column(name = "alert_type", length = 30, nullable = false)
     private String alertType;

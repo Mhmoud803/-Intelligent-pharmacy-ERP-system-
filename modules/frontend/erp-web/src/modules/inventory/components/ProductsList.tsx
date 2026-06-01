@@ -15,9 +15,11 @@ import {
   BarChart3,
   Loader2
 } from 'lucide-react';
-import { useProducts, useDeleteProduct, useCreateProduct } from '../lib/query/products';
+import { useProducts } from '../lib/query/products';
 import { useCategories } from '../lib/query/categories';
 import { formatCurrency } from '@/lib/utils';
+import { TrackProductModal } from './TrackProductModal';
+import { PlusCircle } from 'lucide-react';
 
 interface ProductsListProps {
   onNavigate: (page: 'product-detail', id: string) => void;
@@ -47,7 +49,7 @@ export function ProductsList({ onNavigate }: ProductsListProps) {
   const [isDrugFilter, setIsDrugFilter] = useState<boolean | null>(null);
   const [controlledFilter, setControlledFilter] = useState<boolean | null>(null);
   const [showFilters, setShowFilters] = useState(false);
-  const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [trackProductData, setTrackProductData] = useState<{ id: string; name: string } | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [pageSize] = useState(10);
   const [sortBy, setSortBy] = useState('name');
@@ -67,7 +69,6 @@ export function ProductsList({ onNavigate }: ProductsListProps) {
 
   const { data: productsData, isLoading, isError, error } = useProducts(filters);
   const { data: categoriesData } = useCategories();
-  const deleteMutation = useDeleteProduct();
 
   // Fetch KPI data with separate queries
   const { data: totalProductsData } = useProducts({ page: 0, pageSize: 1 });
@@ -80,12 +81,6 @@ export function ProductsList({ onNavigate }: ProductsListProps) {
     } else {
       setSortBy(field);
       setSortDirection('asc');
-    }
-  };
-
-  const handleDelete = (id: string, name: string) => {
-    if (confirm(`هل تريد حذف المنتج "${name}"؟`)) {
-      deleteMutation.mutate(id);
     }
   };
 
@@ -109,15 +104,8 @@ export function ProductsList({ onNavigate }: ProductsListProps) {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl mb-1">المنتجات</h1>
-          <p className="text-gray-600">إدارة جميع المنتجات والأصناف في النظام</p>
+          <p className="text-gray-600">البحث وإدراج الأصناف إلى الصيدلية</p>
         </div>
-        <button
-          onClick={() => setShowCreateDialog(true)}
-          className="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl hover:bg-blue-700 transition-colors shadow-lg shadow-blue-600/30"
-        >
-          <Plus className="w-5 h-5" />
-          <span>منتج جديد</span>
-        </button>
       </div>
 
       {/* Stats Cards */}
@@ -354,28 +342,14 @@ export function ProductsList({ onNavigate }: ProductsListProps) {
                       </span>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="flex items-center gap-2">
                         <button
-                          onClick={() => onNavigate('product-detail', product.id.toString())}
-                          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                          title="عرض التفاصيل"
+                          onClick={() => setTrackProductData({ id: product.id.toString(), name: product.name })}
+                          className="flex items-center gap-1 px-3 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg font-bold transition-colors text-sm shadow-sm border border-blue-100"
+                          title="إدراج وتتبع هذا الصنف في الصيدلية"
                         >
-                          <Eye className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => onNavigate('product-detail', product.id.toString())}
-                          className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
-                          title="تعديل"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(product.id.toString(), product.name)}
-                          disabled={deleteMutation.isPending}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
-                          title="حذف"
-                        >
-                          <Trash2 className="w-4 h-4" />
+                          <PlusCircle className="w-4 h-4" />
+                          إدراج للصيدلية
                         </button>
                       </div>
                     </td>
@@ -426,276 +400,17 @@ export function ProductsList({ onNavigate }: ProductsListProps) {
         )}
       </div>
 
-      {/* Create Product Dialog */}
-      {showCreateDialog && (
-        <CreateProductDialog onClose={() => setShowCreateDialog(false)} categories={categoriesData || []} />
+      {/* Track Product Modal */}
+      {trackProductData && (
+        <TrackProductModal
+          productId={trackProductData.id}
+          productName={trackProductData.name}
+          onClose={() => setTrackProductData(null)}
+          onSuccess={() => {
+            // Refetch or simply close
+          }}
+        />
       )}
-    </div>
-  );
-}
-
-export function CreateProductDialog({ onClose, categories }: { onClose: () => void, categories: {id: string, name: string}[] }) {
-  const [formData, setFormData] = useState<{
-    name: string;
-    barcode: string;
-    sku: string;
-    scientificName: string;
-    description: string;
-    cost: number;
-    sellingPrice: number;
-    isDrug: boolean;
-    controlledSubstance: boolean;
-    primaryCategoryId?: number;
-  }>({
-    name: '',
-    barcode: '',
-    sku: '',
-    scientificName: '',
-    description: '',
-    cost: 0,
-    sellingPrice: 0,
-    isDrug: false,
-    controlledSubstance: false,
-  });
-
-  const createMutation = useCreateProduct();
-
-  const handleSave = () => {
-    if (!formData.name) {
-      alert('الرجاء إدخال اسم المنتج');
-      return;
-    }
-
-    createMutation.mutate(formData, {
-      onSuccess: () => {
-        alert('تم إنشاء المنتج بنجاح');
-        onClose();
-      },
-      onError: (error: any) => {
-        alert('فشل إنشاء المنتج: ' + (error?.response?.data?.message || error?.message || 'خطأ غير معروف'));
-      }
-    });
-  };
-
-  return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
-        {/* Header */}
-        <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-          <h2 className="text-xl">إنشاء منتج جديد</h2>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Form */}
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label className="block text-sm text-gray-700 mb-2">
-                الاسم <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                placeholder="أدخل اسم المنتج"
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm text-gray-700 mb-2">الباركود</label>
-              <input
-                type="text"
-                placeholder="6234567890123"
-                value={formData.barcode}
-                onChange={(e) => setFormData({ ...formData, barcode: e.target.value })}
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm text-gray-700 mb-2">SKU</label>
-              <input
-                type="text"
-                placeholder="PRD-001"
-                value={formData.sku}
-                onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm text-gray-700 mb-2">الاسم العلمي</label>
-              <input
-                type="text"
-                placeholder="Generic Name"
-                value={formData.scientificName}
-                onChange={(e) => setFormData({ ...formData, scientificName: e.target.value })}
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <label className="block text-sm text-gray-700 mb-2">الوصف</label>
-              <textarea
-                rows={3}
-                placeholder="وصف المنتج..."
-                value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm text-gray-700 mb-2">التركيز</label>
-              <input
-                type="text"
-                placeholder="500 مجم"
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm text-gray-700 mb-2">الشركة المُصنِّعة</label>
-              <input
-                type="text"
-                placeholder="اسم الشركة"
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm text-gray-700 mb-2">التصنيف الأساسي</label>
-              <select 
-                value={formData.primaryCategoryId || ''}
-                onChange={(e) => setFormData({ ...formData, primaryCategoryId: Number(e.target.value) || undefined })}
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="">اختر التصنيف</option>
-                {categories.map(cat => (
-                  <option key={cat.id} value={cat.id}>{cat.name}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm text-gray-700 mb-2">وحدة القياس</label>
-              <select className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option>اختر الوحدة</option>
-                <option>علبة</option>
-                <option>شريط</option>
-                <option>قرص</option>
-                <option>زجاجة</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm text-gray-700 mb-2">التكلفة</label>
-              <input
-                type="number"
-                step="0.01"
-                placeholder="0.00"
-                value={formData.cost}
-                onChange={(e) => setFormData({ ...formData, cost: Number(e.target.value) })}
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm text-gray-700 mb-2">سعر البيع</label>
-              <input
-                type="number"
-                step="0.01"
-                placeholder="0.00"
-                value={formData.sellingPrice}
-                onChange={(e) => setFormData({ ...formData, sellingPrice: Number(e.target.value) })}
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm text-gray-700 mb-2">
-                المخزون الدوري الأدنى
-              </label>
-              <input
-                type="number"
-                placeholder="50"
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm text-gray-700 mb-2">مخزون الأمان الأدنى</label>
-              <input
-                type="number"
-                placeholder="25"
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-
-            <div className="md:col-span-2 space-y-4">
-              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
-                <div>
-                  <div className="font-medium text-gray-900">هل هو دواء؟</div>
-                  <div className="text-sm text-gray-600">حدد إذا كان المنتج دواء</div>
-                </div>
-                <button
-                  onClick={() => setFormData({ ...formData, isDrug: !formData.isDrug })}
-                  className={`relative w-14 h-8 rounded-full transition-colors ${formData.isDrug ? 'bg-green-600' : 'bg-gray-300'
-                    }`}
-                >
-                  <div
-                    className={`absolute top-1 w-6 h-6 bg-white rounded-full transition-transform ${formData.isDrug ? 'right-1' : 'left-1'
-                      }`}
-                  />
-                </button>
-              </div>
-
-              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
-                <div>
-                  <div className="font-medium text-gray-900">مادة خاضعة للرقابة؟</div>
-                  <div className="text-sm text-gray-600">
-                    حدد إذا كان المنتج خاضع للرقابة
-                  </div>
-                </div>
-                <button
-                  onClick={() => setFormData({ ...formData, controlledSubstance: !formData.controlledSubstance })}
-                  className={`relative w-14 h-8 rounded-full transition-colors ${formData.controlledSubstance ? 'bg-red-600' : 'bg-gray-300'
-                    }`}
-                >
-                  <div
-                    className={`absolute top-1 w-6 h-6 bg-white rounded-full transition-transform ${formData.controlledSubstance ? 'right-1' : 'left-1'
-                      }`}
-                  />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="px-6 py-4 border-t border-gray-100 flex items-center justify-end gap-3">
-          <button
-            onClick={onClose}
-            className="px-6 py-2.5 border border-gray-200 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
-          >
-            إلغاء
-          </button>
-          <button
-            onClick={handleSave}
-            disabled={createMutation.isPending}
-            className="px-6 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-          >
-            {createMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
-            حفظ المنتج
-          </button>
-        </div>
-      </div>
     </div>
   );
 }

@@ -42,10 +42,11 @@ export function DemandForecast() {
   // ── Form state — shape matches the exact API payload (snake_case keys) ────
   // `product_code` starts empty: the user picks a product by **Arabic name**
   // from the combobox below and we resolve the matching code automatically.
-  const activeInventoryId = Number(localStorage.getItem('active_branch_id')) || 1;
+  // Fallback to the Pharmacy Inventory UUID if no branch is selected
+  const activeInventoryId = localStorage.getItem('active_branch_id') || '22222222-2222-2222-2222-222222222222';
 
   const [form, setForm] = useState<ForecastRequest>({
-    productId: 0,
+    productId: '',
     inventoryId: activeInventoryId,
     weeks_ahead: 4,
     safety_stock_weeks: 1,
@@ -77,8 +78,8 @@ export function DemandForecast() {
   // `sku` isn't in the trained catalog with a small "غير مدعوم" badge.
   // This never blocks selection — the user can still pick any ERP product.
   const { data: modelProducts = [] } = useForecastProducts(useMock);
-  const modelCodes = useMemo(
-    () => new Set(modelProducts.map((p) => p.product_code)),
+  const modelNames = useMemo(
+    () => new Set(modelProducts.map((p) => p.item_name)),
     [modelProducts],
   );
 
@@ -102,7 +103,7 @@ export function DemandForecast() {
     e.preventDefault();
     // Normalise numeric fields (inputs always produce strings).
     const payload: ForecastRequest = {
-      productId: Number(form.productId) || 0,
+      productId: form.productId,
       inventoryId: activeInventoryId,
       weeks_ahead: Number(form.weeks_ahead) || 4,
       safety_stock_weeks: Number(form.safety_stock_weeks) || 0,
@@ -113,7 +114,7 @@ export function DemandForecast() {
   const handleReset = () => {
     forecastMutation.reset();
     setForm({
-      productId: 0,
+      productId: '',
       inventoryId: activeInventoryId,
       weeks_ahead: 4,
       safety_stock_weeks: 1,
@@ -187,12 +188,12 @@ export function DemandForecast() {
             </label>
             <ProductCombobox
               products={erpProducts}
-              modelCodes={modelCodes}
+              modelCodes={modelNames}
               isLoading={isLoadingProducts}
               loadError={productsError?.message}
               selectedId={form.productId}
-              onSelect={(p) => handleChange('productId', Number(p.id) || 0)}
-              onClear={() => handleChange('productId', 0)}
+              onSelect={(p) => handleChange('productId', p.id)}
+              onClear={() => handleChange('productId', '')}
             />
           </div>
 
@@ -209,7 +210,7 @@ export function DemandForecast() {
               max={26}
               value={form.weeks_ahead}
               onChange={(e) =>
-                handleChange('weeks_ahead', Number(e.target.value))
+                handleChange('weeks_ahead', parseInt(e.target.value) || 0)
               }
               className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-right"
             />
@@ -229,7 +230,7 @@ export function DemandForecast() {
               step="any"
               value={form.safety_stock_weeks}
               onChange={(e) =>
-                handleChange('safety_stock_weeks', Number(e.target.value))
+                handleChange('safety_stock_weeks', parseFloat(e.target.value) || 0)
               }
               className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-right"
             />
@@ -303,7 +304,7 @@ export function DemandForecast() {
       {!isLoading && !error && result && (
         <ForecastResult
           result={result}
-          productId={Number(erpProducts.find(p => p.sku === result.product_code)?.id)}
+          productId={erpProducts.find(p => p.sku === result.product_code)?.id}
         />
       )}
 
@@ -328,7 +329,7 @@ import { toast } from 'sonner';
 
 interface ForecastResultProps {
   result: ForecastResponse;
-  productId?: number;
+  productId?: string;
 }
 
 function ForecastResult({ result, productId }: ForecastResultProps) {
@@ -371,8 +372,8 @@ function ForecastResult({ result, productId }: ForecastResultProps) {
     if (!productId || result.recommended_order <= 0) return;
     try {
       setIsRequesting(true);
-      // Hardcoded locationId = 1 for Main Warehouse for now
-      await demandForecastApi.requestForecastReplenishment(productId, Math.ceil(result.recommended_order), 1);
+      // Hardcoded locationId for Main Warehouse
+      await demandForecastApi.requestForecastReplenishment(productId, Math.ceil(result.recommended_order), '11111111-1111-1111-1111-111111111111');
       toast.success('تم إرسال طلب التوريد للمخزن بنجاح');
       setIsRequested(true);
     } catch (err: any) {
@@ -528,11 +529,11 @@ function ForecastResult({ result, productId }: ForecastResultProps) {
 // knows the forecast may fail on the backend.
 interface ProductComboboxProps {
   products: Product[];
-  /** SKUs the AI model can forecast on. Empty = badge check disabled. */
+  /** Names the AI model can forecast on. Empty = badge check disabled. */
   modelCodes: Set<string>;
   isLoading: boolean;
   loadError?: string;
-  selectedId: number;
+  selectedId: string;
   onSelect: (product: Product) => void;
   onClear: () => void;
 }
@@ -553,13 +554,13 @@ function ProductCombobox({
 
   // The selected SKU is authoritative; map it back to a product row for display.
   const selected = useMemo(
-    () => products.find((p) => Number(p.id) === selectedId) ?? null,
+    () => products.find((p) => p.id === selectedId) ?? null,
     [products, selectedId],
   );
 
   const supportsModelCheck = modelCodes.size > 0;
   const isSupported = (p: Product) =>
-    !supportsModelCheck || (!!p.sku && modelCodes.has(p.sku));
+    !supportsModelCheck || (!!p.name && modelCodes.has(p.name));
 
   // Filter by Arabic name, SKU, or barcode; case-insensitive.
   const filtered = useMemo(() => {
@@ -683,7 +684,7 @@ function ProductCombobox({
               هذا المنتج لا يملك كود (SKU) — لن يستطيع النموذج التعامل معه.
             </span>
           )}
-          {supportsModelCheck && selected.sku && !modelCodes.has(selected.sku) && (
+          {supportsModelCheck && selected.name && !modelCodes.has(selected.name) && (
             <span className="text-amber-600 mr-2">
               — غير موجود في قاعدة بيانات النموذج
             </span>
@@ -701,7 +702,7 @@ function ProductCombobox({
           ) : (
             <ul>
               {filtered.map((p, idx) => {
-                const isSelected = Number(p.id) === selectedId;
+                const isSelected = p.id === selectedId;
                 const isHighlighted = idx === highlightIdx;
                 const supported = isSupported(p);
                 return (

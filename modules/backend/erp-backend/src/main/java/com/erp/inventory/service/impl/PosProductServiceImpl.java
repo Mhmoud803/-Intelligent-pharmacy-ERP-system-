@@ -21,26 +21,26 @@ public class PosProductServiceImpl implements PosProductService {
     private final PosProductRepository posProductRepository;
 
     @Override
-    public Page<PosProductResponseDTO> searchProducts(String query, Pageable pageable) {
+    public Page<PosProductResponseDTO> searchProducts(String query, java.util.UUID locationId, Pageable pageable) {
         if (query != null && !query.isBlank()) {
             String trimmed = query.trim();
 
-            var barcodeHit = posProductRepository.findInStockByBarcode(trimmed);
+            var barcodeHit = posProductRepository.findInStockByBarcode(trimmed, locationId);
             if (barcodeHit.isPresent()) {
                 return new PageImpl<>(List.of(toDto(barcodeHit.get())), pageable, 1);
             }
             return posProductRepository
-                    .searchInStockByName("%" + trimmed + "%", pageable)
+                    .searchInStockByName("%" + trimmed + "%", locationId, pageable)
                     .map(this::toDto);
         }
 
         Page<PosProductResponseDTO> recentlySold = posProductRepository
-                .findRecentlySoldInStock(pageable)
+                .findRecentlySoldInStock(locationId, pageable)
                 .map(this::toDto);
         if (!recentlySold.isEmpty()) {
             return recentlySold;
         }
-        return posProductRepository.findAllInStock(pageable).map(this::toDto);
+        return posProductRepository.findAllInStock(locationId, pageable).map(this::toDto);
     }
 
     private PosProductResponseDTO toDto(PosProductStockProjection projection) {
