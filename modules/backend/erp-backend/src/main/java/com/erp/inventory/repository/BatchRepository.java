@@ -37,4 +37,21 @@ public interface BatchRepository extends JpaRepository<Batch, UUID>, JpaSpecific
     Optional<Batch> findByParentBatchIdAndLocationId(@Param("parentBatchId") UUID parentBatchId, @Param("locationId") UUID locationId);
 
     List<Batch> findByProductIdAndLocationIdAndQuantityGreaterThanOrderByExpiryDateAsc(UUID productId, UUID locationId, Integer quantity);
+
+    @Query("""
+            SELECT COUNT(b) FROM Batch b
+            WHERE b.product.id = :productId AND b.location.id = :locationId AND b.quantity > 0
+            """)
+    long countActiveBatchesByProductIdAndLocationId(
+            @Param("productId") UUID productId, @Param("locationId") UUID locationId);
+
+    @Query("""
+            SELECT b.product.id, b.product.name, b.product.sku,
+                   COALESCE(SUM(CASE WHEN b.expiryDate >= CURRENT_DATE THEN b.quantity ELSE 0 END), 0)
+            FROM Batch b
+            WHERE b.location.id = :locationId AND b.quantity > 0
+            GROUP BY b.product.id, b.product.name, b.product.sku
+            HAVING COALESCE(SUM(CASE WHEN b.expiryDate >= CURRENT_DATE THEN b.quantity ELSE 0 END), 0) > 0
+            """)
+    List<Object[]> aggregateValidStockByLocation(@Param("locationId") UUID locationId);
 }

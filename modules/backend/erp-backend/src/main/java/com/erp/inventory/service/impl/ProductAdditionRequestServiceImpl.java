@@ -135,6 +135,14 @@ public class ProductAdditionRequestServiceImpl implements ProductAdditionRequest
     }
 
     @Override
+    @Transactional
+    public ProductAdditionRequestDTO evaluateRequest(Long requestId, UUID approvingLocationId,
+                                                     CreateProductRequest productRequest) {
+        ProductDto created = productService.createProduct(productRequest);
+        return approveRequest(requestId, approvingLocationId, created.id());
+    }
+
+    @Override
     public List<ProductAdditionRequestDTO> getRequestsByAssignedLocation(UUID locationId) {
         return repository.findByCurrentAssignedLocationId(locationId)
                 .stream()

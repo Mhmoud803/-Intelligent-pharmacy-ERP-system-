@@ -79,6 +79,30 @@ export interface WarehouseResponse {
   location: string | null;
   capacity: number | null;
   locationId: string | null;
+  isMainWarehouse?: boolean;
+}
+
+export interface WarehouseBatchDto {
+  id: string;
+  productId: string;
+  productName: string;
+  batchNumber: string | null;
+  quantity: number;
+  expiryDate: string | null;
+}
+
+export interface WarehouseProductSumDto {
+  productId: string;
+  productName: string;
+  sku: string | null;
+  totalValidQuantity: number;
+}
+
+export interface CreateReplenishmentPayload {
+  productId: string;
+  requestedQty: number;
+  locationId?: string;
+  notes?: string;
 }
 
 export interface ReceiptFilters {
@@ -255,6 +279,31 @@ export const warehousesApi = {
   getAll: async (): Promise<WarehouseResponse[]> => {
     const { data } = await apiClient.get<WarehouseResponse[]>('/warehouse');
     return data;
+  },
+};
+
+export const warehouseStockApi = {
+  getCurrentWarehouse: async (): Promise<WarehouseResponse> => {
+    const { data } = await apiClient.get<WarehouseResponse>('/warehouse/me');
+    return data;
+  },
+
+  getBatches: async (locationId: string): Promise<WarehouseBatchDto[]> => {
+    const { data } = await apiClient.get<WarehouseBatchDto[]>('/warehouse/batches', {
+      params: { locationId },
+    });
+    return data;
+  },
+
+  getProductSums: async (locationId: string): Promise<WarehouseProductSumDto[]> => {
+    const { data } = await apiClient.get<WarehouseProductSumDto[]>('/warehouse/stock/summary', {
+      params: { locationId },
+    });
+    return data;
+  },
+
+  createReplenishmentRequest: async (payload: CreateReplenishmentPayload): Promise<void> => {
+    await apiClient.post('/inventory/replenishment-requests', payload);
   },
 };
 
@@ -480,12 +529,58 @@ export interface ProductAdditionRequestDTO {
   createdAt: string;
 }
 
+export interface WarehouseProductMasterDTO {
+  id: string;
+  name: string;
+  sku: string | null;
+  barcode: string | null;
+  cost: number | null;
+  sellingPrice: number | null;
+  primaryCategory: string | null;
+  activeBatchesCount: number;
+}
+
+export interface EvaluateProductPayload {
+  name: string;
+  barcode?: string;
+  sku?: string;
+  scientificName?: string;
+  description?: string;
+  cost?: number;
+  sellingPrice?: number;
+  isDrug?: boolean;
+  controlledSubstance?: boolean;
+  primaryCategoryId?: number;
+}
+
+export const warehouseProductsApi = {
+  getMasterProducts: async (locationId: string): Promise<WarehouseProductMasterDTO[]> => {
+    const { data } = await apiClient.get<WarehouseProductMasterDTO[]>('/warehouse/products/master', {
+      params: { locationId },
+    });
+    return data;
+  },
+
+  evaluateRequest: async (
+    locationId: string,
+    requestId: number,
+    product: EvaluateProductPayload
+  ): Promise<ProductAdditionRequestDTO> => {
+    const { data } = await apiClient.post<ProductAdditionRequestDTO>(
+      '/warehouse/requests/evaluate',
+      { requestId, product },
+      { params: { locationId } }
+    );
+    return data;
+  },
+};
+
 export const productRequestsApi = {
   getAssignedRequests: async (locationId: string): Promise<ProductAdditionRequestDTO[]> => {
     const { data } = await apiClient.get<ProductAdditionRequestDTO[]>(`/product-requests/assigned/${locationId}`);
     return data;
   },
-  
+
   forwardRequest: async (id: number, locationId: string): Promise<ProductAdditionRequestDTO> => {
     const { data } = await apiClient.put<ProductAdditionRequestDTO>(`/product-requests/${id}/forward?locationId=${locationId}`);
     return data;
@@ -494,7 +589,7 @@ export const productRequestsApi = {
   approveRequest: async (id: number, locationId: string, productId: string): Promise<ProductAdditionRequestDTO> => {
     const { data } = await apiClient.post<ProductAdditionRequestDTO>(`/product-requests/${id}/approve?locationId=${locationId}&productId=${productId}`);
     return data;
-  }
+  },
 };
 
 export default apiClient;

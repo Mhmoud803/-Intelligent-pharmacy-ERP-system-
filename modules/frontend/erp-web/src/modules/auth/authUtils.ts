@@ -63,3 +63,16 @@ export function extractRolesFromToken(token: string): string[] {
   
   return [];
 }
+
+/** Assigned inventory location from JWT (set at login for location-scoped users). */
+export function extractLocationIdFromToken(token: string): string | null {
+  const decoded = parseJwt(token);
+  if (!decoded) return null;
+  const claim = decoded.locationId;
+  return typeof claim === 'string' && claim.length > 0 ? claim : null;
+}
+
+export function isGlobalRole(roles: string[]): boolean {
+  const normalized = roles.map(normalizeRole);
+  return normalized.includes('ROLE_ADMIN') || normalized.includes('ROLE_GENERAL_MANAGER');
+}

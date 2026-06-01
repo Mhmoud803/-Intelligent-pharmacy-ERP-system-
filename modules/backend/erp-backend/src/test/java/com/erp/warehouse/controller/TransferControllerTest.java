@@ -72,8 +72,13 @@ class TransferControllerTest {
         t.setTransferDate(LocalDate.now());
         t.setStatus(status);
         t.setTotalQuantity(0);
-        TransferItem item = new TransferItem(
-                1L, t, product(productId, "Paracetamol"), "B-001", 10);
+        TransferItem item = new TransferItem();
+        item.setId(1L);
+        item.setWarehouseTransfer(t);
+        item.setProduct(product(productId, "Paracetamol"));
+        item.setBatchNumber("B-001");
+        item.setQuantity(10);
+        item.setRequestedQuantity(10);
         t.setItems(List.of(item));
         return t;
     }

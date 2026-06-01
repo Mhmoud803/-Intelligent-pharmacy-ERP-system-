@@ -38,6 +38,13 @@ public class WarehouseService {
     }
 
     @Transactional(readOnly = true)
+    public Warehouse getByLocationId(UUID locationId) {
+        return warehouseRepository.findByLocationId(locationId)
+                .orElseThrow(() -> new WarehouseNotFoundException(
+                        "No warehouse linked to location: " + locationId));
+    }
+
+    @Transactional(readOnly = true)
     public List<Warehouse> getAll() {
         return warehouseRepository.findAll();
     }

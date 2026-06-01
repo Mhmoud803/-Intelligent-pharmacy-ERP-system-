@@ -43,8 +43,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                 boolean isGlobalAdmin = roles.contains("ADMIN") || roles.contains("GENERAL_MANAGER");
 
-                if (locationId != null && !isGlobalAdmin) {
-                    TenantContext.setLocationId(locationId);
+                if (locationId != null) {
+                    request.setAttribute("erp.locationId", locationId);
+                    if (!isGlobalAdmin) {
+                        TenantContext.setLocationId(locationId);
+                    }
                 }
 
                 List<SimpleGrantedAuthority> authorities = roles.stream()

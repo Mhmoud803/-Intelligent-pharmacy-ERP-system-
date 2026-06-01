@@ -15,7 +15,8 @@ public final class WarehouseMapper {
                 warehouse.getName(),
                 warehouse.getLocation(),
                 warehouse.getCapacity(),
-                warehouse.getLocationId()
+                warehouse.getLocationId(),
+                Boolean.TRUE.equals(warehouse.getIsMainWarehouse())
         );
     }
 

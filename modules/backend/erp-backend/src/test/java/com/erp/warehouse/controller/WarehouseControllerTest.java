@@ -4,7 +4,12 @@ import com.erp.warehouse.domain.Warehouse;
 import com.erp.warehouse.dto.CreateWarehouseRequest;
 import com.erp.warehouse.dto.DashboardResponse;
 import com.erp.warehouse.dto.WarehouseResponse;
+import com.erp.warehouse.dto.WarehouseBatchDto;
+import com.erp.warehouse.dto.WarehouseProductSumDto;
+import com.erp.security.service.TenantLocationAccess;
 import com.erp.warehouse.service.DashboardService;
+import com.erp.warehouse.service.WarehouseProductService;
+import com.erp.warehouse.service.WarehouseStockService;
 import com.erp.warehouse.service.WarehouseService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -27,13 +32,18 @@ class WarehouseControllerTest {
 
     @Mock private WarehouseService warehouseService;
     @Mock private DashboardService dashboardService;
+    @Mock private WarehouseStockService warehouseStockService;
+    @Mock private TenantLocationAccess tenantLocationAccess;
+    @Mock private WarehouseProductService warehouseProductService;
     private WarehouseController controller;
 
     private UUID locationId = UUID.randomUUID();
 
     @BeforeEach
     void setUp() {
-        controller = new WarehouseController(warehouseService, dashboardService);
+        controller = new WarehouseController(
+                warehouseService, dashboardService, warehouseStockService,
+                tenantLocationAccess, warehouseProductService);
     }
 
     private Warehouse buildWarehouse(Long id, String name) {
@@ -100,5 +110,38 @@ class WarehouseControllerTest {
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody().id()).isEqualTo(42L);
         assertThat(response.getBody().name()).isEqualTo("WH-42");
+    }
+
+    @Test
+    @DisplayName("GET /api/warehouse/batches?locationId= → 200 with batch list")
+    void getBatchesByLocation_returns200() {
+        UUID locId = UUID.randomUUID();
+        WarehouseBatchDto batch = new WarehouseBatchDto(
+                UUID.randomUUID(), UUID.randomUUID(), "Product A", "B-001", 50,
+                java.time.LocalDate.now().plusMonths(6));
+        when(tenantLocationAccess.resolveForRead(locId)).thenReturn(locId);
+        when(warehouseStockService.getBatchesByLocation(locId)).thenReturn(List.of(batch));
+
+        ResponseEntity<List<WarehouseBatchDto>> response = controller.getBatchesByLocation(locId);
+
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        assertThat(response.getBody()).hasSize(1);
+        assertThat(response.getBody().get(0).productName()).isEqualTo("Product A");
+    }
+
+    @Test
+    @DisplayName("GET /api/warehouse/stock/summary?locationId= → 200 with aggregated products")
+    void getProductStockSummary_returns200() {
+        UUID locId = UUID.randomUUID();
+        WarehouseProductSumDto sum = new WarehouseProductSumDto(
+                UUID.randomUUID(), "Product A", "SKU-1", 120);
+        when(tenantLocationAccess.resolveForRead(locId)).thenReturn(locId);
+        when(warehouseStockService.getProductSumsByLocation(locId)).thenReturn(List.of(sum));
+
+        ResponseEntity<List<WarehouseProductSumDto>> response = controller.getProductStockSummary(locId);
+
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        assertThat(response.getBody()).extracting(WarehouseProductSumDto::totalValidQuantity)
+                .containsExactly(120);
     }
 }

@@ -42,6 +42,9 @@ class WarehouseFulfillmentServiceTest {
     @Mock
     private WarehousePurchaseOrderRepository purchaseOrderRepository;
 
+    @Mock
+    private WholeBatchDispatchService wholeBatchDispatchService;
+
     @InjectMocks
     private WarehouseFulfillmentService fulfillmentService;
 
@@ -57,6 +60,7 @@ class WarehouseFulfillmentServiceTest {
         mainWarehouse.setId(1L);
         mainWarehouse.setName("Main Warehouse");
         mainWarehouse.setIsMainWarehouse(true);
+        mainWarehouse.setLocationId(UUID.randomUUID());
 
         destWarehouse = new Warehouse();
         destWarehouse.setId(2L);

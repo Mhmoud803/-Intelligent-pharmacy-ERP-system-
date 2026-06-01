@@ -38,4 +38,12 @@ public class TransferItem {
 
     @Column(name = "quantity", nullable = false)
     private Integer quantity;
+
+    /** Quantity requested when the transfer was created. */
+    @Column(name = "requested_quantity")
+    private Integer requestedQuantity;
+
+    /** Actual quantity dispatched (whole batches; may exceed requested). */
+    @Column(name = "dispatched_quantity")
+    private Integer dispatchedQuantity;
 }

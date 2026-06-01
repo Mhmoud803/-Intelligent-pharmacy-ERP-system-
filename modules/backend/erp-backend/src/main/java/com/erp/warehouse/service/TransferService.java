@@ -28,17 +28,20 @@ public class TransferService {
     private final ProductRepository productRepository;
     private final WarehouseInventoryService inventoryService;
     private final MovementService movementService;
+    private final WholeBatchDispatchService wholeBatchDispatchService;
 
     public TransferService(WarehouseTransferRepository transferRepository,
                            WarehouseRepository warehouseRepository,
                            ProductRepository productRepository,
                            WarehouseInventoryService inventoryService,
-                           MovementService movementService) {
+                           MovementService movementService,
+                           WholeBatchDispatchService wholeBatchDispatchService) {
         this.transferRepository = transferRepository;
         this.warehouseRepository = warehouseRepository;
         this.productRepository = productRepository;
         this.inventoryService = inventoryService;
         this.movementService = movementService;
+        this.wholeBatchDispatchService = wholeBatchDispatchService;
     }
 
     /**
@@ -89,6 +92,7 @@ public class TransferService {
             ti.setProduct(product);
             ti.setBatchNumber(item.batchNumber());
             ti.setQuantity(item.quantity());
+            ti.setRequestedQuantity(item.quantity());
             transfer.getItems().add(ti);
         }
 
@@ -104,19 +108,33 @@ public class TransferService {
         assertStatus(transfer, TransferStatus.PENDING, "dispatched");
 
         Long sourceId = transfer.getSourceWarehouse().getId();
+        Long destId = transfer.getDestinationWarehouse().getId();
+        UUID sourceLocationId = inventoryService.resolveLocationId(sourceId);
+        UUID destLocationId = inventoryService.resolveLocationId(destId);
+
+        int totalDispatched = 0;
         for (TransferItem item : transfer.getItems()) {
-            inventoryService.decreaseAvailableStock(
-                    item.getProduct().getId(),
-                    item.getQuantity(),
-                    sourceId);
+            UUID productId = item.getProduct().getId();
+            int requested = item.getRequestedQuantity() != null
+                    ? item.getRequestedQuantity()
+                    : item.getQuantity();
+
+            WholeBatchDispatchService.WholeBatchDispatchResult result =
+                    wholeBatchDispatchService.dispatchWholeBatchesFefo(
+                            productId, sourceLocationId, destLocationId, requested);
+
+            item.setDispatchedQuantity(result.dispatchedQuantity());
+            item.setQuantity(result.dispatchedQuantity());
+            if (!result.batchNumbers().isEmpty()) {
+                item.setBatchNumber(String.join(", ", result.batchNumbers()));
+            }
+            totalDispatched += result.dispatchedQuantity();
 
             movementService.recordMovement(
-                    sourceId,
-                    transfer.getDestinationWarehouse().getId(),
-                    item.getProduct().getId(),
-                    item.getQuantity());
+                    sourceId, destId, productId, result.dispatchedQuantity());
         }
 
+        transfer.setTotalQuantity(totalDispatched);
         transfer.setStatus(TransferStatus.IN_TRANSIT);
         return transferRepository.save(transfer);
     }
@@ -130,11 +148,14 @@ public class TransferService {
         assertStatus(transfer, TransferStatus.IN_TRANSIT, "received");
 
         Long destId = transfer.getDestinationWarehouse().getId();
+        UUID destLocationId = inventoryService.resolveLocationId(destId);
         for (TransferItem item : transfer.getItems()) {
-            inventoryService.increaseAvailableStock(
-                    item.getProduct().getId(),
-                    item.getQuantity(),
-                    destId);
+            wholeBatchDispatchService.syncAvailableStockFromBatches(
+                    item.getProduct().getId(), destLocationId);
+            UUID sourceLocationId = inventoryService.resolveLocationId(
+                    transfer.getSourceWarehouse().getId());
+            wholeBatchDispatchService.syncAvailableStockFromBatches(
+                    item.getProduct().getId(), sourceLocationId);
         }
 
         transfer.setStatus(TransferStatus.COMPLETED);

@@ -26,7 +26,7 @@ const menuItems = [
   { id: 'nodes', path: '/warehouse/nodes', label: 'إدارة الفروع', icon: Building2 },
   { id: 'requests', path: '/warehouse/requests', label: 'طلبات التعبئة', icon: ListChecks },
   { id: 'returns', path: '/warehouse/returns', label: 'المرتجعات', icon: Undo2 },
-  { id: 'product-requests', path: '/warehouse/product-requests', label: 'طلبات الأصناف', icon: PackagePlus },
+  { id: 'products', path: '/warehouse/products', label: 'إدارة المنتجات', icon: PackagePlus },
 ];
 
 export default function WarehouseLayout() {

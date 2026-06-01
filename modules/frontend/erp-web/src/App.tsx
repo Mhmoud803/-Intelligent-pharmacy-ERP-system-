@@ -27,7 +27,7 @@ import { WarehouseDispatchesPage } from './modules/warehouse/pages/WarehouseDisp
 import AssignEmployee from './modules/admin/pages/AssignEmployee';
 import { PurchaseReturnsPage } from './modules/purchases/pages/PurchaseReturnsPage';
 import { WarehouseReturnsPage } from './modules/warehouse/pages/WarehouseReturnsPage';
-import { ProductRequestsPage } from './modules/warehouse/pages/ProductRequestsPage';
+import ProductRequestsPage from './modules/warehouse/pages/ProductRequestsPage';
 import WarehouseStockPage from './modules/warehouse/pages/WarehouseStockPage';
 
 import { queryClient } from './lib/query/config';
@@ -78,6 +78,7 @@ function App() {
                 <Route path="nodes/:nodeId/stock" element={<NodeStockPage />} />
                 <Route path="requests" element={<StockRequestsPage />} />
                 <Route path="returns" element={<WarehouseReturnsPage />} />
+                <Route path="products" element={<ProductRequestsPage />} />
                 <Route path="product-requests" element={<ProductRequestsPage />} />
               </Route>
             </Route>

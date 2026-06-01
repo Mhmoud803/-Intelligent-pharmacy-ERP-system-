@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
-import { parseJwt, extractRolesFromToken } from './authUtils';
+import { parseJwt, extractRolesFromToken, extractLocationIdFromToken } from './authUtils';
 import { queryClient } from '../../lib/query/config';
 import { useLogout } from './useLogout';
 
@@ -8,6 +8,7 @@ interface AuthState {
   token: string | null;
   roles: string[];
   username: string | null;
+  locationId: string | null;
 }
 
 interface AuthContextType extends AuthState {
@@ -30,6 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch(e) {}
 
     let username = null;
+    let locationId: string | null = null;
     let isAuthenticated = false;
 
     if (token) {
@@ -41,6 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!roles.length) {
           roles = extractRolesFromToken(token);
         }
+        locationId = extractLocationIdFromToken(token);
       } else {
         // Token is expired
         localStorage.removeItem('jwt_token');
@@ -48,7 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    return { isAuthenticated, token, roles, username };
+    return { isAuthenticated, token, roles, username, locationId };
   });
 
   const login = (token: string, roles: string[]) => {
@@ -57,14 +60,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     
     const decoded = parseJwt(token);
     const username = typeof decoded?.sub === 'string' ? decoded.sub : null;
+    const locationId = extractLocationIdFromToken(token);
 
-    setAuthState({ isAuthenticated: true, token, roles, username });
+    setAuthState({ isAuthenticated: true, token, roles, username, locationId });
   };
 
   const executeLogout = useLogout();
 
   const logout = () => {
-    setAuthState({ isAuthenticated: false, token: null, roles: [], username: null });
+    setAuthState({ isAuthenticated: false, token: null, roles: [], username: null, locationId: null });
     executeLogout();
   };
 

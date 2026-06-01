@@ -34,6 +34,7 @@ public class WarehouseFulfillmentService {
     private final com.erp.inventory.repository.ProductRepository productRepository;
     private final com.erp.inventory.repository.LocationRepository locationRepository;
     private final com.erp.warehouse.repo.StockTransferRepository stockTransferRepository;
+    private final WholeBatchDispatchService wholeBatchDispatchService;
 
     public WarehouseFulfillmentService(InventoryWarehouseRequestRepository requestRepository,
                                        WarehouseRepository warehouseRepository,
@@ -42,7 +43,8 @@ public class WarehouseFulfillmentService {
                                        WarehousePurchaseOrderRepository purchaseOrderRepository,
                                        com.erp.inventory.repository.ProductRepository productRepository,
                                        com.erp.inventory.repository.LocationRepository locationRepository,
-                                       com.erp.warehouse.repo.StockTransferRepository stockTransferRepository) {
+                                       com.erp.warehouse.repo.StockTransferRepository stockTransferRepository,
+                                       WholeBatchDispatchService wholeBatchDispatchService) {
         this.requestRepository = requestRepository;
         this.warehouseRepository = warehouseRepository;
         this.inventoryService = inventoryService;
@@ -51,6 +53,7 @@ public class WarehouseFulfillmentService {
         this.productRepository = productRepository;
         this.locationRepository = locationRepository;
         this.stockTransferRepository = stockTransferRepository;
+        this.wholeBatchDispatchService = wholeBatchDispatchService;
     }
 
     @Transactional(readOnly = true)
@@ -124,19 +127,23 @@ public class WarehouseFulfillmentService {
                     request.getProductId(), request.getRequestedQty(), null);
             transferService.createTransfer(mainWarehouse.getId(), destWarehouse.getId(), Collections.singletonList(input));
         } else if (request.getLocationId() != null) {
-            // Destination is an inventory branch
-            // 1. Deduct stock from warehouse
-            inventoryService.decreaseAvailableStock(request.getProductId(), request.getRequestedQty(), mainWarehouse.getId());
-            
-            // 2. Create StockTransfer
+            // Destination is a pharmacy / branch — whole-batch FEFO dispatch from main warehouse
+            UUID sourceLocationId = inventoryService.resolveLocationId(mainWarehouse.getId());
+            WholeBatchDispatchService.WholeBatchDispatchResult dispatchResult =
+                    wholeBatchDispatchService.dispatchWholeBatchesFefo(
+                            request.getProductId(),
+                            sourceLocationId,
+                            request.getLocationId(),
+                            request.getRequestedQty());
+
             com.erp.warehouse.domain.StockTransfer stockTransfer = new com.erp.warehouse.domain.StockTransfer();
             stockTransfer.setSourceWarehouse(mainWarehouse);
             stockTransfer.setProductId(request.getProductId());
             stockTransfer.setDestinationInventoryId(request.getLocationId());
-            stockTransfer.setQuantityTransferred(request.getRequestedQty());
+            stockTransfer.setQuantityTransferred(dispatchResult.dispatchedQuantity());
             stockTransfer.setStatus("IN_TRANSIT");
             stockTransfer.setTransferDate(java.time.LocalDate.now());
-            
+
             stockTransferRepository.save(stockTransfer);
         }
 

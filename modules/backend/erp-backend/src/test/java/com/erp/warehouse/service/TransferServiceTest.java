@@ -37,6 +37,7 @@ class TransferServiceTest {
     @Mock private ProductRepository productRepository;
     @Mock private WarehouseInventoryService inventoryService;
     @Mock private MovementService movementService;
+    @Mock private WholeBatchDispatchService wholeBatchDispatchService;
 
     @InjectMocks private TransferService service;
 
@@ -50,10 +51,12 @@ class TransferServiceTest {
         source = new Warehouse();
         source.setId(1L);
         source.setName("Source WH");
+        source.setLocationId(UUID.randomUUID());
 
         destination = new Warehouse();
         destination.setId(2L);
         destination.setName("Dest WH");
+        destination.setLocationId(UUID.randomUUID());
 
         product = new Product();
         product.setId(productId);
@@ -154,16 +157,25 @@ class TransferServiceTest {
         }
 
         @Test
-        @DisplayName("should dispatch and decrease source stock")
+        @DisplayName("should dispatch whole batches via FEFO and record actual quantity")
         void shouldDispatch_andDecreaseStock() {
             when(transferRepository.findById(10L)).thenReturn(Optional.of(pendingTransfer));
             when(transferRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+            when(inventoryService.resolveLocationId(1L)).thenReturn(source.getLocationId());
+            when(inventoryService.resolveLocationId(2L)).thenReturn(destination.getLocationId());
+            when(wholeBatchDispatchService.dispatchWholeBatchesFefo(
+                    eq(productId), eq(source.getLocationId()), eq(destination.getLocationId()), eq(50)))
+                    .thenReturn(new WholeBatchDispatchService.WholeBatchDispatchResult(100, List.of("B-1", "B-2")));
 
             WarehouseTransfer result = service.dispatchTransfer(10L);
 
             assertEquals(TransferStatus.IN_TRANSIT, result.getStatus());
-            verify(inventoryService).decreaseAvailableStock(productId, 50, 1L);
-            verify(movementService).recordMovement(1L, 2L, productId, 50);
+            assertEquals(100, result.getTotalQuantity());
+            assertEquals(100, pendingTransfer.getItems().get(0).getDispatchedQuantity());
+            verify(wholeBatchDispatchService).dispatchWholeBatchesFefo(
+                    productId, source.getLocationId(), destination.getLocationId(), 50);
+            verify(movementService).recordMovement(1L, 2L, productId, 100);
+            verify(inventoryService, never()).decreaseAvailableStock(any(), anyInt(), anyLong());
         }
 
         @Test
@@ -174,7 +186,7 @@ class TransferServiceTest {
 
             assertThrows(InvalidTransferStateException.class,
                     () -> service.dispatchTransfer(10L));
-            verify(inventoryService, never()).decreaseAvailableStock(any(UUID.class), anyInt(), anyLong());
+            verify(inventoryService, never()).decreaseAvailableStock(any(), anyInt(), anyLong());
         }
 
         @Test
@@ -213,15 +225,20 @@ class TransferServiceTest {
         }
 
         @Test
-        @DisplayName("should complete transfer and increase destination stock")
+        @DisplayName("should complete transfer and sync batch-derived stock levels")
         void shouldComplete_andIncreaseStock() {
+            inTransitTransfer.getItems().get(0).setDispatchedQuantity(100);
             when(transferRepository.findById(10L)).thenReturn(Optional.of(inTransitTransfer));
             when(transferRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+            when(inventoryService.resolveLocationId(1L)).thenReturn(source.getLocationId());
+            when(inventoryService.resolveLocationId(2L)).thenReturn(destination.getLocationId());
 
             WarehouseTransfer result = service.receiveTransfer(10L);
 
             assertEquals(TransferStatus.COMPLETED, result.getStatus());
-            verify(inventoryService).increaseAvailableStock(productId, 50, 2L);
+            verify(wholeBatchDispatchService).syncAvailableStockFromBatches(productId, destination.getLocationId());
+            verify(wholeBatchDispatchService).syncAvailableStockFromBatches(productId, source.getLocationId());
+            verify(inventoryService, never()).increaseAvailableStock(any(), anyInt(), anyLong());
         }
 
         @Test
