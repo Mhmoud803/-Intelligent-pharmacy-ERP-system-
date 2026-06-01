@@ -15,6 +15,17 @@ public class StockLevelMapper {
 
     public StockLevelDto toDto(StockLevel entity, Integer totalValidQuantity) {
         if (entity == null) return null;
+        
+        int currentQty = totalValidQuantity != null ? totalValidQuantity : (entity.getOnHandQuantity() != null ? entity.getOnHandQuantity() : 0);
+        int minStock = entity.getMinStockLevel() != null ? entity.getMinStockLevel() : 0;
+        
+        String status = "normal";
+        if (currentQty == 0 || currentQty < minStock) {
+            status = "critical";
+        } else if (currentQty <= minStock * 1.5) {
+            status = "low";
+        }
+        
         return new StockLevelDto(
                 entity.getId(),
                 entity.getProduct().getId(),
@@ -24,7 +35,9 @@ public class StockLevelMapper {
                 entity.getStockType(),
                 entity.getOnHandQuantity(),
                 totalValidQuantity,
-                entity.getDispatchMethod()
+                entity.getDispatchMethod(),
+                entity.getMinStockLevel(),
+                status
         );
     }
 }

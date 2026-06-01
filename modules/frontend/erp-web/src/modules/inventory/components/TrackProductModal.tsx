@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, Loader2, PlusCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import apiClient from '../lib/api/client';
+import { useAuth } from '../../auth/AuthContext';
 
 interface TrackProductModalProps {
   productId: string;
@@ -13,6 +14,7 @@ interface TrackProductModalProps {
 export function TrackProductModal({ productId, productName, onClose, onSuccess }: TrackProductModalProps) {
   const [minStockLevel, setMinStockLevel] = useState<number>(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { locationId } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,7 +23,10 @@ export function TrackProductModal({ productId, productName, onClose, onSuccess }
       return;
     }
 
-    const locationId = localStorage.getItem('active_branch_id') || '22222222-2222-2222-2222-222222222222';
+    if (!locationId) {
+      toast.error('لم يتم تحديد فرع الصيدلية النشط');
+      return;
+    }
 
     setIsSubmitting(true);
     try {

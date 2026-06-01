@@ -102,9 +102,7 @@ export default function WarehouseBranchesPage() {
           <table className="w-full">
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
-                <th className="text-right px-6 py-3 text-xs font-medium text-gray-500">اسم الفرع</th>
-                <th className="text-right px-6 py-3 text-xs font-medium text-gray-500">رقم الفرع (Location ID)</th>
-                <th className="text-right px-6 py-3 text-xs font-medium text-gray-500">رقم الكاشير (POS ID)</th>
+                <th className="text-right px-6 py-3 text-xs font-medium text-gray-500 w-2/3">اسم الفرع</th>
                 <th className="text-right px-6 py-3 text-xs font-medium text-gray-500">تاريخ الإنشاء</th>
               </tr>
             </thead>
@@ -112,8 +110,6 @@ export default function WarehouseBranchesPage() {
               {branches.map((branch) => (
                 <tr key={branch.branchId} className="hover:bg-gray-50 transition-colors">
                   <td className="px-6 py-4 text-sm font-semibold text-gray-900">{branch.branchName}</td>
-                  <td className="px-6 py-4 text-sm font-medium text-gray-900">{branch.branchId}</td>
-                  <td className="px-6 py-4 text-sm font-medium text-gray-900">{branch.posId || '—'}</td>
                   <td className="px-6 py-4 text-sm text-gray-500">{formatDate(branch.createdAt)}</td>
                 </tr>
               ))}

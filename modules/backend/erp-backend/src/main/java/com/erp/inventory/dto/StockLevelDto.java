@@ -11,6 +11,8 @@ public record StockLevelDto(
         String stockType,
         Integer onHandQuantity,
         Integer totalValidQuantity,
-        String dispatchMethod
+        String dispatchMethod,
+        Integer reorderQty,
+        String status
 ) {
 }
