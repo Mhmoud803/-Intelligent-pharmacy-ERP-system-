@@ -8,5 +8,5 @@ import java.util.List;
 
 @Repository
 public interface MissingProductLogRepository extends JpaRepository<MissingProductLog, Integer> {
-    List<MissingProductLog> findByStatusOrderByCreatedAtDesc(String status);
+    List<MissingProductLog> findByLocationIdAndStatusOrderByCreatedAtDesc(java.util.UUID locationId, String status);
 }

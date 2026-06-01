@@ -37,6 +37,9 @@ public class InventoryAlert {
     @Column(name = "read_flag", nullable = false)
     private Boolean readFlag = false;
 
+    @Column(name = "location_id")
+    private java.util.UUID locationId;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
 }

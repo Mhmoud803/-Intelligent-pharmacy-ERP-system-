@@ -13,16 +13,20 @@ import java.util.UUID;
 
 public interface BatchRepository extends JpaRepository<Batch, UUID>, JpaSpecificationExecutor<Batch> {
 
+    List<Batch> findByLocationIdAndProductId(UUID locationId, UUID productId);
     List<Batch> findByProductId(UUID productId);
 
+    long countByLocationIdAndProductId(UUID locationId, UUID productId);
     long countByProductId(UUID productId);
 
-    List<Batch> findByBatchNumberContainingIgnoreCase(String batchNumber);
+    List<Batch> findByLocationIdAndBatchNumberContainingIgnoreCase(UUID locationId, String batchNumber);
 
-    List<Batch> findByExpiryDateBefore(LocalDate date);
+    List<Batch> findByLocationIdAndExpiryDateBefore(UUID locationId, LocalDate date);
 
+    long countByLocationIdAndExpiryDateBetween(UUID locationId, LocalDate from, LocalDate to);
     long countByExpiryDateBetween(LocalDate from, LocalDate to);
 
+    List<Batch> findByLocationIdAndExpiryDateBetween(UUID locationId, LocalDate from, LocalDate to);
     List<Batch> findByExpiryDateBetween(LocalDate from, LocalDate to);
 
     // totalInventoryValue() should probably be calculated from PharmacyInventory and StockLevels, 

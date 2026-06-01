@@ -5,13 +5,14 @@ import com.erp.inventory.enums.StockType;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 public final class BatchSpecifications {
 
     private BatchSpecifications() {
     }
 
-    public static Specification<Batch> hasProductId(Integer productId) {
+    public static Specification<Batch> hasProductId(UUID productId) {
         return (root, query, cb) -> {
             if (productId == null) {
                 return cb.conjunction();
@@ -20,7 +21,7 @@ public final class BatchSpecifications {
         };
     }
 
-    public static Specification<Batch> hasLocationId(Integer locationId) {
+    public static Specification<Batch> hasLocationId(UUID locationId) {
         return (root, query, cb) -> {
             if (locationId == null) {
                 return cb.conjunction();

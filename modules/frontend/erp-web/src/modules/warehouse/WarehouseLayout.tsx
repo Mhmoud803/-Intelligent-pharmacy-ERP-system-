@@ -17,6 +17,7 @@ import {
   Boxes,
 } from 'lucide-react';
 import { useLogout } from '../auth/useLogout';
+import { useAuth } from '../auth/AuthContext';
 
 const menuItems = [
   { id: 'dashboard', path: '/warehouse', label: 'لوحة التحكم', icon: LayoutDashboard },
@@ -34,6 +35,7 @@ export default function WarehouseLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const logout = useLogout();
+  const { username } = useAuth();
 
   const isActive = (path: string) => {
     if (path === '/warehouse') {
@@ -117,10 +119,10 @@ export default function WarehouseLayout() {
             <div className="flex items-center gap-3">
               <div className="text-left">
                 <p className="text-sm text-gray-600">مرحباً،</p>
-                <p className="font-medium">المستخدم</p>
+                <p className="font-medium">{username || 'المستخدم'}</p>
               </div>
               <div className="w-10 h-10 rounded-full bg-amber-600 flex items-center justify-center text-white font-bold">
-                م
+                {username ? username[0].toUpperCase() : 'م'}
               </div>
             </div>
 

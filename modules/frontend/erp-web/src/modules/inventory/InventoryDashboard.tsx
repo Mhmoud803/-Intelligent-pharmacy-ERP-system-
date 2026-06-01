@@ -13,6 +13,7 @@ import {
   LogOut
 } from 'lucide-react';
 import { useLogout } from '../auth/useLogout';
+import { useAuth } from '../auth/AuthContext';
 import { ProductsList } from './components/ProductsList';
 import { ProductDetail } from './components/ProductDetail';
 import { CategoriesIngredients } from './components/CategoriesIngredientsDynamic';
@@ -163,10 +164,8 @@ export default function InventoryDashboard() {
     }
   };
 
-  // Get user info from localStorage
-  const userStr = localStorage.getItem('user');
-  const user = userStr ? JSON.parse(userStr) : null;
-  const userName = user?.fullName || user?.userName || 'User';
+  const { username } = useAuth();
+  const userName = username || 'المستخدم';
 
   return (
     <div className="flex h-screen bg-gray-50" dir="rtl">

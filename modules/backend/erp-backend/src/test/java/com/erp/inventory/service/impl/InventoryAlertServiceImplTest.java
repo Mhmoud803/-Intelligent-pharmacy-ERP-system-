@@ -46,6 +46,8 @@ class InventoryAlertServiceImplTest {
 
     private UUID alertId = UUID.randomUUID();
 
+    private UUID locationId = UUID.randomUUID();
+
     @Test
     void getAlerts_returnsAllWhenUnreadOnlyFalse() {
         InventoryAlert a = new InventoryAlert();
@@ -55,9 +57,9 @@ class InventoryAlertServiceImplTest {
         a.setMessage("Low stock");
         a.setReadFlag(false);
         a.setCreatedAt(Instant.now());
-        when(alertRepository.findByOrderByCreatedAtDesc(PageRequest.of(0, 500))).thenReturn(List.of(a));
+        when(alertRepository.findByLocationIdOrderByCreatedAtDesc(locationId, PageRequest.of(0, 500))).thenReturn(List.of(a));
 
-        List<InventoryAlertDto> result = alertService.getAlerts(false);
+        List<InventoryAlertDto> result = alertService.getAlerts(locationId, false);
 
         assertThat(result).hasSize(1);
         assertThat(result.get(0).alertType()).isEqualTo("LOW_STOCK");
@@ -66,16 +68,16 @@ class InventoryAlertServiceImplTest {
 
     @Test
     void getAlerts_returnsOnlyUnreadWhenUnreadOnlyTrue() {
-        when(alertRepository.findByReadFlagFalseOrderByCreatedAtDesc()).thenReturn(List.of());
+        when(alertRepository.findByLocationIdAndReadFlagFalseOrderByCreatedAtDesc(locationId)).thenReturn(List.of());
 
-        List<InventoryAlertDto> result = alertService.getAlerts(true);
+        List<InventoryAlertDto> result = alertService.getAlerts(locationId, true);
 
         assertThat(result).isEmpty();
     }
 
     @Test
     void refreshAlerts_deletesAllThenCreatesLowStockAndNearExpiry() {
-        when(lowStockService.getLowStockProducts(null, null, null)).thenReturn(List.of(
+        when(lowStockService.getLowStockProducts(null, null, locationId)).thenReturn(List.of(
                 new LowStockProductDto(productId, "P", "SKU", null, null, null, null, 2, 10, 10, null, null, false)));
         Batch batch = new Batch();
         batch.setId(batchId);
@@ -85,12 +87,12 @@ class InventoryAlertServiceImplTest {
         p.setId(productId);
         p.setName("P");
         batch.setProduct(p);
-        when(batchRepository.findByExpiryDateBetween(any(LocalDate.class), any(LocalDate.class)))
+        when(batchRepository.findByLocationIdAndExpiryDateBetween(any(UUID.class), any(LocalDate.class), any(LocalDate.class)))
                 .thenReturn(List.of(batch));
 
-        alertService.refreshAlerts(90);
+        alertService.refreshAlerts(locationId, 90);
 
-        verify(alertRepository).deleteAll();
+        verify(alertRepository).deleteAll(any(Iterable.class));
         verify(alertRepository, org.mockito.Mockito.times(2)).save(any(InventoryAlert.class));
     }
 

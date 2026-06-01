@@ -27,6 +27,9 @@ public class MissingProductLog {
     @Column(name = "status", nullable = false)
     private String status;
 
+    @Column(name = "location_id")
+    private java.util.UUID locationId;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

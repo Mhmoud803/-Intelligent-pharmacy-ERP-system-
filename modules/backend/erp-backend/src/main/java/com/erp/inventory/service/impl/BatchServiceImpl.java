@@ -60,8 +60,12 @@ public class BatchServiceImpl implements BatchService {
     @Transactional(readOnly = true)
     public Page<BatchDto> searchBatches(UUID productId, UUID locationId, StockType stockType,
                                        LocalDate expiryBefore, String batchNumber, Pageable pageable) {
-        // To be implemented correctly with the new structure.
-        return new org.springframework.data.domain.PageImpl<>(java.util.List.of(), pageable, 0);
+        org.springframework.data.jpa.domain.Specification<Batch> spec = org.springframework.data.jpa.domain.Specification.where(com.erp.inventory.service.BatchSpecifications.hasLocationId(locationId))
+                .and(com.erp.inventory.service.BatchSpecifications.hasProductId(productId))
+                .and(com.erp.inventory.service.BatchSpecifications.hasStockType(stockType))
+                .and(com.erp.inventory.service.BatchSpecifications.expiryBefore(expiryBefore))
+                .and(com.erp.inventory.service.BatchSpecifications.batchNumberContains(batchNumber));
+        return batchRepository.findAll(spec, pageable).map(batchMapper::toDto);
     }
 
     @Override

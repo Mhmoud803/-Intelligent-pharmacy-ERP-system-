@@ -8,8 +8,10 @@ export interface MissingProductLog {
   createdAt: string;
 }
 
-export const fetchPendingMissingItems = async (): Promise<MissingProductLog[]> => {
-  const { data } = await apiClient.get('/inventory/missing-items/pending');
+export const fetchPendingMissingItems = async (locationId: string): Promise<MissingProductLog[]> => {
+  const { data } = await apiClient.get('/inventory/missing-items/pending', {
+    params: { locationId }
+  });
   return data;
 };
 
@@ -22,13 +24,13 @@ export const resolveMissingItem = async (id: number, productId?: string): Promis
 };
 
 // POS Endpoint (could also be used in POS module, but keeping it here for simplicity)
-export const logMissingItem = async (requestedName: string, requestedQty: number): Promise<MissingProductLog> => {
-  const { data } = await apiClient.post('/pos/missing-items', { requestedName, requestedQty });
+export const logMissingItem = async (requestedName: string, requestedQty: number, locationId: string): Promise<MissingProductLog> => {
+  const { data } = await apiClient.post('/pos/missing-items', { requestedName, requestedQty, locationId });
   return data;
 };
 
-export const createPosDemandAlert = async (productId: string, missingQty: number): Promise<void> => {
-  await apiClient.post('/inventory/alerts/pos-demand', { productId, missingQty });
+export const createPosDemandAlert = async (productId: string, missingQty: number, locationId: string): Promise<void> => {
+  await apiClient.post('/inventory/alerts/pos-demand', { productId, missingQty, locationId });
 };
 
 export const createProductAdditionRequest = async (request: {

@@ -35,8 +35,9 @@ public class MissingProductController {
      * Endpoint for Inventory to fetch pending missing items
      */
     @GetMapping("/api/inventory/missing-items/pending")
-    public ResponseEntity<List<MissingProductLogDto>> getPendingMissingItems() {
-        List<MissingProductLogDto> pending = missingProductService.getPendingMissingProducts();
+    public ResponseEntity<List<MissingProductLogDto>> getPendingMissingItems(
+            @RequestParam(value = "locationId", required = true) UUID locationId) {
+        List<MissingProductLogDto> pending = missingProductService.getPendingMissingProducts(locationId);
         return ResponseEntity.ok(pending);
     }
 

@@ -4,7 +4,10 @@ import { toast } from 'sonner';
 import { fetchPendingMissingItems, resolveMissingItem, MissingProductLog, createProductAdditionRequest } from '../lib/api/missing-items';
 import type { Category } from '../lib/api/types';
 
+import { useAuth } from '../../auth/AuthContext';
+
 export default function MissingItemsPage() {
+  const { locationId: activeLocationId } = useAuth();
   const [items, setItems] = useState<MissingProductLog[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -26,12 +29,18 @@ export default function MissingItemsPage() {
 
   useEffect(() => {
     loadItems();
-  }, []);
+  }, [activeLocationId]);
 
   const loadItems = async () => {
+    if (!activeLocationId) {
+      setItems([]);
+      setIsLoading(false);
+      return;
+    }
+    
     try {
       setIsLoading(true);
-      const data = await fetchPendingMissingItems();
+      const data = await fetchPendingMissingItems(activeLocationId);
       setItems(data);
     } catch (error) {
       toast.error('حدث خطأ أثناء تحميل كراسة النواقص');
@@ -117,7 +126,13 @@ export default function MissingItemsPage() {
 
       {/* Main Table */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        {isLoading ? (
+        {!activeLocationId ? (
+          <div className="p-12 text-center flex flex-col items-center justify-center">
+            <AlertCircle className="w-16 h-16 text-red-400 mb-4" />
+            <h3 className="text-xl font-bold text-gray-700">لا يوجد فرع نشط</h3>
+            <p className="text-gray-500 mt-2">يرجى تحديد فرع نشط لعرض كراسة النواقص الخاصة به.</p>
+          </div>
+        ) : isLoading ? (
           <div className="p-8 text-center text-gray-500">جاري التحميل...</div>
         ) : filteredItems.length === 0 ? (
           <div className="p-12 text-center flex flex-col items-center justify-center">

@@ -7,11 +7,11 @@ import java.util.UUID;
 
 public interface InventoryAlertService {
 
-    List<InventoryAlertDto> getAlerts(Boolean unreadOnly);
+    List<InventoryAlertDto> getAlerts(UUID locationId, Boolean unreadOnly);
 
-    void refreshAlerts(int nearExpiryDays);
+    void refreshAlerts(UUID locationId, int nearExpiryDays);
 
     void markAsRead(java.util.UUID alertId);
 
-    void createUrgentPosAlert(UUID productId, Integer missingQty);
+    void createUrgentPosAlert(UUID locationId, UUID productId, Integer missingQty);
 }

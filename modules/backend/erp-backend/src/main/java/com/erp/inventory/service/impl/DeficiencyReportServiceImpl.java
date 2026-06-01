@@ -29,16 +29,16 @@ public class DeficiencyReportServiceImpl implements DeficiencyReportService {
 
     @Override
     @Transactional(readOnly = true)
-    public DeficiencyReportDto generateReport(int nearExpiryDays) {
+    public DeficiencyReportDto generateReport(java.util.UUID locationId, int nearExpiryDays) {
         List<LowStockProductDto> lowStock;
         try {
-            lowStock = lowStockService.getLowStockProducts(null, null, null);
+            lowStock = lowStockService.getLowStockProducts(null, null, locationId);
         } catch (Exception e) {
             lowStock = List.of();
         }
         LocalDate today = LocalDate.now();
         LocalDate until = today.plusDays(nearExpiryDays);
-        List<Batch> nearExpiryBatches = batchRepository.findByExpiryDateBetween(today, until);
+        List<Batch> nearExpiryBatches = batchRepository.findByLocationIdAndExpiryDateBetween(locationId, today, until);
         List<NearExpiryBatchDto> nearExpiry = nearExpiryBatches.stream()
                 .map(b -> new NearExpiryBatchDto(
                         b.getId(),

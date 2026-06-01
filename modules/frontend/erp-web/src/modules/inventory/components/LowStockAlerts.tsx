@@ -12,16 +12,16 @@ import {
   Loader2,
   Check
 } from 'lucide-react';
+import { useAuth } from '../../auth/AuthContext';
 import { useLowStockProducts, useCreateReplenishmentRequest, useCategories, useLocations } from '../lib/query';
 import type { LowStockProduct, LowStockFilters } from '../lib/api/types';
 
 export function LowStockAlerts() {
+  const { locationId: activeLocationId } = useAuth();
   const [searchText, setSearchText] = useState('');
   const [showFilters, setShowFilters] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   
-  const activeLocationId = localStorage.getItem('active_branch_id') || '22222222-2222-2222-2222-222222222222';
-
   // Debounced search
   const useDebounce = <T,>(value: T, delay: number): T => {
     const [debouncedValue, setDebouncedValue] = useState<T>(value);
@@ -198,8 +198,17 @@ export function LowStockAlerts() {
           )}
         </div>
 
+        {/* Empty Location State */}
+        {!activeLocationId && (
+          <div className="p-12 text-center flex flex-col items-center justify-center">
+            <AlertTriangle className="w-16 h-16 text-red-400 mb-4" />
+            <h3 className="text-xl font-bold text-gray-700">لا يوجد فرع نشط</h3>
+            <p className="text-gray-500 mt-2">يرجى تحديد فرع نشط لعرض التنبيهات.</p>
+          </div>
+        )}
+
         {/* Loading State */}
-        {isLoading && (
+        {activeLocationId && isLoading && (
           <div className="p-12 text-center">
             <div className="inline-block w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
             <p className="mt-4 text-gray-600">جاري التحميل...</p>
@@ -207,7 +216,7 @@ export function LowStockAlerts() {
         )}
 
         {/* Error State */}
-        {error && (
+        {activeLocationId && error && (
           <div className="p-12 text-center">
             <div className="text-red-600 mb-2">حدث خطأ أثناء تحميل البيانات</div>
             <p className="text-gray-600">{(error as Error).message}</p>
@@ -215,7 +224,7 @@ export function LowStockAlerts() {
         )}
 
         {/* Empty State */}
-        {!isLoading && !error && lowStockProducts.length === 0 && (
+        {activeLocationId && !isLoading && !error && lowStockProducts.length === 0 && (
           <div className="p-12 text-center text-gray-500">
             <Check className="w-16 h-16 mx-auto mb-4 text-green-400" />
             <p className="text-lg font-medium text-green-600 mb-2">لا توجد منتجات ناقصة</p>
@@ -224,7 +233,7 @@ export function LowStockAlerts() {
         )}
 
         {/* Products Table */}
-        {!isLoading && !error && lowStockProducts.length > 0 && (
+        {activeLocationId && !isLoading && !error && lowStockProducts.length > 0 && (
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-gray-50 border-b border-gray-100">

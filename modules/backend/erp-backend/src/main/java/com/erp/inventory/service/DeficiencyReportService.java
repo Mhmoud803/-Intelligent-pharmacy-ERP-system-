@@ -4,5 +4,5 @@ import com.erp.inventory.dto.DeficiencyReportDto;
 
 public interface DeficiencyReportService {
 
-    DeficiencyReportDto generateReport(int nearExpiryDays);
+    DeficiencyReportDto generateReport(java.util.UUID locationId, int nearExpiryDays);
 }

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useAuth } from '../../auth/AuthContext';
 import {
   Plus,
   Edit,
@@ -39,6 +40,8 @@ export function StockManagementDynamic({ onNavigate }: StockManagementProps) {
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [editingBatch, setEditingBatch] = useState<Batch | null>(null);
   const [searchText, setSearchText] = useState('');
+  
+  const { locationId: CURRENT_LOCATION_ID } = useAuth();
 
   // Debounced search
   const useDebounce = <T,>(value: T, delay: number): T => {
@@ -52,7 +55,15 @@ export function StockManagementDynamic({ onNavigate }: StockManagementProps) {
 
   const debouncedSearch = useDebounce(searchText, 300);
 
-  const CURRENT_LOCATION_ID = "22222222-2222-2222-2222-222222222222";
+  if (!CURRENT_LOCATION_ID) {
+    return (
+      <div className="p-12 text-center flex flex-col items-center justify-center bg-white rounded-2xl shadow-sm border border-gray-100 mt-6">
+        <AlertTriangle className="w-16 h-16 text-red-400 mb-4" />
+        <h3 className="text-xl font-bold text-gray-700">لا يوجد فرع نشط</h3>
+        <p className="text-gray-500 mt-2">يرجى تحديد فرع نشط لإدارة المخزون.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 space-y-6">

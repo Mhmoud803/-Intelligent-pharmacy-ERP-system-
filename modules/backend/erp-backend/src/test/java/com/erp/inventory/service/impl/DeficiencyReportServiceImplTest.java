@@ -41,7 +41,7 @@ class DeficiencyReportServiceImplTest {
 
         List<LowStockProductDto> lowStock = List.of(
                 new LowStockProductDto(productId, "P1", "SKU", null, null, locationId, null, 2, 10, 10, null, null, false));
-        when(lowStockService.getLowStockProducts(null, null, null)).thenReturn(lowStock);
+        when(lowStockService.getLowStockProducts(null, null, locationId)).thenReturn(lowStock);
         Batch batch = new Batch();
         batch.setId(batchId);
         batch.setBatchNumber("B-001");
@@ -51,10 +51,10 @@ class DeficiencyReportServiceImplTest {
         p.setId(productId);
         p.setName("P1");
         batch.setProduct(p);
-        when(batchRepository.findByExpiryDateBetween(any(LocalDate.class), any(LocalDate.class)))
+        when(batchRepository.findByLocationIdAndExpiryDateBetween(any(UUID.class), any(LocalDate.class), any(LocalDate.class)))
                 .thenReturn(List.of(batch));
 
-        DeficiencyReportDto result = deficiencyReportService.generateReport(90);
+        DeficiencyReportDto result = deficiencyReportService.generateReport(locationId, 90);
 
         assertThat(result.lowStockProducts()).hasSize(1);
         assertThat(result.lowStockProducts().get(0).productId()).isEqualTo(productId);
@@ -68,10 +68,11 @@ class DeficiencyReportServiceImplTest {
 
     @Test
     void generateReport_returnsEmptyLowStockWhenServiceThrows() {
-        when(lowStockService.getLowStockProducts(null, null, null)).thenThrow(new RuntimeException("SQL"));
-        when(batchRepository.findByExpiryDateBetween(any(LocalDate.class), any(LocalDate.class))).thenReturn(List.of());
+        UUID locationId = UUID.randomUUID();
+        when(lowStockService.getLowStockProducts(null, null, locationId)).thenThrow(new RuntimeException("SQL"));
+        when(batchRepository.findByLocationIdAndExpiryDateBetween(any(UUID.class), any(LocalDate.class), any(LocalDate.class))).thenReturn(List.of());
 
-        DeficiencyReportDto result = deficiencyReportService.generateReport(30);
+        DeficiencyReportDto result = deficiencyReportService.generateReport(locationId, 30);
 
         assertThat(result.lowStockProducts()).isEmpty();
         assertThat(result.nearExpiryBatches()).isEmpty();

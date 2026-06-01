@@ -98,26 +98,30 @@ public class LowStockController {
 
     @GetMapping("/deficiency-report")
     public DeficiencyReportDto getDeficiencyReport(
+            @RequestParam(value = "locationId", required = true) UUID locationId,
             @RequestParam(value = "nearExpiryDays", defaultValue = "90") int nearExpiryDays) {
-        return deficiencyReportService.generateReport(nearExpiryDays);
+        return deficiencyReportService.generateReport(locationId, nearExpiryDays);
     }
 
     @GetMapping("/alerts")
     public List<InventoryAlertDto> getAlerts(
+            @RequestParam(value = "locationId", required = true) UUID locationId,
             @RequestParam(value = "unreadOnly", required = false) Boolean unreadOnly) {
-        return inventoryAlertService.getAlerts(unreadOnly);
+        return inventoryAlertService.getAlerts(locationId, unreadOnly);
     }
 
     @PostMapping("/alerts/sync")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void refreshAlerts(@RequestParam(value = "nearExpiryDays", defaultValue = "90") int nearExpiryDays) {
-        inventoryAlertService.refreshAlerts(nearExpiryDays);
+    public void refreshAlerts(
+            @RequestParam(value = "locationId", required = true) UUID locationId,
+            @RequestParam(value = "nearExpiryDays", defaultValue = "90") int nearExpiryDays) {
+        inventoryAlertService.refreshAlerts(locationId, nearExpiryDays);
     }
 
     @PostMapping("/alerts/pos-demand")
     @ResponseStatus(HttpStatus.CREATED)
     public void createPosDemandAlert(@Valid @RequestBody com.erp.inventory.dto.PosDemandAlertRequest request) {
-        inventoryAlertService.createUrgentPosAlert(request.productId(), request.missingQty());
+        inventoryAlertService.createUrgentPosAlert(request.locationId(), request.productId(), request.missingQty());
     }
 
     @PatchMapping("/alerts/{id}/read-status")

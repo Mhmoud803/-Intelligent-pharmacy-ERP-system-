@@ -36,24 +36,27 @@ public class InventoryAlertServiceImpl implements InventoryAlertService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<InventoryAlertDto> getAlerts(Boolean unreadOnly) {
+    public List<InventoryAlertDto> getAlerts(UUID locationId, Boolean unreadOnly) {
         List<InventoryAlert> list = Boolean.TRUE.equals(unreadOnly)
-                ? alertRepository.findByReadFlagFalseOrderByCreatedAtDesc()
-                : alertRepository.findByOrderByCreatedAtDesc(org.springframework.data.domain.PageRequest.of(0, 500));
+                ? alertRepository.findByLocationIdAndReadFlagFalseOrderByCreatedAtDesc(locationId)
+                : alertRepository.findByLocationIdOrderByCreatedAtDesc(locationId, org.springframework.data.domain.PageRequest.of(0, 500));
         return list.stream().map(this::toDto).collect(Collectors.toList());
     }
 
     @Override
     @Transactional
-    public void refreshAlerts(int nearExpiryDays) {
-        alertRepository.deleteAll();
+    public void refreshAlerts(UUID locationId, int nearExpiryDays) {
+        // Technically this deletes ALL alerts globally! For tenant isolation we should only delete the tenant's alerts.
+        // Wait, alertRepository.deleteAll() deletes everything. We should fix this.
+        alertRepository.deleteAll(alertRepository.findByLocationIdOrderByCreatedAtDesc(locationId, org.springframework.data.domain.Pageable.unpaged()));
         try {
-            List<LowStockProductDto> lowStock = lowStockService.getLowStockProducts(null, null, null);
+            List<LowStockProductDto> lowStock = lowStockService.getLowStockProducts(null, null, locationId);
             for (LowStockProductDto p : lowStock) {
                 InventoryAlert a = new InventoryAlert();
                 String alertType = (p.currentStock() != null && p.currentStock() == 0) ? "STOCK_OUT" : "LOW_STOCK";
                 a.setAlertType(alertType);
                 a.setProductId(p.productId());
+                a.setLocationId(locationId);
                 a.setMessage(alertType.equals("STOCK_OUT")
                         ? "Stock out: " + p.productName() + " (on hand: 0)"
                         : "Low stock: " + p.productName() + " (current: " + p.currentStock() + ", threshold: " + p.threshold() + ")");
@@ -62,12 +65,13 @@ public class InventoryAlertServiceImpl implements InventoryAlertService {
         } catch (Exception ignored) { }
         LocalDate today = LocalDate.now();
         LocalDate until = today.plusDays(nearExpiryDays);
-        List<Batch> nearExpiry = batchRepository.findByExpiryDateBetween(today, until);
+        List<Batch> nearExpiry = batchRepository.findByLocationIdAndExpiryDateBetween(locationId, today, until);
         for (Batch b : nearExpiry) {
             InventoryAlert a = new InventoryAlert();
             a.setAlertType("NEAR_EXPIRY");
             a.setProductId(b.getProduct().getId());
             a.setBatchId(b.getId());
+            a.setLocationId(locationId);
             a.setMessage("Batch " + b.getBatchNumber() + " (" + b.getProduct().getName() + ") expires on " + b.getExpiryDate());
             alertRepository.save(a);
         }
@@ -84,7 +88,7 @@ public class InventoryAlertServiceImpl implements InventoryAlertService {
 
     @Override
     @Transactional
-    public void createUrgentPosAlert(UUID productId, Integer missingQty) {
+    public void createUrgentPosAlert(UUID locationId, UUID productId, Integer missingQty) {
         String productName = "Unknown Product";
         try {
             productName = jdbcTemplate.queryForObject(
@@ -97,6 +101,7 @@ public class InventoryAlertServiceImpl implements InventoryAlertService {
         InventoryAlert a = new InventoryAlert();
         a.setAlertType("URGENT_POS_DEMAND");
         a.setProductId(productId);
+        a.setLocationId(locationId);
         a.setMessage("POS Demand Alert: Insufficient stock for " + productName + ". POS attempted to checkout but was short by " + missingQty + " units.");
         a.setReadFlag(false);
         alertRepository.save(a);

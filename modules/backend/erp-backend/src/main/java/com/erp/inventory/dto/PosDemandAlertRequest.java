@@ -11,6 +11,9 @@ public record PosDemandAlertRequest(
 
         @NotNull(message = "Missing quantity is required")
         @Positive(message = "Missing quantity must be positive")
-        Integer missingQty
+        Integer missingQty,
+
+        @NotNull(message = "Location ID is required")
+        UUID locationId
 ) {
 }

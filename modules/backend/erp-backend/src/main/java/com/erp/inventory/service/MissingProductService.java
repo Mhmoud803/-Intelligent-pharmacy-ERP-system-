@@ -32,14 +32,15 @@ public class MissingProductService {
         MissingProductLog log = new MissingProductLog();
         log.setRequestedName(request.requestedName());
         log.setRequestedQty(request.requestedQty() != null ? request.requestedQty() : 1);
+        log.setLocationId(request.locationId());
         
         log = repository.save(log);
         return toDto(log);
     }
 
     @Transactional(readOnly = true)
-    public List<MissingProductLogDto> getPendingMissingProducts() {
-        return repository.findByStatusOrderByCreatedAtDesc("PENDING")
+    public List<MissingProductLogDto> getPendingMissingProducts(UUID locationId) {
+        return repository.findByLocationIdAndStatusOrderByCreatedAtDesc(locationId, "PENDING")
                 .stream()
                 .map(this::toDto)
                 .collect(Collectors.toList());
@@ -62,7 +63,7 @@ public class MissingProductService {
             stockLevelService.create(stockReq);
             
             // Instantly alert the procurement team
-            inventoryAlertService.createUrgentPosAlert(productId, log.getRequestedQty());
+            inventoryAlertService.createUrgentPosAlert(defaultLocationId, productId, log.getRequestedQty());
         }
 
         log.setStatus("RESOLVED");

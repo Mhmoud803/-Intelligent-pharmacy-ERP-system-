@@ -4,6 +4,7 @@ import { batchesApi as inventoryBatchesApi } from '../lib/api/batches';
 import { AlertCircle, Calendar, Clock, Package } from 'lucide-react';
 import { format, differenceInDays } from 'date-fns';
 import { ar } from 'date-fns/locale';
+import { useAuth } from '../../auth/AuthContext';
 
 interface InventoryBatch {
   id: string;
@@ -15,17 +16,22 @@ interface InventoryBatch {
 }
 
 export default function InventoryBatchesReadOnlyPage() {
+  const { locationId: activeLocationId } = useAuth();
   const [batches, setBatches] = useState<InventoryBatch[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchBatches = async () => {
-      const locationId = localStorage.getItem('active_branch_id') || '22222222-2222-2222-2222-222222222222';
+      if (!activeLocationId) {
+        setBatches([]);
+        setLoading(false);
+        return;
+      }
 
       try {
         setLoading(true);
-        const data = await inventoryBatchesApi.getActiveBatchesByLocation(locationId);
+        const data = await inventoryBatchesApi.getActiveBatchesByLocation(activeLocationId);
         setBatches(data);
         setError(null);
       } catch (err) {
@@ -36,7 +42,7 @@ export default function InventoryBatchesReadOnlyPage() {
       }
     };
     fetchBatches();
-  }, []);
+  }, [activeLocationId]);
 
   const getExpiryStatus = (expiryDateStr: string) => {
     if (!expiryDateStr) return { text: 'غير محدد', color: 'bg-gray-100 text-gray-800' };
@@ -93,7 +99,14 @@ export default function InventoryBatchesReadOnlyPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {batches.length === 0 ? (
+              {!activeLocationId ? (
+                <tr>
+                  <td colSpan={5} className="px-6 py-8 text-center text-gray-500">
+                    <AlertCircle className="w-8 h-8 mx-auto mb-2 text-red-400" />
+                    لا يوجد فرع نشط محدد
+                  </td>
+                </tr>
+              ) : batches.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-8 text-center text-gray-500">
                     <Package className="w-8 h-8 mx-auto mb-2 text-gray-400" />

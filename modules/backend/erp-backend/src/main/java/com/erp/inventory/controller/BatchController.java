@@ -32,7 +32,7 @@ public class BatchController {
     @GetMapping
     public Page<BatchDto> searchBatches(
             @RequestParam(value = "productId", required = false) UUID productId,
-            @RequestParam(value = "locationId", required = false) UUID locationId,
+            @RequestParam(value = "locationId", required = true) UUID locationId,
             @RequestParam(value = "stockType", required = false) StockType stockType,
             @RequestParam(value = "expiryBefore", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate expiryBefore,
             @RequestParam(value = "batchNumber", required = false) String batchNumber,
