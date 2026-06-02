@@ -12,7 +12,9 @@ export interface ReturnedTransferDTO {
   productName: string;
   sourceWarehouseId: number;
   destinationInventoryId: string;
-  quantityTransferred: number;
+  destinationLocationName?: string;
+  quantityTransferred?: number;
+  transferredQty?: number;
   status: string;
   transferDate: string;
 }
@@ -117,8 +119,8 @@ export const WarehouseReturnsPage: React.FC = () => {
                       <tr key={t.id} className="hover:bg-red-50/30 transition-colors">
                         <td className="px-6 py-4 font-semibold text-gray-900">TR-{t.id}</td>
                         <td className="px-6 py-4 font-bold text-gray-900">{t.productName}</td>
-                        <td className="px-6 py-4 text-gray-600">{t.destinationInventoryId}</td>
-                        <td className="px-6 py-4 text-red-600 font-bold">{t.quantityTransferred} <span className="font-normal text-gray-500">وحدة</span></td>
+                        <td className="px-6 py-4 text-gray-600">{t.destinationLocationName || t.destinationInventoryId}</td>
+                        <td className="px-6 py-4 text-red-600 font-bold">{t.transferredQty || t.quantityTransferred} <span className="font-normal text-gray-500">وحدة</span></td>
                         <td className="px-6 py-4 text-gray-600">{t.transferDate}</td>
                         <td className="px-6 py-4 flex justify-center gap-2">
                           <Button 

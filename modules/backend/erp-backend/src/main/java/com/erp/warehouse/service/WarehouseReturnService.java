@@ -26,6 +26,7 @@ public class WarehouseReturnService {
     private final com.erp.inventory.repository.BatchRepository batchRepository;
     private final com.erp.inventory.repository.StockLevelRepository stockLevelRepository;
     private final com.erp.inventory.repository.ProductRepository productRepository;
+    private final com.erp.inventory.repository.LocationRepository locationRepository;
 
     @Transactional
     public WarehouseReturnDTO createReturn(ReceiveWarehouseReturnRequest request) {
@@ -83,12 +84,16 @@ public class WarehouseReturnService {
     public List<com.erp.warehouse.dto.StockTransferDTO> getPendingReturnedTransfers() {
         return stockTransferRepository.findByStatus("RETURNED_PENDING_INSPECTION").stream().map(transfer -> {
             String productName = productRepository.findById(transfer.getProductId()).map(com.erp.inventory.entity.Product::getName).orElse("Unknown");
+            String destName = transfer.getDestinationInventoryId() != null
+                ? locationRepository.findById(transfer.getDestinationInventoryId()).map(com.erp.inventory.entity.Location::getLocationName).orElse("Unknown Branch")
+                : "Unknown Branch";
             return new com.erp.warehouse.dto.StockTransferDTO(
                     transfer.getId(),
                     transfer.getProductId(),
                     productName,
                     transfer.getSourceWarehouse().getId(),
                     transfer.getDestinationInventoryId(),
+                    destName,
                     transfer.getQuantityTransferred(),
                     transfer.getStatus(),
                     transfer.getTransferDate()
@@ -166,6 +171,42 @@ public class WarehouseReturnService {
 
         stockLevel.setOnHandQuantity(stockLevel.getOnHandQuantity() + transfer.getQuantityTransferred());
         stockLevelRepository.save(stockLevel);
+
+        // Add to Batch so it can be reused
+        List<com.erp.inventory.entity.Batch> locationBatches = batchRepository.findByLocationIdAndProductId(sourceWarehouse.getLocationId(), transfer.getProductId());
+        com.erp.inventory.entity.Batch targetBatch;
+        if (!locationBatches.isEmpty()) {
+            // Prefer batch with expiry date if available
+            targetBatch = locationBatches.stream()
+                .filter(b -> b.getExpiryDate() != null)
+                .max((b1, b2) -> b1.getExpiryDate().compareTo(b2.getExpiryDate()))
+                .orElse(locationBatches.get(0));
+        } else {
+            targetBatch = new com.erp.inventory.entity.Batch();
+            com.erp.inventory.entity.Product product = productRepository.findById(transfer.getProductId())
+                    .orElseThrow(() -> new RuntimeException("Product not found"));
+            targetBatch.setLocation(locationRepository.findById(sourceWarehouse.getLocationId()).orElse(null));
+            targetBatch.setProduct(product);
+            targetBatch.setQuantity(0);
+            targetBatch.setBatchNumber("RET-" + transfer.getId());
+            
+            if (productBatches != null && !productBatches.isEmpty()) {
+                com.erp.inventory.entity.Batch latestBatch = productBatches.stream()
+                    .filter(b -> b.getExpiryDate() != null)
+                    .max((b1, b2) -> b1.getExpiryDate().compareTo(b2.getExpiryDate()))
+                    .orElse(null);
+                if (latestBatch != null) {
+                    targetBatch.setExpiryDate(latestBatch.getExpiryDate());
+                } else {
+                    targetBatch.setExpiryDate(java.time.LocalDate.now().plusYears(1));
+                }
+            } else {
+                targetBatch.setExpiryDate(java.time.LocalDate.now().plusYears(1));
+            }
+        }
+        
+        targetBatch.setQuantity(targetBatch.getQuantity() + transfer.getQuantityTransferred());
+        batchRepository.save(targetBatch);
 
         transfer.setStatus("RETURN_PROCESSED");
         stockTransferRepository.save(transfer);

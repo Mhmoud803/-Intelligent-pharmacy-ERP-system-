@@ -18,6 +18,8 @@ public record CreateReplenishmentRequest(
 
     UUID locationId,
     
+    UUID targetLocationId,
+    
     String notes
 ) {}
 

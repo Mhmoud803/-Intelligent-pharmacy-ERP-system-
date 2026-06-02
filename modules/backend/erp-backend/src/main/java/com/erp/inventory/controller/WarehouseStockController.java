@@ -16,15 +16,18 @@ import java.util.List;
 @RequiredArgsConstructor
 public class WarehouseStockController {
 
-    private final WarehouseStockRepository warehouseStockRepository;
+    private final com.erp.warehouse.service.WarehouseStockService warehouseStockService;
+    private final com.erp.security.service.TenantLocationAccess tenantLocationAccess;
 
     /**
+     * Retrieves aggregated stock dynamically mapped from the true source (batches table).
      * Because of the TenantFilterAspect, this will automatically append "WHERE location_id = ?"
      * restricted to the user's bound ThreadLocal locationId.
      */
     @GetMapping
     @PreAuthorize("hasAnyRole('WAREHOUSE_CLERK', 'INVENTORY_MANAGER', 'GENERAL_MANAGER', 'ADMIN')")
-    public ResponseEntity<List<WarehouseStock>> getWarehouseStock() {
-        return ResponseEntity.ok(warehouseStockRepository.findAll());
+    public ResponseEntity<List<com.erp.warehouse.dto.WarehouseProductSumDto>> getWarehouseStock() {
+        java.util.UUID effectiveLocationId = tenantLocationAccess.requireAssignedLocation();
+        return ResponseEntity.ok(warehouseStockService.getProductSumsByLocation(effectiveLocationId));
     }
 }

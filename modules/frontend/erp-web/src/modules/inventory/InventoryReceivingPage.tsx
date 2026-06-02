@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { PackageOpen, CheckCircle, XCircle, Loader2, AlertCircle, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { transfersApi, StockTransfer } from './lib/api/transfers';
+import { useAuth } from '../auth/AuthContext';
 
 function getErrorMessage(err: any): string {
   if (typeof err === 'string') return err;
@@ -14,10 +15,14 @@ export const InventoryReceivingPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
-  // We need the location ID to fetch incoming transfers. Hardcoded to a valid UUID for this demo
-  const locationId = "22222222-2222-2222-2222-222222222222";
+  const { locationId } = useAuth();
 
   const fetchTransfers = useCallback(async () => {
+    if (!locationId) {
+      setLoading(false);
+      setError("لم يتم تحديد فرع أو مستودع للمستخدم الحالي");
+      return;
+    }
     try {
       setLoading(true);
       setError(null);
@@ -30,7 +35,7 @@ export const InventoryReceivingPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [locationId]);
 
   useEffect(() => {
     fetchTransfers();

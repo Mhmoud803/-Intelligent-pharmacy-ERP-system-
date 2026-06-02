@@ -29,6 +29,7 @@ import { PurchaseReturnsPage } from './modules/purchases/pages/PurchaseReturnsPa
 import { WarehouseReturnsPage } from './modules/warehouse/pages/WarehouseReturnsPage';
 import ProductRequestsPage from './modules/warehouse/pages/ProductRequestsPage';
 import WarehouseStockPage from './modules/warehouse/pages/WarehouseStockPage';
+import WarehouseManagementPage from './modules/warehouse/pages/WarehouseManagementPage';
 
 import { queryClient } from './lib/query/config';
 
@@ -80,6 +81,7 @@ function App() {
                 <Route path="returns" element={<WarehouseReturnsPage />} />
                 <Route path="products" element={<ProductRequestsPage />} />
                 <Route path="product-requests" element={<ProductRequestsPage />} />
+                <Route path="manage" element={<WarehouseManagementPage />} />
               </Route>
             </Route>
 

@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "users")
@@ -38,7 +39,7 @@ public class User {
     private Integer roleId;
 
     @Column(name = "location_id")
-    private Integer locationId;
+    private UUID locationId;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)

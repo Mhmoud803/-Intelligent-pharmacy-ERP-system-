@@ -20,19 +20,19 @@ public class LocationTypeConverter implements AttributeConverter<LocationType, S
         // Map Java enum to database enum values
         switch (attribute) {
             case WAREHOUSE:
-                return "warehouse";
+                return "WAREHOUSE";
             case BRANCH:
-                return "branch";
+                return "BRANCH";
             case PHARMACY:
-                return "branch"; // Database doesn't have pharmacy, use branch
+                return "BRANCH"; // Database doesn't have pharmacy, use branch
             case STORE:
-                return "branch"; // Database doesn't have store, use branch
+                return "BRANCH"; // Database doesn't have store, use branch
             case ZONE:
-                return "hub"; // Map ZONE to hub
+                return "HUB"; // Map ZONE to hub
             case SECTION:
-                return "other"; // Map SECTION to other
+                return "OTHER"; // Map SECTION to other
             default:
-                return attribute.name().toLowerCase();
+                return attribute.name().toUpperCase();
         }
     }
 

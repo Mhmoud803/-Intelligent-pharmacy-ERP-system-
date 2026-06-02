@@ -80,8 +80,8 @@ export default function AssignEmployee() {
     if (selectedRole === 'ROLE_WAREHOUSE_CLERK') {
       return locType === 'warehouse';
     }
-    if (selectedRole === 'ROLE_PHARMACIST' || selectedRole === 'ROLE_CASHIER') {
-      return locType === 'pharmacy' || locType === 'branch';
+    if (selectedRole === 'ROLE_PHARMACIST' || selectedRole === 'ROLE_CASHIER' || selectedRole === 'ROLE_INVENTORY_MANAGER') {
+      return locType === 'pharmacy' || locType === 'branch' || locType === 'inventory';
     }
     // For INVENTORY_MANAGER or others, show all
     return true;

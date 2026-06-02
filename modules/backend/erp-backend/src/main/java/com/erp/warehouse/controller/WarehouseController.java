@@ -2,7 +2,9 @@ package com.erp.warehouse.controller;
 
 import com.erp.warehouse.domain.Warehouse;
 import com.erp.warehouse.dto.CreateWarehouseRequest;
+import com.erp.warehouse.dto.CreateSubWarehouseRequest;
 import com.erp.warehouse.dto.DashboardResponse;
+import com.erp.warehouse.dto.SubWarehouseResponse;
 import com.erp.warehouse.dto.WarehouseResponse;
 import com.erp.warehouse.mapper.WarehouseMapper;
 import com.erp.warehouse.dto.WarehouseBatchDto;
@@ -16,6 +18,7 @@ import com.erp.warehouse.service.WarehouseService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -74,6 +77,27 @@ public class WarehouseController {
                 .body(WarehouseMapper.toResponse(warehouse));
     }
 
+    /**
+     * Create a new sub-warehouse (not a branch).
+     * Auto-generates a Location(WAREHOUSE) UUID and seeds StockLevels for all products.
+     * Restricted to ADMIN and WAREHOUSE_MANAGER roles.
+     */
+    @PostMapping("/sub-warehouses")
+    @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_MANAGER')")
+    public ResponseEntity<SubWarehouseResponse> createSubWarehouse(
+            @Valid @RequestBody CreateSubWarehouseRequest request) {
+        SubWarehouseResponse response = warehouseService.createSubWarehouse(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    /**
+     * List all sub-warehouses, explicitly excluding the Main Warehouse.
+     */
+    @GetMapping("/sub-warehouses")
+    public ResponseEntity<List<WarehouseResponse>> getSubWarehouses() {
+        return ResponseEntity.ok(WarehouseMapper.toResponseList(warehouseService.getSubWarehouses()));
+    }
+
     @GetMapping("/me")
     public ResponseEntity<WarehouseResponse> getCurrentUserWarehouse() {
         UUID locationId = tenantLocationAccess.requireAssignedLocation();
@@ -102,7 +126,7 @@ public class WarehouseController {
         return ResponseEntity.ok(warehouseProductService.getMasterProductsWithBatchCounts(effectiveLocationId));
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/{id:[0-9]+}")
     public ResponseEntity<WarehouseResponse> getWarehouse(@PathVariable Long id) {
         Warehouse warehouse = warehouseService.getById(id);
         return ResponseEntity.ok(WarehouseMapper.toResponse(warehouse));

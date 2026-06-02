@@ -252,6 +252,7 @@ export const useStockLevels = (filters?: StockLevelFilters) => {
   return useQuery({
     queryKey: queryKeys.stockLevels.list(filters),
     queryFn: () => stockLevelsApi.getAll(filters),
+    enabled: !!filters?.locationId,
   });
 };
 
@@ -297,6 +298,7 @@ export const useLowStockProducts = (filters?: LowStockFilters) => {
   return useQuery({
     queryKey: queryKeys.lowStock.list(filters),
     queryFn: () => lowStockApi.getLowStockProducts(filters),
+    enabled: !!filters?.locationId,
   });
 };
 
@@ -310,7 +312,14 @@ export const useCreateReplenishmentRequest = () => {
       toast.success('تم إنشاء طلب التوريد بنجاح');
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || error.response?.data || 'فشل إنشاء طلب التوريد';
+      let message = 'فشل إنشاء طلب التوريد';
+      if (error.response?.data?.message) {
+        message = error.response.data.message;
+      } else if (typeof error.response?.data === 'string') {
+        message = error.response.data;
+      } else if (error.message) {
+        message = error.message;
+      }
       toast.error(message);
     },
   });

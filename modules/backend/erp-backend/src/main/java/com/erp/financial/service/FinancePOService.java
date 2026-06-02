@@ -39,7 +39,7 @@ public class FinancePOService {
             throw new IllegalStateException("PO is not pending finance approval");
         }
 
-        po.setStatus(PurchaseOrderStatus.READY_FOR_RECEIVING);
+        po.setStatus(PurchaseOrderStatus.APPROVED);
         purchaseOrderRepository.save(po);
     }
 }

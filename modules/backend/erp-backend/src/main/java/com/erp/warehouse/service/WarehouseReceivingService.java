@@ -3,12 +3,17 @@ package com.erp.warehouse.service;
 import com.erp.inventory.repository.ProductRepository;
 import com.erp.warehouse.domain.WarehousePurchaseOrder;
 import com.erp.warehouse.dto.WarehousePurchaseOrderDTO;
+import com.erp.inventory.entity.Batch;
+import com.erp.inventory.repository.BatchRepository;
+import com.erp.inventory.repository.LocationRepository;
 import com.erp.warehouse.repo.WarehousePurchaseOrderRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -17,13 +22,19 @@ public class WarehouseReceivingService {
     private final WarehousePurchaseOrderRepository purchaseOrderRepository;
     private final WarehouseInventoryService inventoryService;
     private final ProductRepository productRepository;
+    private final BatchRepository batchRepository;
+    private final LocationRepository locationRepository;
 
     public WarehouseReceivingService(WarehousePurchaseOrderRepository purchaseOrderRepository,
                                      WarehouseInventoryService inventoryService,
-                                     ProductRepository productRepository) {
+                                     ProductRepository productRepository,
+                                     BatchRepository batchRepository,
+                                     LocationRepository locationRepository) {
         this.purchaseOrderRepository = purchaseOrderRepository;
         this.inventoryService = inventoryService;
         this.productRepository = productRepository;
+        this.batchRepository = batchRepository;
+        this.locationRepository = locationRepository;
     }
 
     @Transactional(readOnly = true)
@@ -63,6 +74,18 @@ public class WarehouseReceivingService {
         
         // Increase the physical stock in the warehouse
         inventoryService.increaseAvailableStock(po.getProductId(), po.getRequestedQty(), po.getWarehouseId());
+
+        // Auto-create Batch for the received items so they appear in FEFO dispatch logic
+        UUID locationId = inventoryService.resolveLocationId(po.getWarehouseId());
+        Batch newBatch = new Batch();
+        newBatch.setProduct(productRepository.getReferenceById(po.getProductId()));
+        newBatch.setLocation(locationRepository.getReferenceById(locationId));
+        newBatch.setBatchNumber("WPO-" + po.getId() + "-" + System.currentTimeMillis());
+        newBatch.setReceivingDate(LocalDate.now());
+        newBatch.setExpiryDate(LocalDate.now().plusYears(1));
+        newBatch.setQuantity(po.getRequestedQty());
+        newBatch.setCost(0);
+        batchRepository.save(newBatch);
 
         purchaseOrderRepository.saveAndFlush(po);
     }

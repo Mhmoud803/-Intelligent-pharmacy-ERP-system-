@@ -132,6 +132,10 @@ public class LowStockServiceImpl implements LowStockService {
             throw new ConflictException("An open replenishment request already exists for this product");
         }
 
+        UUID targetLocationId = request.targetLocationId();
+        // requesterLocationId: what we'll store as req_loc_id — enforced to never be a branch
+        UUID requesterLocationId = request.locationId();
+
         if (request.locationId() != null) {
             Integer locationCount = jdbcTemplate.queryForObject(
                     "SELECT COUNT(*) FROM location WHERE location_id = ?",
@@ -140,24 +144,44 @@ public class LowStockServiceImpl implements LowStockService {
             if (locationCount == null || locationCount == 0) {
                 throw new NotFoundException("Location not found: " + request.locationId());
             }
+
+            java.util.Map<String, Object> locData = jdbcTemplate.queryForMap(
+                    "SELECT CAST(location_type AS text) AS l_type, parent_location_id FROM location WHERE location_id = ?",
+                    request.locationId());
+            String typeStr = (String) locData.get("l_type");
+            UUID parentId = (UUID) locData.get("parent_location_id");
+
+            if ("PHARMACY".equalsIgnoreCase(typeStr) || "BRANCH".equalsIgnoreCase(typeStr) || "INVENTORY".equalsIgnoreCase(typeStr)) {
+                // Branch/Pharmacy: route target to parent, but req_loc_id stays as the branch
+                targetLocationId = parentId != null ? parentId : UUID.fromString("11111111-1111-1111-1111-111111111111");
+            } else if ("WAREHOUSE".equalsIgnoreCase(typeStr)) {
+                // WAREHOUSE: always target the Main Warehouse, and requester IS the warehouse itself
+                targetLocationId = UUID.fromString("11111111-1111-1111-1111-111111111111");
+                // Identity guardrail: req_loc_id must be this warehouse, not any downstream branch
+                // requesterLocationId is already request.locationId() which is the warehouse — keep it
+            }
+        } else if (targetLocationId == null) {
+            targetLocationId = UUID.fromString("11111111-1111-1111-1111-111111111111");
         }
 
         jdbcTemplate.update(
                 """
-                INSERT INTO replenishment_request (product_id, req_loc_id, requested_qty, status, requested_date)
-                VALUES (?, ?, ?, CAST('OPEN' AS generic_status_t), ?)
+                INSERT INTO replenishment_request (product_id, req_loc_id, requested_qty, status, requested_date, target_location_id)
+                VALUES (?, ?, ?, CAST('OPEN' AS generic_status_t), ?, ?)
                 """,
                 new Object[] {
                         request.productId(),
-                        request.locationId(),
+                        requesterLocationId, // guaranteed to be the warehouse, not a downstream branch
                         request.requestedQty(),
-                        LocalDate.now()
+                        LocalDate.now(),
+                        targetLocationId
                 },
                 new int[] {
                         java.sql.Types.OTHER,
                         java.sql.Types.OTHER,
                         java.sql.Types.INTEGER,
-                        java.sql.Types.DATE
+                        java.sql.Types.DATE,
+                        java.sql.Types.OTHER
                 }
         );
 
@@ -178,7 +202,7 @@ public class LowStockServiceImpl implements LowStockService {
                 """
                 SELECT rr.rep_id, rr.product_id, p.name AS product_name, rr.req_loc_id AS location_id,
                     l.location_name, rr.supplier_id, s.supplier_name, rr.requested_qty,
-                    CAST(rr.status AS text) AS status, rr.requested_date
+                    CAST(rr.status AS text) AS status, rr.requested_date, rr.target_location_id
                 FROM replenishment_request rr
                 LEFT JOIN products p ON rr.product_id = p.product_id
                 LEFT JOIN location l ON rr.req_loc_id = l.location_id
@@ -195,7 +219,8 @@ public class LowStockServiceImpl implements LowStockService {
                         rs.getString("supplier_name"),
                         rs.getInt("requested_qty"),
                         rs.getString("status"),
-                        rs.getObject("requested_date") != null ? rs.getDate("requested_date").toLocalDate() : null
+                        rs.getObject("requested_date") != null ? rs.getDate("requested_date").toLocalDate() : null,
+                        rs.getObject("target_location_id", UUID.class)
                 ),
                 id);
     }

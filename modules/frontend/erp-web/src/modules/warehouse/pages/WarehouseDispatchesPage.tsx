@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Truck, Loader2, AlertCircle, RefreshCw, Archive } from 'lucide-react';
 import { nodesApi, StockTransfer } from '../api/warehouseApi';
+import { useAuth } from '../../auth/AuthContext';
 
 function getErrorMessage(err: any): string {
   if (typeof err === 'string') return err;
@@ -18,11 +19,14 @@ export const WarehouseDispatchesPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const { locationId } = useAuth();
+
   const fetchDispatches = useCallback(async () => {
+    if (!locationId) return;
     try {
       setLoading(true);
       setError(null);
-      const data = await nodesApi.fetchDispatchedTransfers();
+      const data = await nodesApi.fetchDispatchedTransfers(locationId);
       setTransfers(Array.isArray(data) ? data : []);
     } catch (err: any) {
       const msg = getErrorMessage(err);
@@ -33,8 +37,8 @@ export const WarehouseDispatchesPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    fetchDispatches();
-  }, [fetchDispatches]);
+    if (locationId) fetchDispatches();
+  }, [fetchDispatches, locationId]);
 
   return (
     <div className="space-y-6" dir="rtl">
@@ -102,7 +106,7 @@ export const WarehouseDispatchesPage: React.FC = () => {
                         {transfer.productName || `Product #${transfer.productId}`}
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-700">
-                        الفرع #{transfer.destinationInventoryId}
+                        {transfer.destinationLocationName || `الفرع #${transfer.destinationInventoryId}`}
                       </td>
                       <td className="px-6 py-4 text-sm font-bold text-gray-900">
                         {transfer.transferredQty} <span className="text-gray-500 font-normal">وحدة</span>

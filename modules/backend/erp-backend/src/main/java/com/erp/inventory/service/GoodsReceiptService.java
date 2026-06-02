@@ -66,15 +66,22 @@ public class GoodsReceiptService {
         stockLevelRepository.save(stockLevel);
 
         // Auto-sync Batch
-        List<Batch> existingBatches = batchRepository.findByProductId(transfer.getProductId());
+        List<Batch> existingBatches = batchRepository.findByLocationIdAndProductId(transfer.getDestinationLocationId(), transfer.getProductId());
         if (existingBatches == null || existingBatches.isEmpty()) {
             Batch newBatch = new Batch();
             newBatch.setProduct(stockLevel.getProduct());
+            newBatch.setLocation(locationRepository.getReferenceById(transfer.getDestinationLocationId()));
             newBatch.setBatchNumber("TR-" + transfer.getId());
             newBatch.setReceivingDate(LocalDate.now());
             newBatch.setExpiryDate(LocalDate.now().plusYears(1));
+            newBatch.setQuantity(transfer.getQuantityTransferred());
             newBatch.setCost(0);
             batchRepository.save(newBatch);
+        } else {
+            // If batch exists, you might want to update its quantity
+            Batch existingBatch = existingBatches.get(0);
+            existingBatch.setQuantity(existingBatch.getQuantity() + transfer.getQuantityTransferred());
+            batchRepository.save(existingBatch);
         }
     }
 

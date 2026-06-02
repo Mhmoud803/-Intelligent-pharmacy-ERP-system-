@@ -18,5 +18,6 @@ public interface LocationRepository extends JpaRepository<Location, UUID>, JpaSp
 
     List<Location> findByLocationTypeAndStatus(LocationType type, LocationStatus status);
 
-    List<Location> findByParentLocation_IdAndLocationType(UUID parentId, LocationType type);
+    @org.springframework.data.jpa.repository.Query(value = "SELECT * FROM location WHERE parent_location_id = :parentId AND LOWER(location_type) = LOWER(:type)", nativeQuery = true)
+    List<Location> findByParentLocation_IdAndLocationTypeIgnoreCase(@org.springframework.data.repository.query.Param("parentId") UUID parentId, @org.springframework.data.repository.query.Param("type") String type);
 }

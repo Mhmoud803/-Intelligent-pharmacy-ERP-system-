@@ -19,15 +19,19 @@ import {
 import { useLogout } from '../auth/useLogout';
 import { useAuth } from '../auth/AuthContext';
 
-const menuItems = [
-  { id: 'dashboard', path: '/warehouse', label: 'لوحة التحكم', icon: LayoutDashboard },
-  { id: 'stock', path: '/warehouse/stock', label: 'مخزون المستودع', icon: Boxes },
-  { id: 'supplier-receipts', path: '/warehouse/supplier-receipts', label: 'استلام بضائع الموردين', icon: ShoppingCart },
-  { id: 'dispatches', path: '/warehouse/dispatches', label: 'مراقبة الصادرات', icon: Truck },
-  { id: 'nodes', path: '/warehouse/nodes', label: 'إدارة الفروع', icon: Building2 },
-  { id: 'requests', path: '/warehouse/requests', label: 'طلبات التعبئة', icon: ListChecks },
-  { id: 'returns', path: '/warehouse/returns', label: 'المرتجعات', icon: Undo2 },
-  { id: 'products', path: '/warehouse/products', label: 'إدارة المنتجات', icon: PackagePlus },
+const MAIN_WAREHOUSE_ID = '11111111-1111-1111-1111-111111111111';
+
+const allMenuItems = [
+  { id: 'dashboard', path: '/warehouse', label: 'لوحة التحكم', icon: LayoutDashboard, roles: [] as string[] },
+  { id: 'stock', path: '/warehouse/stock', label: 'مخزون المستودع', icon: Boxes, roles: [] as string[] },
+  { id: 'supplier-receipts', path: '/warehouse/supplier-receipts', label: 'استلام بضائع الموردين', icon: ShoppingCart, roles: [] as string[] },
+  { id: 'incoming-transfers', path: '/warehouse/receipts', label: 'استلام التحويلات', icon: ClipboardCheck, roles: [] as string[] },
+  { id: 'dispatches', path: '/warehouse/dispatches', label: 'مراقبة الصادرات', icon: Truck, roles: [] as string[] },
+  { id: 'nodes', path: '/warehouse/nodes', label: 'إدارة الفروع', icon: Building2, roles: [] as string[] },
+  { id: 'requests', path: '/warehouse/requests', label: 'طلبات التعبئة', icon: ListChecks, roles: [] as string[] },
+  { id: 'returns', path: '/warehouse/returns', label: 'المرتجعات', icon: Undo2, roles: [] as string[] },
+  { id: 'products', path: '/warehouse/products', label: 'إدارة المنتجات', icon: PackagePlus, roles: [] as string[] },
+  { id: 'manage-warehouses', path: '/warehouse/manage', label: 'إدارة المستودعات', icon: Warehouse, roles: ['ADMIN', 'GENERAL_MANAGER', 'ROLE_ADMIN'] },
 ];
 
 export default function WarehouseLayout() {
@@ -35,7 +39,18 @@ export default function WarehouseLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const logout = useLogout();
-  const { username } = useAuth();
+  const { username, locationId, hasAnyRole } = useAuth();
+
+  const isMainWarehouse = locationId === MAIN_WAREHOUSE_ID;
+  const isSuperAdmin = hasAnyRole(['ADMIN', 'GENERAL_MANAGER', 'ROLE_ADMIN']);
+
+  // Filter menu: show إدارة المستودعات only for main warehouse user or super admin
+  const menuItems = allMenuItems.filter((item) => {
+    if (item.id === 'manage-warehouses') return isMainWarehouse || isSuperAdmin;
+    if (item.id === 'supplier-receipts') return isMainWarehouse;
+    if (item.id === 'incoming-transfers') return !isMainWarehouse;
+    return true;
+  });
 
   const isActive = (path: string) => {
     if (path === '/warehouse') {

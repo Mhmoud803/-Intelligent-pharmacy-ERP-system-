@@ -47,7 +47,7 @@ public class ExternalPOReceivingService {
     @Transactional(readOnly = true)
     public List<PurchaseOrderDTO> getPOsReadyForReceiving() {
         return purchaseOrderRepository.findAll().stream()
-                .filter(po -> po.getStatus() == PurchaseOrderStatus.READY_FOR_RECEIVING ||
+                .filter(po -> po.getStatus() == PurchaseOrderStatus.APPROVED ||
                               po.getStatus() == PurchaseOrderStatus.AWAITING_REPLACEMENT ||
                               po.getStatus() == PurchaseOrderStatus.VENDOR_REJECTED_RETURN)
                 .map(po -> purchaseOrderService.getPurchaseOrderById(po.getPoId()))
@@ -59,7 +59,7 @@ public class ExternalPOReceivingService {
         PurchaseOrder po = purchaseOrderRepository.findById(poId)
                 .orElseThrow(() -> new RuntimeException("PO not found"));
 
-        if (po.getStatus() != PurchaseOrderStatus.READY_FOR_RECEIVING) {
+        if (po.getStatus() != PurchaseOrderStatus.APPROVED) {
             throw new IllegalStateException("PO is not ready for receiving");
         }
 
@@ -87,6 +87,8 @@ public class ExternalPOReceivingService {
 
             Batch newBatch = new Batch();
             newBatch.setProduct(stockLevel.getProduct());
+            newBatch.setLocation(locationRepository.getReferenceById(mainWarehouseLocationId));
+            newBatch.setQuantity(qty);
             
             String batchNum = request.getBatchNumber();
             if (batchNum == null || batchNum.trim().isEmpty()) {
@@ -115,7 +117,7 @@ public class ExternalPOReceivingService {
         PurchaseOrder po = purchaseOrderRepository.findById(poId)
                 .orElseThrow(() -> new RuntimeException("PO not found"));
 
-        if (po.getStatus() != PurchaseOrderStatus.READY_FOR_RECEIVING) {
+        if (po.getStatus() != PurchaseOrderStatus.APPROVED) {
             throw new IllegalStateException("PO is not ready for receiving");
         }
 
@@ -156,6 +158,8 @@ public class ExternalPOReceivingService {
 
             Batch newBatch = new Batch();
             newBatch.setProduct(stockLevel.getProduct());
+            newBatch.setLocation(locationRepository.getReferenceById(mainWarehouseLocationId));
+            newBatch.setQuantity(qty);
             
             String batchNum = request.getBatchNumber();
             if (batchNum == null || batchNum.trim().isEmpty()) {

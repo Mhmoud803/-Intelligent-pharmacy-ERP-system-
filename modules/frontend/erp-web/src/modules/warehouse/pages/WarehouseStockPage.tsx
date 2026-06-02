@@ -120,25 +120,24 @@ export default function WarehouseStockPage() {
       return;
     }
 
+    if (!activeLocationId) {
+      toast.error('لا يوجد موقع مرتبط بحسابك');
+      return;
+    }
+
     try {
       setReplenishingProductId(product.productId);
-
-      if (isMainWarehouse) {
-        await nodesApi.requestPurchase(product.productId, requestedQty);
-        toast.success('تم إرسال طلب الشراء إلى قسم المشتريات');
-      } else {
-        if (!activeLocationId) {
-          toast.error('لا يوجد موقع مرتبط بحسابك');
-          return;
-        }
-        await warehouseStockApi.createReplenishmentRequest({
-          productId: product.productId,
-          requestedQty,
-          locationId: activeLocationId,
-          notes: `طلب استعاضة — يُعالَج في المستودع الرئيسي (${assignedWarehouse?.name ?? ''})`,
-        });
-        toast.success('تم إرسال طلب الاستعاضة إلى المستودع الرئيسي للمعالجة');
-      }
+      // All locations (including Main Warehouse) use the same flow.
+      // The backend enforces: WAREHOUSE → target = Main Warehouse (self-request for purchasing).
+      // BRANCH/PHARMACY → target = parent warehouse.
+      await warehouseStockApi.createReplenishmentRequest({
+        productId: product.productId,
+        requestedQty,
+        locationId: activeLocationId,
+        targetLocationId: MAIN_WAREHOUSE_LOCATION_ID,
+        notes: `طلب استعاضة — يُعالَج في المستودع الرئيسي (${assignedWarehouse?.name ?? ''})`,
+      });
+      toast.success('تم إرسال طلب الاستعاضة بنجاح');
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
@@ -318,7 +317,7 @@ function ProductsSumGrid({
             {products.length === 0 ? (
               <tr>
                 <td colSpan={4} className="px-6 py-8 text-center text-gray-500">
-                  لا توجد أصناف بكميات صالحة في هذا المستودع
+                  لا توجد أصناف في هذا المستودع
                 </td>
               </tr>
             ) : (
@@ -327,7 +326,7 @@ function ProductsSumGrid({
                   <td className="px-6 py-4 text-sm font-medium text-gray-900">{product.productName}</td>
                   <td className="px-6 py-4 text-sm font-mono text-gray-600">{product.sku || '—'}</td>
                   <td className="px-6 py-4 text-sm font-semibold text-gray-900">
-                    {product.totalValidQuantity.toLocaleString('ar-EG')}
+                    {(product.totalValidQuantity || 0).toLocaleString('ar-EG')}
                   </td>
                   <td className="px-6 py-4">
                     <button

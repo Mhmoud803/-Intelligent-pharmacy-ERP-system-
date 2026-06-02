@@ -10,7 +10,7 @@ import {
   X
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { externalPOReceivingApi, PurchaseOrderDTO, warehousesApi, WarehouseResponse } from '../api/warehouseApi';
+import { externalPOReceivingApi, PurchaseOrderDTO } from '../api/warehouseApi';
 import { useAuth } from '../../auth/AuthContext';
 
 function getErrorMessage(err: any): string {
@@ -32,7 +32,7 @@ function formatDate(iso: string | null | undefined): string {
 export default function SupplierReceiptsPage() {
   useAuth();
   const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrderDTO[]>([]);
-  const [warehouses, setWarehouses] = useState<WarehouseResponse[]>([]);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   
@@ -42,23 +42,18 @@ export default function SupplierReceiptsPage() {
   const [acceptModalOpen, setAcceptModalOpen] = useState(false);
   const [damageModalOpen, setDamageModalOpen] = useState(false);
   const [selectedPO, setSelectedPO] = useState<PurchaseOrderDTO | null>(null);
-  const [selectedWarehouseId, setSelectedWarehouseId] = useState<string>('');
+
   
   // Batch details state
   const [expiryDate, setExpiryDate] = useState<string>('');
   const [productionDate, setProductionDate] = useState<string>('');
-  const [batchNumber, setBatchNumber] = useState<string>('');
   
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
-      const [posData, whData] = await Promise.all([
-        externalPOReceivingApi.getPOsReadyForReceiving(),
-        warehousesApi.getAll()
-      ]);
+      const posData = await externalPOReceivingApi.getPOsReadyForReceiving();
       setPurchaseOrders(Array.isArray(posData) ? posData : []);
-      setWarehouses(Array.isArray(whData) ? whData : []);
     } catch (err: any) {
       const msg = getErrorMessage(err);
       setError(msg);
@@ -74,38 +69,26 @@ export default function SupplierReceiptsPage() {
 
   const openAcceptModal = (po: PurchaseOrderDTO) => {
     setSelectedPO(po);
-    setSelectedWarehouseId('');
+
     setExpiryDate('');
     setProductionDate('');
-    setBatchNumber('');
     setAcceptModalOpen(true);
   };
 
   const handleConfirmAccept = async () => {
     if (!selectedPO) return;
-    if (!selectedWarehouseId) {
-      toast.error('الرجاء تحديد المخزن لإضافة البضائع');
-      return;
-    }
     if (!expiryDate) {
       toast.error('تاريخ الصلاحية مطلوب');
       return;
     }
-    
-    // Find the locationId of the selected warehouse
-    const warehouse = warehouses.find(w => w.id === Number(selectedWarehouseId));
-    if (!warehouse || !warehouse.locationId) {
-      toast.error('المخزن المحدد ليس له موقع مرتبط');
-      return;
-    }
+    const mainWarehouseLocationId = '11111111-1111-1111-1111-111111111111';
 
     try {
       setActionLoading(selectedPO.poId);
       await externalPOReceivingApi.acceptPO(selectedPO.poId, {
-        locationId: warehouse.locationId,
+        locationId: mainWarehouseLocationId,
         expiryDate,
-        productionDate: productionDate || undefined,
-        batchNumber: batchNumber || undefined
+        productionDate: productionDate || undefined
       });
       setPurchaseOrders((prev) => prev.filter((item) => item.poId !== selectedPO?.poId));
       toast.success('تم استلام البضاعة من المورد وإضافتها للمخزن بنجاح');
@@ -136,37 +119,26 @@ export default function SupplierReceiptsPage() {
 
   const openDamageModal = (po: PurchaseOrderDTO) => {
     setSelectedPO(po);
-    setSelectedWarehouseId('');
+
     setExpiryDate('');
     setProductionDate('');
-    setBatchNumber('');
     setDamageModalOpen(true);
   };
 
   const handleConfirmDamaged = async () => {
     if (!selectedPO) return;
-    if (!selectedWarehouseId) {
-      toast.error('الرجاء تحديد المخزن');
-      return;
-    }
     if (!expiryDate) {
       toast.error('تاريخ الصلاحية مطلوب');
       return;
     }
-    
-    const warehouse = warehouses.find(w => w.id === Number(selectedWarehouseId));
-    if (!warehouse || !warehouse.locationId) {
-      toast.error('المخزن المحدد ليس له موقع مرتبط');
-      return;
-    }
+    const mainWarehouseLocationId = '11111111-1111-1111-1111-111111111111';
 
     try {
       setActionLoading(selectedPO.poId);
       await externalPOReceivingApi.markAsDamaged(selectedPO.poId, {
-        locationId: warehouse.locationId,
+        locationId: mainWarehouseLocationId,
         expiryDate,
-        productionDate: productionDate || undefined,
-        batchNumber: batchNumber || undefined
+        productionDate: productionDate || undefined
       });
       setPurchaseOrders((prev) => prev.filter((item) => item.poId !== selectedPO?.poId));
       toast.success('تم إعدام الشحنة وإضافتها للمخزون التالف');
@@ -244,7 +216,7 @@ export default function SupplierReceiptsPage() {
                       <td className="px-6 py-4 text-sm font-bold text-gray-900">{po.itemsCount || po.items?.length || 0} صنف</td>
                       <td className="px-6 py-4 text-sm font-bold text-gray-900">EGP {po.grandTotal?.toLocaleString() || po.totalAmount?.toLocaleString() || '0'}</td>
                       <td className="px-6 py-4">
-                        {po.status === 'READY_FOR_RECEIVING' && <span className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium">جاهز للاستلام</span>}
+                        {po.status === 'APPROVED' && <span className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium">جاهز للاستلام</span>}
                         {po.status === 'AWAITING_REPLACEMENT' && <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">بانتظار بديل</span>}
                         {po.status === 'VENDOR_REJECTED_RETURN' && <span className="px-3 py-1 bg-red-100 text-red-800 rounded-full text-xs font-medium">المورد رفض المرتجع</span>}
                       </td>
@@ -337,32 +309,8 @@ export default function SupplierReceiptsPage() {
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">رقم التشغيلة</label>
-                  <input
-                    type="text"
-                    value={batchNumber}
-                    onChange={(e) => setBatchNumber(e.target.value)}
-                    placeholder="يتم توليده تلقائياً إذا ترك فارغاً"
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">المخزن المستلم <span className="text-red-500">*</span></label>
-                  <select
-                    value={selectedWarehouseId}
-                    onChange={(e) => setSelectedWarehouseId(e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  >
-                    <option value="">-- اختر المخزن --</option>
-                    {warehouses.filter(w => w.locationId).map(w => (
-                      <option key={w.id} value={w.id}>{w.name}</option>
-                    ))}
-                  </select>
-                  {!warehouses.some(w => w.locationId) && (
-                    <p className="text-xs text-red-500 mt-2">تحذير: لا توجد مخازن مرتبطة بمواقع في النظام. يجب إنشاء مخزن بموقع أولاً.</p>
-                  )}
-                </div>
+
+
               </div>
             </div>
 
@@ -376,7 +324,7 @@ export default function SupplierReceiptsPage() {
               </button>
               <button
                 onClick={handleConfirmAccept}
-                disabled={actionLoading !== null || !selectedWarehouseId}
+                disabled={actionLoading !== null}
                 className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors font-medium flex items-center gap-2 disabled:opacity-50"
               >
                 {actionLoading === selectedPO.poId && <Loader2 className="w-4 h-4 animate-spin" />}
@@ -425,29 +373,8 @@ export default function SupplierReceiptsPage() {
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
                   />
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">رقم التشغيلة</label>
-                  <input
-                    type="text"
-                    value={batchNumber}
-                    onChange={(e) => setBatchNumber(e.target.value)}
-                    placeholder="يتم توليده تلقائياً إذا ترك فارغاً"
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">المخزن <span className="text-red-500">*</span></label>
-                  <select
-                    value={selectedWarehouseId}
-                    onChange={(e) => setSelectedWarehouseId(e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
-                  >
-                    <option value="">-- اختر المخزن --</option>
-                    {warehouses.filter(w => w.locationId).map(w => (
-                      <option key={w.id} value={w.id}>{w.name}</option>
-                    ))}
-                  </select>
-                </div>
+
+
               </div>
 
             </div>

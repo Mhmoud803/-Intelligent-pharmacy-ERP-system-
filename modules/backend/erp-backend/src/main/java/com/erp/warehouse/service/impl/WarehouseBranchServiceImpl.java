@@ -61,7 +61,7 @@ public class WarehouseBranchServiceImpl implements WarehouseBranchService {
     @Override
     @Transactional(readOnly = true)
     public List<WarehouseBranchDto> getBranches(UUID warehouseId) {
-        List<Location> branches = locationRepository.findByParentLocation_IdAndLocationType(warehouseId, LocationType.BRANCH);
+        List<Location> branches = locationRepository.findByParentLocation_IdAndLocationTypeIgnoreCase(warehouseId, "BRANCH");
         
         return branches.stream().map(branch -> {
             List<PointOfSale> posList = pointOfSaleRepository.findByLocationId(branch.getId());

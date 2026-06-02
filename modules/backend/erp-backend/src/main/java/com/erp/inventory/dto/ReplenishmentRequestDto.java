@@ -16,6 +16,7 @@ public record ReplenishmentRequestDto(
     String supplierName,
     Integer requestedQty,
     String status,
-    LocalDate requestedDate
+    LocalDate requestedDate,
+    UUID targetLocationId
 ) {}
 

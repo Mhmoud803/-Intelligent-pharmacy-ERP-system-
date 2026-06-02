@@ -151,7 +151,7 @@ class TransferControllerTest {
         when(transferService.getAll()).thenReturn(List.of());
 
         ResponseEntity<List<TransferResponse>> response =
-                controller.listTransfers(null, null, null);
+                controller.listTransfers(null, null, null, null);
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         verify(transferService).getAll();
@@ -162,7 +162,7 @@ class TransferControllerTest {
     void list_withStatus_delegatesToGetByStatus() {
         when(transferService.getByStatus(TransferStatus.PENDING)).thenReturn(List.of());
 
-        controller.listTransfers(TransferStatus.PENDING, null, null);
+        controller.listTransfers(TransferStatus.PENDING, null, null, null);
 
         verify(transferService).getByStatus(TransferStatus.PENDING);
     }
@@ -172,7 +172,7 @@ class TransferControllerTest {
     void list_withSource_delegatesToBySource() {
         when(transferService.getBySourceWarehouse(1L)).thenReturn(List.of());
 
-        controller.listTransfers(null, 1L, null);
+        controller.listTransfers(null, 1L, null, null);
 
         verify(transferService).getBySourceWarehouse(1L);
     }
@@ -182,7 +182,7 @@ class TransferControllerTest {
     void list_withDestination_delegatesToByDestination() {
         when(transferService.getByDestinationWarehouse(2L)).thenReturn(List.of());
 
-        controller.listTransfers(null, null, 2L);
+        controller.listTransfers(null, null, 2L, null);
 
         verify(transferService).getByDestinationWarehouse(2L);
     }

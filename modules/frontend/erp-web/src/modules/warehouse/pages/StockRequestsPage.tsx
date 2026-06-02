@@ -12,6 +12,9 @@ import {
   nodesApi,
   type InventoryWarehouseRequest,
 } from '../api/warehouseApi';
+import { useAuth } from '../../auth/AuthContext';
+
+const MAIN_WAREHOUSE_LOCATION_ID = '11111111-1111-1111-1111-111111111111';
 
 const STATUS_CONFIG: Record<string, { label: string; style: string }> = {
   PENDING:    { label: 'قيد المعالجة',           style: 'bg-yellow-100 text-yellow-800' },
@@ -34,11 +37,14 @@ export default function StockRequestsPage() {
   const [statusFilter, setStatusFilter] = useState('PENDING'); // Default to PENDING to help clerk focus
   const [actionLoading, setActionLoading] = useState<Record<number, boolean>>({});
 
+  const { locationId } = useAuth();
+
   const fetchData = useCallback(async () => {
+    if (!locationId) return;
     try {
       setLoading(true);
       setError(null);
-      const reqData = await nodesApi.fetchIncomingRequests();
+      const reqData = await nodesApi.fetchIncomingRequests(locationId);
       setRequests(Array.isArray(reqData) ? reqData : []);
     } catch (err: any) {
       const msg = getErrorMessage(err);
@@ -49,7 +55,7 @@ export default function StockRequestsPage() {
     }
   }, []);
 
-  useEffect(() => { fetchData(); }, [fetchData]);
+  useEffect(() => { if (locationId) fetchData(); }, [fetchData, locationId]);
 
   const handleFulfill = async (id: number) => {
     try {
@@ -65,12 +71,25 @@ export default function StockRequestsPage() {
     }
   };
 
-  const handleRequestPurchase = async (req: InventoryWarehouseRequest) => {
+  const handleForwardRequest = async (req: InventoryWarehouseRequest) => {
     try {
       setActionLoading(prev => ({ ...prev, [req.id]: true }));
-      await nodesApi.requestPurchase(req.productId, req.requestedQty);
-      toast.success('تم إنشاء طلب شراء (Purchase Request) للكمية الناقصة بنجاح');
-      // Update local state
+      await nodesApi.forwardRequest(req.id);
+      toast.success('تم تحويل الطلب إلى المستودع الرئيسي بنجاح');
+      // Update local state to PENDING_PURCHASE so it appears in the 'محول للرئيسي' tab
+      setRequests(prev => prev.map(r => r.id === req.id ? { ...r, status: 'PENDING_PURCHASE' } : r));
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setActionLoading(prev => ({ ...prev, [req.id]: false }));
+    }
+  };
+
+  const handleEscalateToPurchases = async (req: InventoryWarehouseRequest) => {
+    try {
+      setActionLoading(prev => ({ ...prev, [req.id]: true }));
+      await nodesApi.escalateToPurchases(req.id);
+      toast.success('تم رفع طلب شراء للمشتريات بنجاح');
       setRequests(prev => prev.map(r => r.id === req.id ? { ...r, status: 'PENDING_PURCHASE' } : r));
     } catch (err) {
       toast.error(getErrorMessage(err));
@@ -120,12 +139,21 @@ export default function StockRequestsPage() {
         >
           تم التوريد
         </button>
-        <button 
-          onClick={() => setStatusFilter('PENDING_PURCHASE')} 
-          className={`px-4 py-2 rounded-lg font-medium whitespace-nowrap transition-colors ${statusFilter === 'PENDING_PURCHASE' ? 'bg-amber-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
-        >
-          مطلوب من المشتريات
-        </button>
+        {locationId !== MAIN_WAREHOUSE_LOCATION_ID ? (
+          <button 
+            onClick={() => setStatusFilter('PENDING_PURCHASE')} 
+            className={`px-4 py-2 rounded-lg font-medium whitespace-nowrap transition-colors ${statusFilter === 'PENDING_PURCHASE' ? 'bg-amber-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
+          >
+            محول للرئيسي
+          </button>
+        ) : (
+          <button 
+            onClick={() => setStatusFilter('PENDING_PURCHASE')} 
+            className={`px-4 py-2 rounded-lg font-medium whitespace-nowrap transition-colors ${statusFilter === 'PENDING_PURCHASE' ? 'bg-amber-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
+          >
+            محول للمشتريات
+          </button>
+        )}
       </div>
 
       {/* Table */}
@@ -174,7 +202,7 @@ export default function StockRequestsPage() {
                   return (
                     <tr key={req.id} className={`hover:bg-gray-50 transition-colors ${isInsufficient && req.status === 'PENDING' ? 'bg-red-50/20' : ''}`}>
                       <td className="px-6 py-4 text-sm font-medium text-gray-900">SR-{req.id}</td>
-                      <td className="px-6 py-4 text-sm text-gray-700">{req.nodeName || '—'}</td>
+                      <td className="px-6 py-4 text-sm text-gray-700">{req.locationName || req.nodeName || '—'}</td>
                       <td className="px-6 py-4 text-sm font-bold text-gray-900">{req.productName}</td>
                       <td className="px-6 py-4 text-sm font-bold text-gray-900">{req.requestedQty}</td>
                       <td className="px-6 py-4">
@@ -188,7 +216,7 @@ export default function StockRequestsPage() {
                         </span>
                       </td>
                       <td className="px-6 py-4 text-center">
-                        {req.status === 'PENDING' ? (
+                        {['PENDING', 'PENDING_PURCHASE'].includes(req.status) ? (
                           <div className="flex items-center justify-center gap-2">
                             <button
                               onClick={() => handleFulfill(req.id)}
@@ -203,18 +231,35 @@ export default function StockRequestsPage() {
                               توريد من المخزون
                             </button>
 
-                            <button
-                              onClick={() => handleRequestPurchase(req)}
-                              disabled={!isInsufficient || isLoading}
-                              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                                !isInsufficient || isLoading
-                                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                                  : 'bg-orange-600 hover:bg-orange-700 text-white shadow-sm'
-                              }`}
-                            >
-                              {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShoppingCart className="w-4 h-4" />}
-                              طلب شراء
-                            </button>
+                            {req.status === 'PENDING' && (
+                              locationId !== MAIN_WAREHOUSE_LOCATION_ID ? (
+                                <button
+                                  onClick={() => handleForwardRequest(req)}
+                                  disabled={!isInsufficient || isLoading}
+                                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                                    !isInsufficient || isLoading
+                                      ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                                      : 'bg-orange-600 hover:bg-orange-700 text-white shadow-sm'
+                                  }`}
+                                >
+                                  {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShoppingCart className="w-4 h-4" />}
+                                  تحويل للرئيسي
+                                </button>
+                              ) : (
+                                <button
+                                  onClick={() => handleEscalateToPurchases(req)}
+                                  disabled={!isInsufficient || isLoading}
+                                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                                    !isInsufficient || isLoading
+                                      ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                                      : 'bg-red-600 hover:bg-red-700 text-white shadow-sm'
+                                  }`}
+                                >
+                                  {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShoppingCart className="w-4 h-4" />}
+                                  طلب شراء
+                                </button>
+                              )
+                            )}
                           </div>
                         ) : (
                           <span className="text-sm text-gray-400">لا يوجد إجراء</span>

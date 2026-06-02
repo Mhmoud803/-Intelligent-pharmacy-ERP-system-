@@ -25,8 +25,9 @@ public class WarehouseFulfillmentController {
     }
 
     @GetMapping
-    public ResponseEntity<List<WarehouseRequestResponseDTO>> listIncomingRequests() {
-        return ResponseEntity.ok(fulfillmentService.getRequestsWithDetails());
+    public ResponseEntity<List<WarehouseRequestResponseDTO>> listIncomingRequests(
+            @RequestParam(value = "locationId", required = false) UUID locationId) {
+        return ResponseEntity.ok(fulfillmentService.getRequestsWithDetails(locationId));
     }
 
     @PostMapping("/{id}/fulfill")
@@ -35,26 +36,34 @@ public class WarehouseFulfillmentController {
         return ResponseEntity.ok().build();
     }
 
-    @PostMapping("/purchase")
-    public ResponseEntity<Void> requestPurchase(@RequestBody PurchaseRequestPayload payload) {
-        fulfillmentService.manualPurchase(payload.getProductId(), payload.getRequestedQty());
+    @PostMapping("/{id}/forward")
+    public ResponseEntity<Void> forwardToMainWarehouse(@PathVariable Long id) {
+        fulfillmentService.forwardToMainWarehouse(id);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/{id}/escalate-to-purchases")
+    public ResponseEntity<Void> escalateToPurchases(@PathVariable Long id) {
+        fulfillmentService.escalateToPurchases(id);
         return ResponseEntity.ok().build();
     }
 
     @GetMapping("/transfers/dispatched")
-    public ResponseEntity<List<com.erp.warehouse.dto.StockTransferDTO>> getDispatchedTransfers() {
-        return ResponseEntity.ok(fulfillmentService.getDispatchedTransfers());
+    public ResponseEntity<List<com.erp.warehouse.dto.StockTransferDTO>> getDispatchedTransfers(
+            @RequestParam(value = "locationId", required = false) UUID locationId) {
+        return ResponseEntity.ok(fulfillmentService.getDispatchedTransfers(locationId));
     }
 
-    // Temporary internal class for DTO payload mapping
-    public static class PurchaseRequestPayload {
-        private UUID productId;
-        private Integer requestedQty;
-
-        // Getters and Setters
-        public UUID getProductId() { return productId; }
-        public void setProductId(UUID productId) { this.productId = productId; }
-        public Integer getRequestedQty() { return requestedQty; }
-        public void setRequestedQty(Integer requestedQty) { this.requestedQty = requestedQty; }
+    @GetMapping("/transfers/incoming")
+    public ResponseEntity<List<com.erp.warehouse.dto.StockTransferDTO>> getIncomingTransfers(
+            @RequestParam(value = "locationId") UUID locationId) {
+        return ResponseEntity.ok(fulfillmentService.getIncomingTransfers(locationId));
     }
+
+    @PostMapping("/transfers/{id}/receive")
+    public ResponseEntity<Void> receiveTransfer(@PathVariable Long id) {
+        fulfillmentService.receiveTransferFromWarehouse(id);
+        return ResponseEntity.ok().build();
+    }
+
 }

@@ -15,6 +15,7 @@ public class WarehouseRequestResponseDTO {
     private String productName;
     private UUID reqLocId;
     private String nodeName;
+    private String locationName;
     private Integer requestedQty;
     private Integer currentWarehouseStock;
     private String status;

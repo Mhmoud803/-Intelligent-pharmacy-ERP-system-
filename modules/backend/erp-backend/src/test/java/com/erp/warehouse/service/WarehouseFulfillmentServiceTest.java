@@ -16,6 +16,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.erp.warehouse.service.WholeBatchDispatchService;
+import com.erp.warehouse.service.WarehouseInventoryService;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -44,6 +46,12 @@ class WarehouseFulfillmentServiceTest {
 
     @Mock
     private WholeBatchDispatchService wholeBatchDispatchService;
+
+    @Mock
+    private com.erp.warehouse.repo.StockTransferRepository stockTransferRepository;
+
+    @Mock
+    private org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
 
     @InjectMocks
     private WarehouseFulfillmentService fulfillmentService;
@@ -95,33 +103,48 @@ class WarehouseFulfillmentServiceTest {
         request.setRequestedQty(50);
         when(requestRepository.findById(100L)).thenReturn(Optional.of(request));
         when(warehouseRepository.findByIsMainWarehouseTrue()).thenReturn(Optional.of(mainWarehouse));
-        when(warehouseRepository.findByLocationId(locationId)).thenReturn(Optional.of(destWarehouse));
+
+        // Stub jdbcTemplate so the branch-detection check returns WAREHOUSE type (no re-routing)
+        java.util.Map<String, Object> locData = new java.util.HashMap<>();
+        locData.put("l_type", "WAREHOUSE");
+        locData.put("parent_location_id", null);
+        when(jdbcTemplate.queryForMap(any(String.class), eq(locationId))).thenReturn(locData);
+
+        // Stub FEFO dispatch
+        WholeBatchDispatchService.WholeBatchDispatchResult result =
+                new WholeBatchDispatchService.WholeBatchDispatchResult(50, java.util.List.of());
+        when(inventoryService.resolveLocationId(mainWarehouse.getId())).thenReturn(locationId);
+        when(wholeBatchDispatchService.dispatchWholeBatchesFefo(
+                eq(request.getProductId()), any(), eq(locationId), eq(50)))
+                .thenReturn(result);
 
         // When
         fulfillmentService.manualFulfill(100L);
 
         // Then
-        verify(transferService, times(1)).createTransfer(eq(1L), eq(2L), any());
+        verify(stockTransferRepository, times(1)).save(any());
         assertEquals("FULFILLED", request.getStatus());
         verify(requestRepository, times(1)).saveAndFlush(request);
     }
 
     @Test
-    void testManualPurchase_createsPurchaseOrder() {
+    void testForwardToMainWarehouse_updatesTargetLocation() {
         // Given
+        when(requestRepository.findById(100L)).thenReturn(Optional.of(request));
         when(warehouseRepository.findByIsMainWarehouseTrue()).thenReturn(Optional.of(mainWarehouse));
 
         // When
-        fulfillmentService.manualPurchase(productId, 100);
+        fulfillmentService.forwardToMainWarehouse(100L);
 
         // Then
-        ArgumentCaptor<WarehousePurchaseOrder> poCaptor = ArgumentCaptor.forClass(WarehousePurchaseOrder.class);
-        verify(purchaseOrderRepository, times(1)).saveAndFlush(poCaptor.capture());
+        assertEquals("PENDING_PURCHASE", request.getStatus());
         
-        WarehousePurchaseOrder savedPo = poCaptor.getValue();
-        assertEquals(1L, savedPo.getWarehouseId());
-        assertEquals(productId, savedPo.getProductId());
-        assertEquals(100, savedPo.getRequestedQty());
-        assertEquals("OPEN", savedPo.getStatus());
+        ArgumentCaptor<InventoryWarehouseRequest> requestCaptor = ArgumentCaptor.forClass(InventoryWarehouseRequest.class);
+        verify(requestRepository, times(2)).saveAndFlush(requestCaptor.capture());
+        
+        InventoryWarehouseRequest newRequest = requestCaptor.getAllValues().get(1);
+        assertEquals(request.getProductId(), newRequest.getProductId());
+        assertEquals("PENDING", newRequest.getStatus());
+        assertEquals(mainWarehouse.getLocationId(), newRequest.getTargetLocationId());
     }
 }

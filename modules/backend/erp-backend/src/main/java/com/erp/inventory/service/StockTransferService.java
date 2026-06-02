@@ -18,6 +18,7 @@ public class StockTransferService {
 
     private final LocationRepository locationRepository;
     private final BatchRepository batchRepository;
+    private final com.erp.inventory.repository.StockLevelRepository stockLevelRepository;
 
     /**
      * Transfers stock from a Warehouse location to a Pharmacy location.
@@ -48,6 +49,15 @@ public class StockTransferService {
         sourceBatch.setQuantity(sourceBatch.getQuantity() - quantity);
         batchRepository.save(sourceBatch);
 
+        // Deduct from Source StockLevel
+        com.erp.inventory.entity.StockLevel sourceStockLevel = stockLevelRepository.findByProductIdAndLocationId(sourceBatch.getProduct().getId(), fromLocationId)
+                .orElseThrow(() -> new InsufficientStockException("Source stock level not found."));
+        if (sourceStockLevel.getOnHandQuantity() < quantity) {
+            throw new InsufficientStockException("Insufficient stock in source stock level.");
+        }
+        sourceStockLevel.setOnHandQuantity(sourceStockLevel.getOnHandQuantity() - quantity);
+        stockLevelRepository.save(sourceStockLevel);
+
         // 2. Upsert to Target (Find a child batch with same attributes at target location, or create one)
         Batch targetBatch = batchRepository.findByParentBatchIdAndLocationId(batchId, toLocationId)
                 .orElseGet(() -> {
@@ -67,5 +77,19 @@ public class StockTransferService {
 
         targetBatch.setQuantity(targetBatch.getQuantity() + quantity);
         batchRepository.save(targetBatch);
+
+        // Add to Target StockLevel
+        com.erp.inventory.entity.StockLevel targetStockLevel = stockLevelRepository.findByProductIdAndLocationId(sourceBatch.getProduct().getId(), toLocationId)
+                .orElseGet(() -> {
+                    com.erp.inventory.entity.StockLevel newStockLevel = new com.erp.inventory.entity.StockLevel();
+                    newStockLevel.setProduct(sourceBatch.getProduct());
+                    newStockLevel.setLocation(locationRepository.getReferenceById(toLocationId));
+                    newStockLevel.setOnHandQuantity(0);
+                    newStockLevel.setMinStockLevel(0);
+                    newStockLevel.setStockType("AVAILABLE");
+                    return newStockLevel;
+                });
+        targetStockLevel.setOnHandQuantity(targetStockLevel.getOnHandQuantity() + quantity);
+        stockLevelRepository.save(targetStockLevel);
     }
 }

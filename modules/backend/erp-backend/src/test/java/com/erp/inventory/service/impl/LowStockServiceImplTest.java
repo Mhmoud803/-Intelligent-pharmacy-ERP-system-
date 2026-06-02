@@ -45,10 +45,17 @@ class LowStockServiceImplTest {
         when(jdbcTemplate.query(anyString(), any(org.springframework.jdbc.core.RowMapper.class), any(Object[].class)))
                 .thenReturn(expected);
 
-        List<LowStockProductDto> result = lowStockService.getLowStockProducts(null, null, null);
+        List<LowStockProductDto> result = lowStockService.getLowStockProducts(null, null, locationId);
 
         assertThat(result).hasSize(1);
         assertThat(result.get(0).productId()).isEqualTo(productId);
+    }
+    
+    @Test
+    void getLowStockProducts_throwsExceptionWhenLocationIdIsNull() {
+        assertThatThrownBy(() -> lowStockService.getLowStockProducts(null, null, null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Location ID is required");
     }
 
     @Test
@@ -57,7 +64,7 @@ class LowStockServiceImplTest {
                 .thenReturn(0);
 
         assertThatThrownBy(() -> lowStockService.createReplenishmentRequest(
-                new CreateReplenishmentRequest(productId, 50, null, null)))
+                new CreateReplenishmentRequest(productId, 50, null, null, null)))
                 .isInstanceOf(NotFoundException.class)
                 .hasMessageContaining(productId.toString());
     }
@@ -69,7 +76,7 @@ class LowStockServiceImplTest {
         when(jdbcTemplate.queryForObject(anyString(), eq(Integer.class), eq(productId), isNull(), isNull())).thenReturn(1);
 
         assertThatThrownBy(() -> lowStockService.createReplenishmentRequest(
-                new CreateReplenishmentRequest(productId, 50, null, null)))
+                new CreateReplenishmentRequest(productId, 50, null, null, null)))
                 .isInstanceOf(ConflictException.class)
                 .hasMessageContaining("open replenishment");
     }
@@ -78,7 +85,7 @@ class LowStockServiceImplTest {
     @SuppressWarnings("unchecked")
     void getReplenishmentRequest_returnsDto() {
         ReplenishmentRequestDto dto = new ReplenishmentRequestDto(
-                1L, productId, "P", UUID.randomUUID(), "Loc", null, null, 30, "OPEN", LocalDate.now());
+                1L, productId, "P", UUID.randomUUID(), "Loc", null, null, 30, "OPEN", LocalDate.now(), null);
         when(jdbcTemplate.queryForObject(anyString(), any(org.springframework.jdbc.core.RowMapper.class), eq(1L)))
                 .thenReturn(dto);
 

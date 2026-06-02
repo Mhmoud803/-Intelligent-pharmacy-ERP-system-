@@ -118,8 +118,8 @@ export function PurchaseOrders() {
       currency: po.currency || 'EGP',
       discount,
       finalAmount,
-      status: po.status?.toLowerCase() === 'approved' ? 'confirmed' : 'pending',
-      statusText: po.status === 'APPROVED' ? 'مؤكد' : po.status === 'CANCELLED' ? 'ملغي' : 'قيد الانتظار',
+      status: po.status?.toLowerCase() === 'approved' || po.status?.toLowerCase() === 'accepted' ? 'approved' : po.status?.toLowerCase() === 'confirmed' ? 'confirmed' : 'pending',
+      statusText: po.status === 'APPROVED' || po.status === 'ACCEPTED' ? 'معتمد' : po.status === 'CANCELLED' ? 'ملغي' : 'قيد الانتظار',
       createdDate: orderDateObj.toLocaleString('ar-EG'),
       confirmedDate: orderDateObj.toLocaleString('ar-EG'),
       expectedDelivery: expectedDate.toLocaleString('ar-EG'),
@@ -138,6 +138,7 @@ export function PurchaseOrders() {
     switch (status) {
       case 'pending': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
       case 'confirmed': return 'bg-blue-100 text-blue-800 border-blue-200';
+      case 'approved': return 'bg-green-100 text-green-800 border-green-200';
       case 'asn_received': return 'bg-purple-100 text-purple-800 border-purple-200';
       case 'delivered': return 'bg-green-100 text-green-800 border-green-200';
       default: return 'bg-gray-100 text-gray-800 border-gray-200';
@@ -148,6 +149,7 @@ export function PurchaseOrders() {
     switch (status) {
       case 'pending': return Clock;
       case 'confirmed': return CheckCircle;
+      case 'approved': return CheckCircle;
       case 'asn_received': return Truck;
       case 'delivered': return CheckCircle;
       default: return FileText;
@@ -239,12 +241,12 @@ export function PurchaseOrders() {
             في الانتظار ({orders.filter(o => o.status === 'pending').length})
           </button>
           <button
-            onClick={() => setFilterStatus('confirmed')}
+            onClick={() => setFilterStatus('approved')}
             className={`px-4 py-2 rounded-lg whitespace-nowrap transition-colors ${
-              filterStatus === 'confirmed' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              filterStatus === 'approved' ? 'bg-green-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
-            مؤكد ({orders.filter(o => o.status === 'confirmed').length})
+            معتمد ({orders.filter(o => o.status === 'approved').length})
           </button>
         </div>
       </div>

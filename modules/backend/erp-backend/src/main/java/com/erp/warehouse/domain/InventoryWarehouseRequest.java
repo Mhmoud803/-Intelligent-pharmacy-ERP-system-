@@ -35,4 +35,7 @@ public class InventoryWarehouseRequest {
 
     @Column(name = "requested_date")
     private LocalDate requestedDate;
+
+    @Column(name = "target_location_id")
+    private java.util.UUID targetLocationId;
 }

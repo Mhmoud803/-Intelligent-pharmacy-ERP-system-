@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/warehouse/transfers")
@@ -60,7 +61,8 @@ public class TransferController {
     public ResponseEntity<List<TransferResponse>> listTransfers(
             @RequestParam(value = "status", required = false) TransferStatus status,
             @RequestParam(value = "sourceWarehouseId", required = false) Long sourceWarehouseId,
-            @RequestParam(value = "destinationWarehouseId", required = false) Long destinationWarehouseId) {
+            @RequestParam(value = "destinationWarehouseId", required = false) Long destinationWarehouseId,
+            @RequestParam(value = "locationId", required = false) UUID locationId) {
 
         List<WarehouseTransfer> transfers;
 
@@ -82,6 +84,12 @@ public class TransferController {
         if (status != null && destinationWarehouseId != null) {
             transfers = transfers.stream()
                     .filter(t -> t.getDestinationWarehouse().getId().equals(destinationWarehouseId))
+                    .toList();
+        }
+        if (locationId != null) {
+            transfers = transfers.stream()
+                    .filter(t -> locationId.equals(t.getSourceWarehouse().getLocationId()) || 
+                                 locationId.equals(t.getDestinationWarehouse().getLocationId()))
                     .toList();
         }
 

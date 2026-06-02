@@ -1,0 +1,28 @@
+--- modules/backend/erp-backend/src/main/java/com/erp/warehouse/service/WarehouseFulfillmentService.java
++++ modules/backend/erp-backend/src/main/java/com/erp/warehouse/service/WarehouseFulfillmentService.java
+@@ -166,16 +166,15 @@
+     }
+ 
+     @Transactional
+-    public void manualPurchase(UUID productId, Integer requestedQty) {
++    public void forwardToMainWarehouse(Long requestId) {
++        InventoryWarehouseRequest request = requestRepository.findById(requestId)
++                .orElseThrow(() -> new RuntimeException("Request not found"));
+         Warehouse mainWarehouse = warehouseRepository.findByIsMainWarehouseTrue()
+                 .orElseThrow(() -> new RuntimeException("Main warehouse not found"));
+ 
+-        WarehousePurchaseOrder wpo = new WarehousePurchaseOrder();
+-        wpo.setWarehouseId(mainWarehouse.getId());
+-        wpo.setProductId(productId);
+-        wpo.setRequestedQty(requestedQty);
+-        wpo.setStatus("OPEN");
+-        wpo.setRequestedDate(LocalDate.now());
+-
+-        purchaseOrderRepository.saveAndFlush(wpo);
+-        logger.info("Manually generated Purchase Order for product {}", productId);
++        request.setTargetLocationId(mainWarehouse.getLocationId());
++        request.setStatus("FORWARDED"); // Or keep it PENDING, but FORWARDED helps track it
++        
++        requestRepository.saveAndFlush(request);
++        logger.info("Forwarded request {} to Main Warehouse", requestId);
+     }

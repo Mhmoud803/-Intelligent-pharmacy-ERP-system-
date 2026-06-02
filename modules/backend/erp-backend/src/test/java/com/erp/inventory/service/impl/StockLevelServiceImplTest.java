@@ -60,6 +60,9 @@ class StockLevelServiceImplTest {
     @Mock
     private StockLevelMapper stockLevelMapper;
 
+    @Mock
+    private com.erp.inventory.repository.BatchRepository batchRepository;
+
     @InjectMocks
     private StockLevelServiceImpl service;
 
@@ -92,7 +95,7 @@ class StockLevelServiceImplTest {
         stockLevel.setDispatchMethod("FIFO");
 
         dto = new StockLevelDto(stockLevelId, productId, "Paracetamol 500mg", locationId, "Main Warehouse",
-                "normal", 100, 100, "FIFO");
+                "normal", 100, 100, "FIFO", 0, null);
     }
 
     @Nested
@@ -104,7 +107,7 @@ class StockLevelServiceImplTest {
         void bothFilters() {
             when(stockLevelRepository.findByProductIdAndLocationId(productId, locationId))
                     .thenReturn(Optional.of(stockLevel));
-            when(stockLevelMapper.toDto(stockLevel)).thenReturn(dto);
+            when(stockLevelMapper.toDto(stockLevel, 0)).thenReturn(dto);
 
             assertThat(service.search(productId, locationId)).containsExactly(dto);
             verify(stockLevelRepository, never()).findAll();
@@ -124,7 +127,7 @@ class StockLevelServiceImplTest {
         @DisplayName("uses findByProductId when only productId is present")
         void productOnly() {
             when(stockLevelRepository.findByProductId(productId)).thenReturn(List.of(stockLevel));
-            when(stockLevelMapper.toDto(stockLevel)).thenReturn(dto);
+            when(stockLevelMapper.toDto(stockLevel, 0)).thenReturn(dto);
 
             assertThat(service.search(productId, null)).containsExactly(dto);
             verify(stockLevelRepository, never()).findAll();
@@ -134,7 +137,7 @@ class StockLevelServiceImplTest {
         @DisplayName("uses findByLocationId when only locationId is present")
         void locationOnly() {
             when(stockLevelRepository.findByLocationId(locationId)).thenReturn(List.of(stockLevel));
-            when(stockLevelMapper.toDto(stockLevel)).thenReturn(dto);
+            when(stockLevelMapper.toDto(stockLevel, 0)).thenReturn(dto);
 
             assertThat(service.search(null, locationId)).containsExactly(dto);
         }
@@ -143,7 +146,7 @@ class StockLevelServiceImplTest {
         @DisplayName("falls back to findAll() when no filters are provided")
         void noFilters() {
             when(stockLevelRepository.findAll()).thenReturn(List.of(stockLevel));
-            when(stockLevelMapper.toDto(stockLevel)).thenReturn(dto);
+            when(stockLevelMapper.toDto(stockLevel, 0)).thenReturn(dto);
 
             assertThat(service.search(null, null)).containsExactly(dto);
         }

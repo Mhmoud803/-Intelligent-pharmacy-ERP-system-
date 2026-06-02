@@ -17,6 +17,7 @@ public class StockTransferDTO {
     private String productName;
     private Long sourceWarehouseId;
     private UUID destinationInventoryId;
+    private String destinationLocationName;
     private Integer transferredQty;
     private String status;
     private LocalDate transferDate;

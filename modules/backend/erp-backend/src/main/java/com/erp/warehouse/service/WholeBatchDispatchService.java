@@ -22,6 +22,11 @@ import java.util.UUID;
 /**
  * Whole-batch FEFO dispatch: moves entire batches (no partial splits) until the
  * requested quantity is met or exceeded.
+ * 
+ * ARCHITECTURAL RULE (Strict Whole Batch Transfer):
+ * Batches are NEVER split, cloned, or divided during warehouse or inventory transfers.
+ * The batch `quantity` will ONLY be decreased by the upcoming Point of Sale (POS) 
+ * module when items are directly sold/dispensed to the end consumer.
  */
 @Service
 @RequiredArgsConstructor
@@ -85,8 +90,7 @@ public class WholeBatchDispatchService {
 
         if (accumulated == 0) {
             throw new InsufficientStockException(
-                    "No valid batches available for product " + productId
-                            + " at location " + sourceLocationId);
+                    "عفواً، لا يوجد رصيد كافي أو تشغيلات صالحة من هذا الصنف في المستودع لصرفه.");
         }
 
         syncAvailableStockFromBatches(productId, sourceLocationId);

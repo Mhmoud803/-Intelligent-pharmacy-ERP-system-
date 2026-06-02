@@ -134,6 +134,7 @@ public class DemandForecastService {
             productId,
             suggestedQty,
             locationId,
+            UUID.fromString("11111111-1111-1111-1111-111111111111"), // targetLocationId
             "AI Forecast Suggestion"
         );
         return lowStockService.createReplenishmentRequest(request);

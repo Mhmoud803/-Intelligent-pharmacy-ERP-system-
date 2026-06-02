@@ -102,6 +102,7 @@ export interface CreateReplenishmentPayload {
   productId: string;
   requestedQty: number;
   locationId?: string;
+  targetLocationId?: string;
   notes?: string;
 }
 
@@ -149,6 +150,7 @@ export interface StockTransfer {
   productName?: string;
   sourceWarehouseId: number;
   destinationInventoryId: string;
+  destinationLocationName?: string;
   transferredQty: number;
   status: 'IN_TRANSIT' | 'RECEIVED' | 'DENIED';
   transferDate: string;
@@ -190,6 +192,7 @@ export interface TransferFilters {
   status?: string;
   sourceWarehouseId?: number;
   destinationWarehouseId?: number;
+  locationId?: string;
 }
 
 // ==================== Dashboard API ====================
@@ -248,6 +251,7 @@ export const transfersApi = {
     if (filters?.status) params.status = filters.status;
     if (filters?.sourceWarehouseId) params.sourceWarehouseId = filters.sourceWarehouseId;
     if (filters?.destinationWarehouseId) params.destinationWarehouseId = filters.destinationWarehouseId;
+    if (filters?.locationId) params.locationId = filters.locationId;
     const { data } = await apiClient.get<TransferResponse[]>('/warehouse/transfers', { params });
     return data;
   },
@@ -281,6 +285,36 @@ export const warehousesApi = {
     return data;
   },
 };
+
+// ==================== Sub-Warehouse Management APIs ====================
+
+export interface CreateSubWarehousePayload {
+  name: string;
+  address?: string;
+  capacity?: number;
+}
+
+export interface SubWarehouseResponse {
+  warehouseId: number;
+  locationId: string;
+  name: string;
+  address: string | null;
+  capacity: number | null;
+  isMainWarehouse: boolean;
+  stockLevelsSeedCount: number;
+}
+
+export const warehouseManagementApi = {
+  createSubWarehouse: async (payload: CreateSubWarehousePayload): Promise<SubWarehouseResponse> => {
+    const { data } = await apiClient.post<SubWarehouseResponse>('/warehouse/sub-warehouses', payload);
+    return data;
+  },
+  getAll: async (): Promise<WarehouseResponse[]> => {
+    const { data } = await apiClient.get<WarehouseResponse[]>('/warehouse/sub-warehouses');
+    return data;
+  },
+};
+
 
 export const warehouseStockApi = {
   getCurrentWarehouse: async (): Promise<WarehouseResponse> => {
@@ -421,6 +455,7 @@ export interface InventoryWarehouseRequest {
   status: string;
   supplierId?: number;
   nodeName?: string;
+  locationName?: string;
   createdAt?: string;
 }
 
@@ -451,15 +486,16 @@ export const nodesApi = {
     return data;
   },
 
-  checkLowStock: async (nodeId: number, productId: string): Promise<InventoryWarehouseRequest | null> => {
-    const { data } = await apiClient.post<InventoryWarehouseRequest | null>(
-      `/warehouse/nodes/${nodeId}/low-stock-checks/${productId}`
-    );
-    return data;
+  forwardRequest: async (requestId: number): Promise<void> => {
+    await apiClient.post(`/warehouse/fulfillment/requests/${requestId}/forward`);
   },
 
-  fetchIncomingRequests: async (): Promise<InventoryWarehouseRequest[]> => {
-    const { data } = await apiClient.get<InventoryWarehouseRequest[]>('/warehouse/fulfillment/requests');
+  escalateToPurchases: async (requestId: number): Promise<void> => {
+    await apiClient.post(`/warehouse/fulfillment/requests/${requestId}/escalate-to-purchases`);
+  },
+
+  fetchIncomingRequests: async (locationId: string): Promise<InventoryWarehouseRequest[]> => {
+    const { data } = await apiClient.get<InventoryWarehouseRequest[]>('/warehouse/fulfillment/requests', { params: { locationId } });
     return data;
   },
 
@@ -470,9 +506,16 @@ export const nodesApi = {
   requestPurchase: async (productId: string, requestedQty: number): Promise<void> => {
     await apiClient.post('/warehouse/fulfillment/requests/purchase', { productId, requestedQty });
   },
-  fetchDispatchedTransfers: async (): Promise<StockTransfer[]> => {
-    const { data } = await apiClient.get<StockTransfer[]>('/warehouse/fulfillment/requests/transfers/dispatched');
+  fetchDispatchedTransfers: async (locationId: string): Promise<StockTransfer[]> => {
+    const { data } = await apiClient.get<StockTransfer[]>('/warehouse/fulfillment/requests/transfers/dispatched', { params: { locationId } });
     return data;
+  },
+  fetchIncomingTransfers: async (locationId: string): Promise<StockTransfer[]> => {
+    const { data } = await apiClient.get<StockTransfer[]>('/warehouse/fulfillment/requests/transfers/incoming', { params: { locationId } });
+    return data;
+  },
+  receiveWarehouseTransfer: async (transferId: number): Promise<void> => {
+    await apiClient.post(`/warehouse/fulfillment/requests/transfers/${transferId}/receive`);
   },
 };
 

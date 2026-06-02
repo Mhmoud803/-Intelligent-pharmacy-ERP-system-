@@ -40,7 +40,11 @@ public interface BatchRepository extends JpaRepository<Batch, UUID>, JpaSpecific
     @Query("SELECT b FROM Batch b WHERE b.parentBatch.id = :parentBatchId AND b.location.id = :locationId")
     Optional<Batch> findByParentBatchIdAndLocationId(@Param("parentBatchId") UUID parentBatchId, @Param("locationId") UUID locationId);
 
-    List<Batch> findByProductIdAndLocationIdAndQuantityGreaterThanOrderByExpiryDateAsc(UUID productId, UUID locationId, Integer quantity);
+    @Query("SELECT b FROM Batch b WHERE b.product.id = :productId AND b.location.id = :locationId AND b.quantity > :quantity ORDER BY b.expiryDate ASC")
+    List<Batch> findByProductIdAndLocationIdAndQuantityGreaterThanOrderByExpiryDateAsc(
+            @Param("productId") UUID productId, 
+            @Param("locationId") UUID locationId, 
+            @Param("quantity") Integer quantity);
 
     @Query("""
             SELECT COUNT(b) FROM Batch b
@@ -50,12 +54,10 @@ public interface BatchRepository extends JpaRepository<Batch, UUID>, JpaSpecific
             @Param("productId") UUID productId, @Param("locationId") UUID locationId);
 
     @Query("""
-            SELECT b.product.id, b.product.name, b.product.sku,
+            SELECT p.id, p.name, p.sku,
                    COALESCE(SUM(CASE WHEN b.expiryDate >= CURRENT_DATE THEN b.quantity ELSE 0 END), 0)
-            FROM Batch b
-            WHERE b.location.id = :locationId AND b.quantity > 0
-            GROUP BY b.product.id, b.product.name, b.product.sku
-            HAVING COALESCE(SUM(CASE WHEN b.expiryDate >= CURRENT_DATE THEN b.quantity ELSE 0 END), 0) > 0
+            FROM InventoryProduct p LEFT JOIN Batch b ON p = b.product AND b.location.id = :locationId
+            GROUP BY p.id, p.name, p.sku
             """)
     List<Object[]> aggregateValidStockByLocation(@Param("locationId") UUID locationId);
 }
