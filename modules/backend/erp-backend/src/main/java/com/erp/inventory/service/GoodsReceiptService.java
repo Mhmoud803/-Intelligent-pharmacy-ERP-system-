@@ -46,43 +46,11 @@ public class GoodsReceiptService {
             throw new RuntimeException("Transfer is not in transit");
         }
 
+        // Under the Whole-Batch Transfer architecture, the dispatch process
+        // (WholeBatchDispatchService) has already updated the Batch's locationId
+        // to the destination location. The receiving action is merely a status acknowledgement.
         transfer.setStatus("RECEIVED");
         transferRepository.save(transfer);
-
-        // Add stock to destination location
-        StockLevel stockLevel = stockLevelRepository.findByProductIdAndLocationId(
-                transfer.getProductId(), transfer.getDestinationLocationId())
-                .orElseGet(() -> {
-                    StockLevel newLevel = new StockLevel();
-                    newLevel.setProduct(productRepository.getReferenceById(transfer.getProductId()));
-                    newLevel.setLocation(locationRepository.getReferenceById(transfer.getDestinationLocationId()));
-                    newLevel.setOnHandQuantity(0);
-                    newLevel.setMinStockLevel(0);
-                    newLevel.setStockType("AVAILABLE");
-                    return newLevel;
-                });
-
-        stockLevel.setOnHandQuantity(stockLevel.getOnHandQuantity() + transfer.getQuantityTransferred());
-        stockLevelRepository.save(stockLevel);
-
-        // Auto-sync Batch
-        List<Batch> existingBatches = batchRepository.findByLocationIdAndProductId(transfer.getDestinationLocationId(), transfer.getProductId());
-        if (existingBatches == null || existingBatches.isEmpty()) {
-            Batch newBatch = new Batch();
-            newBatch.setProduct(stockLevel.getProduct());
-            newBatch.setLocation(locationRepository.getReferenceById(transfer.getDestinationLocationId()));
-            newBatch.setBatchNumber("TR-" + transfer.getId());
-            newBatch.setReceivingDate(LocalDate.now());
-            newBatch.setExpiryDate(LocalDate.now().plusYears(1));
-            newBatch.setQuantity(transfer.getQuantityTransferred());
-            newBatch.setCost(0);
-            batchRepository.save(newBatch);
-        } else {
-            // If batch exists, you might want to update its quantity
-            Batch existingBatch = existingBatches.get(0);
-            existingBatch.setQuantity(existingBatch.getQuantity() + transfer.getQuantityTransferred());
-            batchRepository.save(existingBatch);
-        }
     }
 
     @Transactional
