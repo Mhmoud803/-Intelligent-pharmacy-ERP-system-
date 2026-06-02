@@ -25,7 +25,7 @@ export const PurchaseReturnsPage: React.FC = () => {
     fetchReturns();
   }, []);
 
-  const handleAction = async (poId: number, outcome: 'ACCEPTED' | 'REPLACEMENT' | 'REJECTED') => {
+  const handleAction = async (poId: number, outcome: 'ACCEPTED' | 'REJECTED') => {
     try {
       setActionLoading(poId);
       await purchaseOrderAPI.handleSupplierReturnResponse(poId, outcome);
@@ -110,16 +110,6 @@ export const PurchaseReturnsPage: React.FC = () => {
                           >
                             <CheckCircle2 className="w-4 h-4" />
                             يقبل المرتجع (إلغاء)
-                          </Button>
-                          <Button 
-                            variant="outline"
-                            size="sm"
-                            className="text-blue-600 border-blue-200 hover:bg-blue-50 rounded-lg gap-1"
-                            onClick={() => handleAction(po.poId, 'REPLACEMENT')}
-                            disabled={actionLoading === po.poId}
-                          >
-                            <RefreshCw className="w-4 h-4" />
-                            إرسال بديل
                           </Button>
                           <Button 
                             variant="outline"
