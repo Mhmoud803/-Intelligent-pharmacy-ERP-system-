@@ -19,6 +19,7 @@ import {
 import apiClient from '../inventory/lib/api/client';
 import { toast } from 'sonner';
 import { logMissingItem, createPosDemandAlert } from '../inventory/lib/api/missing-items';
+import { useAuth } from '../auth/AuthContext';
 
 type Product = {
   productId: string;
@@ -63,7 +64,7 @@ export const formatEGP = (amount: number) => {
 };
 
 export default function PosScreen() {
-  const CURRENT_LOCATION_ID = "22222222-2222-2222-2222-222222222222";
+  const { locationId: activeLocationId, token } = useAuth();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
@@ -108,8 +109,9 @@ export default function PosScreen() {
   }, [activeTab, isMissingModalOpen]);
 
   const fetchProducts = useCallback(async (query: string = '') => {
+    if (!activeLocationId) return [];
     try {
-      const response = await apiClient.get(`/inventory/pos-products/search?query=${encodeURIComponent(query)}&locationId=${CURRENT_LOCATION_ID}`);
+      const response = await apiClient.get(`/inventory/pos-products/search?query=${encodeURIComponent(query)}&locationId=${activeLocationId}`);
       // Spring Data Page object returns data in .content
       return response.data?.content || response.data || [];
     } catch (error) {
@@ -137,9 +139,10 @@ export default function PosScreen() {
 
   // Fetch Invoices Callback
   const fetchInvoices = useCallback(async () => {
+    if (!activeLocationId) return;
     setIsInvoicesLoading(true);
     try {
-      const response = await apiClient.get('/pos/checkout');
+      const response = await apiClient.get(`/pos/checkout?locationId=${activeLocationId}`);
       setInvoices(response.data || []);
     } catch (error) {
       console.error('Error fetching invoices:', error);
@@ -265,7 +268,7 @@ export default function PosScreen() {
     try {
       const payload = {
         paymentMethod: "CASH",
-        locationId: CURRENT_LOCATION_ID,
+        locationId: activeLocationId,
         items: cart.map(item => ({
           productId: item.productId,
           quantity: Number(item.quantity)
@@ -305,6 +308,21 @@ export default function PosScreen() {
 
   return (
     <div dir="rtl" className="flex flex-col h-screen w-full bg-gray-50 text-gray-800 font-sans overflow-hidden">
+      {!activeLocationId && (
+        <div className="absolute inset-0 bg-white/90 z-50 flex items-center justify-center backdrop-blur-sm">
+          <div className="bg-white p-8 rounded-2xl shadow-2xl text-center max-w-md">
+            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 text-red-600">
+              <MapPin className="w-8 h-8" />
+            </div>
+            <h2 className="text-2xl font-bold text-gray-800 mb-2">خطأ في تحديد الموقع</h2>
+            <p className="text-gray-600 mb-6">يرجى تسجيل الدخول بحساب مرتبط بفرع معين لاستخدام نظام نقاط البيع.</p>
+            <button onClick={handleLogout} className="px-6 py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-bold transition-all shadow-md">
+              العودة لتسجيل الدخول
+            </button>
+          </div>
+        </div>
+      )}
+      
       
       {/* Top Header Bar */}
       <header className="w-full bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center shadow-sm z-20">

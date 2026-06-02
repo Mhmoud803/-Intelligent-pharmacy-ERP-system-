@@ -9,5 +9,5 @@ public interface PosCheckoutService {
 
     ReceiptResponseDTO checkout(CartDTO cart);
 
-    List<PosInvoiceDTO> getAllInvoices();
+    List<PosInvoiceDTO> getAllInvoices(java.util.UUID locationId);
 }

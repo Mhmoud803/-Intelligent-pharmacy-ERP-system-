@@ -30,8 +30,8 @@ public class PosCheckoutController {
     }
 
     @GetMapping
-    public ResponseEntity<List<PosInvoiceDTO>> getAllInvoices() {
-        List<PosInvoiceDTO> invoices = posCheckoutService.getAllInvoices();
+    public ResponseEntity<List<PosInvoiceDTO>> getAllInvoices(@org.springframework.web.bind.annotation.RequestParam("locationId") java.util.UUID locationId) {
+        List<PosInvoiceDTO> invoices = posCheckoutService.getAllInvoices(locationId);
         return ResponseEntity.ok(invoices);
     }
 }

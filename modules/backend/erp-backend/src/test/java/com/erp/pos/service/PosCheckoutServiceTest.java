@@ -149,9 +149,9 @@ class PosCheckoutServiceTest {
         sale2.setStatus(com.erp.inventory.enums.SaleStatus.COMPLETED);
         sale2.setItems(List.of());
 
-        when(saleTransactionRepository.findAll()).thenReturn(List.of(sale1, sale2));
+        when(saleTransactionRepository.findByLocationId(any(UUID.class))).thenReturn(List.of(sale1, sale2));
 
-        List<com.erp.pos.dto.PosInvoiceDTO> result = posCheckoutService.getAllInvoices();
+        List<com.erp.pos.dto.PosInvoiceDTO> result = posCheckoutService.getAllInvoices(locationId);
 
         assertThat(result).hasSize(2);
         // Verify sorting by timestamp descending (sale2 has 11:00, sale1 has 10:00, so sale2 comes first)

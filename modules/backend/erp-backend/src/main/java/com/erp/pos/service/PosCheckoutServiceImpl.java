@@ -146,8 +146,8 @@ public class PosCheckoutServiceImpl implements PosCheckoutService {
     }
 
     @Override
-    public List<PosInvoiceDTO> getAllInvoices() {
-        return saleTransactionRepository.findAll().stream()
+    public List<PosInvoiceDTO> getAllInvoices(UUID locationId) {
+        return saleTransactionRepository.findByLocationId(locationId).stream()
                 .sorted((a, b) -> b.getTransactionTimestamp().compareTo(a.getTransactionTimestamp()))
                 .map(sale -> {
                     List<PosInvoiceItemDTO> items = sale.getItems().stream()

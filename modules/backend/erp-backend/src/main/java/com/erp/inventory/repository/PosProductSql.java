@@ -13,13 +13,13 @@ final class PosProductSql {
     static String getAvailableStockSql(UUID locationId) {
         String base = """
             (
-                SELECT COALESCE(SUM(sl.on_hand_quantity), 0)
-                FROM stock_level sl
-                WHERE sl.product_id = p.product_id
-                  AND LOWER(sl.stock_type) IN ('available', 'sellable')
+                SELECT COALESCE(SUM(b.quantity), 0)
+                FROM batches b
+                WHERE b.product_id = p.product_id
+                  AND b.quantity > 0
             """;
         if (locationId != null) {
-            base += "      AND sl.location_id = CAST(:locationId AS UUID)\n";
+            base += "      AND b.location_id = CAST(:locationId AS UUID)\n";
         }
         return base + ")\n";
     }

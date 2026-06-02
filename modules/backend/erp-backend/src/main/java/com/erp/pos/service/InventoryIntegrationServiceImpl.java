@@ -41,20 +41,15 @@ public class InventoryIntegrationServiceImpl implements InventoryIntegrationServ
     }
 
     private UUID deductFefo(Product product, UUID locationId, int quantityNeeded) {
-        com.erp.inventory.entity.StockLevel stockLevel = stockLevelRepository.findByProductIdAndLocationId(product.getId(), locationId)
-                .orElseThrow(() -> new InsufficientStockException(
-                        "Insufficient stock for product " + product.getName() + " (id=" + product.getId() + ")"));
-
-        if (stockLevel.getOnHandQuantity() < quantityNeeded) {
+        List<Batch> batches = batchRepository.findByProductIdAndLocationIdAndQuantityGreaterThanOrderByExpiryDateAsc(product.getId(), locationId, 0);
+        
+        // Pre-validate total batch quantity
+        int totalAvailable = batches.stream().mapToInt(Batch::getQuantity).sum();
+        if (totalAvailable < quantityNeeded) {
             throw new InsufficientStockException(
                     "Insufficient stock for product " + product.getName() + " (id=" + product.getId() + ")");
         }
 
-        stockLevel.setOnHandQuantity(stockLevel.getOnHandQuantity() - quantityNeeded);
-        stockLevelRepository.save(stockLevel);
-
-        List<Batch> batches = batchRepository.findByProductIdAndLocationIdAndQuantityGreaterThanOrderByExpiryDateAsc(product.getId(), locationId, 0);
-        
         UUID primaryBatchId = batches.isEmpty() ? null : batches.get(0).getId();
         int remaining = quantityNeeded;
         
