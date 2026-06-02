@@ -27,6 +27,7 @@ import {
   type ForecastResponse,
 } from '../lib/api/demand-forecast';
 import type { Product } from '../lib/api/types';
+import { useAuth } from '../../auth/AuthContext';
 
 /**
  * DemandForecast
@@ -43,7 +44,8 @@ export function DemandForecast() {
   // `product_code` starts empty: the user picks a product by **Arabic name**
   // from the combobox below and we resolve the matching code automatically.
   // Fallback to the Pharmacy Inventory UUID if no branch is selected
-  const activeInventoryId = localStorage.getItem('active_branch_id') || '22222222-2222-2222-2222-222222222222';
+  const { locationId } = useAuth();
+  const activeInventoryId = locationId || '22222222-2222-2222-2222-222222222222';
 
   const [form, setForm] = useState<ForecastRequest>({
     productId: '',
@@ -335,6 +337,7 @@ interface ForecastResultProps {
 function ForecastResult({ result, productId }: ForecastResultProps) {
   const [isRequesting, setIsRequesting] = useState(false);
   const [isRequested, setIsRequested] = useState(false);
+  const { locationId } = useAuth();
 
   const fmt = (v: number) =>
     new Intl.NumberFormat('ar-EG', {
@@ -372,8 +375,7 @@ function ForecastResult({ result, productId }: ForecastResultProps) {
     if (!productId || result.recommended_order <= 0) return;
     try {
       setIsRequesting(true);
-      // Hardcoded locationId for Main Warehouse
-      await demandForecastApi.requestForecastReplenishment(productId, Math.ceil(result.recommended_order), '11111111-1111-1111-1111-111111111111');
+      await demandForecastApi.requestForecastReplenishment(productId, Math.ceil(result.recommended_order), locationId || '22222222-2222-2222-2222-222222222222');
       toast.success('تم إرسال طلب التوريد للمخزن بنجاح');
       setIsRequested(true);
     } catch (err: any) {

@@ -10,8 +10,12 @@ import com.erp.inventory.entity.Product;
 import com.erp.inventory.exception.ForecastServiceException;
 import com.erp.inventory.exception.NotFoundException;
 import com.erp.inventory.repository.ProductRepository;
-import com.erp.inventory.repository.StockLevelRepository;
+import com.erp.inventory.repository.BatchRepository;
+import com.erp.inventory.repository.LocationRepository;
+import com.erp.inventory.entity.Location;
 import com.erp.warehouse.service.WarehouseInventoryService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -25,16 +29,20 @@ import java.util.UUID;
 @Service
 public class DemandForecastService {
 
+    private static final Logger log = LoggerFactory.getLogger(DemandForecastService.class);
+
     private final WebClient webClient;
     private final int timeoutSeconds;
     private final ProductRepository productRepository;
-    private final StockLevelRepository stockLevelRepository;
+    private final BatchRepository batchRepository;
+    private final LocationRepository locationRepository;
     private final LowStockService lowStockService;
 
     public DemandForecastService(
             WebClient.Builder webClientBuilder,
             ProductRepository productRepository,
-            StockLevelRepository stockLevelRepository,
+            BatchRepository batchRepository,
+            LocationRepository locationRepository,
             LowStockService lowStockService,
             @Value("${ai.demand-forecast.url:http://localhost:8000}") String forecastApiUrl,
             @Value("${ai.demand-forecast.timeout-seconds:120}") int timeoutSeconds
@@ -45,7 +53,8 @@ public class DemandForecastService {
                 .build();
         this.timeoutSeconds = timeoutSeconds;
         this.productRepository = productRepository;
-        this.stockLevelRepository = stockLevelRepository;
+        this.batchRepository = batchRepository;
+        this.locationRepository = locationRepository;
         this.lowStockService = lowStockService;
     }
 
@@ -107,34 +116,56 @@ public class DemandForecastService {
             throw new IllegalStateException("Product " + request.productId() + " has no SKU mapped to forecast product code.");
         }
 
-        int currentStock = stockLevelRepository.getBranchAvailableStock(request.productId(), request.inventoryId());
+        Integer currentStock = 0;
+        try {
+            currentStock = batchRepository.calculateTotalValidQuantity(request.inventoryId(), request.productId());
+            if (currentStock == null) {
+                currentStock = 0;
+            }
+        } catch (Exception e) {
+            log.error("Failed to calculate batch stock for product {} at location {}: {}", 
+                    request.productId(), request.inventoryId(), e.getMessage(), e);
+            currentStock = 0;
+        }
 
         AIForecastPayload payload = new AIForecastPayload(
                 productCode,
                 request.weeksAhead() != null ? request.weeksAhead() : 4,
-                (double) currentStock,
+                currentStock.doubleValue(),
                 request.safetyStockWeeks() != null ? request.safetyStockWeeks() : 1.0
         );
 
-        return webClient.post()
-                .uri("/api/v1/forecast")
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(payload)
-                .retrieve()
-                .bodyToMono(ForecastResponseDTO.class)
-                .timeout(Duration.ofSeconds(timeoutSeconds))
-                .onErrorMap(WebClientResponseException.class, this::mapUpstreamError)
-                .onErrorMap(ex -> !(ex instanceof ForecastServiceException), ex ->
-                        new RuntimeException("Cannot reach demand forecast service: " + ex.getMessage(), ex))
-                .block();
+        try {
+            return webClient.post()
+                    .uri("/api/v1/forecast")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(payload)
+                    .retrieve()
+                    .bodyToMono(ForecastResponseDTO.class)
+                    .timeout(Duration.ofSeconds(timeoutSeconds))
+                    .onErrorMap(WebClientResponseException.class, this::mapUpstreamError)
+                    .onErrorMap(ex -> !(ex instanceof ForecastServiceException), ex ->
+                            new RuntimeException("Cannot reach demand forecast service: " + ex.getMessage(), ex))
+                    .block();
+        } catch (Exception e) {
+            log.error("Demand forecasting prediction failed for product {}: {}", request.productId(), e.getMessage(), e);
+            throw e;
+        }
     }
 
     public com.erp.inventory.dto.ReplenishmentRequestDto createReplenishmentFromForecast(UUID productId, Integer suggestedQty, UUID locationId) {
+        Location location = locationRepository.findById(locationId)
+                .orElseThrow(() -> new NotFoundException("Location not found"));
+
+        UUID targetLocationId = (location.getParentLocation() != null)
+                ? location.getParentLocation().getId()
+                : UUID.fromString("11111111-1111-1111-1111-111111111111");
+
         com.erp.inventory.dto.CreateReplenishmentRequest request = new com.erp.inventory.dto.CreateReplenishmentRequest(
             productId,
             suggestedQty,
             locationId,
-            UUID.fromString("11111111-1111-1111-1111-111111111111"), // targetLocationId
+            targetLocationId,
             "AI Forecast Suggestion"
         );
         return lowStockService.createReplenishmentRequest(request);

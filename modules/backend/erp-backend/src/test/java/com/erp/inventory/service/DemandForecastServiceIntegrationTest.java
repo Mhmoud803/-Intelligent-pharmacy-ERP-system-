@@ -5,7 +5,8 @@ import com.erp.inventory.dto.forecast.ForecastResponseDTO;
 import com.erp.inventory.entity.Product;
 import com.erp.inventory.exception.NotFoundException;
 import com.erp.inventory.repository.ProductRepository;
-import com.erp.inventory.repository.StockLevelRepository;
+import com.erp.inventory.repository.BatchRepository;
+import com.erp.inventory.repository.LocationRepository;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.RecordedRequest;
@@ -30,7 +31,8 @@ class DemandForecastServiceIntegrationTest {
     private static MockWebServer mockWebServer;
 
     private ProductRepository productRepository;
-    private StockLevelRepository stockLevelRepository;
+    private BatchRepository batchRepository;
+    private LocationRepository locationRepository;
     private LowStockService lowStockService;
     private DemandForecastService demandForecastService;
 
@@ -52,12 +54,14 @@ class DemandForecastServiceIntegrationTest {
     @BeforeEach
     void setUp() {
         productRepository = Mockito.mock(ProductRepository.class);
-        stockLevelRepository = Mockito.mock(StockLevelRepository.class);
+        batchRepository = Mockito.mock(BatchRepository.class);
+        locationRepository = Mockito.mock(LocationRepository.class);
         lowStockService = Mockito.mock(LowStockService.class);
         demandForecastService = new DemandForecastService(
                 WebClient.builder(),
                 productRepository,
-                stockLevelRepository,
+                batchRepository,
+                locationRepository,
                 lowStockService,
                 mockWebServer.url("/").toString(),
                 5
@@ -71,7 +75,7 @@ class DemandForecastServiceIntegrationTest {
         product.setSku("ERP-SKU-42");
 
         when(productRepository.findById(productId)).thenReturn(Optional.of(product));
-        when(stockLevelRepository.getBranchAvailableStock(productId, inventoryId)).thenReturn(9);
+        when(batchRepository.calculateTotalValidQuantity(inventoryId, productId)).thenReturn(9);
 
         mockWebServer.enqueue(new MockResponse()
                 .setResponseCode(200)
