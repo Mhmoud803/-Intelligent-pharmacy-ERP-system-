@@ -166,7 +166,7 @@ def main():
             # Insert PO Items
             cursor.execute(
                 """
-                INSERT INTO "PO_items" (po_id, prod_id, unit_price, qty_orderd, discount)
+                INSERT INTO po_items (po_id, prod_id, unit_price, qty_orderd, discount)
                 VALUES (%s, %s, %s, %s, 0.0);
                 """,
                 (po_id, product_id, 10.0, qty)
@@ -188,7 +188,7 @@ def main():
                 INSERT INTO goods_receipt_line (goods_receipt_id, product_id, batch_number, expiry_date, ordered_quantity, qty_received)
                 VALUES (%s, %s, %s, %s, %s, %s);
                 """,
-                (gr_id, product_id, f"LOT-{gr_id:05d}-{product_id:05d}", receipt_date + timedelta(days=365), qty, qty)
+                (gr_id, product_id, f"LOT-{gr_id:05d}-{str(product_id)[:8]}", receipt_date + timedelta(days=365), qty, qty)
             )
             
             seeded_count += 1

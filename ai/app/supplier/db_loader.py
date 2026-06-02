@@ -166,6 +166,26 @@ def _synthetic_with_real_names(real_suppliers: pd.DataFrame) -> Tuple[pd.DataFra
 
 # ── public API ────────────────────────────────────────────────────────────────
 
+def count_real_orders() -> int:
+    """Query the total row count in the SQL view ai_supplier_order_log.
+
+    Returns 0 if the view does not exist or database is unavailable.
+    """
+    query = 'SELECT COUNT(*)::integer FROM public.ai_supplier_order_log'
+    try:
+        conn = _get_connection()
+        try:
+            with conn.cursor() as cursor:
+                cursor.execute(query)
+                row = cursor.fetchone()
+                return int(row[0]) if row else 0
+        finally:
+            conn.close()
+    except Exception as exc:
+        print(f"  ⚠ Could not count real orders ({exc.__class__.__name__}: {exc}). Returning 0.")
+        return 0
+
+
 def load_supplier_data() -> Tuple[pd.DataFrame, pd.DataFrame, str]:
     """
     Primary entry point.

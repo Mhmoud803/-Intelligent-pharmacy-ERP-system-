@@ -10,7 +10,7 @@ from sklearn.preprocessing import OneHotEncoder
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.pipeline import Pipeline
 
-from app.supplier.db_loader import load_supplier_data
+from app.supplier.db_loader import load_supplier_data, count_real_orders
 
 logger = logging.getLogger(__name__)
 
@@ -47,10 +47,23 @@ class LeadTimePredictor:
                 logger.error(f"Failed to load lead time model: {e}. Will trigger retraining.")
         return False
 
+    MIN_REQUIRED_REAL_ORDERS = 50
+
     def train_model(self) -> Dict[str, Any]:
         """Load completed purchase order history from DB, train model, and serialize."""
         logger.info("Initializing Lead Time Predictor training pipeline...")
-        
+
+        # Check database count threshold before training
+        real_count = count_real_orders()
+        if real_count < self.MIN_REQUIRED_REAL_ORDERS:
+            logger.warning(f"Training aborted. Only {real_count} real orders found in PostgreSQL. Required: {self.MIN_REQUIRED_REAL_ORDERS}.")
+            return {
+                "status": "awaiting_data",
+                "message": f"Model training paused. Currently at {real_count}/{self.MIN_REQUIRED_REAL_ORDERS} required completed orders.",
+                "currentOrders": real_count,
+                "requiredOrders": self.MIN_REQUIRED_REAL_ORDERS
+            }
+
         # 1. Load data
         suppliers_df, orders_df, data_source = load_supplier_data()
         
@@ -127,6 +140,12 @@ class LeadTimePredictor:
             predicted_days (float)
             is_cold_start (bool)
         """
+        # Check database count threshold before prediction/loading
+        real_count = count_real_orders()
+        if real_count < self.MIN_REQUIRED_REAL_ORDERS:
+            logger.info(f"Cold Start / Bootstrap Mode active. Returning default 4.0 days.")
+            return 4.0, True
+
         # Parse inputs
         sup_id_str = str(supplier_id)
         prod_id_str = str(product_id)
