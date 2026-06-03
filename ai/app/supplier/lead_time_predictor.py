@@ -4,187 +4,220 @@ import joblib
 import pandas as pd
 import numpy as np
 from typing import Tuple, Dict, Any
+import math
+import psycopg2
 
-from sklearn.compose import ColumnTransformer
-from sklearn.preprocessing import OneHotEncoder
-from sklearn.ensemble import RandomForestRegressor
-from sklearn.pipeline import Pipeline
+from sklearn.model_selection import train_test_split, GridSearchCV
+import xgboost as xgb
+from sklearn.metrics import mean_absolute_error, r2_score
 
-from app.supplier.db_loader import load_supplier_data, count_real_orders
+from app.supplier.db_loader import count_real_orders, _get_connection as get_db_connection
 
 logger = logging.getLogger(__name__)
 
-# Caching file path inside app/data
-DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data")
-MODEL_PATH = os.path.join(DATA_DIR, "lead_time_model.joblib")
+DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "models")
+MODEL_PATH = os.path.join(DATA_DIR, "lead_time_model.pkl")
 
 class LeadTimePredictor:
     _instance = None
-    _model_pipeline: Pipeline = None
-    _trained_suppliers = set()
-    _trained_products = set()
+    _model = None
+    _features = []
+    _metrics = {}
+    _trained_samples_count = 0
 
     def __new__(cls, *args, **kwargs):
         if not cls._instance:
             cls._instance = super(LeadTimePredictor, cls).__new__(cls, *args, **kwargs)
             os.makedirs(DATA_DIR, exist_ok=True)
-            # Try to load existing model on initialization
             cls._instance.load_model()
         return cls._instance
 
     def load_model(self) -> bool:
-        """Load the serialized Scikit-Learn Pipeline from disk."""
+        """Load the serialized payload (XGBoost model + metadata) from disk."""
         if os.path.exists(MODEL_PATH):
             try:
                 payload = joblib.load(MODEL_PATH)
-                self._model_pipeline = payload["pipeline"]
-                self._trained_suppliers = payload["suppliers"]
-                self._trained_products = payload["products"]
-                logger.info(f"Loaded existing lead time model from {MODEL_PATH}. "
-                            f"Known Suppliers: {len(self._trained_suppliers)}, Products: {len(self._trained_products)}")
+                self._model = payload.get("model")
+                self._features = payload.get("features", [])
+                self._metrics = payload.get("metrics", {})
+                self._trained_samples_count = payload.get("trained_samples_count", 0)
+                logger.info(f"Loaded XGBoost lead time model. Trained on {self._trained_samples_count} samples. R2: {self._metrics.get('r2', 'N/A')}")
                 return True
             except Exception as e:
-                logger.error(f"Failed to load lead time model: {e}. Will trigger retraining.")
+                logger.error(f"Failed to load lead time model: {e}")
         return False
 
-    MIN_REQUIRED_REAL_ORDERS = 50
-
     def train_model(self) -> Dict[str, Any]:
-        """Load completed purchase order history from DB, train model, and serialize."""
-        logger.info("Initializing Lead Time Predictor training pipeline...")
+        """
+        Shadow Deployment Guardrail:
+        Extracts data, trains a new XGBoost model, compares the R2 against the current model.
+        Only saves the new model if it outperforms the current one.
+        """
+        logger.info("Initializing Lead Time Predictor Shadow Deployment Pipeline...")
+        
+        # 1. Fetch training data (uses same query as experiments)
+        conn = get_db_connection()
+        query = """
+        WITH po_grouping AS (
+            SELECT
+                l.supplier_id,
+                l.order_date,
+                l.actual_delivery_date,
+                COUNT(DISTINCT l.product_id) as order_complexity,
+                SUM(l.units_ordered) as total_units_ordered,
+                SUM(l.units_ordered * l.unit_price) as total_order_value,
+                SUM(CASE WHEN COALESCE(p.controlled_substance, false) THEN l.units_ordered ELSE 0 END)::float / NULLIF(SUM(l.units_ordered), 0) as percentage_special_handling
+            FROM ai_supplier_order_log l
+            JOIN products p ON p.product_id = l.product_id
+            WHERE l.actual_delivery_date IS NOT NULL
+            GROUP BY l.supplier_id, l.order_date, l.actual_delivery_date
+        )
+        SELECT * FROM po_grouping;
+        """
+        df = pd.read_sql(query, conn)
+        conn.close()
 
-        # Check database count threshold before training
-        real_count = count_real_orders()
-        if real_count < self.MIN_REQUIRED_REAL_ORDERS:
-            logger.warning(f"Training aborted. Only {real_count} real orders found in PostgreSQL. Required: {self.MIN_REQUIRED_REAL_ORDERS}.")
+        current_count = len(df)
+        if current_count == 0:
+            return {"status": "error", "message": "No historical data to train on."}
+            
+        # Threshold Logic: Retrain every 1000 new records
+        if self._model is not None:
+            if (current_count - self._trained_samples_count) < 1000:
+                logger.info(f"Retraining skipped. Only {current_count - self._trained_samples_count} new records. 1000 needed.")
+                return {
+                    "status": "skipped",
+                    "message": "Not enough new records to justify retraining.",
+                    "currentCount": current_count,
+                    "trainedCount": self._trained_samples_count
+                }
+
+        # 2. Advanced Feature Engineering
+        df['order_date'] = pd.to_datetime(df['order_date'])
+        df['actual_delivery_date'] = pd.to_datetime(df['actual_delivery_date'])
+        
+        df['lead_time_days'] = (df['actual_delivery_date'] - df['order_date']).dt.days
+        df['lead_time_days'] = df['lead_time_days'].clip(lower=1)
+        
+        df['weekday'] = df['order_date'].dt.weekday
+        df['is_egypt_weekend'] = df['weekday'].apply(lambda x: 1 if x in [3, 4] else 0)
+        df['month_of_year'] = df['order_date'].dt.month
+        
+        df['value_per_unit'] = df['total_order_value'] / df['total_units_ordered'].replace(0, 1)
+        df['complexity_ratio'] = df['order_complexity'] / df['total_units_ordered'].replace(0, 1)
+        
+        df['log_total_units'] = np.log1p(df['total_units_ordered'])
+        df['log_order_value'] = np.log1p(df['total_order_value'])
+        
+        df['total_special_units'] = df['percentage_special_handling'] * df['total_units_ordered']
+        
+        df['weekend_regulatory_trap'] = df['is_egypt_weekend'] * (df['percentage_special_handling'] > 0).astype(int)
+        df['ramadan_backlog'] = df['month_of_year'].isin([3, 4]).astype(int) * (df['total_units_ordered'] > 200).astype(int)
+        df['summer_heat_cold_chain'] = df['month_of_year'].isin([7, 8]).astype(int) * (df['percentage_special_handling'] > 0).astype(int)
+        
+        feature_cols = ['order_complexity', 'total_units_ordered', 'total_order_value', 
+                        'percentage_special_handling', 'is_egypt_weekend', 'month_of_year',
+                        'value_per_unit', 'complexity_ratio', 'log_total_units', 
+                        'log_order_value', 'total_special_units', 
+                        'weekend_regulatory_trap', 'ramadan_backlog', 'summer_heat_cold_chain']
+                        
+        X = df[feature_cols]
+        y = df['lead_time_days']
+        
+        X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+        # 3. Train Shadow Model (XGBoost)
+        xgb_model = xgb.XGBRegressor(learning_rate=0.05, max_depth=3, n_estimators=200, random_state=42)
+        xgb_model.fit(X_train, y_train)
+        
+        preds = xgb_model.predict(X_test)
+        new_r2 = float(r2_score(y_test, preds))
+        new_mae = float(mean_absolute_error(y_test, preds))
+        
+        current_r2 = self._metrics.get('r2', -float('inf'))
+        
+        # 4. Shadow Deployment Guardrail
+        if new_r2 > current_r2:
+            payload = {
+                "model": xgb_model,
+                "features": feature_cols,
+                "metrics": {"r2": new_r2, "mae": new_mae},
+                "trained_samples_count": current_count
+            }
+            joblib.dump(payload, MODEL_PATH)
+            
+            # Reload immediately into memory
+            self._model = xgb_model
+            self._features = feature_cols
+            self._metrics = payload["metrics"]
+            self._trained_samples_count = current_count
+            
+            logger.info(f"Shadow Deployment Success! New model (R2: {new_r2:.3f}) beat old model (R2: {current_r2:.3f}).")
             return {
-                "status": "awaiting_data",
-                "message": f"Model training paused. Currently at {real_count}/{self.MIN_REQUIRED_REAL_ORDERS} required completed orders.",
-                "currentOrders": real_count,
-                "requiredOrders": self.MIN_REQUIRED_REAL_ORDERS
+                "status": "success",
+                "message": "New model trained and deployed.",
+                "metrics": payload["metrics"]
+            }
+        else:
+            logger.warning(f"Shadow Deployment Guardrail Triggered. New model (R2: {new_r2:.3f}) did NOT beat old model (R2: {current_r2:.3f}). Discarding.")
+            return {
+                "status": "discarded",
+                "message": "New model discarded due to lower R2 score.",
+                "new_metrics": {"r2": new_r2, "mae": new_mae},
+                "old_metrics": self._metrics
             }
 
-        # 1. Load data
-        suppliers_df, orders_df, data_source = load_supplier_data()
+    def predict_lead_time(self, supplier_id: str, product_id: str, quantity: int, order_date_str: str) -> float:
+        """
+        Dynamically engineers features for a single RFQ prediction and uses the XGBoost model.
+        """
+        if self._model is None:
+            logger.info("Cold Start: Model missing. Triggering training...")
+            res = self.train_model()
+            if self._model is None:
+                return 4.0  # Safe fallback if training fails
+                
+        # 1. Fetch product details
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT cost, COALESCE(controlled_substance, false) FROM products WHERE product_id = %s", (product_id,))
+        row = cursor.fetchone()
+        conn.close()
         
-        if orders_df.empty:
-            logger.warning("No historical order data available in database to train model.")
-            return {"status": "error", "message": "No historical data in DB."}
-
-        # 2. Engineer Target variable (actual lead time in days)
-        orders = orders_df.copy()
-        orders["LeadTimeDays"] = (orders["ReceiptDate"] - orders["OrderDate"]).dt.days
+        unit_price = float(row[0]) if row else 10.0
+        is_controlled = bool(row[1]) if row else False
         
-        # 3. Engineer temporal features
-        orders["DayOfWeek"] = orders["OrderDate"].dt.weekday
-        orders["Month"] = orders["OrderDate"].dt.month
-
-        # 4. Prepare training features (X) and target (y)
-        feature_cols = ["SupplierID", "ProductID", "UnitsOrdered", "DayOfWeek", "Month"]
-        X = orders[feature_cols]
-        y = orders["LeadTimeDays"]
-
-        # Keep track of category sets for cold start detection
-        self._trained_suppliers = set(orders["SupplierID"].astype(str).unique())
-        self._trained_products = set(orders["ProductID"].astype(str).unique())
-
-        # 5. Define ML Pipeline
-        categorical_features = ["SupplierID", "ProductID"]
+        # 2. Synthesize features
+        qty = float(quantity)
+        order_dt = pd.to_datetime(order_date_str)
+        day_of_week = order_dt.weekday()
+        month = order_dt.month
         
-        preprocessor = ColumnTransformer(
-            transformers=[
-                ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=False), categorical_features)
-            ],
-            remainder="passthrough"
-        )
-
-        pipeline = Pipeline(steps=[
-            ("preprocessor", preprocessor),
-            ("regressor", RandomForestRegressor(n_estimators=100, max_depth=10, random_state=42))
-        ])
-
-        # 6. Fit the pipeline
-        pipeline.fit(X, y)
-        self._model_pipeline = pipeline
-
-        # Calculate basic training metrics for reporting
-        predictions = pipeline.predict(X)
-        mae = float(np.mean(np.abs(predictions - y)))
-        r2 = float(pipeline.score(X, y))
-
-        # 7. Serialize to disk
-        payload = {
-            "pipeline": pipeline,
-            "suppliers": self._trained_suppliers,
-            "products": self._trained_products,
-            "trained_at": pd.Timestamp.now().isoformat(),
-            "metrics": {"mae": round(mae, 3), "r2": round(r2, 3)}
+        is_egypt_weekend = 1 if day_of_week in [3, 4] else 0
+        total_order_value = qty * unit_price
+        perc_special = 1.0 if is_controlled else 0.0
+        
+        features_dict = {
+            'order_complexity': 1,
+            'total_units_ordered': qty,
+            'total_order_value': total_order_value,
+            'percentage_special_handling': perc_special,
+            'is_egypt_weekend': is_egypt_weekend,
+            'month_of_year': month,
+            'value_per_unit': unit_price,
+            'complexity_ratio': 1.0 / max(1.0, qty),
+            'log_total_units': np.log1p(qty),
+            'log_order_value': np.log1p(total_order_value),
+            'total_special_units': qty if is_controlled else 0.0,
+            'weekend_regulatory_trap': 1 if (is_egypt_weekend and is_controlled) else 0,
+            'ramadan_backlog': 1 if (month in [3, 4] and qty > 200) else 0,
+            'summer_heat_cold_chain': 1 if (month in [7, 8] and is_controlled) else 0
         }
         
-        joblib.dump(payload, MODEL_PATH)
-        logger.info(f"Model successfully trained & saved to {MODEL_PATH}. MAE: {mae:.3f}, R2: {r2:.3f}")
+        input_df = pd.DataFrame([features_dict])[self._features]
         
-        return {
-            "status": "success",
-            "dataSource": data_source,
-            "metrics": payload["metrics"],
-            "trainedSuppliers": len(self._trained_suppliers),
-            "trainedProducts": len(self._trained_products)
-        }
-
-    def predict_lead_time(self, supplier_id: str, product_id: str, quantity: int, order_date_str: str) -> Tuple[float, bool]:
-        """
-        Predict the delivery lead time for a given supplier, product, quantity, and date.
+        # 3. Predict using XGBoost
+        prediction = float(self._model.predict(input_df)[0])
+        predicted_days = max(1.0, round(prediction, 2))
         
-        Returns:
-            predicted_days (float)
-            is_cold_start (bool)
-        """
-        # Check database count threshold before prediction/loading
-        real_count = count_real_orders()
-        if real_count < self.MIN_REQUIRED_REAL_ORDERS:
-            logger.info(f"Cold Start / Bootstrap Mode active. Returning default 4.0 days.")
-            return 4.0, True
-
-        # Parse inputs
-        sup_id_str = str(supplier_id)
-        prod_id_str = str(product_id)
-        
-        # 1. Cold Start / Dynamic Handling for unknown or newly entered suppliers
-        if not self._model_pipeline or sup_id_str not in self._trained_suppliers:
-            # Re-attempt loading or quick online retraining if pipeline is uninitialized
-            if not self._model_pipeline:
-                logger.info("Pipeline uninitialized. Attempting dynamic load/train...")
-                if not self.load_model():
-                    self.train_model()
-            
-            # Double check if still unknown (Brand new supplier with 0 historical logs)
-            if not self._model_pipeline or sup_id_str not in self._trained_suppliers:
-                logger.info(f"Cold Start detected for Supplier ID: {sup_id_str}. Returning safe default 4.0 days.")
-                return 4.0, True
-
-        try:
-            # 2. Preprocess input date
-            order_dt = pd.to_datetime(order_date_str)
-            day_of_week = order_dt.weekday()
-            month = order_dt.month
-            
-            # 3. Create DataFrame matching training columns
-            input_df = pd.DataFrame([{
-                "SupplierID": sup_id_str,
-                "ProductID": prod_id_str,
-                "UnitsOrdered": float(quantity),
-                "DayOfWeek": day_of_week,
-                "Month": month
-            }])
-            
-            # 4. Predict using cached pipeline
-            prediction = self._model_pipeline.predict(input_df)[0]
-            # Ensure prediction is physically reasonable (at least 1 day) and apply ceiling (no fractions)
-            import math
-            predicted_days = float(max(1.0, math.ceil(prediction)))
-            return predicted_days, False
-            
-        except Exception as e:
-            logger.error(f"Inference failed with error: {e}. Falling back to default.")
-            return 4.0, True
+        return predicted_days

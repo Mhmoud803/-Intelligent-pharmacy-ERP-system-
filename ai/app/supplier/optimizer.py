@@ -106,8 +106,9 @@ def build_supplier_product_data_from_quotes(
             
             # Predict lead time (defaulting to today's date)
             order_date_str = pd.Timestamp.now().strftime("%Y-%m-%d")
-            predicted_lead_time, _ = predictor.predict_lead_time(supplier_id, product_id, int(qty), order_date_str)
-        except Exception:
+            predicted_lead_time = predictor.predict_lead_time(supplier_id, product_id, int(qty), order_date_str)
+        except Exception as e:
+            print(f"[WARN] Lead time prediction failed for supplier {supplier_id}, product {product_id}: {e}")
             predicted_lead_time = 4.0
 
         # Calculate dynamic score: penalize the TOPSIS score based on predicted lead time

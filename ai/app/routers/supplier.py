@@ -374,7 +374,7 @@ def predict_supplier_lead_time(req: LeadTimePredictionRequest):
         from app.supplier.lead_time_predictor import LeadTimePredictor
         predictor = LeadTimePredictor()
         
-        predicted_days, is_cold_start = predictor.predict_lead_time(
+        predicted_days = predictor.predict_lead_time(
             supplier_id=req.supplierId,
             product_id=req.productId,
             quantity=req.quantity,
@@ -385,8 +385,7 @@ def predict_supplier_lead_time(req: LeadTimePredictionRequest):
             "status": "success",
             "supplierId": req.supplierId,
             "productId": req.productId,
-            "predictedLeadTimeDays": predicted_days,
-            "isColdStart": is_cold_start
+            "predictedLeadTimeDays": predicted_days
         }
     except Exception as e:
         tb = traceback.format_exc()

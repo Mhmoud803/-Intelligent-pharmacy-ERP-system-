@@ -22,6 +22,7 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 from typing import Any
+import math
 
 import numpy as np
 import pandas as pd
@@ -113,7 +114,7 @@ def _forecast_product_stub(*, history: np.ndarray,
         "total_forecast":     total_forecast,
         "safety_stock":       safety_stock,
         "current_stock":      current_stock,
-        "recommended_order":  max(0.0, total_forecast + safety_stock - current_stock),
+        "recommended_order":  int(math.ceil(max(0.0, total_forecast + safety_stock - current_stock))),
     }
 
 
