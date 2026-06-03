@@ -111,10 +111,8 @@ def build_supplier_product_data_from_quotes(
             print(f"[WARN] Lead time prediction failed for supplier {supplier_id}, product {product_id}: {e}")
             predicted_lead_time = 4.0
 
-        # Calculate dynamic score: penalize the TOPSIS score based on predicted lead time
-        # E.g. every day of delay above a baseline of 2.0 days penalizes the score by 8%
-        lead_time_penalty = max(0.0, float(predicted_lead_time) - 2.0) * 0.08
-        dynamic_score = max(0.05, float(score) * (1.0 - lead_time_penalty))
+        # No penalization: performance score is the raw Fuzzy TOPSIS score
+        dynamic_score = float(score)
 
         data.append({
             "SupplierID": supplier_id,
