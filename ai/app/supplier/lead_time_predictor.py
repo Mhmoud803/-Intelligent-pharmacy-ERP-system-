@@ -103,23 +103,31 @@ class LeadTimePredictor:
         df['is_egypt_weekend'] = df['weekday'].apply(lambda x: 1 if x in [3, 4] else 0)
         df['month_of_year'] = df['order_date'].dt.month
         
+        # Cyclical month encoding
+        df['month_sin'] = np.sin(2.0 * np.pi * df['month_of_year'] / 12.0)
+        df['month_cos'] = np.cos(2.0 * np.pi * df['month_of_year'] / 12.0)
+        
+        df['total_units'] = df['total_units_ordered']
         df['value_per_unit'] = df['total_order_value'] / df['total_units_ordered'].replace(0, 1)
         df['complexity_ratio'] = df['order_complexity'] / df['total_units_ordered'].replace(0, 1)
         
-        df['log_total_units'] = np.log1p(df['total_units_ordered'])
-        df['log_order_value'] = np.log1p(df['total_order_value'])
-        
-        df['total_special_units'] = df['percentage_special_handling'] * df['total_units_ordered']
-        
         df['weekend_regulatory_trap'] = df['is_egypt_weekend'] * (df['percentage_special_handling'] > 0).astype(int)
-        df['ramadan_backlog'] = df['month_of_year'].isin([3, 4]).astype(int) * (df['total_units_ordered'] > 200).astype(int)
         df['summer_heat_cold_chain'] = df['month_of_year'].isin([7, 8]).astype(int) * (df['percentage_special_handling'] > 0).astype(int)
+        df['ramadan_backlog'] = df['month_of_year'].isin([3, 4]).astype(int) * (df['total_units_ordered'] > 200).astype(int)
         
-        feature_cols = ['order_complexity', 'total_units_ordered', 'total_order_value', 
-                        'percentage_special_handling', 'is_egypt_weekend', 'month_of_year',
-                        'value_per_unit', 'complexity_ratio', 'log_total_units', 
-                        'log_order_value', 'total_special_units', 
-                        'weekend_regulatory_trap', 'ramadan_backlog', 'summer_heat_cold_chain']
+        feature_cols = [
+            'total_units',
+            'order_complexity',
+            'complexity_ratio',
+            'value_per_unit',
+            'percentage_special_handling',
+            'is_egypt_weekend',
+            'month_sin',
+            'month_cos',
+            'weekend_regulatory_trap',
+            'summer_heat_cold_chain',
+            'ramadan_backlog'
+        ]
                         
         X = df[feature_cols]
         y = df['lead_time_days']
@@ -167,7 +175,14 @@ class LeadTimePredictor:
                 "old_metrics": self._metrics
             }
 
-    def predict_lead_time(self, supplier_id: str, product_id: str, quantity: int, order_date_str: str) -> float:
+    def predict_lead_time(
+        self, 
+        supplier_id: str, 
+        product_id: str, 
+        quantity: int, 
+        order_date_str: str, 
+        order_complexity: int = 1
+    ) -> float:
         """
         Dynamically engineers features for a single RFQ prediction and uses the XGBoost model.
         """
@@ -194,24 +209,25 @@ class LeadTimePredictor:
         month = order_dt.month
         
         is_egypt_weekend = 1 if day_of_week in [3, 4] else 0
-        total_order_value = qty * unit_price
         perc_special = 1.0 if is_controlled else 0.0
         
+        month_sin = np.sin(2.0 * np.pi * month / 12.0)
+        month_cos = np.cos(2.0 * np.pi * month / 12.0)
+        
+        complexity = int(order_complexity) if order_complexity is not None else 1
+        
         features_dict = {
-            'order_complexity': 1,
-            'total_units_ordered': qty,
-            'total_order_value': total_order_value,
+            'total_units': qty,
+            'order_complexity': complexity,
+            'complexity_ratio': float(complexity) / max(1.0, qty),
+            'value_per_unit': unit_price,
             'percentage_special_handling': perc_special,
             'is_egypt_weekend': is_egypt_weekend,
-            'month_of_year': month,
-            'value_per_unit': unit_price,
-            'complexity_ratio': 1.0 / max(1.0, qty),
-            'log_total_units': np.log1p(qty),
-            'log_order_value': np.log1p(total_order_value),
-            'total_special_units': qty if is_controlled else 0.0,
+            'month_sin': month_sin,
+            'month_cos': month_cos,
             'weekend_regulatory_trap': 1 if (is_egypt_weekend and is_controlled) else 0,
-            'ramadan_backlog': 1 if (month in [3, 4] and qty > 200) else 0,
-            'summer_heat_cold_chain': 1 if (month in [7, 8] and is_controlled) else 0
+            'summer_heat_cold_chain': 1 if (month in [7, 8] and is_controlled) else 0,
+            'ramadan_backlog': 1 if (month in [3, 4] and qty > 200) else 0
         }
         
         input_df = pd.DataFrame([features_dict])[self._features]
