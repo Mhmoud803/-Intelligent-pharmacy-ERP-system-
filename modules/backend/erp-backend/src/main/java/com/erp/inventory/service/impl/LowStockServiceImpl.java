@@ -41,7 +41,7 @@ public class LowStockServiceImpl implements LowStockService {
                 SELECT 1 FROM replenishment_request rr
                 WHERE rr.product_id = p.product_id
                 AND (sl.location_id IS NULL OR rr.req_loc_id = sl.location_id)
-                AND CAST(rr.status AS text) IN ('OPEN', 'DRAFT')
+                AND CAST(rr.status AS text) NOT IN ('CLOSED', 'REJECTED', 'CANCELLED', 'FULFILLED', 'RECEIVED', 'RECEIVED_ACCEPTED', 'RECEIVED_REJECTED')
             ) THEN true ELSE false END AS has_open_request
         FROM products p
         LEFT JOIN stock_level sl ON p.product_id = sl.product_id
@@ -122,7 +122,7 @@ public class LowStockServiceImpl implements LowStockService {
                 """
                 SELECT COUNT(*) FROM replenishment_request
                 WHERE product_id = ? AND (? IS NULL OR req_loc_id = ?)
-                AND CAST(status AS text) IN ('OPEN', 'DRAFT')
+                AND CAST(status AS text) NOT IN ('CLOSED', 'REJECTED', 'CANCELLED', 'FULFILLED', 'RECEIVED', 'RECEIVED_ACCEPTED', 'RECEIVED_REJECTED')
                 """,
                 Integer.class,
                 request.productId(),
@@ -232,7 +232,7 @@ public class LowStockServiceImpl implements LowStockService {
                 """
                 SELECT COUNT(*) FROM replenishment_request
                 WHERE product_id = ? AND (? IS NULL OR req_loc_id = ?)
-                AND CAST(status AS text) IN ('OPEN', 'DRAFT')
+                AND CAST(status AS text) NOT IN ('CLOSED', 'REJECTED', 'CANCELLED', 'FULFILLED', 'RECEIVED', 'RECEIVED_ACCEPTED', 'RECEIVED_REJECTED')
                 """,
                 Integer.class,
                 productId,

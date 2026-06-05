@@ -19,7 +19,10 @@ import {
 import { useAuth } from '../../auth/AuthContext';
 import { useCreateReplenishmentRequest } from '../lib/query';
 import { anomalyApi } from '../lib/api/anomaly';
+import { lowStockApi } from '../lib/api/low-stock';
 import type { AnomalySummary, AnomalyProductItem, AnomalyProductDetail } from '../lib/api/anomaly';
+
+const isUuid = (str: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str);
 
 interface AnomalyDashboardProps {
   onNavigate: (page: any, id?: string) => void;
@@ -88,6 +91,44 @@ export function AnomalyDashboard({ onNavigate }: AnomalyDashboardProps) {
     loadDetail();
   }, [selectedProductCode]);
 
+  // Check existing replenishment requests for core products when product list loads
+  useEffect(() => {
+    if (isLoading || error || products.length === 0) return;
+
+    async function checkExistingRequests() {
+      const coreUuids = [
+        "80055caa-2c8e-4449-aa59-f6433cf82e27",
+        "49709d77-eb34-4360-9276-44caff6d0299",
+        "88445782-cac8-417b-8496-ff0c8bc4e644",
+        "9e4713a8-eabd-4978-b65b-dcdd6efd08a5",
+        "a319c827-118c-45ce-aec3-905cc0bf63ce"
+      ];
+
+      const newReplenished: Record<string, boolean> = {};
+      const locId = activeLocationId && isUuid(activeLocationId) ? activeLocationId : undefined;
+
+      try {
+        await Promise.all(
+          coreUuids.map(async (uuid) => {
+            try {
+              const res = await lowStockApi.checkOpenRequest(uuid as any, locId as any);
+              if (res.hasOpenRequest) {
+                newReplenished[uuid] = true;
+              }
+            } catch (err) {
+              console.error(`Failed to check replenishment request for product ${uuid}:`, err);
+            }
+          })
+        );
+        setReplenishedItems(prev => ({ ...prev, ...newReplenished }));
+      } catch (err) {
+        console.error('Failed to check existing replenishment requests:', err);
+      }
+    }
+
+    checkExistingRequests();
+  }, [products, isLoading, error, activeLocationId]);
+
   const handleCreateRequest = async (productId: string, suggestedQty: number) => {
     try {
       await createReplenishmentMutation.mutateAsync({
@@ -114,7 +155,7 @@ export function AnomalyDashboard({ onNavigate }: AnomalyDashboardProps) {
     return matchesSearch && matchesMovement && matchesSeasonality && matchesRisk;
   });
 
-  const backorderAlerts = products.filter(p => p.backorder_risk_flag === 1);
+  const backorderAlerts = products.filter(p => p.backorder_risk_flag === 1 && !replenishedItems[p.product_code]);
 
   return (
     <div className="p-6 space-y-6 text-right" dir="rtl">
@@ -134,7 +175,7 @@ export function AnomalyDashboard({ onNavigate }: AnomalyDashboardProps) {
             <Sparkles className="w-6 h-6 text-blue-600" />
             <span>تحليلات المخازن وتنبؤ المخاطر الذكي</span>
           </h1>
-          <p className="text-gray-600">تنبؤ بفرص نفاد المخزون (Backorder) وتقييم حركة التشغيل والطلبيات عبر نموذج XGBoost</p>
+          <p className="text-gray-600">تنبؤ بفرص نفاد المخزون (Backorder) وتقييم حركة التشغيل والطلبيات عبر النموذج الذكي</p>
         </div>
       </div>
 
@@ -265,7 +306,11 @@ export function AnomalyDashboard({ onNavigate }: AnomalyDashboardProps) {
                           </div>
                         </td>
                         <td className="px-6 py-4">
-                          {replenishedItems[alert.product_code] ? (
+                          {!isUuid(alert.product_code) ? (
+                            <span className="inline-flex items-center gap-1 text-gray-500 bg-gray-50 px-3 py-1.5 rounded-lg text-xs font-medium border border-gray-200">
+                              غير مسجل بالنظام
+                            </span>
+                          ) : replenishedItems[alert.product_code] ? (
                             <span className="inline-flex items-center gap-1 text-green-700 bg-green-50 px-3 py-1.5 rounded-lg text-xs font-medium border border-green-200">
                               <Check className="w-3.5 h-3.5" />
                               تم إرسال طلب التوريد
@@ -365,7 +410,7 @@ export function AnomalyDashboard({ onNavigate }: AnomalyDashboardProps) {
                     <th className="px-6 py-4 text-sm font-semibold text-gray-600">اسم المنتج</th>
                     <th className="px-6 py-4 text-sm font-semibold text-gray-600">معدل دوران المخزون</th>
                     <th className="px-6 py-4 text-sm font-semibold text-gray-600">نمط الطلب</th>
-                    <th className="px-6 py-4 text-sm font-semibold text-gray-600">خطر العجز (XGBoost)</th>
+                    <th className="px-6 py-4 text-sm font-semibold text-gray-600">خطر العجز</th>
                     <th className="px-6 py-4 text-sm font-semibold text-gray-600">تغطية الأسابيع</th>
                   </tr>
                 </thead>
@@ -477,7 +522,7 @@ export function AnomalyDashboard({ onNavigate }: AnomalyDashboardProps) {
                       : 'bg-green-50/50 border-green-100'
                   }`}>
                     <div className="flex items-center justify-between mb-3">
-                      <h4 className="font-bold text-gray-900">تقييم مخاطر العجز (XGBoost Classifier)</h4>
+                      <h4 className="font-bold text-gray-900">تقييم مخاطر العجز</h4>
                       <span className={`px-3 py-1 rounded-full text-xs font-bold ${
                         detailData.backorder_risk_flag === 1 ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'
                       }`}>
@@ -569,7 +614,11 @@ export function AnomalyDashboard({ onNavigate }: AnomalyDashboardProps) {
                       إغلاق التفاصيل
                     </button>
                     {detailData.backorder_risk_flag === 1 && (
-                      replenishedItems[detailData.product_code] ? (
+                      !isUuid(detailData.product_code) ? (
+                        <span className="inline-flex items-center gap-1 text-gray-500 bg-gray-50 px-4 py-2.5 rounded-xl text-sm font-medium border border-gray-200">
+                          الصنف غير مسجل بالنظام
+                        </span>
+                      ) : replenishedItems[detailData.product_code] ? (
                         <span className="inline-flex items-center gap-1 text-green-700 bg-green-50 px-4 py-2.5 rounded-xl text-sm font-medium border border-green-200">
                           <Check className="w-4 h-4" />
                           تم إرسال طلب التوريد
