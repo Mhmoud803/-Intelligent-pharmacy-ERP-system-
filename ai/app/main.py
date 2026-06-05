@@ -27,10 +27,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from dotenv import load_dotenv
 
-from app.routers import supplier, forecast
+from app.routers import supplier, forecast, anomaly
 from app.forecast.preprocess import get_preprocessed
 from app.forecast.forecaster import get_pipeline
 from app.routers.supplier import get_cached_result
+from app.anomaly.preprocess import get_preprocessed as get_anomaly_preprocessed
+from app.anomaly.analytics_engine import init_engine as init_anomaly_engine
 
 load_dotenv()
 
@@ -65,6 +67,14 @@ async def lifespan(app: FastAPI):
     except Exception as exc:
         logger.warning("Chronos-2 preload failed; API will stay up and retry on forecast requests: %s", exc)
 
+    logger.info("── Startup: pre-warming Inventory Anomaly & Backorder Analytics engine …")
+    try:
+        full_anomaly = await asyncio.to_thread(get_anomaly_preprocessed)
+        await asyncio.to_thread(init_anomaly_engine, full_anomaly)
+        logger.info("Inventory Anomaly Analytics engine initialized successfully.")
+    except Exception as exc:
+        logger.warning("Inventory Anomaly Analytics startup failed: %s", exc)
+
     logger.info("── Startup complete. Unified AI service is ready.")
     yield
     logger.info("── Shutdown.")
@@ -96,6 +106,7 @@ app.add_middleware(
 # ── Include Routers ───────────────────────────────────────────────────────────
 app.include_router(supplier.router)
 app.include_router(forecast.router)
+app.include_router(anomaly.router)
 
 
 # ── Routes ────────────────────────────────────────────────────────────────────

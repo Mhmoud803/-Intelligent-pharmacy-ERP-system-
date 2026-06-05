@@ -24,6 +24,7 @@ import { LowStockAlerts } from './components/LowStockAlerts';
 import { DemandForecast } from './components/DemandForecast';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { InventoryReceivingPage } from './InventoryReceivingPage';
+import { AnomalyDashboard } from './components/AnomalyDashboard';
 
 import MissingItemsPage from './pages/MissingItemsPage';
 import InventoryBatchesReadOnlyPage from './pages/InventoryBatchesReadOnlyPage';
@@ -39,7 +40,8 @@ type Page =
   | 'receiving'
   | 'demand-forecast'
   | 'missing-items'
-  | 'batches';
+  | 'batches'
+  | 'anomaly-dashboard';
 
 export default function InventoryDashboard() {
   const [currentPage, setCurrentPage] = useState<Page>('products');
@@ -58,6 +60,7 @@ export default function InventoryDashboard() {
     { id: 'batches', label: 'مراقبة التشغيلات', icon: Layers },
     { id: 'low-stock-alerts', label: 'تنبيهات نقص المخزون', icon: AlertTriangle },
     { id: 'demand-forecast', label: 'التنبؤ الذكي بالطلب', icon: Sparkles },
+    { id: 'anomaly-dashboard', label: 'تحليلات المخاطر والنواقص', icon: AlertTriangle },
     { id: 'missing-items', label: 'كراسة النواقص', icon: AlertTriangle },
   ];
 
@@ -150,6 +153,12 @@ export default function InventoryDashboard() {
             <div className="p-6">
               <InventoryBatchesReadOnlyPage />
             </div>
+          </ErrorBoundary>
+        );
+      case 'anomaly-dashboard':
+        return (
+          <ErrorBoundary fallbackMessage="خطأ في تحميل لوحة تحليلات المخاطر">
+            <AnomalyDashboard onNavigate={handleNavigate} />
           </ErrorBoundary>
         );
       default:
