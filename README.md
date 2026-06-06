@@ -25,7 +25,7 @@ This project aims to design and implement two pharmacy-specific ERP modules — 
 | Category | Tools |
 |-----------|--------|
 | Backend | Java (Spring Boot) |
-| Frontend | Angular |
+| Frontend | React |
 | Database | PostgreSQL |
 | AI/ML | Python (TensorFlow, scikit-learn, pandas) |
 | Integration | REST APIs, Odoo API (JSON-RPC/XML-RPC) |
