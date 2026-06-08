@@ -13,6 +13,10 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Pre-download Chronos-2 model weights to bake them into the image and prevent startup downloads
+RUN python -c "from chronos import BaseChronosPipeline; BaseChronosPipeline.from_pretrained('amazon/chronos-t5-small')"
+
+
 # ── Copy source code ──────────────────────────────────────────────────────────
 COPY app/   ./app/
 

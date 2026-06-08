@@ -355,7 +355,6 @@ public class RFQService {
         if (!candidateSupplierIds.isEmpty()) {
             addFallbackQuotesForMissingCoverage(quotes, candidateSupplierIds, demands, supplierLeadTimes);
         }
-        addSystemSupplierFallbackQuotes(quotes, demands, supplierLeadTimes);
 
         if (quotes.isEmpty()) {
             throw new BusinessException("لا توجد عروض موردين صالحة للتوصية بعد. تأكد من رفع عرض سعر يحتوي بنود وأسعار، أو أكّد البيانات يدوياً");
@@ -652,54 +651,6 @@ public class RFQService {
         }
     }
 
-    private void addSystemSupplierFallbackQuotes(List<SupplierRecommendationQuoteDTO> quotes,
-                                                 Map<String, Double> demands,
-                                                 Map<String, Double> supplierLeadTimes) {
-        Map<String, Boolean> existing = new HashMap<>();
-        for (SupplierRecommendationQuoteDTO quote : quotes) {
-            if (quote.getSupplierId() != null && quote.getProductId() != null) {
-                existing.put(quote.getSupplierId() + "::" + quote.getProductId(), Boolean.TRUE);
-            }
-        }
-
-        int added = 0;
-        List<Supplier> suppliers = supplierRepository.findAll();
-        for (Supplier supplier : suppliers) {
-            if (supplier.getSupplierId() == null || supplier.getSupplierName() == null || supplier.getSupplierName().isBlank()) {
-                continue;
-            }
-
-            String supplierId = String.valueOf(supplier.getSupplierId());
-            String supplierName = supplier.getSupplierName().trim();
-
-            for (String productId : demands.keySet()) {
-                String key = supplierId + "::" + productId;
-                if (existing.containsKey(key)) {
-                    continue;
-                }
-
-                BigDecimal fallbackPrice = resolveFallbackUnitPrice(productId);
-                if (fallbackPrice.compareTo(BigDecimal.ZERO) <= 0) {
-                    continue;
-                }
-
-                Double leadTime = supplierLeadTimes.getOrDefault(supplierId, 4.0);
-                quotes.add(new SupplierRecommendationQuoteDTO(
-                        supplierId,
-                        supplierName,
-                        productId,
-                        fallbackPrice.doubleValue(),
-                        leadTime
-                ));
-                existing.put(key, Boolean.TRUE);
-                added++;
-            }
-        }
-
-        if (added > 0) {
-            logger.warn("Added {} system-supplier fallback quote rows for recommendation robustness", added);
-        }
-    }
 
     private BigDecimal toBigDecimal(Object value) {
         if (value == null) {
