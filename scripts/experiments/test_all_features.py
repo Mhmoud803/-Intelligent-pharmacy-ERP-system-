@@ -46,18 +46,6 @@ if __name__ == "__main__":
     prod_id = str(cursor.fetchone()[0])
     conn.close()
 
-    # 2. Lead Time Prediction (XGBoost)
-    check(
-        "Lead Time Prediction (XGBoost)", 
-        "http://127.0.0.1:8000/api/analytics/suppliers/predict-lead-time",
-        method="POST",
-        payload={
-            "supplierId": sup_id,
-            "productId": "10439",
-            "quantity": 100,
-            "orderDate": "2026-06-15"
-        }
-    )
 
     # 3. Supplier Recommendations (Optimization)
     check(

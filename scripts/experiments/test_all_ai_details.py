@@ -51,40 +51,6 @@ def test_topsis():
     except Exception as e:
         print(f"ERROR: {e}")
 
-def test_lead_time(supplier_id, normal_id, controlled_id):
-    print("\n" + "="*80)
-    print("2. TESTING LEAD TIME PREDICTION (XGBOOST)")
-    print("="*80)
-    
-    # Test baseline case
-    payload_baseline = {
-        "supplierId": supplier_id,
-        "productId": normal_id,
-        "quantity": 10,
-        "orderDate": "2026-06-17"  # Wednesday
-    }
-    # Test extreme case
-    payload_extreme = {
-        "supplierId": supplier_id,
-        "productId": controlled_id if controlled_id else normal_id,
-        "quantity": 1000,
-        "orderDate": "2026-04-10"  # Friday in Ramadan
-    }
-    
-    url = "http://127.0.0.1:8000/api/analytics/suppliers/predict-lead-time"
-    
-    for label, payload in [("Baseline Order", payload_baseline), ("Extreme/Restricted Order", payload_extreme)]:
-        try:
-            req = urllib.request.Request(url, method="POST")
-            req.add_header('Content-Type', 'application/json')
-            data = json.dumps(payload).encode('utf-8')
-            with urllib.request.urlopen(req, data=data, timeout=10) as response:
-                body = json.loads(response.read().decode('utf-8'))
-                print(f"Scenario: {label}")
-                print(f"  Inputs: Qty={payload['quantity']}, Date={payload['orderDate']}, Controlled={payload['productId'] == controlled_id}")
-                print(f"  Predicted Lead Time: {body.get('predictedLeadTimeDays')} days")
-        except Exception as e:
-            print(f"ERROR on {label}: {e}")
 
 def test_recommendations(supplier_id, normal_id, normal_name):
     print("\n" + "="*80)
@@ -167,7 +133,6 @@ if __name__ == "__main__":
     supplier_id, normal_id, normal_name, controlled_id, controlled_name = get_valid_db_records()
     
     test_topsis()
-    test_lead_time(supplier_id, normal_id, controlled_id)
     test_recommendations(supplier_id, normal_id, normal_name)
     test_forecasting()
     print("\n" + "="*80)

@@ -98,18 +98,15 @@ def build_supplier_product_data_from_quotes(
         if score is None:
             score = neutral_score
 
-        # Dynamic AI Lead Time Prediction & TOPSIS Score Penalization
-        try:
-            from app.supplier.lead_time_predictor import LeadTimePredictor
-            predictor = LeadTimePredictor()
-            qty = demands.get(product_id, 100.0)
-            
-            # Predict lead time (defaulting to today's date)
-            order_date_str = pd.Timestamp.now().strftime("%Y-%m-%d")
-            predicted_lead_time = predictor.predict_lead_time(supplier_id, product_id, int(qty), order_date_str, order_complexity=len(demands))
-        except Exception as e:
-            print(f"[WARN] Lead time prediction failed for supplier {supplier_id}, product {product_id}: {e}")
-            predicted_lead_time = 4.0
+        # Use supplier-provided delivery lead time (defaulting to 4.0 if not provided)
+        delivery_lead_time = q.get("deliveryLeadTime")
+        if delivery_lead_time is None:
+            delivery_lead_time = 4.0
+        else:
+            try:
+                delivery_lead_time = float(delivery_lead_time)
+            except (ValueError, TypeError):
+                delivery_lead_time = 4.0
 
         # No penalization: performance score is the raw Fuzzy TOPSIS score
         dynamic_score = float(score)
@@ -120,7 +117,7 @@ def build_supplier_product_data_from_quotes(
             "ProductID": product_id,
             "AvgPrice": round(float(unit_price), 2),
             "PerformanceScore": float(dynamic_score),
-            "PredictedLeadTime": float(predicted_lead_time)
+            "PredictedLeadTime": float(delivery_lead_time)
         })
 
     if not data:

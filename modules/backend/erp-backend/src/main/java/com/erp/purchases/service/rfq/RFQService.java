@@ -16,7 +16,6 @@ import com.erp.purchases.repository.SupplierRepository;
 import com.erp.purchases.repository.PurchaseOrderRepository;
 import com.erp.purchases.repository.PurchaseOrderItemRepository;
 import com.erp.purchases.service.supplier.SupplierAnalyticsService;
-import com.erp.purchases.service.ai.LeadTimePredictionService;
 import com.erp.shared.entity.Supplier;
 import com.erp.shared.enums.RFQStatus;
 import lombok.RequiredArgsConstructor;
@@ -53,7 +52,6 @@ public class RFQService {
     private final PurchaseOrderRepository purchaseOrderRepository;
     private final PurchaseOrderItemRepository purchaseOrderItemRepository;
     private final SupplierAnalyticsService supplierAnalyticsService;
-    private final LeadTimePredictionService leadTimePredictionService;
     
     // Arabic status mapping
     private static final Map<String, String> STATUS_ARABIC = Map.of(
@@ -314,6 +312,8 @@ public class RFQService {
 
         List<SupplierRecommendationQuoteDTO> quotes = new ArrayList<>();
         List<String> candidateSupplierIds = new ArrayList<>();
+        Map<String, Double> supplierLeadTimes = new HashMap<>();
+        
         for (RFQQuotation quotation : quotations) {
             if (quotation.getItems() == null || quotation.getItems().isEmpty()) {
                 continue;
@@ -326,6 +326,11 @@ public class RFQService {
             String supplierId = resolveSupplierId(quotation);
             String safeSupplierId = (supplierId == null || supplierId.isBlank()) ? supplierName.trim() : supplierId;
             candidateSupplierIds.add(safeSupplierId);
+
+            Double quotedLeadTime = quotation.getDeliveryLeadTimeDays() != null 
+                    ? quotation.getDeliveryLeadTimeDays().doubleValue() 
+                    : 4.0;
+            supplierLeadTimes.put(safeSupplierId, quotedLeadTime);
 
             for (RFQQuotationItem item : quotation.getItems()) {
                 if (item.getUnitPrice() == null || item.getUnitPrice().compareTo(BigDecimal.ZERO) <= 0) {
@@ -341,15 +346,16 @@ public class RFQService {
                         safeSupplierId,
                         supplierName,
                         resolvedProductId,
-                        item.getUnitPrice().doubleValue()
+                        item.getUnitPrice().doubleValue(),
+                        quotedLeadTime
                 ));
             }
         }
 
         if (!candidateSupplierIds.isEmpty()) {
-            addFallbackQuotesForMissingCoverage(quotes, candidateSupplierIds, demands);
+            addFallbackQuotesForMissingCoverage(quotes, candidateSupplierIds, demands, supplierLeadTimes);
         }
-        addSystemSupplierFallbackQuotes(quotes, demands);
+        addSystemSupplierFallbackQuotes(quotes, demands, supplierLeadTimes);
 
         if (quotes.isEmpty()) {
             throw new BusinessException("لا توجد عروض موردين صالحة للتوصية بعد. تأكد من رفع عرض سعر يحتوي بنود وأسعار، أو أكّد البيانات يدوياً");
@@ -496,19 +502,12 @@ public class RFQService {
             allocation.setCost(cost);
             allocation.setPerformanceScore(ccScore);
 
-            // Calculate dynamic AI predicted lead time for local fallback allocations
-            double predictedLeadTime = 4.0;
-            try {
-                if (bestQuote.getSupplierId() != null) {
-                    predictedLeadTime = leadTimePredictionService.predictLeadTime(
-                            Long.valueOf(bestQuote.getSupplierId()),
-                            Integer.valueOf(productId),
-                            qty.intValue(),
-                            LocalDate.now()
-                    );
-                }
-            } catch (Exception ignored) {}
-            allocation.setPredictedLeadTime(Math.ceil(predictedLeadTime));
+            // Use the delivery lead time given by the supplier
+            double deliveryTime = 4.0;
+            if (bestQuote != null && bestQuote.getDeliveryLeadTime() != null) {
+                deliveryTime = bestQuote.getDeliveryLeadTime();
+            }
+            allocation.setPredictedLeadTime(Math.ceil(deliveryTime));
 
             allocations.add(allocation);
 
@@ -585,7 +584,8 @@ public class RFQService {
 
     private void addFallbackQuotesForMissingCoverage(List<SupplierRecommendationQuoteDTO> quotes,
                                                      List<String> supplierIds,
-                                                     Map<String, Double> demands) {
+                                                     Map<String, Double> demands,
+                                                     Map<String, Double> supplierLeadTimes) {
         Map<String, String> supplierDisplayName = new HashMap<>();
         for (SupplierRecommendationQuoteDTO quote : quotes) {
             if (quote.getSupplierId() != null && quote.getSupplierName() != null && !quote.getSupplierName().isBlank()) {
@@ -613,11 +613,13 @@ public class RFQService {
                     continue;
                 }
 
+                Double leadTime = supplierLeadTimes.getOrDefault(supplierId, 4.0);
                 quotes.add(new SupplierRecommendationQuoteDTO(
                         supplierId,
                         supplierDisplayName.getOrDefault(supplierId, supplierId),
                         productId,
-                        fallbackPrice.doubleValue()
+                        fallbackPrice.doubleValue(),
+                        leadTime
                 ));
                 existing.put(key, Boolean.TRUE);
                 added++;
@@ -651,7 +653,8 @@ public class RFQService {
     }
 
     private void addSystemSupplierFallbackQuotes(List<SupplierRecommendationQuoteDTO> quotes,
-                                                 Map<String, Double> demands) {
+                                                 Map<String, Double> demands,
+                                                 Map<String, Double> supplierLeadTimes) {
         Map<String, Boolean> existing = new HashMap<>();
         for (SupplierRecommendationQuoteDTO quote : quotes) {
             if (quote.getSupplierId() != null && quote.getProductId() != null) {
@@ -680,11 +683,13 @@ public class RFQService {
                     continue;
                 }
 
+                Double leadTime = supplierLeadTimes.getOrDefault(supplierId, 4.0);
                 quotes.add(new SupplierRecommendationQuoteDTO(
                         supplierId,
                         supplierName,
                         productId,
-                        fallbackPrice.doubleValue()
+                        fallbackPrice.doubleValue(),
+                        leadTime
                 ));
                 existing.put(key, Boolean.TRUE);
                 added++;

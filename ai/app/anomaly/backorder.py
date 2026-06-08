@@ -410,11 +410,12 @@ def _build_forecast_lookup(
     return lookup
 
 
-def _get_product_supplier_info() -> Dict[str, Tuple[str, float]]:
+def _get_product_supplier_info() -> Dict[str, Tuple[str, float, float]]:
     """
     Query database for each product's primary supplier_id (most frequent)
-    and average order quantity from public.ai_supplier_order_log.
-    Returns a dict: {product_id: (supplier_id, avg_units_ordered)}
+    and average order quantity, and join with rfq_quotation to get the average
+    delivery lead time given by the supplier.
+    Returns a dict: {product_id: (supplier_id, avg_units_ordered, avg_lead_time_days)}
     """
     import psycopg2
     from app.supplier.db_loader import DB_CONFIG
@@ -430,21 +431,31 @@ def _get_product_supplier_info() -> Dict[str, Tuple[str, float]]:
                 ROW_NUMBER() OVER(PARTITION BY product_id ORDER BY COUNT(*) DESC, SUM(units_ordered) DESC) as rn
             FROM public.ai_supplier_order_log
             GROUP BY product_id, supplier_id
+        ),
+        supplier_lead_times AS (
+            SELECT
+                supplier_id,
+                COALESCE(AVG(delivery_lead_time_days), 4.0) as avg_delivery_time
+            FROM public.rfq_quotation
+            WHERE supplier_id IS NOT NULL AND delivery_lead_time_days IS NOT NULL
+            GROUP BY supplier_id
         )
         SELECT
-            product_id,
-            supplier_id,
-            avg_units_ordered
-        FROM supplier_counts
-        WHERE rn = 1
+            sc.product_id,
+            sc.supplier_id,
+            sc.avg_units_ordered,
+            COALESCE(slt.avg_delivery_time, 4.0) as avg_delivery_time
+        FROM supplier_counts sc
+        LEFT JOIN supplier_lead_times slt ON slt.supplier_id = sc.supplier_id::integer
+        WHERE sc.rn = 1
     """
     try:
         conn = psycopg2.connect(**DB_CONFIG)
         try:
             with conn.cursor() as cursor:
                 cursor.execute(query)
-                for prod_id, supp_id, avg_qty in cursor.fetchall():
-                    mapping[str(prod_id)] = (str(supp_id), float(avg_qty))
+                for prod_id, supp_id, avg_qty, avg_lt in cursor.fetchall():
+                    mapping[str(prod_id)] = (str(supp_id), float(avg_qty), float(avg_lt))
         finally:
             conn.close()
     except Exception as e:
@@ -458,7 +469,7 @@ def _build_feature_row(
     series: pd.Series,
     forecast_lookup: Dict,
     config: AnalyticsConfig,
-    supplier_mapping: Dict[str, Tuple[str, float]],
+    supplier_mapping: Dict[str, Tuple[str, float, float]],
 ) -> Dict:
     """Compute all Kaggle-equivalent features for a single pharmacy product."""
     EPS = 1e-6
@@ -478,48 +489,17 @@ def _build_feature_row(
 
     national_inv = mean_weekly * config.default_national_inv_multiplier
 
-    # Calculate dynamic lead time using the XGBoost LeadTimePredictor
+    # Retrieve lead time directly from supplier mapping (which uses database quotes)
     lead_time_days = None
     supplier_id = None
     avg_qty = None
     
     if str(product_code) in supplier_mapping:
-        supplier_id, avg_qty = supplier_mapping[str(product_code)]
+        supplier_id, avg_qty, lead_time_days = supplier_mapping[str(product_code)]
     else:
         # Fallback values if product is not in database
         supplier_id = "104"
         avg_qty = 100.0
-
-    # Ensure the product_id passed is a valid UUID, or use a default database product UUID
-    import uuid
-    valid_product_uuid = None
-    try:
-        uuid.UUID(str(product_code))
-        valid_product_uuid = str(product_code)
-    except ValueError:
-        # Fallback to an arbitrary product UUID in the database (e.g. Ciprofloxacin)
-        valid_product_uuid = "88445782-cac8-417b-8496-ff0c8bc4e644"
-
-    try:
-        from app.supplier.lead_time_predictor import LeadTimePredictor
-        from datetime import datetime
-        
-        predictor = LeadTimePredictor()
-        current_date_str = datetime.now().strftime("%Y-%m-%d")
-        
-        # Predict lead time in days
-        lead_time_days = predictor.predict_lead_time(
-            supplier_id=supplier_id,
-            product_id=valid_product_uuid,
-            quantity=int(max(1, avg_qty)),
-            order_date_str=current_date_str,
-            order_complexity=1
-        )
-    except Exception as exc:
-        logger.warning(
-            "LeadTimePredictor failed for product %s (uuid fallback %s), supplier %s: %s. Using default lead time.",
-            product_code, valid_product_uuid, supplier_id, exc
-        )
         lead_time_days = config.default_lead_time * 7.0  # Convert default weeks to days (e.g. 2.0 * 7 = 14)
 
     # Lead time in weeks for min_bank calculation (std_weekly is weekly, so weeks match units)

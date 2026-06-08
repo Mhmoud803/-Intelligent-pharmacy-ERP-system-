@@ -155,6 +155,8 @@ class SupplierQuote(BaseModel):
     supplierName: str = Field(..., min_length=1)
     productId: str = Field(..., min_length=1)
     unitPrice: float = Field(..., gt=0)
+    deliveryLeadTime: Optional[float] = Field(default=4.0)
+
 
 
 class RecommendationConstraints(BaseModel):
@@ -359,55 +361,5 @@ def recommend_suppliers(req: SupplierRecommendationRequest):
         )
 
 
-# ── Supplier Lead Time Prediction ML Endpoints ────────────────────────────────
 
-class LeadTimePredictionRequest(BaseModel):
-    supplierId: str = Field(..., min_length=1)
-    productId: str = Field(..., min_length=1)
-    quantity: int = Field(..., gt=0)
-    orderDate: str = Field(..., min_length=10) # e.g. "2026-05-25"
-
-
-@router.post("/api/analytics/suppliers/predict-lead-time")
-def predict_supplier_lead_time(req: LeadTimePredictionRequest):
-    try:
-        from app.supplier.lead_time_predictor import LeadTimePredictor
-        predictor = LeadTimePredictor()
-        
-        predicted_days = predictor.predict_lead_time(
-            supplier_id=req.supplierId,
-            product_id=req.productId,
-            quantity=req.quantity,
-            order_date_str=req.orderDate
-        )
-        
-        return {
-            "status": "success",
-            "supplierId": req.supplierId,
-            "productId": req.productId,
-            "predictedLeadTimeDays": predicted_days
-        }
-    except Exception as e:
-        tb = traceback.format_exc()
-        print(f"[ERROR] Lead time prediction failed:\n{tb}")
-        return JSONResponse(
-            status_code=500,
-            content={"status": "error", "message": str(e), "detail": tb}
-        )
-
-
-@router.post("/api/analytics/suppliers/train-lead-time")
-def train_supplier_lead_time_model():
-    try:
-        from app.supplier.lead_time_predictor import LeadTimePredictor
-        predictor = LeadTimePredictor()
-        result = predictor.train_model()
-        return result
-    except Exception as e:
-        tb = traceback.format_exc()
-        print(f"[ERROR] Lead time model training failed:\n{tb}")
-        return JSONResponse(
-            status_code=500,
-            content={"status": "error", "message": str(e), "detail": tb}
-        )
 

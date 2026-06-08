@@ -27,18 +27,7 @@ if __name__ == "__main__":
         url="http://127.0.0.1:8000/api/analytics/suppliers"
     )
     
-    test_endpoint(
-        name="Predict Lead Time Endpoint", 
-        url="http://127.0.0.1:8000/api/analytics/suppliers/predict-lead-time",
-        method="POST",
-        payload={
-            "supplierId": "104", 
-            "productId": "5", 
-            "quantity": 500, 
-            "orderDate": "2026-06-05"
-        }
-    )
-    
+
     test_endpoint(
         name="Supplier Recommendations",
         url="http://127.0.0.1:8000/api/recommendations/suppliers",

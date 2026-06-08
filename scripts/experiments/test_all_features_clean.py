@@ -42,17 +42,6 @@ if __name__ == "__main__":
 
     check("Supplier Analytics (TOPSIS)", "http://127.0.0.1:8000/api/analytics/suppliers")
     
-    check(
-        "Lead Time Prediction (XGBoost)", 
-        "http://127.0.0.1:8000/api/analytics/suppliers/predict-lead-time",
-        method="POST",
-        payload={
-            "supplierId": sup_id,
-            "productId": prod_id,
-            "quantity": 100,
-            "orderDate": "2026-06-15"
-        }
-    )
 
     check(
         "Supplier Recommendations (PuLP/MIP)",
