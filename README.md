@@ -1,96 +1,189 @@
-# 🧭 An Intelligent ERP System  
-**Graduation Project – Faculty of Engineering, Benha University**  
-**Supervisor:** Dr. Manal Mansour  
 
----
+# Intelligent Pharmacy ERP System
 
-## 👥 Team Members
-- **Ali Hossam El-Nagar**  
-- **Mahmoud Atef Mahmoud Abd-AlAziz**  
-- **Mahmoud Atef Mahmoud Mohammad**  
-- **Shams Hesham El-Sayed**  
-- **Mohammad Toukhy Mohammad**  
-- **Yassin Ahmad Nasr**
+A modular, multi-tenant ERP system designed for pharmacy operations, integrating inventory management, procurement, warehouse operations, point of sale, accounting, and intelligent demand forecasting.
 
----
+**Graduation Project | Benha University | 2025–2026**
 
-## 📘 Project Overview
-This project aims to design and implement two pharmacy-specific ERP modules — **Inventory Management** and **Supply Chain (AI Forecasting)** — integrated with **Odoo 19** to create a complete, intelligent pharmacy ERP system.
+## Key Engineering Highlights
 
----
-## Book
+- Modular Monolith Architecture
+- Multi-Tenancy & Branch-Level Data Isolation
+- Transactional Inventory Management
+- FEFO-Based Stock Deduction
+- Concurrency Control
+- Local-First POS Architecture
+- UUID-Based Entity Identification
+- Odoo ERP Integration
+- Asynchronous Business Workflows
 
-[Overleaf project](https://www.overleaf.com/7484386551snxtbmgpxyjr#feeba3)
-## 🚀 Technologies Used
-| Category | Tools |
-|-----------|--------|
-| Backend | Java (Spring Boot) |
-| Frontend | React |
+## System Architecture
+
+The system follows a modular monolith architecture, with clearly defined business modules within a unified Spring Boot application.
+
+```text
+            React / POS Clients
+                     |
+                 REST API
+                     |
+         Tenant & Branch Context
+                     |
+    +----------------+----------------+
+    |         Spring Boot             |
+    |         Modular Monolith        |
+    |                                 |
+    |  Inventory     Procurement     |
+    |  Warehouse     Point of Sale   |
+    |  Finance                       |
+    +----------------+----------------+
+                     |
+                PostgreSQL
+```
+
+The modular approach supports maintainability, separation of concerns, and centralized transaction management without introducing unnecessary distributed system complexity.
+
+## Multi-Tenancy & Data Isolation
+
+The system implements branch-level data isolation through:
+
+- JWT location claims.
+- ThreadLocal context management.
+- Spring AOP.
+- Hibernate Filters.
+
+```text
+Incoming Request
+       |
+JWT Location Claim
+       |
+Branch Context
+       |
+Spring AOP
+       |
+Hibernate Filters
+       |
+Branch-Scoped Data Access
+```
+
+This approach centralizes application-level data scoping and reduces repetitive filtering logic across business services.
+
+Entity identifiers and relationships use UUIDs to support globally unique identification across branches.
+
+## Core Business Modules
+
+| Module | Responsibilities |
+| --- | --- |
+| Inventory | Stock management, batch tracking, expiration-aware deduction |
+| Procurement | Purchase orders, suppliers, purchase receipts |
+| Warehouse | Warehouse operations and stock transfers |
+| Point of Sale | Sales transactions and stock deduction |
+| Finance | Accounting integration and vendor bills |
+| Demand Forecasting | AI-assisted supply chain forecasting workstream |
+
+## Transactional Inventory Management
+
+### FEFO Stock Deduction
+
+The system implements the First Expired, First Out (FEFO) strategy to prioritize eligible inventory batches according to their expiration dates.
+
+```text
+POS Transaction
+       |
+Available Batches
+       |
+Sort by Expiration Date
+       |
+Transactional Stock Deduction
+       |
+Commit Transaction
+```
+
+### Concurrency Control
+
+Transactional operations and concurrency control are used to prevent conflicting stock updates during simultaneous POS transactions.
+
+The design aims to:
+
+- Maintain consistent inventory quantities.
+- Prevent conflicting stock updates.
+- Support concurrent sales operations.
+- Reduce inventory losses caused by expired products.
+
+## Local-First POS Architecture
+
+The POS architecture adopts a local-first approach to support branch operations during network outages and reduce dependence on continuous connectivity.
+
+## Odoo Integration
+
+The system integrates with Odoo POS and accounting through XML-RPC.
+
+Integration workflows include:
+
+- Supplier mapping.
+- Purchase order integration.
+- Asynchronous vendor-bill creation.
+- Coordination between local ERP operations and Odoo accounting.
+
+```text
+Local Purchase Order
+         |
+   Supplier Mapping
+         |
+ Asynchronous Processing
+         |
+    Odoo Vendor Bill
+```
+
+## Intelligent Demand Forecasting
+
+The project includes an AI demand forecasting workstream supporting data-driven inventory planning, procurement decisions, and supply chain management.
+
+## Technology Stack
+
+| Category | Technologies |
+| --- | --- |
+| Backend | Java 21, Spring Boot |
+| Persistence | Spring Data JPA, Hibernate |
 | Database | PostgreSQL |
-| AI/ML | Python (TensorFlow, scikit-learn, pandas) |
-| Integration | REST APIs, Odoo API (JSON-RPC/XML-RPC) |
-| Version Control | Git & GitHub |
+| Authentication Context | JWT |
+| Cross-Cutting Concerns | Spring AOP |
+| Frontend | React |
+| AI / ML | Python, TensorFlow, scikit-learn, pandas |
+| ERP Integration | Odoo, XML-RPC |
+| Communication | REST APIs |
+| Version Control | Git, GitHub |
 
----
+## Engineering Concepts
 
-## 🗓️ Agile Sprint Timeline (2025–2026)
+- Modular Monolith Architecture
+- Multi-Tenant Systems
+- Database Design
+- Transaction Management
+- Concurrency Control
+- Aspect-Oriented Programming
+- REST API Development
+- Context Propagation
+- Asynchronous Processing
+- Enterprise System Integration
+- Local-First Architecture
 
-| # | **Sprint** | **Dates** | **Focus Area** | **Deliverables** | **AI** |
-|---|-------------|------------|----------------|------------------|--------|
-| **1** | **System Analysis** | 20/10/2025 → 7/11/2025 | Architecture| Event table, UI mockups | Detect features |
-| ⏸ | **Midterm Week** | 8/11/2025 → 14/11/2025 | *Exams period – no development* | — | — |
-| **2** | **System Design** | 15/11/2025 → 28/11/2025 | , database schema, UI wireframes  | Database schema , Front Design | Prepare data |
-| **3** | **Implementaion(I)** |  29/11/2025 → 19/12/2025  | Start Core Modules| Completed Prototypes | start  main features |
-| ⏸ | **Final Exams** | 29/12/2025 → 15/1/2026 | *Exams period – no development* | — | — |
-| **4** | **Implementaion(II)** |  17/1/2026 → 6/2/2026  | Finished and Tested Two modules| Last Version of two modules | Integrate models ,completed AI features |
-| **5** | **Odoo Integration** | 7/2/2026 → 27/2/2026 | Connect Inventory ↔ POS and Supply Chain ↔ Accounting | Integrated ERP Prototype | Integrate AI outputs |
-| **6** | **Enahncement** | 28/2/2026 → 27/3/2026 | Expanded areas and Edges over Odoo | Copetitive features | Real intelligent system |
-| **7** | **Testing & Validation (I)** | TBD | Unit testing, bug fixes | Test Reports | Validate models |
-| **8** | **Testing & Validation (II)** | TBD | Integration testing with real/simulated data | Final Tested System | Evaluate AI accuracy |
-| **9** | **Documentation & Delivery** | TBD (till 30/5/2026) | Final docs, manuals, presentation | Submission-ready ERP System | — |
+## Documentation
 
+Additional technical documentation is available in the [docs](./docs) directory.
 
+## Development Team
 
----
-## 📘 Graduation Book Writing Timeline
+- Ali Hossam El-Nagar
+- Mahmoud Atef Mahmoud Abd-AlAziz
+- Mahmoud Atef Mahmoud Mohammad
+- Shams Hesham El-Sayed
+- Mohammad Toukhy Mohammad
+- Yassin Ahmad Nasr
 
-| # | Chapter | Dates | Focus Area | Deliverables | Status |
-|---|----------|-----------------------------|--------------------------------------------|----------------------------------------------|-----------|
-| **1** | **Chapter 1 — Introduction** | **1/12/2025 → 5/12/2025** | Problem definition, motivation, project scope | Completed Chapter 1 draft | In progress |
-| **2** | **Chapter 2 — Literature Review** | **6/12/2025 → 19/12/2025** | ERP, inventory systems, supply chain workflows, AI forecasting research | Completed Chapter 2 draft | Planned |
-| ⏸ | **Pause (Final Exams)** | **27/12/2025 → 16/1/2026** | Writing paused during exams | — | Paused |
-| **3** | **Chapter 3 — System Analysis** | **16/1/2026 → 6/2/2026** | Requirements, use cases, personas, workflows | Completed Chapter 3 | Planned |
-| **4** | **Chapter 4 — System Design** | **16/1/2026 → 6/2/2026** | Architecture, ERD, diagrams, components | Completed Chapter 4 | Planned |
-| **5** | **Chapter 5 — Implementation** | **TBD** | Backend modules, APIs, business logic | Completed Chapter 5 | TBD |
-| **6** | **Chapter 6 — Testing & Results** | **TBD** | Test scenarios, validation, screenshots | Completed Chapter 6 | TBD |
-| **7** | **Chapter 7 — Conclusion** | **TBD** | Summary, limitations, future work | Completed final chapter | TBD |
+## Academic Supervision
 
----
+**Supervisor:** Dr. Manal Mansour
 
-## 🧩 Deliverables
-- Inventory & Supply Chain Modules  
-- Integrated Odoo ERP System  
-- AI Forecasting Models  
-- Technical Documentation  
-- Final Presentation & Demo
+**Faculty of Engineering, Benha University**
 
----
-## 🏆 Man of the Month — Team Excellence Awards
-
-| Month | Winner | Reason for Recognition | Badge |
-|-------|---------|--------------------------|--------|
-| **October 2025** | **@yassinjag5** | Outstanding contribution in Inventory module architecture and analysis| 🥇✨ |
-| **November 2025** | **@shamshisham** | Excellent performance in AI feature search | 🏅✨ |
-| **December 2025** | TBD | To be announced based on sprint achievements | ⏳ |
-| **January 2026** | TBD | Post-exams performance evaluation | ⏳ |
-| **February 2026** | TBD | AI & Odoo integration excellence | ⏳ |
-| **March 2026** | TBD | System integration and stability phase | ⏳ |
-| **April 2026** | TBD | Documentation & testing progress | ⏳ |
-| **May 2026** | TBD | Final project delivery hero | 👑 |
----
-
-## 📅 Final Submission
-**Deadline:** 30 May 2026  
-**Deliverable:** Fully functional ERP system with documentation and demo video.
-
----
+**Academic Year:** 2025–2026
